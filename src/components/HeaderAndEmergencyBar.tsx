@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
   ChevronDown,
-  Check,
   Mic,
   Printer,
   Lock,
@@ -18,12 +17,13 @@ import {
 } from '../types';
 import {
   UiLanguage,
-  UI_LANGUAGES,
   getUiLanguageMeta,
   HEADER_UI,
   NAV_UI,
   MENU_EXTRAS_UI,
 } from '../i18n/uiTranslations';
+import { CircularFlagIcon, LanguageDropdownMenu } from './LanguageDropdownMenu';
+import { HaebolFamilyMenuMobile } from './HaebolFamilyMenuMobile';
 import { EMERGENCY_CARDS } from '../data/emergency';
 import { ManduMascot } from './ManduMascot';
 import { playCutePop, playEmergencyAlert, speakKorean } from '../utils/audio';
@@ -157,6 +157,115 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
     { id: 'particle', label: navUi.tracks.particle, koLabel: koNavUi.tracks.particle },
   ];
 
+  const baseTrack: 'hangeul' | 'classroom' | 'verb' | 'particle' =
+    activeTrack === 'hangeul' ||
+    activeTrack === 'classroom' ||
+    activeTrack === 'verb' ||
+    activeTrack === 'particle'
+      ? activeTrack
+      : 'classroom';
+
+  const headerThemeMap = {
+    hangeul: {
+      row1Bg: 'bg-[#B45309]',
+      mobileHeaderBg: 'bg-[#B45309] lg:bg-transparent',
+      desktopCardBorder: 'border-[#FCD34D]/80 shadow-[0_2px_10px_rgba(180,83,9,0.12)]',
+      brandHoverText: 'group-hover:text-amber-100',
+      inactiveTrackText: 'text-amber-50/90 hover:text-white hover:bg-white/14 font-bold',
+      langChevron: 'text-amber-100',
+      printBtn: 'bg-white hover:bg-[#FFFBEB] text-[#78350F] border-white',
+      printIcon: 'text-[#B45309]',
+      printChevron: 'text-[#B45309]/75',
+      popoverBorder: 'border-[#FCD34D]',
+      popoverDivider: 'border-[#FCD34D]/60',
+      popoverTitle: 'text-[#78350F]',
+      popoverBadge: 'bg-[#FFFBEB] text-[#B45309] border-[#FCD34D]',
+      popoverPrimaryBtn: 'bg-[#B45309] hover:bg-[#92400E]',
+      popoverPrimaryIcon: 'text-amber-100',
+      popoverChunkBtn: 'bg-[#FFFBEB] hover:bg-[#FEF3C7] border-[#FCD34D] text-[#78350F]',
+      row2Nav: 'bg-[#FFFBEB] border-[#FCD34D]',
+      row2ActiveBtn: 'bg-[#B45309] text-white font-black shadow-xs cursor-pointer',
+      row2IdleBtn: 'text-[#78350F] hover:text-[#B45309] hover:bg-[#FCD34D]/35 font-bold cursor-pointer',
+      row2Divider: 'bg-[#FCD34D]',
+      stickmanHover: 'hover:bg-[#FCD34D]/35',
+      stickmanStroke: '#B45309',
+    },
+    classroom: {
+      row1Bg: 'bg-[#8F1D45]',
+      mobileHeaderBg: 'bg-[#8F1D45] lg:bg-transparent',
+      desktopCardBorder: 'border-[#E25B88]/40 shadow-[0_2px_10px_rgba(143,29,69,0.12)]',
+      brandHoverText: 'group-hover:text-rose-100',
+      inactiveTrackText: 'text-rose-50/88 hover:text-white hover:bg-white/12 font-bold',
+      langChevron: 'text-rose-100',
+      printBtn: 'bg-white hover:bg-[#FFF2F6] text-[#8F1D45] border-white',
+      printIcon: 'text-[#C2255C]',
+      printChevron: 'text-[#C2255C]/75',
+      popoverBorder: 'border-[#E25B88]/40',
+      popoverDivider: 'border-[#E25B88]/30',
+      popoverTitle: 'text-[#8F1D45]',
+      popoverBadge: 'bg-[#FFF2F6] text-[#C2255C] border-[#E25B88]/45',
+      popoverPrimaryBtn: 'bg-[#C2255C] hover:bg-[#8F1D45]',
+      popoverPrimaryIcon: 'text-rose-100',
+      popoverChunkBtn: 'bg-[#FFF2F6] hover:bg-[#FFE3EC] border-[#E25B88]/45 text-[#8F1D45]',
+      row2Nav: 'bg-[#FFF2F6] border-[#E25B88]/45',
+      row2ActiveBtn: 'bg-[#C2255C] text-white font-black shadow-xs cursor-pointer',
+      row2IdleBtn: 'text-[#8F1D45] hover:text-[#C2255C] hover:bg-[#E25B88]/18 font-bold cursor-pointer',
+      row2Divider: 'bg-[#E25B88]/45',
+      stickmanHover: 'hover:bg-[#E25B88]/20',
+      stickmanStroke: '#C2255C',
+    },
+    verb: {
+      row1Bg: 'bg-[#4C1D95]',
+      mobileHeaderBg: 'bg-[#4C1D95] lg:bg-transparent',
+      desktopCardBorder: 'border-[#9366E8]/40 shadow-[0_2px_10px_rgba(76,29,149,0.12)]',
+      brandHoverText: 'group-hover:text-purple-100',
+      inactiveTrackText: 'text-purple-50/88 hover:text-white hover:bg-white/12 font-bold',
+      langChevron: 'text-purple-100',
+      printBtn: 'bg-white hover:bg-[#F6F2FF] text-[#4C1D95] border-white',
+      printIcon: 'text-[#6D28D9]',
+      printChevron: 'text-[#6D28D9]/75',
+      popoverBorder: 'border-[#9366E8]/40',
+      popoverDivider: 'border-[#9366E8]/30',
+      popoverTitle: 'text-[#4C1D95]',
+      popoverBadge: 'bg-[#F6F2FF] text-[#6D28D9] border-[#9366E8]/45',
+      popoverPrimaryBtn: 'bg-[#6D28D9] hover:bg-[#4C1D95]',
+      popoverPrimaryIcon: 'text-purple-100',
+      popoverChunkBtn: 'bg-[#F6F2FF] hover:bg-[#EAE0FF] border-[#9366E8]/45 text-[#4C1D95]',
+      row2Nav: 'bg-[#F6F2FF] border-[#9366E8]/45',
+      row2ActiveBtn: 'bg-[#6D28D9] text-white font-black shadow-xs cursor-pointer',
+      row2IdleBtn: 'text-[#4C1D95] hover:text-[#6D28D9] hover:bg-[#9366E8]/18 font-bold cursor-pointer',
+      row2Divider: 'bg-[#9366E8]/45',
+      stickmanHover: 'hover:bg-[#9366E8]/20',
+      stickmanStroke: '#6D28D9',
+    },
+    particle: {
+      row1Bg: 'bg-[#1B5E43]',
+      mobileHeaderBg: 'bg-[#1B5E43] lg:bg-transparent',
+      desktopCardBorder: 'border-[#4BB485]/35 shadow-[0_2px_10px_rgba(27,94,67,0.1)]',
+      brandHoverText: 'group-hover:text-emerald-100',
+      inactiveTrackText: 'text-emerald-50/85 hover:text-white hover:bg-white/12 font-bold',
+      langChevron: 'text-emerald-100',
+      printBtn: 'bg-white hover:bg-[#F0F8F4] text-[#1B5E43] border-white',
+      printIcon: 'text-[#237A57]',
+      printChevron: 'text-[#237A57]/75',
+      popoverBorder: 'border-[#237A57]/25',
+      popoverDivider: 'border-[#4BB485]/25',
+      popoverTitle: 'text-[#1B5E43]',
+      popoverBadge: 'bg-[#F0F8F4] text-[#237A57] border-[#4BB485]/35',
+      popoverPrimaryBtn: 'bg-[#237A57] hover:bg-[#1B5E43]',
+      popoverPrimaryIcon: 'text-emerald-100',
+      popoverChunkBtn: 'bg-[#F0F8F4] hover:bg-[#E2F3EC] border-[#4BB485]/45 text-[#1B5E43]',
+      row2Nav: 'bg-[#F0F8F4] border-[#4BB485]/40',
+      row2ActiveBtn: 'bg-[#237A57] text-white font-black shadow-xs cursor-pointer',
+      row2IdleBtn: 'text-[#1B5E43] hover:text-[#237A57] hover:bg-[#4BB485]/18 font-bold cursor-pointer',
+      row2Divider: 'bg-[#4BB485]/45',
+      stickmanHover: 'hover:bg-[#4BB485]/20',
+      stickmanStroke: '#237A57',
+    },
+  } as const;
+
+  const hTheme = headerThemeMap[baseTrack];
+
   // Hidden teacher-admin trigger: double-click OR long-press (650ms) on brand logo
   const handleBrandPointerDown = () => {
     if (!onOpenTeacherAdmin) return;
@@ -243,44 +352,12 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
 
   const renderLangDropdownPopover = () =>
     isLangOpen && (
-      <>
-        <div
-          className="fixed inset-0 z-30"
-          onClick={() => setIsLangOpen(false)}
-        />
-        <div className="absolute right-0 mt-1.5 w-[270px] sm:w-[320px] bg-white rounded-xl shadow-2xl border-2 border-[#441A75]/25 py-2 z-50 overflow-hidden animate-in fade-in slide-in-from-top-1 text-slate-800">
-          <div className="px-3.5 py-1 text-[11px] font-black text-purple-950 border-b border-purple-100 mb-1 flex items-center justify-between">
-            <span>{ui.dropdownHeader}</span>
-            <span className="text-[10px] text-purple-600 font-medium">{ui.langCountBadge}</span>
-          </div>
-          <div className="max-h-[360px] overflow-y-auto">
-            {UI_LANGUAGES.map(lang => (
-              <button
-                key={lang.code}
-                type="button"
-                onClick={() => {
-                  playCutePop();
-                  onLanguageChange(lang.code);
-                  setIsLangOpen(false);
-                }}
-                className={`w-full h-9 px-3.5 text-left flex items-center justify-between hover:bg-purple-50 text-xs transition-colors cursor-pointer ${
-                  uiLang === lang.code ? 'bg-purple-100/70 text-purple-950 font-black' : 'text-slate-700'
-                }`}
-              >
-                <div className="flex items-center gap-2.5">
-                  <span className="text-base leading-none">{lang.flag}</span>
-                  <span className="font-bold">{lang.fullName}</span>
-                </div>
-                {uiLang === lang.code ? (
-                  <Check className="w-4 h-4 text-purple-700" />
-                ) : (
-                  <span className="text-[11px] text-slate-400 font-medium">{lang.nativeName}</span>
-                )}
-              </button>
-            ))}
-          </div>
-        </div>
-      </>
+      <LanguageDropdownMenu
+        selectedLang={uiLang}
+        onSelect={onLanguageChange}
+        onClose={() => setIsLangOpen(false)}
+        backdropZClass="z-30"
+      />
     );
 
   const printChunks = printMenuMeta
@@ -304,13 +381,13 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
           className="fixed inset-0 z-30"
           onClick={() => setIsPrintMenuOpen(false)}
         />
-        <div className="absolute right-0 mt-1.5 w-[270px] sm:w-[296px] bg-white rounded-xl shadow-2xl border-2 border-[#441A75]/25 p-3 z-50 text-slate-800 space-y-2.5 animate-in fade-in slide-in-from-top-1">
+        <div className={`absolute right-0 mt-1.5 w-[270px] sm:w-[296px] bg-white rounded-xl shadow-2xl border-2 ${hTheme.popoverBorder} p-3 z-50 text-slate-800 space-y-2.5 animate-in fade-in slide-in-from-top-1`}>
           {/* Header */}
-          <div className="flex items-center justify-between gap-2 pb-2 border-b border-purple-100">
-            <div className="text-xs font-black text-[#2E1052] truncate">
+          <div className={`flex items-center justify-between gap-2 pb-2 border-b ${hTheme.popoverDivider}`}>
+            <div className={`text-xs font-black ${hTheme.popoverTitle} truncate`}>
               {printMenuMeta ? `${printMenuMeta.sectionLabel} 인쇄` : '학습지 인쇄'}
             </div>
-            <span className="px-2 py-0.5 rounded-full bg-purple-100 text-[#3B1668] text-[10px] font-black shrink-0">
+            <span className={`px-2 py-0.5 rounded-full ${hTheme.popoverBadge} text-[10px] font-black shrink-0 border`}>
               A4 가로
             </span>
           </div>
@@ -319,9 +396,9 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
           <button
             type="button"
             onClick={() => dispatchPrint({ type: 'current' })}
-            className="w-full px-3 py-2.5 rounded-lg bg-[#3B1668] hover:bg-[#2E1052] active:scale-[0.99] text-white text-left flex items-center gap-2 transition-all cursor-pointer shadow-xs"
+            className={`w-full px-3 py-2.5 rounded-lg ${hTheme.popoverPrimaryBtn} active:scale-[0.99] text-white text-left flex items-center gap-2 transition-all cursor-pointer shadow-xs`}
           >
-            <FileText className="w-4 h-4 text-purple-200 shrink-0" />
+            <FileText className={`w-4 h-4 ${hTheme.popoverPrimaryIcon} shrink-0`} />
             <span className="text-xs font-black leading-none">현재 페이지 인쇄</span>
           </button>
 
@@ -341,7 +418,7 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
           {printChunks.length > 0 && (
             <div className="space-y-1.5 pt-0.5">
               <div className="flex items-center gap-1 px-0.5 text-[11px] font-black text-slate-700">
-                <Layers className="w-3.5 h-3.5 text-purple-600 shrink-0" />
+                <Layers className={`w-3.5 h-3.5 ${hTheme.printIcon} shrink-0`} />
                 <span>묶음 인쇄</span>
               </div>
               <div
@@ -364,7 +441,7 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
                         endIdx: chunk.endIdx,
                       })
                     }
-                    className="px-2 py-2 rounded-lg bg-purple-50/75 hover:bg-purple-100 border border-purple-200/80 text-[#3B1668] text-center transition-colors cursor-pointer"
+                    className={`px-2 py-2 rounded-lg border text-center transition-colors cursor-pointer ${hTheme.popoverChunkBtn}`}
                   >
                     <span className="text-[11.5px] font-black leading-none whitespace-nowrap">
                       {chunk.label}
@@ -376,7 +453,7 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
           )}
 
           {/* 3. 전체 합본 PDF */}
-          <div className="pt-2 border-t border-purple-100">
+          <div className={`pt-2 border-t ${hTheme.popoverDivider}`}>
             {blogBundleUrl ? (
               <a
                 href={blogBundleUrl}
@@ -398,7 +475,7 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
               </a>
             ) : (
               <div className="px-3 py-2 rounded-lg bg-slate-50 border border-slate-200/80 text-slate-600 flex items-center gap-2">
-                <Gift className="w-3.5 h-3.5 text-purple-500 shrink-0" />
+                <Gift className={`w-3.5 h-3.5 ${hTheme.printIcon} shrink-0`} />
                 <span className="text-[11px] font-bold text-slate-700 leading-none truncate">
                   전체 합본 PDF · 블로그 무료 배포 예정
                 </span>
@@ -410,7 +487,7 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
     );
 
   return (
-    <header className="relative z-40 w-full bg-[#3B1668] lg:bg-transparent border-b border-white/15 lg:border-b-0 shadow-2xs lg:shadow-none no-print select-none font-korean-gothic">
+    <header className={`relative z-40 w-full ${hTheme.mobileHeaderBg} border-b border-white/15 lg:border-b-0 shadow-2xs lg:shadow-none no-print select-none font-korean-gothic transition-colors duration-200`}>
       {/* ===================================================================== */}
       {/* DESKTOP (lg+): Unified Twin Card (Row 1 + Row 2) with Dynamic Width   */}
       {/* Flashcard/Game: 928px | Worksheet: 1040px                             */}
@@ -419,10 +496,10 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
         <div
           className={`w-full ${
             activeMethod === 'worksheet' ? 'max-w-[1040px]' : 'max-w-[928px]'
-          } mx-auto rounded-lg bg-white border border-purple-200/85 shadow-[0_2px_10px_rgba(59,22,104,0.08)]`}
+          } mx-auto rounded-lg bg-white border ${hTheme.desktopCardBorder} transition-colors duration-200`}
         >
-          {/* ROW 1: Solid Deep Purple Top Bar (height h-[56px] preserved) */}
-          <div className="w-full px-4 h-[56px] flex items-center justify-between gap-2.5 bg-[#3B1668] text-white rounded-t-lg">
+          {/* ROW 1: Dynamic Track Signature Color Top Bar (height h-[56px] preserved) */}
+          <div className={`w-full px-4 h-[56px] flex items-center justify-between gap-2.5 ${hTheme.row1Bg} text-white rounded-t-lg transition-colors duration-200`}>
             {/* Left: Mandu Logo + '해볼 한국어' + 4 Main Tracks (한글, 교실한국어, 용언, 조사) */}
             <div className="flex items-center gap-2 min-w-0">
               <button
@@ -437,7 +514,7 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
                 title={ui.brandTitle}
               >
                 <ManduMascot size="xs" interactive={false} />
-                <h1 className="text-[19px] font-black text-white font-korean-gothic tracking-tight leading-none whitespace-nowrap group-hover:text-purple-100 transition-colors">
+                <h1 className={`text-[19px] font-black text-white font-korean-gothic tracking-tight leading-none whitespace-nowrap ${hTheme.brandHoverText} transition-colors`}>
                   {ui.brandTitle}
                 </h1>
               </button>
@@ -457,8 +534,8 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
                       }}
                       className={`h-[34px] px-3 rounded-md flex items-center justify-center whitespace-nowrap shrink-0 cursor-pointer transition-all text-[14px] tracking-tight ${
                         isActive
-                          ? 'bg-white/20 text-white font-black ring-1 ring-white/30 shadow-2xs'
-                          : 'text-purple-100/85 hover:text-white hover:bg-white/10 font-bold'
+                          ? 'bg-white/22 text-white font-black ring-1 ring-white/35 shadow-2xs'
+                          : hTheme.inactiveTrackText
                       }`}
                       title={uiLang === 'ko' ? tab.label : `${tab.label} (${tab.koLabel})`}
                     >
@@ -488,12 +565,12 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
                   title={`${ui.myLangTitle} · ${ui.dropdownHeader}`}
                 >
                   <span className="text-[14px] leading-none shrink-0" aria-hidden="true">🌐</span>
-                  <span className="text-[13.5px] leading-none shrink-0">{selectedLangObj.flag}</span>
+                  <CircularFlagIcon code={uiLang} size={17} />
                   <span className="px-1.5 py-[2px] rounded-[4px] border border-yellow-300 bg-yellow-300/15 text-[12.5px] font-black text-yellow-100 leading-tight whitespace-nowrap">
                     {selectedLangObj.nativeName}
                   </span>
                   <ChevronDown
-                    className={`w-3.5 h-3.5 text-purple-100 transition-transform shrink-0 ${
+                    className={`w-3.5 h-3.5 ${hTheme.langChevron} transition-transform shrink-0 ${
                       isLangOpen ? 'rotate-180' : ''
                     }`}
                   />
@@ -511,15 +588,15 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
                     setIsLangOpen(false);
                     setIsPrintMenuOpen((prev) => !prev);
                   }}
-                  className="h-[36px] px-3 rounded-md bg-white hover:bg-purple-50 active:scale-95 text-[#2E1052] text-[13.5px] font-black flex items-center gap-1.5 whitespace-nowrap shrink-0 shadow-xs transition-all cursor-pointer border border-white"
+                  className={`h-[36px] px-3 rounded-md active:scale-95 text-[13.5px] font-black flex items-center gap-1.5 whitespace-nowrap shrink-0 shadow-xs transition-all cursor-pointer border ${hTheme.printBtn}`}
                   title="학습지 인쇄 메뉴 (1장 · 10장 묶음)"
                   aria-label="인쇄 메뉴 열기"
                   aria-expanded={isPrintMenuOpen}
                 >
-                  <Printer className="w-4 h-4 text-[#3B1668] shrink-0" />
+                  <Printer className={`w-4 h-4 ${hTheme.printIcon} shrink-0`} />
                   <span>인쇄</span>
                   <ChevronDown
-                    className={`w-3.5 h-3.5 text-[#3B1668]/75 transition-transform shrink-0 ${
+                    className={`w-3.5 h-3.5 ${hTheme.printChevron} transition-transform shrink-0 ${
                       isPrintMenuOpen ? 'rotate-180' : ''
                     }`}
                   />
@@ -530,11 +607,11 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
             </div>
           </div>
 
-          {/* ROW 2: Single-Row Lavender Pill Bar — Evenly Distributed Left-to-Right (No Wrapping) */}
+          {/* ROW 2: Single-Row Track-Tint Pill Bar — Evenly Distributed Left-to-Right (No Wrapping) */}
           <div className="w-full px-2.5 py-2 bg-white rounded-b-lg">
             <nav
               aria-label="세부 학습 메뉴"
-              className="w-full h-[40px] px-4 rounded-full bg-[#F3EFFA] border border-purple-200/80 flex items-center justify-between flex-nowrap whitespace-nowrap gap-1.5"
+              className={`w-full h-[40px] px-4 rounded-full border flex items-center justify-between flex-nowrap whitespace-nowrap gap-1.5 transition-colors duration-200 ${hTheme.row2Nav}`}
             >
               {(() => {
                 const primaryTabs = desktopRow2Tabs.filter((item) => item.group !== 'worksheet');
@@ -555,8 +632,8 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
                       item.locked
                         ? 'text-slate-400 font-semibold cursor-not-allowed opacity-75'
                         : item.isActive
-                        ? 'bg-[#3B1668] text-white font-black shadow-xs cursor-pointer'
-                        : 'text-[#3A2259] hover:text-[#3B1668] hover:bg-purple-200/55 font-bold cursor-pointer'
+                        ? hTheme.row2ActiveBtn
+                        : hTheme.row2IdleBtn
                     }`}
                   >
                     {item.locked && <Lock className="w-3 h-3 shrink-0" />}
@@ -570,7 +647,7 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
                       <React.Fragment key={item.id}>
                         {idx > 0 && (
                           <span
-                            className="w-px h-3.5 bg-purple-300/80 shrink-0"
+                            className={`w-px h-3.5 ${hTheme.row2Divider} shrink-0`}
                             aria-hidden="true"
                           />
                         )}
@@ -587,8 +664,8 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
                             item.locked
                               ? 'text-slate-400 font-semibold cursor-not-allowed opacity-75'
                               : item.isActive
-                              ? 'bg-[#3B1668] text-white font-black shadow-xs cursor-pointer'
-                              : 'text-[#3A2259] hover:text-[#3B1668] hover:bg-purple-200/55 font-bold cursor-pointer'
+                              ? hTheme.row2ActiveBtn
+                              : hTheme.row2IdleBtn
                           }`}
                         >
                           {item.locked && <Lock className="w-3 h-3 shrink-0" />}
@@ -600,7 +677,7 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
                     {worksheetTabs.length > 0 && (
                       <>
                         <span
-                          className="w-px h-3.5 bg-purple-300/80 shrink-0"
+                          className={`w-px h-3.5 ${hTheme.row2Divider} shrink-0`}
                           aria-hidden="true"
                         />
                         <span className="inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap">
@@ -615,7 +692,7 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
                         {worksheetTabs.slice(1).map((item) => (
                           <React.Fragment key={item.id}>
                             <span
-                              className="w-px h-3.5 bg-purple-300/75 shrink-0"
+                              className={`w-px h-3.5 ${hTheme.row2Divider} shrink-0`}
                               aria-hidden="true"
                             />
                             {renderWorksheetButton(item)}
@@ -627,7 +704,7 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
                     {onOpenStickmanBonus && (
                       <>
                         <span
-                          className="w-px h-3.5 bg-purple-300/80 shrink-0"
+                          className={`w-px h-3.5 ${hTheme.row2Divider} shrink-0`}
                           aria-hidden="true"
                         />
                         <button
@@ -636,7 +713,7 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
                             playCutePop();
                             onOpenStickmanBonus();
                           }}
-                          className="w-8 h-8 rounded-full hover:bg-purple-200/60 border-0 bg-transparent cursor-pointer focus:outline-none transition-transform hover:scale-110 active:scale-95 shrink-0 flex items-center justify-center"
+                          className={`w-8 h-8 rounded-full ${hTheme.stickmanHover} border-0 bg-transparent cursor-pointer focus:outline-none transition-transform hover:scale-110 active:scale-95 shrink-0 flex items-center justify-center`}
                           title={stickmanTitle}
                           aria-label={stickmanTitle}
                         >
@@ -645,25 +722,25 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
                             className="w-[17px] h-[28px] block"
                             aria-hidden="true"
                           >
-                            <circle cx="0" cy="-38" r="18" fill="#FFFFFF" stroke="#3B1668" strokeWidth="4" />
-                            <circle cx="-6" cy="-41" r="2.6" fill="#3B1668" />
-                            <circle cx="6" cy="-41" r="2.6" fill="#3B1668" />
+                            <circle cx="0" cy="-38" r="18" fill="#FFFFFF" stroke={hTheme.stickmanStroke} strokeWidth="4" />
+                            <circle cx="-6" cy="-41" r="2.6" fill={hTheme.stickmanStroke} />
+                            <circle cx="6" cy="-41" r="2.6" fill={hTheme.stickmanStroke} />
                             <path
                               d="M-6 -32 Q0 -26 6 -32"
                               fill="none"
-                              stroke="#3B1668"
+                              stroke={hTheme.stickmanStroke}
                               strokeWidth="2.6"
                               strokeLinecap="round"
                             />
-                            <line x1="0" y1="-20" x2="0" y2="16" stroke="#3B1668" strokeWidth="5.5" strokeLinecap="round" />
-                            <line x1="0" y1="-10" x2="-16" y2="6" stroke="#3B1668" strokeWidth="4.5" strokeLinecap="round" />
+                            <line x1="0" y1="-20" x2="0" y2="16" stroke={hTheme.stickmanStroke} strokeWidth="5.5" strokeLinecap="round" />
+                            <line x1="0" y1="-10" x2="-16" y2="6" stroke={hTheme.stickmanStroke} strokeWidth="4.5" strokeLinecap="round" />
                             <g transform="translate(0, -10)">
                               <g className="stickman-arm-wave">
-                                <line x1="0" y1="0" x2="0" y2="23" stroke="#3B1668" strokeWidth="4.5" strokeLinecap="round" />
+                                <line x1="0" y1="0" x2="0" y2="23" stroke={hTheme.stickmanStroke} strokeWidth="4.5" strokeLinecap="round" />
                               </g>
                             </g>
-                            <line x1="0" y1="16" x2="-11" y2="48" stroke="#3B1668" strokeWidth="5.5" strokeLinecap="round" />
-                            <line x1="0" y1="16" x2="11" y2="48" stroke="#3B1668" strokeWidth="5.5" strokeLinecap="round" />
+                            <line x1="0" y1="16" x2="-11" y2="48" stroke={hTheme.stickmanStroke} strokeWidth="5.5" strokeLinecap="round" />
+                            <line x1="0" y1="16" x2="11" y2="48" stroke={hTheme.stickmanStroke} strokeWidth="5.5" strokeLinecap="round" />
                           </svg>
                         </button>
                       </>
@@ -680,22 +757,30 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
       {/* MOBILE / TABLET (< lg): Compact Single-Row Header (Emergency + Mic + Print) */}
       {/* ===================================================================== */}
       <div className="flex lg:hidden w-full px-2 sm:px-6 py-1 sm:py-1.5 items-center justify-between gap-1.5 sm:gap-2.5">
-        <button
-          type="button"
-          onClick={handleBrandClick}
-          onDoubleClick={handleBrandDoubleClick}
-          onPointerDown={handleBrandPointerDown}
-          onPointerUp={clearBrandLongPress}
-          onPointerLeave={clearBrandLongPress}
-          onPointerCancel={clearBrandLongPress}
-          className="flex items-center gap-1 sm:gap-2 select-none cursor-pointer group text-left border-0 bg-transparent p-0 transition-transform active:scale-95 min-w-0"
-          title={ui.brandTitle}
-        >
-          <ManduMascot size="xs" interactive={false} />
-          <h1 className="text-[13.5px] sm:text-lg font-black text-white font-korean-gothic tracking-tight leading-none whitespace-nowrap truncate group-hover:text-purple-100 transition-colors">
-            {ui.brandTitle}
-          </h1>
-        </button>
+        <div className="flex items-center gap-1 sm:gap-1.5 min-w-0">
+          <HaebolFamilyMenuMobile
+            currentSiteId="ko"
+            lang={uiLang}
+            tone="dark"
+            onClickSound={playCutePop}
+          />
+          <button
+            type="button"
+            onClick={handleBrandClick}
+            onDoubleClick={handleBrandDoubleClick}
+            onPointerDown={handleBrandPointerDown}
+            onPointerUp={clearBrandLongPress}
+            onPointerLeave={clearBrandLongPress}
+            onPointerCancel={clearBrandLongPress}
+            className="flex items-center gap-1 sm:gap-2 select-none cursor-pointer group text-left border-0 bg-transparent p-0 transition-transform active:scale-95 min-w-0"
+            title={ui.brandTitle}
+          >
+            <ManduMascot size="xs" interactive={false} />
+            <h1 className={`text-[13.5px] sm:text-lg font-black text-white font-korean-gothic tracking-tight leading-none whitespace-nowrap truncate ${hTheme.brandHoverText} transition-colors`}>
+              {ui.brandTitle}
+            </h1>
+          </button>
+        </div>
 
         {/* Right: 4 Emergency Icons + Mic + Print (Far Right End) */}
         <div className="flex items-center gap-1 sm:gap-1.5 shrink-0" aria-label="긴급 알림 · 음성 · 인쇄">
@@ -719,12 +804,12 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
                 setIsLangOpen(false);
                 setIsPrintMenuOpen((prev) => !prev);
               }}
-              className="w-7 h-7 sm:w-9 sm:h-9 rounded-md bg-white hover:bg-purple-50 active:scale-95 text-[#2E1052] border border-white shadow-2xs flex items-center justify-center transition-all cursor-pointer shrink-0"
+              className={`w-7 h-7 sm:w-9 sm:h-9 rounded-md active:scale-95 border shadow-2xs flex items-center justify-center transition-all cursor-pointer shrink-0 ${hTheme.printBtn}`}
               title="학습지 인쇄 메뉴 (1장 · 묶음)"
               aria-label="인쇄 메뉴 열기"
               aria-expanded={isPrintMenuOpen}
             >
-              <Printer className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#3B1668]" />
+              <Printer className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${hTheme.printIcon}`} />
             </button>
 
             {renderPrintMenuPopover()}

@@ -523,7 +523,7 @@ export const ChapterCoverSheet: React.FC<ChapterSheetProps> = ({
             </div>
 
             <div className="mt-2.5 text-[11.5px] font-black text-slate-500">
-              해볼쌤 만두 &amp; 졸라한글맨과 함께!
+              해볼쌤 만두 &amp; J-man한글과 함께!
             </div>
           </div>
         </div>

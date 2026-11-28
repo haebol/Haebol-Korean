@@ -79,6 +79,52 @@ import { exportNodesToPdf, exportNodesToPngZip } from '../utils/adminPdfExporter
 import { playCutePop } from '../utils/audio';
 import { waitForPrintReadiness } from '../utils/printReadiness';
 import { useAdminCurriculumConfig } from '../utils/adminCurriculumConfig';
+import { HANGEUL_EXAM_LESSONS, HangeulExamSheet } from './HangeulExam20Sheets';
+import { CLASSROOM_EXAM_LESSONS, ClassroomExamSheet } from './ClassroomExam6Sheets';
+import { VERB_EXAM_LESSONS, VerbExamSheet } from './VerbExam30Sheets';
+import { PARTICLE_EXAM_LESSONS, ParticleExamSheet } from './ParticleExam6Sheets';
+import {
+  JollaHiddenLettersSheet,
+  JollaTerritoryGameSheet,
+  JollaMazeGameSheet,
+  JollaBingoGameSheet,
+} from './HangeulJollaQuizAndGameSheets';
+import {
+  JollaJamoTerritoryBoardSheet,
+  JollaConsonantBingoSheet,
+  JollaVowelBingoSheet,
+  JollaMountainStampSheet,
+  JollaDiceFactorySheet,
+  JollaHeroAwardCouponSheet,
+} from './JollaPrintGameMotivationSheets';
+import {
+  CLASSROOM_PLAY_SHEETS_META,
+  ClassroomPlayDraftSheet,
+} from './ClassroomPlayDraft5Sheets';
+import {
+  VERB_PLAY_SHEETS_META,
+  VerbPlayDraftSheet,
+} from './VerbPlayDraft5Sheets';
+import {
+  PARTICLE_PLAY_SHEETS_META,
+  ParticlePlayDraftSheet,
+} from './ParticlePlayDraft5Sheets';
+
+type AdminRefSectionTab = 'summary_wordbook' | 'exam' | 'play';
+type AdminExamPlayTrack = 'hangeul' | 'classroom' | 'verb' | 'particle';
+
+const HANGEUL_JOLLA_PLAY_ITEMS = [
+  { idx: 0, shortLabel: '① 자모 땅따먹기 보드', title: '① 자음·모음 땅 차지하기 (졸라 보드게임)', subtitle: '한글 자음·모음 주사위 보드게임 · A4 가로 1장', width: 1040 },
+  { idx: 1, shortLabel: '② 자음 빙고 (2판)', title: '② 졸라맨 자음 빙고게임 (2판 1장)', subtitle: '짝꿍과 함께하는 한글 자음 빙고 · A4 가로 1장', width: 1040 },
+  { idx: 2, shortLabel: '③ 모음 빙고 (2판)', title: '③ 졸라맨 모음 빙고게임 (2판 1장)', subtitle: '짝꿍과 함께하는 한글 모음 빙고 · A4 가로 1장', width: 1040 },
+  { idx: 3, shortLabel: '④ 한글산 도장판', title: '④ [동기부여 ①] 한글산 20칸 등산 도장판', subtitle: '20단계 목표 달성 스티커·도장판 · A4 가로 1장', width: 1040 },
+  { idx: 4, shortLabel: '⑤ 주사위 글자 공장', title: '⑤ [동기부여 ②] 주사위 글자 공장 챌린지', subtitle: '주사위를 굴려 글자를 조합하는 챌린지 · A4 가로 1장', width: 1040 },
+  { idx: 5, shortLabel: '⑥ 한글 영웅 상장·쿠폰', title: '⑥ [동기부여 ③] 한글 영웅 상장 & 쿠폰 3종', subtitle: '칭찬 상장 및 수업 보상 쿠폰 3종 · A4 가로 1장', width: 1040 },
+  { idx: 6, shortLabel: '⑦ 숨은 J-man한글', title: '⑦ 숨은 J-man한글 찾기', subtitle: '그림 속 숨은 글자 찾기 놀이 · A4 가로 1장', width: 990 },
+  { idx: 7, shortLabel: '⑧ 기본글자 땅따먹기', title: '⑧ 기본글자 땅따먹기', subtitle: '기본 음절 읽기 땅따먹기 놀이 · A4 가로 1장', width: 990 },
+  { idx: 8, shortLabel: '⑨ 낱말 미로 탈출', title: '⑨ J-man한글 낱말 미로 탈출', subtitle: '낱말을 읽으며 미로를 탈출하는 놀이 · A4 가로 1장', width: 990 },
+  { idx: 9, shortLabel: '⑩ 3×3 초스피드 빙고', title: '⑩ 자모·낱말 3×3 초스피드 빙고', subtitle: '자모와 기본 낱말 스피드 빙고 · A4 가로 1장', width: 990 },
+];
 
 export type AdminPrintCategory =
   | 'classroom_triple'
@@ -566,9 +612,14 @@ export const AdminPrintAndReferenceTab: React.FC<{
   const [selectedCompactSummaryIdx, setSelectedCompactSummaryIdx] = useState<number>(0);
   const [selectedWordbookIdx, setSelectedWordbookIdx] = useState<number>(0);
 
-  // Reference Tab State
+  // Reference Tab State (총정리 · 단어장 · 시험 · 놀이)
+  const [refSectionTab, setRefSectionTab] = useState<AdminRefSectionTab>('summary_wordbook');
   const [selectedRefId, setSelectedRefId] = useState<ReferenceItemId>('summary_consonants');
   const [summaryEdition, setSummaryEdition] = useState<'expanded13' | 'compact8'>('expanded13');
+  const [examTrack, setExamTrack] = useState<AdminExamPlayTrack>('hangeul');
+  const [examSheetIdx, setExamSheetIdx] = useState<number>(0);
+  const [playTrack, setPlayTrack] = useState<AdminExamPlayTrack>('hangeul');
+  const [playSheetIdx, setPlaySheetIdx] = useState<number>(0);
 
   // Shared Language Controls
   // - customSelectedLangs: Classroom 1~3 langs
@@ -1383,6 +1434,256 @@ export const AdminPrintAndReferenceTab: React.FC<{
     wordbookSheetDescriptors,
   ]);
 
+  // Exam & Play Descriptors for Admin Reference Tab (moved from top menus)
+  const examTrackDescriptors: {
+    trackLabel: string;
+    items: {
+      shortLabel: string;
+      title: string;
+      subtitle: string;
+      descriptor: SheetRenderDescriptor;
+    }[];
+  } = useMemo(() => {
+    if (examTrack === 'hangeul') {
+      return {
+        trackLabel: '한글 시험',
+        items: HANGEUL_EXAM_LESSONS.map((lesson) => ({
+          shortLabel: lesson.dropdownLabel,
+          title: lesson.title,
+          subtitle: lesson.subtitle,
+          descriptor: {
+            key: `admin-exam-hangeul-${lesson.id}`,
+            label: lesson.dropdownLabel,
+            targetWidth: 1040,
+            render: () => <HangeulExamSheet lesson={lesson} />,
+          },
+        })),
+      };
+    }
+    if (examTrack === 'classroom') {
+      return {
+        trackLabel: '교실한국어 시험',
+        items: CLASSROOM_EXAM_LESSONS.map((lesson) => ({
+          shortLabel: lesson.dropdownLabel,
+          title: lesson.headerTitle,
+          subtitle: lesson.subtitle,
+          descriptor: {
+            key: `admin-exam-classroom-${lesson.id}-${effectiveLearnerLang}`,
+            label: lesson.dropdownLabel,
+            targetWidth: 1040,
+            render: () => <ClassroomExamSheet lesson={lesson} lang={effectiveLearnerLang} />,
+          },
+        })),
+      };
+    }
+    if (examTrack === 'verb') {
+      return {
+        trackLabel: '용언 시험',
+        items: VERB_EXAM_LESSONS.map((lesson) => ({
+          shortLabel: lesson.dropdownLabel,
+          title: lesson.headerTitle,
+          subtitle: lesson.subtitle,
+          descriptor: {
+            key: `admin-exam-verb-${lesson.id}-${effectiveLearnerLang}`,
+            label: lesson.dropdownLabel,
+            targetWidth: 1040,
+            render: () => <VerbExamSheet lesson={lesson} lang={effectiveLearnerLang} />,
+          },
+        })),
+      };
+    }
+    return {
+      trackLabel: '조사 시험',
+      items: PARTICLE_EXAM_LESSONS.map((lesson) => ({
+        shortLabel: lesson.dropdownLabel,
+        title: lesson.headerTitle,
+        subtitle: lesson.subtitle,
+        descriptor: {
+          key: `admin-exam-particle-${lesson.id}-${effectiveLearnerLang}`,
+          label: lesson.dropdownLabel,
+          targetWidth: 1040,
+          render: () => <ParticleExamSheet lesson={lesson} lang={effectiveLearnerLang} />,
+        },
+      })),
+    };
+  }, [examTrack, effectiveLearnerLang]);
+
+  const playTrackDescriptors: {
+    trackLabel: string;
+    items: {
+      shortLabel: string;
+      title: string;
+      subtitle: string;
+      descriptor: SheetRenderDescriptor;
+    }[];
+  } = useMemo(() => {
+    if (playTrack === 'hangeul') {
+      const renderJollaPlay = (idx: number): React.ReactNode => {
+        switch (idx) {
+          case 0:
+            return <JollaJamoTerritoryBoardSheet />;
+          case 1:
+            return <JollaConsonantBingoSheet />;
+          case 2:
+            return <JollaVowelBingoSheet />;
+          case 3:
+            return <JollaMountainStampSheet />;
+          case 4:
+            return <JollaDiceFactorySheet />;
+          case 5:
+            return <JollaHeroAwardCouponSheet />;
+          case 6:
+            return <JollaHiddenLettersSheet />;
+          case 7:
+            return <JollaTerritoryGameSheet />;
+          case 8:
+            return <JollaMazeGameSheet />;
+          default:
+            return <JollaBingoGameSheet />;
+        }
+      };
+      return {
+        trackLabel: '한글 졸라 놀이',
+        items: HANGEUL_JOLLA_PLAY_ITEMS.map((item) => ({
+          shortLabel: item.shortLabel,
+          title: item.title,
+          subtitle: item.subtitle,
+          descriptor: {
+            key: `admin-play-hangeul-${item.idx}`,
+            label: item.title,
+            targetWidth: item.width,
+            render: () => renderJollaPlay(item.idx),
+          },
+        })),
+      };
+    }
+    if (playTrack === 'classroom') {
+      return {
+        trackLabel: '교실한국어 놀이',
+        items: CLASSROOM_PLAY_SHEETS_META.map((sheet) => ({
+          shortLabel: `${sheet.circledNo} ${sheet.title}`,
+          title: `${sheet.circledNo} ${sheet.title}`,
+          subtitle: sheet.subtitle,
+          descriptor: {
+            key: `admin-play-classroom-${sheet.id}-${effectiveLearnerLang}`,
+            label: sheet.dropdownLabel,
+            targetWidth: 1040,
+            render: () => <ClassroomPlayDraftSheet sheetIndex={sheet.idx} lang={effectiveLearnerLang} />,
+          },
+        })),
+      };
+    }
+    if (playTrack === 'verb') {
+      return {
+        trackLabel: '용언 놀이',
+        items: VERB_PLAY_SHEETS_META.map((sheet) => ({
+          shortLabel: `${sheet.circledNo} ${sheet.title}`,
+          title: `${sheet.circledNo} ${sheet.title}`,
+          subtitle: sheet.subtitle,
+          descriptor: {
+            key: `admin-play-verb-${sheet.id}-${effectiveLearnerLang}`,
+            label: sheet.dropdownLabel,
+            targetWidth: 1040,
+            render: () => <VerbPlayDraftSheet sheetIndex={sheet.idx} lang={effectiveLearnerLang} />,
+          },
+        })),
+      };
+    }
+    return {
+      trackLabel: '조사 놀이',
+      items: PARTICLE_PLAY_SHEETS_META.map((sheet) => ({
+        shortLabel: `${sheet.circledNo} ${sheet.title}`,
+        title: `${sheet.circledNo} ${sheet.title}`,
+        subtitle: sheet.subtitle,
+        descriptor: {
+          key: `admin-play-particle-${sheet.id}-${effectiveLearnerLang}`,
+          label: sheet.dropdownLabel,
+          targetWidth: 1040,
+          render: () => <ParticlePlayDraftSheet sheetIndex={sheet.idx} lang={effectiveLearnerLang} />,
+        },
+      })),
+    };
+  }, [playTrack, effectiveLearnerLang]);
+
+  const activeExamEntry = examTrackDescriptors.items[examSheetIdx] || examTrackDescriptors.items[0];
+  const activePlayEntry = playTrackDescriptors.items[playSheetIdx] || playTrackDescriptors.items[0];
+
+  const activeReferenceDisplay = useMemo(() => {
+    if (refSectionTab === 'exam' && activeExamEntry) {
+      const pool = examTrackDescriptors.items.map((x) => x.descriptor);
+      const langTag = examTrack === 'hangeul' ? 'ko' : effectiveLearnerLang;
+      const safeTrack = examTrackDescriptors.trackLabel.replace(/\s+/g, '_');
+      return {
+        title: activeExamEntry.title,
+        subtitle: activeExamEntry.subtitle,
+        shortLabel: activeExamEntry.shortLabel,
+        descriptor: activeExamEntry.descriptor,
+        batchPool: pool,
+        batchLabel: `${examTrackDescriptors.trackLabel} ${pool.length}장 전체`,
+        batchFilePrefix: `해볼한국어_${safeTrack}_${pool.length}장`,
+        singleFilePrefix: `해볼한국어_${safeTrack}_${activeExamEntry.shortLabel.replace(/[^\w가-힣]+/g, '_')}`,
+        langTag,
+      };
+    }
+    if (refSectionTab === 'play' && activePlayEntry) {
+      const pool = playTrackDescriptors.items.map((x) => x.descriptor);
+      const langTag = playTrack === 'hangeul' ? 'ko' : effectiveLearnerLang;
+      const safeTrack = playTrackDescriptors.trackLabel.replace(/\s+/g, '_');
+      return {
+        title: activePlayEntry.title,
+        subtitle: activePlayEntry.subtitle,
+        shortLabel: activePlayEntry.shortLabel,
+        descriptor: activePlayEntry.descriptor,
+        batchPool: pool,
+        batchLabel: `${playTrackDescriptors.trackLabel} ${pool.length}장 전체`,
+        batchFilePrefix: `해볼한국어_${safeTrack}_${pool.length}장`,
+        singleFilePrefix: `해볼한국어_${safeTrack}_${activePlayEntry.shortLabel.replace(/[^\w가-힣]+/g, '_')}`,
+        langTag,
+      };
+    }
+    const isSummary = activeRefMeta.group === 'summary';
+    const langTag = isSummary
+      ? effectiveSummaryEdition === 'compact8'
+        ? compactSummaryLang
+        : singleLang
+      : effectiveLearnerLang;
+    return {
+      title: activeRefMeta.title,
+      subtitle: activeRefMeta.subtitle,
+      shortLabel: activeRefMeta.shortLabel,
+      descriptor: activeRefDescriptor,
+      batchPool: isSummary ? activeSummarySheetPool : wordbookSheetDescriptors,
+      batchLabel: isSummary
+        ? effectiveSummaryEdition === 'compact8'
+          ? '총정리 8쪽 전체'
+          : '총정리 13쪽 전체'
+        : '단어장 4쪽 전체',
+      batchFilePrefix: isSummary
+        ? effectiveSummaryEdition === 'compact8'
+          ? '해볼한국어_총정리표_6종_압축8쪽'
+          : '해볼한국어_총정리표_6종_전체13쪽'
+        : '해볼한국어_통합단어장_4종_4열',
+      singleFilePrefix: `해볼한국어_${activeRefMeta.shortLabel.replace(/\s+/g, '_')}`,
+      langTag,
+    };
+  }, [
+    refSectionTab,
+    activeExamEntry,
+    examTrackDescriptors,
+    examTrack,
+    activePlayEntry,
+    playTrackDescriptors,
+    playTrack,
+    activeRefMeta,
+    activeRefDescriptor,
+    activeSummarySheetPool,
+    wordbookSheetDescriptors,
+    effectiveSummaryEdition,
+    compactSummaryLang,
+    singleLang,
+    effectiveLearnerLang,
+  ]);
+
   const activeExportLangTag =
     category === 'summary_all'
       ? singleLang
@@ -1975,7 +2276,7 @@ export const AdminPrintAndReferenceTab: React.FC<{
         </div>
       ) : (
         /* ================================================================== */
-        /* REFERENCE TAB: 총정리 6종 + 단어장 4종 전용 열람 · 오디오 · PDF/인쇄 */
+        /* REFERENCE TAB: 총정리 · 단어장 · 시험 · 놀이 전용 자료실             */
         /* ================================================================== */
         <div className="space-y-4">
           <section className="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs space-y-4">
@@ -1983,11 +2284,11 @@ export const AdminPrintAndReferenceTab: React.FC<{
               <div>
                 <h3 className="text-sm sm:text-base font-black text-slate-900 flex items-center gap-2">
                   <BookOpen className="w-4 h-4 text-emerald-600" />
-                  <span>총정리표 (6종) · 통합 단어장 (4종) 전용 자료실</span>
+                  <span>총정리표 · 통합 단어장 · 시험 · 놀이 전용 자료실</span>
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5 flex items-center gap-1">
                   <Volume2 className="w-3.5 h-3.5 text-rose-500" />
-                  <span>일반 메뉴에서 이관된 자료입니다. 아래 시트 내 단어·예문을 클릭하면 한국어 발음이 재생됩니다.</span>
+                  <span>상단 일반 메뉴에서 이관된 자료입니다. 아래 시트 내 발음·정답 확인과 인쇄·PDF·PNG 저장을 바로 사용할 수 있습니다.</span>
                 </p>
               </div>
 
@@ -2001,7 +2302,7 @@ export const AdminPrintAndReferenceTab: React.FC<{
                     setSingleLang(e.target.value as AdminSummaryLang);
                   }}
                   className="bg-transparent text-xs font-black text-slate-900 focus:outline-none cursor-pointer"
-                  title="총정리표 5종 및 교실·단어장 언어 선택 (한국어 원판 + 7개국어)"
+                  title="총정리표·단어장·시험·놀이 언어 선택 (한국어 원판 + 7개국어)"
                 >
                   {ADMIN_SUMMARY_LANGUAGES.map((l) => (
                     <option key={l.code} value={l.code}>
@@ -2012,116 +2313,309 @@ export const AdminPrintAndReferenceTab: React.FC<{
               </div>
             </div>
 
-            {/* Summary 6 Kinds Buttons + Compact 8p Edition Toggle (ko & en only) */}
-            <div className="space-y-1.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="text-[11px] font-black text-rose-800">
-                  {effectiveSummaryEdition === 'compact8'
-                    ? '총정리표 6종 · 기존 압축판 8쪽 (한·영 전용: 자음·모음·받침·용언·조사 각 1쪽 / 교실 3쪽)'
-                    : '총정리표 6종 · 확장판 13쪽 (말줄임 없음: 자음·모음·받침 각 1쪽 / 용언·조사 각 2쪽 / 교실 6쪽)'}
-                </div>
-                {isCompactAllowed && (
-                  <div className="inline-flex items-center bg-rose-50 border border-rose-200 rounded-lg p-0.5 gap-0.5">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        playCutePop();
-                        setSummaryEdition('expanded13');
-                      }}
-                      className={`px-2.5 py-1 rounded-md text-[11px] font-black cursor-pointer transition-colors ${
-                        effectiveSummaryEdition === 'expanded13'
-                          ? 'bg-rose-600 text-white shadow-2xs'
-                          : 'text-rose-900 hover:bg-rose-100'
-                      }`}
-                    >
-                      확장판 13쪽
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        playCutePop();
-                        setSummaryEdition('compact8');
-                      }}
-                      className={`px-2.5 py-1 rounded-md text-[11px] font-black cursor-pointer transition-colors ${
-                        effectiveSummaryEdition === 'compact8'
-                          ? 'bg-amber-600 text-white shadow-2xs'
-                          : 'text-rose-900 hover:bg-rose-100'
-                      }`}
-                    >
-                      기존 압축판 8쪽 (한·영)
-                    </button>
-                  </div>
-                )}
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {activeSummaryRefItems.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => {
-                      playCutePop();
-                      setSelectedRefId(item.id);
-                    }}
-                    className={`px-3 py-1.5 rounded-md text-xs font-black border cursor-pointer transition-colors ${
-                      selectedRefId === item.id
-                        ? effectiveSummaryEdition === 'compact8'
-                          ? 'bg-amber-600 text-white border-amber-600 shadow-2xs'
-                          : 'bg-rose-600 text-white border-rose-600 shadow-2xs'
-                        : 'bg-rose-50/60 hover:bg-rose-100 text-rose-950 border-rose-200'
-                    }`}
-                  >
-                    {item.shortLabel}
-                  </button>
-                ))}
-              </div>
+            {/* Section Sub-Tabs: 총정리·단어장 | 시험 (4영역) | 놀이 (4영역) */}
+            <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3">
+              <button
+                type="button"
+                onClick={() => {
+                  playCutePop();
+                  setRefSectionTab('summary_wordbook');
+                }}
+                className={`px-3.5 py-2 rounded-lg text-xs sm:text-[13px] font-black border cursor-pointer transition-colors ${
+                  refSectionTab === 'summary_wordbook'
+                    ? 'bg-emerald-700 text-white border-emerald-700 shadow-2xs'
+                    : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
+                }`}
+              >
+                📚 총정리표 · 단어장
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  playCutePop();
+                  setRefSectionTab('exam');
+                }}
+                className={`px-3.5 py-2 rounded-lg text-xs sm:text-[13px] font-black border cursor-pointer transition-colors ${
+                  refSectionTab === 'exam'
+                    ? 'bg-amber-600 text-white border-amber-600 shadow-2xs'
+                    : 'bg-amber-50/70 hover:bg-amber-100 text-amber-950 border-amber-200'
+                }`}
+              >
+                📝 시험 ({HANGEUL_EXAM_LESSONS.length + CLASSROOM_EXAM_LESSONS.length + VERB_EXAM_LESSONS.length + PARTICLE_EXAM_LESSONS.length}강)
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  playCutePop();
+                  setRefSectionTab('play');
+                }}
+                className={`px-3.5 py-2 rounded-lg text-xs sm:text-[13px] font-black border cursor-pointer transition-colors ${
+                  refSectionTab === 'play'
+                    ? 'bg-purple-700 text-white border-purple-700 shadow-2xs'
+                    : 'bg-purple-50/70 hover:bg-purple-100 text-purple-950 border-purple-200'
+                }`}
+              >
+                🎲 놀이 ({HANGEUL_JOLLA_PLAY_ITEMS.length + CLASSROOM_PLAY_SHEETS_META.length + VERB_PLAY_SHEETS_META.length + PARTICLE_PLAY_SHEETS_META.length}종)
+              </button>
             </div>
 
-            {/* Wordbook 4 Kinds Buttons */}
-            <div className="space-y-1.5">
-              <div className="text-[11px] font-black text-teal-800">
-                통합 단어장 4종 (A4 가로 4열 · 각 150단어 · 총 600어휘)
+            {refSectionTab === 'summary_wordbook' && (
+              <>
+                {/* Summary 6 Kinds Buttons + Compact 8p Edition Toggle (ko & en only) */}
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="text-[11px] font-black text-rose-800">
+                      {effectiveSummaryEdition === 'compact8'
+                        ? '총정리표 6종 · 기존 압축판 8쪽 (한·영 전용: 자음·모음·받침·용언·조사 각 1쪽 / 교실 3쪽)'
+                        : '총정리표 6종 · 확장판 13쪽 (말줄임 없음: 자음·모음·받침 각 1쪽 / 용언·조사 각 2쪽 / 교실 6쪽)'}
+                    </div>
+                    {isCompactAllowed && (
+                      <div className="inline-flex items-center bg-rose-50 border border-rose-200 rounded-lg p-0.5 gap-0.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            playCutePop();
+                            setSummaryEdition('expanded13');
+                          }}
+                          className={`px-2.5 py-1 rounded-md text-[11px] font-black cursor-pointer transition-colors ${
+                            effectiveSummaryEdition === 'expanded13'
+                              ? 'bg-rose-600 text-white shadow-2xs'
+                              : 'text-rose-900 hover:bg-rose-100'
+                          }`}
+                        >
+                          확장판 13쪽
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            playCutePop();
+                            setSummaryEdition('compact8');
+                          }}
+                          className={`px-2.5 py-1 rounded-md text-[11px] font-black cursor-pointer transition-colors ${
+                            effectiveSummaryEdition === 'compact8'
+                              ? 'bg-amber-600 text-white shadow-2xs'
+                              : 'text-rose-900 hover:bg-rose-100'
+                          }`}
+                        >
+                          기존 압축판 8쪽 (한·영)
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {activeSummaryRefItems.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => {
+                          playCutePop();
+                          setSelectedRefId(item.id);
+                        }}
+                        className={`px-3 py-1.5 rounded-md text-xs font-black border cursor-pointer transition-colors ${
+                          selectedRefId === item.id
+                            ? effectiveSummaryEdition === 'compact8'
+                              ? 'bg-amber-600 text-white border-amber-600 shadow-2xs'
+                              : 'bg-rose-600 text-white border-rose-600 shadow-2xs'
+                            : 'bg-rose-50/60 hover:bg-rose-100 text-rose-950 border-rose-200'
+                        }`}
+                      >
+                        {item.shortLabel}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Wordbook 4 Kinds Buttons */}
+                <div className="space-y-1.5">
+                  <div className="text-[11px] font-black text-teal-800">
+                    통합 단어장 4종 (A4 가로 4열 · 각 150단어 · 총 600어휘)
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {REFERENCE_ITEMS.filter((r) => r.group === 'wordbook').map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => {
+                          playCutePop();
+                          setSelectedRefId(item.id);
+                        }}
+                        className={`px-3 py-1.5 rounded-md text-xs font-black border cursor-pointer transition-colors ${
+                          selectedRefId === item.id
+                            ? 'bg-teal-700 text-white border-teal-700 shadow-2xs'
+                            : 'bg-teal-50/70 hover:bg-teal-100 text-teal-950 border-teal-200'
+                        }`}
+                      >
+                        {item.shortLabel}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </>
+            )}
+
+            {refSectionTab === 'exam' && (
+              <div className="space-y-3">
+                {/* 4 Track Selector for Exam */}
+                <div className="flex flex-wrap gap-1.5">
+                  {(
+                    [
+                      {
+                        id: 'hangeul' as const,
+                        label: `한글 시험 (${HANGEUL_EXAM_LESSONS.length}강)`,
+                        activeCls: 'bg-amber-600 text-white border-amber-600',
+                        idleCls: 'bg-amber-50/70 text-amber-950 border-amber-200 hover:bg-amber-100',
+                      },
+                      {
+                        id: 'classroom' as const,
+                        label: `교실한국어 시험 (${CLASSROOM_EXAM_LESSONS.length}강)`,
+                        activeCls: 'bg-rose-600 text-white border-rose-600',
+                        idleCls: 'bg-rose-50/70 text-rose-950 border-rose-200 hover:bg-rose-100',
+                      },
+                      {
+                        id: 'verb' as const,
+                        label: `용언 시험 (${VERB_EXAM_LESSONS.length}강)`,
+                        activeCls: 'bg-purple-700 text-white border-purple-700',
+                        idleCls: 'bg-purple-50/70 text-purple-950 border-purple-200 hover:bg-purple-100',
+                      },
+                      {
+                        id: 'particle' as const,
+                        label: `조사 시험 (${PARTICLE_EXAM_LESSONS.length}강)`,
+                        activeCls: 'bg-emerald-700 text-white border-emerald-700',
+                        idleCls: 'bg-emerald-50/70 text-emerald-950 border-emerald-200 hover:bg-emerald-100',
+                      },
+                    ]
+                  ).map((tr) => (
+                    <button
+                      key={tr.id}
+                      type="button"
+                      onClick={() => {
+                        playCutePop();
+                        setExamTrack(tr.id);
+                        setExamSheetIdx(0);
+                      }}
+                      className={`px-3 py-1.5 rounded-md text-xs font-black border cursor-pointer transition-colors ${
+                        examTrack === tr.id ? `${tr.activeCls} shadow-2xs` : tr.idleCls
+                      }`}
+                    >
+                      {tr.label}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Lesson Selector Buttons */}
+                <div className="flex flex-wrap gap-1.5">
+                  {examTrackDescriptors.items.map((item, idx) => (
+                    <button
+                      key={item.descriptor.key}
+                      type="button"
+                      onClick={() => {
+                        playCutePop();
+                        setExamSheetIdx(idx);
+                      }}
+                      className={`px-2.5 py-1.5 rounded-md text-xs font-bold border cursor-pointer transition-colors ${
+                        examSheetIdx === idx
+                          ? 'bg-slate-900 text-white border-slate-900 shadow-2xs'
+                          : 'bg-slate-50 hover:bg-slate-100 text-slate-800 border-slate-200'
+                      }`}
+                    >
+                      {item.shortLabel}
+                    </button>
+                  ))}
+                </div>
               </div>
-              <div className="flex flex-wrap gap-1.5">
-                {REFERENCE_ITEMS.filter((r) => r.group === 'wordbook').map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => {
-                      playCutePop();
-                      setSelectedRefId(item.id);
-                    }}
-                    className={`px-3 py-1.5 rounded-md text-xs font-black border cursor-pointer transition-colors ${
-                      selectedRefId === item.id
-                        ? 'bg-teal-700 text-white border-teal-700 shadow-2xs'
-                        : 'bg-teal-50/70 hover:bg-teal-100 text-teal-950 border-teal-200'
-                    }`}
-                  >
-                    {item.shortLabel}
-                  </button>
-                ))}
+            )}
+
+            {refSectionTab === 'play' && (
+              <div className="space-y-3">
+                {/* 4 Track Selector for Play */}
+                <div className="flex flex-wrap gap-1.5">
+                  {(
+                    [
+                      {
+                        id: 'hangeul' as const,
+                        label: `한글 졸라 놀이 (${HANGEUL_JOLLA_PLAY_ITEMS.length}종)`,
+                        activeCls: 'bg-amber-600 text-white border-amber-600',
+                        idleCls: 'bg-amber-50/70 text-amber-950 border-amber-200 hover:bg-amber-100',
+                      },
+                      {
+                        id: 'classroom' as const,
+                        label: `교실한국어 놀이 (${CLASSROOM_PLAY_SHEETS_META.length}종)`,
+                        activeCls: 'bg-rose-600 text-white border-rose-600',
+                        idleCls: 'bg-rose-50/70 text-rose-950 border-rose-200 hover:bg-rose-100',
+                      },
+                      {
+                        id: 'verb' as const,
+                        label: `용언 놀이 (${VERB_PLAY_SHEETS_META.length}종)`,
+                        activeCls: 'bg-purple-700 text-white border-purple-700',
+                        idleCls: 'bg-purple-50/70 text-purple-950 border-purple-200 hover:bg-purple-100',
+                      },
+                      {
+                        id: 'particle' as const,
+                        label: `조사 놀이 (${PARTICLE_PLAY_SHEETS_META.length}종)`,
+                        activeCls: 'bg-emerald-700 text-white border-emerald-700',
+                        idleCls: 'bg-emerald-50/70 text-emerald-950 border-emerald-200 hover:bg-emerald-100',
+                      },
+                    ]
+                  ).map((tr) => (
+                    <button
+                      key={tr.id}
+                      type="button"
+                      onClick={() => {
+                        playCutePop();
+                        setPlayTrack(tr.id);
+                        setPlaySheetIdx(0);
+                      }}
+                      className={`px-3 py-1.5 rounded-md text-xs font-black border cursor-pointer transition-colors ${
+                        playTrack === tr.id ? `${tr.activeCls} shadow-2xs` : tr.idleCls
+                      }`}
+                    >
+                      {tr.label}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Sheet Selector Buttons */}
+                <div className="flex flex-wrap gap-1.5">
+                  {playTrackDescriptors.items.map((item, idx) => (
+                    <button
+                      key={item.descriptor.key}
+                      type="button"
+                      onClick={() => {
+                        playCutePop();
+                        setPlaySheetIdx(idx);
+                      }}
+                      className={`px-2.5 py-1.5 rounded-md text-xs font-bold border cursor-pointer transition-colors ${
+                        playSheetIdx === idx
+                          ? 'bg-slate-900 text-white border-slate-900 shadow-2xs'
+                          : 'bg-slate-50 hover:bg-slate-100 text-slate-800 border-slate-200'
+                      }`}
+                    >
+                      {item.shortLabel}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Export / Print Toolbar */}
             <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
               <div>
                 <div className="text-xs sm:text-sm font-black text-slate-900">
-                  {activeRefMeta.title}
+                  {activeReferenceDisplay.title}
                 </div>
-                <div className="text-[11px] text-slate-500">{activeRefMeta.subtitle}</div>
+                <div className="text-[11px] text-slate-500">{activeReferenceDisplay.subtitle}</div>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   disabled={isExportBusy}
-                  onClick={() => {
-                    const langTag = activeRefMeta.group === 'summary' ? singleLang : effectiveLearnerLang;
+                  onClick={() =>
                     triggerPngDownload(
-                      activeRefDescriptor,
-                      `해볼한국어_${activeRefMeta.shortLabel.replace(/\s+/g, '_')}_${langTag}.png`
-                    );
-                  }}
+                      activeReferenceDisplay.descriptor,
+                      `${activeReferenceDisplay.singleFilePrefix}_${activeReferenceDisplay.langTag}.png`
+                    )
+                  }
                   className="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-black flex items-center gap-1.5 cursor-pointer"
                 >
                   {pngBusy ? (
@@ -2129,26 +2623,18 @@ export const AdminPrintAndReferenceTab: React.FC<{
                   ) : (
                     <ImageIcon className="w-3.5 h-3.5" />
                   )}
-                  <span>현재 표 PNG 저장</span>
+                  <span>현재 시트 PNG 저장</span>
                 </button>
 
                 <button
                   type="button"
                   disabled={isExportBusy}
                   onClick={() =>
-                    activeRefMeta.group === 'summary'
-                      ? triggerPngZipDownload(
-                          activeSummarySheetPool,
-                          effectiveSummaryEdition === 'compact8'
-                            ? `해볼한국어_총정리표_6종_압축8쪽_PNG_${compactSummaryLang}.zip`
-                            : `해볼한국어_총정리표_6종_전체13쪽_PNG_${singleLang}.zip`,
-                          effectiveSummaryEdition === 'compact8' ? compactSummaryLang : singleLang
-                        )
-                      : triggerPngZipDownload(
-                          wordbookSheetDescriptors,
-                          `해볼한국어_통합단어장_4종_4열_PNG_${effectiveLearnerLang}.zip`,
-                          effectiveLearnerLang
-                        )
+                    triggerPngZipDownload(
+                      activeReferenceDisplay.batchPool,
+                      `${activeReferenceDisplay.batchFilePrefix}_PNG_${activeReferenceDisplay.langTag}.zip`,
+                      activeReferenceDisplay.langTag
+                    )
                   }
                   className="px-3 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 disabled:opacity-50 text-white text-xs font-black flex items-center gap-1.5 cursor-pointer"
                 >
@@ -2157,95 +2643,65 @@ export const AdminPrintAndReferenceTab: React.FC<{
                   ) : (
                     <Archive className="w-3.5 h-3.5" />
                   )}
-                  <span>
-                    {activeRefMeta.group === 'summary'
-                      ? effectiveSummaryEdition === 'compact8'
-                        ? '총정리 8쪽 전체 PNG (.zip)'
-                        : '총정리 13쪽 전체 PNG (.zip)'
-                      : '단어장 4쪽 전체 PNG (.zip)'}
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  disabled={isExportBusy}
-                  onClick={() => {
-                    const langTag = activeRefMeta.group === 'summary' ? singleLang : effectiveLearnerLang;
-                    triggerPdfDownload(
-                      [activeRefDescriptor],
-                      `해볼한국어_${activeRefMeta.shortLabel.replace(/\s+/g, '_')}_${langTag}.pdf`
-                    );
-                  }}
-                  className="px-3 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-xs font-black flex items-center gap-1.5 cursor-pointer"
-                >
-                  <FileDown className="w-3.5 h-3.5" />
-                  <span>현재 표 PDF 저장</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => triggerPrinterDialog([activeRefDescriptor])}
-                  className="px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-black flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Printer className="w-3.5 h-3.5" />
-                  <span>현재 표 프린트</span>
+                  <span>{activeReferenceDisplay.batchLabel} PNG (.zip)</span>
                 </button>
 
                 <button
                   type="button"
                   disabled={isExportBusy}
                   onClick={() =>
-                    activeRefMeta.group === 'summary'
-                      ? triggerPdfDownload(
-                          activeSummarySheetPool,
-                          effectiveSummaryEdition === 'compact8'
-                            ? `해볼한국어_총정리표_6종_압축8쪽_${compactSummaryLang}.pdf`
-                            : `해볼한국어_총정리표_6종_전체13쪽_${singleLang}.pdf`
-                        )
-                      : triggerPdfDownload(
-                          wordbookSheetDescriptors,
-                          `해볼한국어_통합단어장_4종_4열_전체_${effectiveLearnerLang}.pdf`
-                        )
+                    triggerPdfDownload(
+                      [activeReferenceDisplay.descriptor],
+                      `${activeReferenceDisplay.singleFilePrefix}_${activeReferenceDisplay.langTag}.pdf`
+                    )
+                  }
+                  className="px-3 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-xs font-black flex items-center gap-1.5 cursor-pointer"
+                >
+                  <FileDown className="w-3.5 h-3.5" />
+                  <span>현재 시트 PDF 저장</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => triggerPrinterDialog([activeReferenceDisplay.descriptor])}
+                  className="px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-black flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Printer className="w-3.5 h-3.5" />
+                  <span>현재 시트 프린트</span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={isExportBusy}
+                  onClick={() =>
+                    triggerPdfDownload(
+                      activeReferenceDisplay.batchPool,
+                      `${activeReferenceDisplay.batchFilePrefix}_${activeReferenceDisplay.langTag}.pdf`
+                    )
                   }
                   className="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-black flex items-center gap-1.5 cursor-pointer"
                 >
                   <Layers className="w-3.5 h-3.5" />
-                  <span>
-                    {activeRefMeta.group === 'summary'
-                      ? effectiveSummaryEdition === 'compact8'
-                        ? '총정리 8쪽 전체 PDF'
-                        : '총정리 13쪽 전체 PDF'
-                      : '단어장 4쪽 전체 PDF'}
-                  </span>
+                  <span>{activeReferenceDisplay.batchLabel} PDF</span>
                 </button>
 
                 <button
                   type="button"
-                  onClick={() =>
-                    triggerPrinterDialog(
-                      activeRefMeta.group === 'summary'
-                        ? activeSummarySheetPool
-                        : wordbookSheetDescriptors
-                    )
-                  }
+                  onClick={() => triggerPrinterDialog(activeReferenceDisplay.batchPool)}
                   className="px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-xs font-black flex items-center gap-1.5 cursor-pointer"
                 >
                   <FileText className="w-3.5 h-3.5" />
-                  <span>
-                    {activeRefMeta.group === 'summary'
-                      ? '총정리 전체 프린트'
-                      : '단어장 전체 프린트'}
-                  </span>
+                  <span>{activeReferenceDisplay.batchLabel} 프린트</span>
                 </button>
               </div>
             </div>
           </section>
 
-          {/* Interactive Full-Size Sheet Viewer (Click Words for Audio!) */}
+          {/* Interactive Full-Size Sheet Viewer (Click Words / Test Answers / Play!) */}
           <div className="bg-white rounded-xl border border-slate-200 p-2 sm:p-4 shadow-2xs overflow-x-auto">
             <div className="w-max min-w-full flex justify-center">
-              <div style={{ width: `${activeRefDescriptor.targetWidth}px` }} className="shrink-0">
-                {activeRefDescriptor.render(true)}
+              <div style={{ width: `${activeReferenceDisplay.descriptor.targetWidth}px` }} className="shrink-0">
+                {activeReferenceDisplay.descriptor.render(true)}
               </div>
             </div>
           </div>

@@ -12,7 +12,6 @@ import { VERB_UNIT_META, VerbUnitType } from '../data/verbUnitMeta';
 import { VERB_CARDS_BY_UNIT } from '../data/verbCardsData';
 import { CompactUnitSelectButton } from './CompactUnitSelectButton';
 import { DesktopControlBar } from './DesktopControlBar';
-import { DesktopTocSidebar } from './DesktopTocSidebar';
 import { OverviewGridModal, OverviewCardItem } from './OverviewGridModal';
 import { playCutePop } from '../utils/audio';
 import {
@@ -49,8 +48,6 @@ interface GamesSectionProps {
   activeMethod?: LearningMethod;
   onSelectMethod?: (method: LearningMethod) => void;
   isMenuCollapsed?: boolean;
-  isTocOpen?: boolean;
-  onToggleToc?: () => void;
   onToggleContinuous?: () => void;
   onJumpCoverToc?: () => void;
   isFocusMode?: boolean;
@@ -73,8 +70,6 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
   activeMethod = 'game',
   onSelectMethod,
   isMenuCollapsed = false,
-  isTocOpen = false,
-  onToggleToc,
   onToggleContinuous,
   onJumpCoverToc,
   isFocusMode = false,
@@ -457,9 +452,9 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
   // Unified Single Row 5 across ALL 4 tracks
   const row5BorderClass =
     track === 'hangeul'
-      ? 'border-amber-200/80'
+      ? 'border-[#FCD34D]/75'
       : track === 'particle'
-      ? 'border-[#C3E0B8]'
+      ? 'border-[#4BB485]/45'
       : track === 'verb'
       ? 'border-purple-200/80'
       : 'border-rose-200/70';
@@ -476,7 +471,7 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
             disabled: isUnitLocked(adminConfig, 'hangeul', g.id),
             lockedLabel: '준비중',
           }))}
-          theme="purple"
+          theme="amber"
           variant="twin"
           title="한글 게임 단원 선택"
           ariaLabel="한글 게임 단원 선택"
@@ -495,7 +490,7 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
             disabled: isUnitLocked(adminConfig, 'classroom', ch.ch),
             lockedLabel: '준비중',
           }))}
-          theme="purple"
+          theme="rose"
           variant="twin"
           title={tabUi.studyControls.unitSelectTitle}
           ariaLabel={tabUi.studyControls.unitSelectTitle}
@@ -532,7 +527,7 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
             label: u.label,
             groupLabel: u.groupLabel || menuExtras.overview.particleGroupLabel,
           }))}
-          theme="purple"
+          theme="emerald"
           variant="twin"
           title={tabUi.studyControls.unitSelectTitle}
           ariaLabel={tabUi.studyControls.unitSelectTitle}
@@ -543,24 +538,6 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
     </>
   );
 
-  const activeTocTitle =
-    track === 'hangeul'
-      ? menuExtras.overview.gameTitles.hangeul
-      : track === 'classroom'
-      ? menuExtras.overview.gameTitles.classroom
-      : track === 'particle'
-      ? menuExtras.overview.gameTitles.particle
-      : menuExtras.overview.gameTitles.verb;
-
-  const activeTocItems =
-    track === 'hangeul'
-      ? hangeulOverviewItems
-      : track === 'classroom'
-      ? classroomOverviewItems
-      : track === 'particle'
-      ? particleOverviewItems
-      : grammarOverviewItems;
-
   return (
     <div className="w-full flex flex-col gap-0 font-korean-gothic">
       {/* Desktop Row 3 Independent Controls (PC lg+ only) */}
@@ -570,8 +547,6 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
           activeMethod={activeMethod}
           onSelectMethod={onSelectMethod}
           uiLang={uiLang}
-          isTocOpen={isTocOpen}
-          onToggleToc={onToggleToc}
           isContinuousView={false}
           onToggleContinuous={onToggleContinuous}
           onJumpCoverToc={onJumpCoverToc}
@@ -591,7 +566,7 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
               <button
                 type="button"
                 onClick={() => playCutePop()}
-                className="relative py-1.5 px-1 bg-transparent border-0 cursor-pointer flex items-center gap-1 whitespace-nowrap text-[13px] sm:text-[14.5px] text-amber-950 font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-amber-400"
+                className="relative py-1.5 px-1 bg-transparent border-0 cursor-pointer flex items-center gap-1 whitespace-nowrap text-[13px] sm:text-[14.5px] text-amber-950 font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#FCD34D]"
                 title={`${tabUi.gameTabs.balloon} (${isKoUi ? subLabels.balloonGame : '풍선게임'})`}
               >
                 <span>{tabUi.gameTabs.balloon}</span>
@@ -633,11 +608,11 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
               <button
                 type="button"
                 onClick={() => playCutePop()}
-                className="relative py-1.5 px-1 bg-transparent border-0 cursor-pointer flex items-center gap-1 whitespace-nowrap text-[13px] sm:text-[14.5px] text-[#214A1C] font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#5CA850]"
+                className="relative py-1.5 px-1 bg-transparent border-0 cursor-pointer flex items-center gap-1 whitespace-nowrap text-[13px] sm:text-[14.5px] text-[#1B5E43] font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#4BB485]"
                 title={`${tabUi.gameTabs.slingshot} (${isKoUi ? subLabels.particle : '새총게임'})`}
               >
                 <span>{tabUi.gameTabs.slingshot}</span>
-                <span className="hidden md:inline text-[11px] font-bold text-[#2F6F27]/85">
+                <span className="hidden md:inline text-[11px] font-bold text-[#237A57]/85">
                   [{isKoUi ? subLabels.particle : '새총게임'}]
                 </span>
               </button>
@@ -768,25 +743,6 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
         )}
         </div>
       </div>
-
-      {/* PC PDF-Bookmark TOC Sidebar */}
-      <DesktopTocSidebar
-        isOpen={Boolean(isTocOpen)}
-        onClose={() => onToggleToc?.()}
-        title={activeTocTitle}
-        items={activeTocItems}
-        onSelectItem={(item) => {
-          if (track === 'hangeul') {
-            onSelectHangeulGroupId?.(String(item.id));
-          } else if (track === 'classroom') {
-            onSelectChapter?.(Number(item.id));
-          } else if (track === 'particle') {
-            setSelectedParticleUnit(item.id as ParticleGameUnitId);
-          } else {
-            onSelectVerbUnit?.(item.id as VerbUnitType);
-          }
-        }}
-      />
 
       {/* Overview Modal per Track */}
       {track === 'hangeul' && (

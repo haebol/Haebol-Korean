@@ -5,7 +5,7 @@ import { BASIC_LETTERS_ILLUSTRATIONS } from '../data/basicLettersIllustrations';
 import { speakKorean, playCutePop, playSuccessChime } from '../utils/audio';
 
 // ============================================================================
-// MINI JOLLAMAN CHARACTER (자음·모음 크기 26px~40px 초미니 졸라한글맨)
+// MINI JOLLAMAN CHARACTER (자음·모음 크기 26px~40px 초미니 J-man한글)
 // ============================================================================
 export type MiniJollaPose =
   | 'cheer'
@@ -273,7 +273,7 @@ const SheetHeaderBar: React.FC<{
 );
 
 // ============================================================================
-// GAME SHEET 1: 🕵️ 숨은 졸라한글맨 찾기 (자모 크기 미니 졸라맨 7명 숨바꼭질!)
+// GAME SHEET 1: 🕵️ 숨은 J-man한글 찾기 (자모 크기 미니 졸라맨 7명 숨바꼭질!)
 // ============================================================================
 interface HiddenJollaSpot {
   id: number;
@@ -339,7 +339,7 @@ export const JollaHiddenLettersSheet: React.FC = () => {
       <JamoStyleSheet />
       <SheetHeaderBar
         badge="졸라게임 ①"
-        title="숨은 졸라한글맨 7명을 찾아라!"
+        title="숨은 J-man한글 7명을 찾아라!"
         subtitle="글자 크기의 작은 졸라맨을 찾아 동그라미 치고 글자를 쓰세요!"
         accentBg="bg-rose-200"
         accentText="text-rose-950"
@@ -479,7 +479,7 @@ export const JollaHiddenLettersSheet: React.FC = () => {
 };
 
 // ============================================================================
-// GAME SHEET 2: 🚩 졸라한글맨 땅따먹기 (2인 주사위 게임 — 보유 자모·기본글자 24칸)
+// GAME SHEET 2: 🚩 J-man한글 땅따먹기 (2인 주사위 게임 — 보유 자모·기본글자 24칸)
 // ============================================================================
 interface TerritoryCell {
   id: number;
@@ -570,7 +570,7 @@ export const JollaTerritoryGameSheet: React.FC = () => {
       <JamoStyleSheet />
       <SheetHeaderBar
         badge="졸라게임 ②"
-        title="졸라한글맨 땅따먹기 (2인 주사위 게임)"
+        title="J-man한글 땅따먹기 (2인 주사위 게임)"
         subtitle="주사위 줄(1~6)에서 한 칸 읽고 내 깃발 색칠!"
         accentBg="bg-sky-200"
         accentText="text-sky-950"
@@ -724,7 +724,7 @@ export const JollaTerritoryGameSheet: React.FC = () => {
 };
 
 // ============================================================================
-// GAME SHEET 3: 🌀 졸라한글맨 낱말 미로 탈출 (보유 7낱말 길: 사자→버터→포도→구두→우유→가지→사과)
+// GAME SHEET 3: 🌀 J-man한글 낱말 미로 탈출 (보유 7낱말 길: 사자→버터→포도→구두→우유→가지→사과)
 // ============================================================================
 interface MazeCell {
   r: number;
@@ -818,7 +818,7 @@ export const JollaMazeGameSheet: React.FC = () => {
       <JamoStyleSheet />
       <SheetHeaderBar
         badge="졸라게임 ③"
-        title="졸라한글맨 낱말 미로 탈출!"
+        title="J-man한글 낱말 미로 탈출!"
         subtitle="아래 7개 그림 순서대로 글자를 밟고 사과까지 탈출하세요!"
         accentBg="bg-emerald-200"
         accentText="text-emerald-950"
@@ -942,7 +942,7 @@ export const JollaMazeGameSheet: React.FC = () => {
 };
 
 // ============================================================================
-// GAME SHEET 4: 🎯 졸라한글맨 3×3 초스피드 빙고 (가로 1장에 2판! A판 자음모음 / B판 기본글자)
+// GAME SHEET 4: 🎯 J-man한글 3×3 초스피드 빙고 (가로 1장에 2판! A판 자음모음 / B판 기본글자)
 // ============================================================================
 const BINGO_A_BANK = ['ㄱ', 'ㄴ', 'ㄷ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅅ', 'ㅇ', 'ㅏ', 'ㅓ', 'ㅗ', 'ㅜ'];
 const BINGO_B_BANK = ['사자', '버터', '포도', '구두', '버스', '가지', '우유', '사과', '가위', '시계', '돼지', '의사'];
@@ -1121,7 +1121,7 @@ export const JollaBingoGameSheet: React.FC = () => {
       <JamoStyleSheet />
       <SheetHeaderBar
         badge="졸라게임 ④"
-        title="졸라한글맨 3×3 초스피드 빙고 (2판 1장!)"
+        title="J-man한글 3×3 초스피드 빙고 (2판 1장!)"
         subtitle="가운데 점선으로 잘라 짝꿍과 나눠 쓰거나 2라운드 도전!"
         accentBg="bg-purple-200"
         accentText="text-purple-950"

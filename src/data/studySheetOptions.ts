@@ -95,9 +95,9 @@ export const JOLLA_PLAY_ITEMS = [
   { id: 3, title: '④ [동기부여 ①] 한글산 20칸 등산 도장판', subtitle: '학습지 완료마다 스티커·도장 쾅! 4단계 보상 약속표', previewMain: '🏔️ 20', previewChips: ['도장판', '동기부여', '보상약속'] },
   { id: 4, title: '⑤ [동기부여 ②] 주사위 글자 공장 챌린지', subtitle: '자음 주사위 + 모음 주사위 합체 쓰기 12칸 & 낱말 보너스', previewMain: '🏭 🎲', previewChips: ['글자합체', '주사위', '쓰기놀이'] },
   { id: 5, title: '⑥ [동기부여 ③] 한글 영웅 상장 & 쿠폰 3종', subtitle: '미션 체크 상장 + 점선 절취 미니 칭찬 쿠폰 3장', previewMain: '🏅 🎁', previewChips: ['상장', '칭찬쿠폰', '절취형'] },
-  { id: 6, title: '⑦ 숨은 졸라한글맨 찾기', subtitle: '자모 크기 미니 졸라맨 7명 숨바꼭질 놀이판', previewMain: '🕵️ 7명', previewChips: ['숨은그림', '미니졸라맨', '자음모음'] },
+  { id: 6, title: '⑦ 숨은 J-man한글 찾기', subtitle: '자모 크기 미니 졸라맨 7명 숨바꼭질 놀이판', previewMain: '🕵️ 7명', previewChips: ['숨은그림', '미니졸라맨', '자음모음'] },
   { id: 7, title: '⑧ 기본글자 땅따먹기', subtitle: '2인 주사위 게임 · 기본글자 읽고 내 깃발 색칠!', previewMain: '🎲 가사', previewChips: ['2인게임', '기본글자', '특수칸'] },
-  { id: 8, title: '⑨ 졸라한글맨 낱말 미로 탈출', subtitle: '사자→버터→포도→구두→우유→가지→사과 미로', previewMain: '🌀 🍎', previewChips: ['미로탈출', '7낱말', '함정졸라맨'] },
+  { id: 8, title: '⑨ J-man한글 낱말 미로 탈출', subtitle: '사자→버터→포도→구두→우유→가지→사과 미로', previewMain: '🌀 🍎', previewChips: ['미로탈출', '7낱말', '함정졸라맨'] },
   { id: 9, title: '⑩ 자모·낱말 3×3 초스피드 빙고', subtitle: 'A판 자음모음 / B판 기본글자 낱말 2라운드 빙고', previewMain: '3×3', previewChips: ['2판1장', '공짜칸★', '빙고'] },
 ];
 

@@ -332,16 +332,16 @@ export const ParticleExamSheet: React.FC<ParticleExamSheetProps> = ({
     }
     if (isGraded) {
       if (isChosen && isCorrectOpt) {
-        return 'border-2 border-[#448E3A] bg-[#F3FAF0] text-[#214A1C] rounded-full';
+        return 'border-2 border-[#237A57] bg-[#F0F8F4] text-[#1B5E43] rounded-full';
       }
       if (isChosen && !isCorrectOpt) {
         return 'border-2 border-rose-600 bg-rose-50 text-rose-700 line-through rounded-full';
       }
       if (!isChosen && isCorrectOpt) {
-        return 'border-2 border-dashed border-[#448E3A] text-[#265A20] rounded-full';
+        return 'border-2 border-dashed border-[#237A57] text-[#1B5E43] rounded-full';
       }
     } else if (isChosen) {
-      return 'border-2 border-[#357A2C] bg-[#F3FAF0] text-slate-950 rounded-full';
+      return 'border-2 border-[#1B5E43] bg-[#F0F8F4] text-slate-950 rounded-full';
     }
     return 'border-2 border-transparent hover:border-slate-400 rounded-full text-slate-950';
   };
@@ -418,7 +418,7 @@ export const ParticleExamSheet: React.FC<ParticleExamSheetProps> = ({
               <button
                 type="button"
                 onClick={handleGrade}
-                className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md bg-[#F3FAF0] hover:bg-[#E7F4E2] border border-[#84C678] text-[#265A20] text-[11px] font-bold cursor-pointer transition-colors"
+                className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md bg-[#F0F8F4] hover:bg-[#F0F8F4] border border-[#4BB485] text-[#1B5E43] text-[11px] font-bold cursor-pointer transition-colors"
               >
                 <CheckCircle2 className="w-3 h-3" />
                 채점
@@ -565,7 +565,7 @@ export const ParticleExamSheet: React.FC<ParticleExamSheetProps> = ({
                         {isGraded && leftUser && (
                           <span
                             className={`text-xs font-black ${
-                              leftUser === leftQ.answer ? 'text-[#357A2C]' : 'text-rose-600'
+                              leftUser === leftQ.answer ? 'text-[#1B5E43]' : 'text-rose-600'
                             }`}
                           >
                             {leftUser === leftQ.answer ? '○' : '×'}
@@ -620,7 +620,7 @@ export const ParticleExamSheet: React.FC<ParticleExamSheetProps> = ({
                         {isGraded && rightUser && (
                           <span
                             className={`text-xs font-black ${
-                              rightUser === rightQ.answer ? 'text-[#357A2C]' : 'text-rose-600'
+                              rightUser === rightQ.answer ? 'text-[#1B5E43]' : 'text-rose-600'
                             }`}
                           >
                             {rightUser === rightQ.answer ? '○' : '×'}

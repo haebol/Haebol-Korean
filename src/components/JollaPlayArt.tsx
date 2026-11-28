@@ -285,7 +285,7 @@ export const JollaComic: React.FC<JollaComicProps> = ({
 };
 
 /**
- * 따뜻하고 깔끔한 학습지 헤더 (숨은 졸라한글맨 찾기 감성 통일)
+ * 따뜻하고 깔끔한 학습지 헤더 (숨은 J-man한글 찾기 감성 통일)
  */
 export const PlaybookHeader: React.FC<{
   chapterTag: string;

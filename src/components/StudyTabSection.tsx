@@ -12,7 +12,6 @@ import { HANGEUL_GROUP_META, DEFAULT_HANGEUL_GROUP_ID } from '../data/hangeulGro
 import { OverviewGridModal, OverviewCardItem, OverviewThemeColor } from './OverviewGridModal';
 import { CompactUnitSelectButton } from './CompactUnitSelectButton';
 import { DesktopControlBar } from './DesktopControlBar';
-import { DesktopTocSidebar } from './DesktopTocSidebar';
 import { playCutePop } from '../utils/audio';
 import { Lock } from 'lucide-react';
 import {
@@ -62,8 +61,6 @@ interface StudyTabSectionProps {
   activeMethod?: LearningMethod;
   onSelectMethod?: (method: LearningMethod) => void;
   isMenuCollapsed?: boolean;
-  isTocOpen?: boolean;
-  onToggleToc?: () => void;
   onToggleContinuous?: () => void;
   onJumpCoverToc?: () => void;
   isFocusMode?: boolean;
@@ -89,8 +86,6 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
   activeMethod = 'flashcard',
   onSelectMethod,
   isMenuCollapsed = false,
-  isTocOpen = false,
-  onToggleToc,
   onToggleContinuous,
   onJumpCoverToc,
   isFocusMode = false,
@@ -302,7 +297,7 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
             disabled: isUnitLocked(adminConfig, 'hangeul', g.id),
             lockedLabel: '준비중',
           }))}
-          theme="purple"
+          theme="amber"
           variant="twin"
           title={tabUi.studyControls.unitSelectTitle}
           ariaLabel={tabUi.studyControls.unitSelectTitle}
@@ -321,7 +316,7 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
             disabled: isUnitLocked(adminConfig, 'classroom', ch.ch),
             lockedLabel: '준비중',
           }))}
-          theme="purple"
+          theme="rose"
           variant="twin"
           title={tabUi.studyControls.unitSelectTitle}
           ariaLabel={tabUi.studyControls.unitSelectTitle}
@@ -359,7 +354,7 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
             disabled: isUnitLocked(adminConfig, 'particle', u.id),
             lockedLabel: '준비중',
           }))}
-          theme="purple"
+          theme="emerald"
           variant="twin"
           title={isParticleSentenceMode ? '문장 만들기 단원 선택' : '조사 결합 단원 선택'}
           ariaLabel={isParticleSentenceMode ? '문장 만들기 단원 선택' : '조사 결합 단원 선택'}
@@ -379,8 +374,6 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
           activeMethod={activeMethod}
           onSelectMethod={onSelectMethod}
           uiLang={uiLang}
-          isTocOpen={isTocOpen}
-          onToggleToc={onToggleToc}
           isContinuousView={false}
           onToggleContinuous={onToggleContinuous}
           onJumpCoverToc={onJumpCoverToc}
@@ -393,7 +386,7 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
       {!isMenuCollapsed && (activeTrack === 'verb' || activeTrack === 'particle') && (
         <div
           className={`lg:hidden sticky top-[66px] sm:top-[74px] z-[28] bg-[#F4F5F7]/95 backdrop-blur-md pb-1 mb-1.5 border-b no-print w-full max-w-3xl mx-auto px-2.5 sm:px-4 select-none ${
-            activeTrack === 'particle' ? 'border-[#C3E0B8]' : 'border-purple-200/80'
+            activeTrack === 'particle' ? 'border-[#4BB485]/45' : 'border-purple-200/80'
           }`}
         >
           <div className="flex items-center justify-between gap-2 h-[38px] sm:h-[42px]">
@@ -421,13 +414,13 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
                     }}
                     className={`relative py-1.5 px-1 bg-transparent border-0 cursor-pointer flex items-center gap-1 whitespace-nowrap text-[13px] sm:text-[14.5px] transition-colors ${
                       !isParticleSentenceMode
-                        ? "text-[#214A1C] font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#5CA850]"
-                        : 'text-slate-500 hover:text-[#214A1C] font-bold'
+                        ? "text-[#1B5E43] font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#4BB485]"
+                        : 'text-slate-500 hover:text-[#1B5E43] font-bold'
                     }`}
                     title={`${tabUi.flashcardTabs.particle} (${isKoUi ? subLabels.particle : '조사 결합'})`}
                   >
                     <span>{tabUi.flashcardTabs.particle}</span>
-                    <span className="hidden md:inline text-[11px] font-bold text-[#448E3A]/85">
+                    <span className="hidden md:inline text-[11px] font-bold text-[#237A57]/85">
                       [{isKoUi ? subLabels.particle : '조사 결합'}]
                     </span>
                   </button>
@@ -442,8 +435,8 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
                     }}
                     className={`relative py-1.5 px-1 bg-transparent border-0 cursor-pointer flex items-center gap-1 whitespace-nowrap text-[13px] sm:text-[14.5px] transition-colors ${
                       isParticleSentenceMode
-                        ? "text-[#214A1C] font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#5CA850]"
-                        : 'text-slate-500 hover:text-[#214A1C] font-bold'
+                        ? "text-[#1B5E43] font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#4BB485]"
+                        : 'text-slate-500 hover:text-[#1B5E43] font-bold'
                     }`}
                     title={menuExtras.particleSentenceTab}
                   >
@@ -572,18 +565,6 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
         )}
         </div>
       </div>
-
-      {/* PC PDF-Bookmark TOC Sidebar */}
-      <DesktopTocSidebar
-        isOpen={Boolean(isTocOpen)}
-        onClose={() => onToggleToc?.()}
-        title={overviewConfig.title}
-        items={overviewConfig.items}
-        onSelectItem={(item) => {
-          const found = overviewConfig.items.find((i) => i.id === item.id);
-          if (found) handleSelectOverviewItem(found);
-        }}
-      />
 
       {/* Overview Grid Modal */}
       <OverviewGridModal

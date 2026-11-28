@@ -299,7 +299,7 @@ export const FlashcardSection: React.FC<FlashcardSectionProps> = ({
               <button
                 type="button"
                 onClick={() => playCutePop()}
-                className="relative py-1.5 px-1 bg-transparent border-0 cursor-pointer flex items-center gap-1 whitespace-nowrap text-[13px] sm:text-[14.5px] text-rose-950 font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-rose-600"
+                className="relative py-1.5 px-1 bg-transparent border-0 cursor-pointer flex items-center gap-1 whitespace-nowrap text-[13px] sm:text-[14.5px] text-[#8F1D45] font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#E25B88]"
                 title={subUi.flashcardTabs.classroomVocab}
               >
                 <span>{subUi.flashcardTabs.classroomVocab}</span>
@@ -329,7 +329,7 @@ export const FlashcardSection: React.FC<FlashcardSectionProps> = ({
 
       {/* Main Flashcard Display Area */}
       {filteredList.length === 0 ? (
-        <div className="bg-white rounded-lg p-8 text-center border-2 border-dashed border-rose-300">
+        <div className="bg-white rounded-lg p-8 text-center border-2 border-dashed border-[#E25B88]">
           <p className="text-4xl mb-2">🔍</p>
           <p className="text-base font-bold text-slate-700">검색 결과가 없습니다.</p>
         </div>
@@ -339,10 +339,10 @@ export const FlashcardSection: React.FC<FlashcardSectionProps> = ({
           <div className="w-full">
             <div
               onClick={handleToggleExpand}
-              className="relative min-h-[400px] sm:min-h-[460px] lg:min-h-[520px] w-full rounded-lg pt-3 sm:pt-5 px-3 sm:px-6 pb-2 sm:pb-5 shadow-lg border-2 sm:border-4 border-pink-300 flex flex-col justify-between transition-all hover:shadow-xl bg-gradient-to-b from-pink-50 via-[#FFF4F7] to-rose-50/70 select-none cursor-pointer overflow-hidden"
+              className="relative min-h-[400px] sm:min-h-[460px] lg:min-h-[520px] w-full rounded-lg pt-3 sm:pt-5 px-3 sm:px-6 pb-2 sm:pb-5 shadow-lg border-2 sm:border-4 border-[#E25B88] flex flex-col justify-between transition-shadow hover:shadow-xl bg-[#FFF2F6] select-none cursor-pointer overflow-hidden"
             >
               {/* Top-Left Meaning Badge */}
-              <div className="absolute top-4 sm:top-5 left-4 sm:left-5 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-pink-100/90 border border-pink-200 text-rose-700 text-[11px] sm:text-xs font-black pointer-events-none shadow-xs">
+              <div className="absolute top-4 sm:top-5 left-4 sm:left-5 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-white/90 border border-[#E25B88]/50 text-[#8F1D45] text-[11px] sm:text-xs font-black pointer-events-none shadow-xs">
                 <span>{commonUi.meaningHint}</span>
               </div>
 
@@ -355,11 +355,11 @@ export const FlashcardSection: React.FC<FlashcardSectionProps> = ({
                     playCutePop();
                     setIsLangModalOpen(true);
                   }}
-                  className="w-9 h-9 sm:w-10 sm:h-10 rounded-md bg-white/85 hover:bg-purple-100 text-purple-900 border border-purple-200 flex items-center justify-center transition-all cursor-pointer shadow-2xs hover:scale-105 active:scale-95"
+                  className="w-9 h-9 sm:w-10 sm:h-10 rounded-md bg-white/90 hover:bg-[#FFE3EC] text-[#8F1D45] border border-[#E25B88]/55 flex items-center justify-center transition-all cursor-pointer shadow-2xs hover:scale-105 active:scale-95"
                   aria-label={headerUi.myLangTitle}
                   title={headerUi.myLangTitle}
                 >
-                  <Globe className="w-5 h-5 text-[#441A75]" />
+                  <Globe className="w-5 h-5 text-[#C2255C]" />
                 </button>
               </div>
 
@@ -398,13 +398,13 @@ export const FlashcardSection: React.FC<FlashcardSectionProps> = ({
                         transition={{ duration: 0.16 }}
                         className="absolute inset-0 flex items-start sm:items-center justify-center pt-1 sm:pt-0"
                       >
-                        <div className="w-full bg-white/98 rounded-md px-4 py-3 sm:py-4 border-2 border-pink-300 shadow-lg min-h-[80px] sm:min-h-[96px] flex items-center justify-center text-center">
+                        <div className="w-full bg-white/98 rounded-md px-4 py-3 sm:py-4 border-2 border-[#E25B88] shadow-lg min-h-[80px] sm:min-h-[96px] flex items-center justify-center text-center">
                           <h4
                             style={{
                               fontFamily: "'Hakgyoansim Badasseugi', '학교안심 받아쓰기', '학교알림받아쓰기', sans-serif !important",
                               fontWeight: 800
                             }}
-                            className={`text-2xl sm:text-3xl font-extrabold text-rose-900 leading-tight font-badasseugi text-center w-full ${getLanguageMeta(lang).fontClass || ''}`}
+                            className={`text-2xl sm:text-3xl font-extrabold text-[#8F1D45] leading-tight font-badasseugi text-center w-full ${getLanguageMeta(lang).fontClass || ''}`}
                           >
                             {(currentItem as any)[lang] || currentMeaning}
                           </h4>
@@ -420,13 +420,13 @@ export const FlashcardSection: React.FC<FlashcardSectionProps> = ({
                         className="absolute inset-0 flex flex-col items-center justify-start sm:justify-center pt-0.5 sm:pt-0 gap-2.5 sm:gap-3 w-full"
                       >
                         {currentItem.romaja && (
-                          <div className="px-3.5 py-0.5 bg-pink-100/80 text-rose-950 text-sm sm:text-base font-bold rounded-sm border border-pink-200 shadow-xs tracking-wide">
+                          <div className="px-3.5 py-0.5 bg-white/90 text-[#8F1D45] text-sm sm:text-base font-bold rounded-sm border border-[#E25B88]/50 shadow-xs tracking-wide">
                             [{currentItem.romaja}]
                           </div>
                         )}
 
                         {currentItem.samplePhrase && (
-                          <div className="px-4 py-2 bg-white/95 rounded-md border border-pink-200 shadow-sm w-full relative z-10 text-center">
+                          <div className="px-4 py-2 bg-white/95 rounded-md border border-[#E25B88]/55 shadow-sm w-full relative z-10 text-center">
                             <p
                               style={{
                                 fontFamily: "'Hakgyoansim Badasseugi', '학교안심 받아쓰기', '학교안심받아쓰기', 'HakgyoansimBadasseugiTTF-L', 'Hakgyoansim Badasseugi TTF L', '학교알림받아쓰기', 'KyoboHand', cursive, sans-serif",
@@ -452,20 +452,20 @@ export const FlashcardSection: React.FC<FlashcardSectionProps> = ({
                     e.stopPropagation();
                     handlePrev();
                   }}
-                  className="h-20 sm:h-24 w-12 sm:w-15 rounded-md bg-transparent hover:bg-pink-500/10 active:scale-95 border-2 border-pink-300/80 shadow-none flex items-center justify-center text-slate-800 cursor-pointer transition-all hover:border-pink-400"
+                  className="h-20 sm:h-24 w-12 sm:w-15 rounded-md bg-transparent hover:bg-[#E25B88]/15 active:scale-95 border-2 border-[#E25B88] shadow-none flex items-center justify-center text-slate-800 cursor-pointer transition-all hover:border-[#C2255C]"
                   title={commonUi.prevCard}
                   aria-label={commonUi.prevCard}
                 >
-                  <ChevronLeft className="w-6 h-6 sm:w-7 sm:h-7 text-pink-600" />
+                  <ChevronLeft className="w-6 h-6 sm:w-7 sm:h-7 text-[#C2255C]" />
                 </button>
                 <button
                   type="button"
                   onClick={handlePrevUnit}
-                  className="h-10 sm:h-12 w-12 sm:w-15 rounded-md bg-transparent hover:bg-pink-500/10 active:scale-95 border-2 border-pink-300/80 shadow-none flex items-center justify-center text-slate-800 cursor-pointer transition-all hover:border-pink-400"
+                  className="h-10 sm:h-12 w-12 sm:w-15 rounded-md bg-transparent hover:bg-[#E25B88]/15 active:scale-95 border-2 border-[#E25B88] shadow-none flex items-center justify-center text-slate-800 cursor-pointer transition-all hover:border-[#C2255C]"
                   title={commonUi.prevUnit}
                   aria-label={commonUi.prevUnit}
                 >
-                  <ChevronsLeft className="w-5 h-5 sm:w-6 sm:h-6 text-pink-600" />
+                  <ChevronsLeft className="w-5 h-5 sm:w-6 sm:h-6 text-[#C2255C]" />
                 </button>
               </div>
 
@@ -477,20 +477,20 @@ export const FlashcardSection: React.FC<FlashcardSectionProps> = ({
                     e.stopPropagation();
                     handleNext();
                   }}
-                  className="h-20 sm:h-24 w-12 sm:w-15 rounded-md bg-transparent hover:bg-rose-500/10 active:scale-95 border-2 border-rose-300/80 shadow-none flex items-center justify-center text-slate-800 cursor-pointer transition-all hover:border-rose-400"
+                  className="h-20 sm:h-24 w-12 sm:w-15 rounded-md bg-transparent hover:bg-[#E25B88]/15 active:scale-95 border-2 border-[#E25B88] shadow-none flex items-center justify-center text-slate-800 cursor-pointer transition-all hover:border-[#C2255C]"
                   title={commonUi.nextCard}
                   aria-label={commonUi.nextCard}
                 >
-                  <ChevronRight className="w-6 h-6 sm:w-7 sm:h-7 text-rose-600" />
+                  <ChevronRight className="w-6 h-6 sm:w-7 sm:h-7 text-[#C2255C]" />
                 </button>
                 <button
                   type="button"
                   onClick={handleNextUnit}
-                  className="h-10 sm:h-12 w-12 sm:w-15 rounded-md bg-transparent hover:bg-rose-500/10 active:scale-95 border-2 border-rose-300/80 shadow-none flex items-center justify-center text-slate-800 cursor-pointer transition-all hover:border-rose-400"
+                  className="h-10 sm:h-12 w-12 sm:w-15 rounded-md bg-transparent hover:bg-[#E25B88]/15 active:scale-95 border-2 border-[#E25B88] shadow-none flex items-center justify-center text-slate-800 cursor-pointer transition-all hover:border-[#C2255C]"
                   title={commonUi.nextUnit}
                   aria-label={commonUi.nextUnit}
                 >
-                  <ChevronsRight className="w-5 h-5 sm:w-6 sm:h-6 text-rose-600" />
+                  <ChevronsRight className="w-5 h-5 sm:w-6 sm:h-6 text-[#C2255C]" />
                 </button>
               </div>
             </div>
@@ -511,12 +511,12 @@ export const FlashcardSection: React.FC<FlashcardSectionProps> = ({
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.92, y: 10 }}
               transition={{ duration: 0.2 }}
-              className="bg-white rounded-lg shadow-2xl border-2 border-purple-300 w-full max-w-sm overflow-hidden"
+              className="bg-white rounded-lg shadow-2xl border-2 border-[#E25B88] w-full max-w-sm overflow-hidden"
               onClick={e => e.stopPropagation()}
             >
-              <div className="bg-gradient-to-r from-purple-700 to-indigo-700 px-5 py-4 text-white flex items-center justify-between">
+              <div className="bg-[#C2255C] px-5 py-4 text-white flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Globe className="w-5 h-5 text-purple-200" />
+                  <Globe className="w-5 h-5 text-pink-100" />
                   <h3 className="font-black text-base sm:text-lg">{headerUi.myLangTitle}</h3>
                 </div>
                 <button
@@ -532,7 +532,7 @@ export const FlashcardSection: React.FC<FlashcardSectionProps> = ({
               <div className="p-3.5 space-y-1 max-h-[360px] overflow-y-auto">
                 <div className="px-2 py-1 text-[11px] font-bold text-slate-500 mb-1 flex items-center justify-between">
                   <span>{headerUi.dropdownHeader}</span>
-                  <span className="text-purple-600 font-semibold">{headerUi.langCountBadge}</span>
+                  <span className="text-[#C2255C] font-semibold">{headerUi.langCountBadge}</span>
                 </div>
                 {UI_LANGUAGES.map(item => {
                   const isSelected = item.code === uiLang;
@@ -547,8 +547,8 @@ export const FlashcardSection: React.FC<FlashcardSectionProps> = ({
                       }}
                       className={`w-full px-3.5 py-2.5 rounded-md flex items-center justify-between transition-all cursor-pointer text-left ${
                         isSelected
-                          ? 'bg-purple-100/90 text-purple-950 font-black border border-purple-300 shadow-xs'
-                          : 'hover:bg-purple-50/80 text-slate-700 border border-transparent'
+                          ? 'bg-[#FFF2F6] text-[#8F1D45] font-black border border-[#E25B88] shadow-xs'
+                          : 'hover:bg-[#FFF2F6]/80 text-slate-700 border border-transparent'
                       }`}
                     >
                       <div className="flex items-center gap-3">
@@ -559,7 +559,7 @@ export const FlashcardSection: React.FC<FlashcardSectionProps> = ({
                         </div>
                       </div>
                       {isSelected && (
-                        <div className="w-6 h-6 rounded-sm bg-purple-600 text-white flex items-center justify-center">
+                        <div className="w-6 h-6 rounded-sm bg-[#C2255C] text-white flex items-center justify-center">
                           <Check className="w-4 h-4 stroke-[3]" />
                         </div>
                       )}
@@ -568,8 +568,8 @@ export const FlashcardSection: React.FC<FlashcardSectionProps> = ({
                 })}
               </div>
 
-              <div className="px-5 py-3 bg-purple-50/70 border-t border-purple-100 text-center">
-                <p className="text-[11px] font-bold text-purple-900">
+              <div className="px-5 py-3 bg-[#FFF2F6] border-t border-[#E25B88]/30 text-center">
+                <p className="text-[11px] font-bold text-[#8F1D45]">
                   {headerUi.subtitle}
                 </p>
               </div>

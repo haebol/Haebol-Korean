@@ -1007,7 +1007,7 @@ export const TeacherAdminStudioModal: React.FC<TeacherAdminStudioModalProps> = (
                 }`}
               >
                 <BookOpen className="w-4 h-4" />
-                <span>총정리 · 단어장</span>
+                <span>총정리 · 단어장 · 시험·놀이</span>
               </button>
 
               <button

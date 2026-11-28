@@ -14,6 +14,10 @@ import {
 } from './types';
 import { UiLanguage } from './i18n/uiTranslations';
 import {
+  detectInitialUiLanguage,
+  saveUiLanguagePreference,
+} from './utils/detectBrowserLanguage';
+import {
   HeaderAndEmergencyBar,
   DesktopRow2TabItem,
   HeaderPrintMenuMeta,
@@ -27,6 +31,7 @@ import { PARTICLE_UNIT_META, ParticleUnitId } from './data/particleUnitMeta';
 import type { ParticleGameUnitId } from './components/GamesSection';
 import { RealtimeVoiceModal } from './components/RealtimeVoiceModal';
 import { MainLearningNav } from './components/MainLearningNav';
+import { HaebolFamilyFooter } from './components/HaebolFamilyFooter';
 import { playCutePop } from './utils/audio';
 import { useAdminCurriculumConfig } from './utils/adminCurriculumConfig';
 import type { WebPrintRequest } from './utils/printReadiness';
@@ -49,8 +54,8 @@ const StickmanBonusModal = lazy(() =>
 );
 
 const LazySectionFallback = () => (
-  <div className="w-full py-16 flex flex-col items-center justify-center gap-2.5 text-purple-700/70">
-    <div className="w-7 h-7 rounded-full border-2 border-purple-200 border-t-purple-600 animate-spin" />
+  <div className="w-full py-16 flex flex-col items-center justify-center gap-2.5 text-[#237A57]/80">
+    <div className="w-7 h-7 rounded-full border-2 border-[#4BB485]/35 border-t-[#237A57] animate-spin" />
     <span className="text-xs font-bold font-korean-gothic">불러오는 중...</span>
   </div>
 );
@@ -66,12 +71,20 @@ const getDefaultStudyModeForTrack = (
 
 export default function App() {
   const [adminConfig] = useAdminCurriculumConfig();
-  const [uiLang, setUiLang] = useState<UiLanguage>('ko');
-  const [translationLang, setTranslationLang] = useState<SupportedLanguage>('en');
+  const [initialDetectedLang] = useState<UiLanguage>(() => detectInitialUiLanguage());
+  const [uiLang, setUiLang] = useState<UiLanguage>(initialDetectedLang);
+  const [translationLang, setTranslationLang] = useState<SupportedLanguage>(
+    initialDetectedLang !== 'ko' ? initialDetectedLang : 'en'
+  );
   const currentLang = translationLang;
+
+  useEffect(() => {
+    document.documentElement.lang = uiLang;
+  }, [uiLang]);
 
   const handleUiLanguageChange = (nextLang: UiLanguage) => {
     setUiLang(nextLang);
+    saveUiLanguagePreference(nextLang);
     if (nextLang !== 'ko') {
       setTranslationLang(nextLang);
     }
@@ -84,7 +97,6 @@ export default function App() {
 
   // PC Twin Header & Control Bar states (PC lg+ only; mobile untouched)
   const [isFocusMode, setIsFocusMode] = useState(false);
-  const [isTocSidebarOpen, setIsTocSidebarOpen] = useState(false);
   const [worksheetViewMode, setWorksheetViewMode] = useState<'single' | 'continuous'>('single');
   const [coverTocTrigger, setCoverTocTrigger] = useState(0);
 
@@ -198,9 +210,6 @@ export default function App() {
     activeTrack === 'exam' || activeTrack === 'play' ? lastMainTrack : activeTrack;
 
   const desktopRow2Tabs = useMemo<DesktopRow2TabItem[]>(() => {
-    const examLocked = adminConfig.lockedMenus['menu:exam'] !== false && !isTeacherAuthed;
-    const playLocked = adminConfig.lockedMenus['menu:play'] !== false && !isTeacherAuthed;
-
     if (baseMainTrack === 'hangeul') {
       return [
         {
@@ -235,22 +244,6 @@ export default function App() {
           group: 'worksheet',
           isActive: activeMethod === 'worksheet' && activeStudyMode === 'batchim',
           onClick: () => selectDesktopWorksheetSubMode('batchim'),
-        },
-        {
-          id: 'hangeul-exam',
-          label: '시험',
-          group: 'worksheet',
-          locked: examLocked,
-          isActive: activeMethod === 'worksheet' && activeStudyMode === 'hangeulExam',
-          onClick: () => selectDesktopWorksheetSubMode('hangeulExam'),
-        },
-        {
-          id: 'hangeul-play',
-          label: '놀이',
-          group: 'worksheet',
-          locked: playLocked,
-          isActive: activeMethod === 'worksheet' && activeStudyMode === 'jollaPlay',
-          onClick: () => selectDesktopWorksheetSubMode('jollaPlay'),
         },
       ];
     }
@@ -290,22 +283,6 @@ export default function App() {
           isActive: activeMethod === 'worksheet' && activeStudyMode === 'quiz',
           onClick: () => selectDesktopWorksheetSubMode('quiz'),
         },
-        {
-          id: 'classroom-exam',
-          label: '시험',
-          group: 'worksheet',
-          locked: examLocked,
-          isActive: activeMethod === 'worksheet' && activeStudyMode === 'classroomExam',
-          onClick: () => selectDesktopWorksheetSubMode('classroomExam'),
-        },
-        {
-          id: 'classroom-play',
-          label: '놀이',
-          group: 'worksheet',
-          locked: playLocked,
-          isActive: activeMethod === 'worksheet' && activeStudyMode === 'classroomPlay',
-          onClick: () => selectDesktopWorksheetSubMode('classroomPlay'),
-        },
       ];
     }
 
@@ -343,22 +320,6 @@ export default function App() {
             activeParticleSubMode === 'sentence',
           onClick: () => selectDesktopWorksheetSubMode('particle', 'sentence'),
         },
-        {
-          id: 'particle-exam',
-          label: '시험',
-          group: 'worksheet',
-          locked: examLocked,
-          isActive: activeMethod === 'worksheet' && activeStudyMode === 'particleExam',
-          onClick: () => selectDesktopWorksheetSubMode('particleExam'),
-        },
-        {
-          id: 'particle-play',
-          label: '놀이',
-          group: 'worksheet',
-          locked: playLocked,
-          isActive: activeMethod === 'worksheet' && activeStudyMode === 'particlePlay',
-          onClick: () => selectDesktopWorksheetSubMode('particlePlay'),
-        },
       ];
     }
 
@@ -383,24 +344,8 @@ export default function App() {
         isActive: activeMethod === 'worksheet' && activeStudyMode === 'words',
         onClick: () => selectDesktopWorksheetSubMode('words'),
       },
-      {
-        id: 'verb-exam',
-        label: '시험',
-        group: 'worksheet',
-        locked: examLocked,
-        isActive: activeMethod === 'worksheet' && activeStudyMode === 'verbExam',
-        onClick: () => selectDesktopWorksheetSubMode('verbExam'),
-      },
-      {
-        id: 'verb-play',
-        label: '놀이',
-        group: 'worksheet',
-        locked: playLocked,
-        isActive: activeMethod === 'worksheet' && activeStudyMode === 'verbPlay',
-        onClick: () => selectDesktopWorksheetSubMode('verbPlay'),
-      },
     ];
-  }, [baseMainTrack, activeMethod, activeStudyMode, activeParticleSubMode, isTeacherAuthed, adminConfig.lockedMenus]);
+  }, [baseMainTrack, activeMethod, activeStudyMode, activeParticleSubMode]);
 
   const [savedWords, setSavedWords] = useState<string[]>(() => {
     try {
@@ -655,7 +600,7 @@ export default function App() {
             playCutePop();
             setIsFocusMode(false);
           }}
-          className="hidden lg:flex fixed top-3 right-4 z-[60] no-print items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#3B1668]/85 hover:bg-[#3B1668] backdrop-blur-md text-white border border-white/25 shadow-lg text-xs font-extrabold cursor-pointer transition-all font-korean-gothic"
+          className="hidden lg:flex fixed top-3 right-4 z-[60] no-print items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#237A57]/90 hover:bg-[#237A57] backdrop-blur-md text-white border border-white/25 shadow-lg text-xs font-extrabold cursor-pointer transition-all font-korean-gothic"
           title="상단 3행 메뉴 다시 표시 (ESC)"
         >
           <X className="w-3.5 h-3.5 shrink-0" />
@@ -696,7 +641,7 @@ export default function App() {
       </div>
 
       {/* Main Content Workspace */}
-      <main className={`flex-1 w-full flex flex-col pb-2 sm:pb-4 ${isFocusMode ? 'lg:pt-3 pt-0' : 'pt-0'}`}>
+      <main className={`flex-1 w-full flex flex-col pb-4 sm:pb-10 ${isFocusMode ? 'lg:pt-3 pt-0' : 'pt-0'}`}>
         <div className="w-full flex flex-col gap-0">
           {/* Mobile Track & Mode Nav (< lg only) */}
           <MainLearningNav
@@ -728,8 +673,6 @@ export default function App() {
               onLanguageChange={handleUiLanguageChange}
               activeMethod={activeMethod}
               onSelectMethod={handleSelectMethod}
-              isTocOpen={isTocSidebarOpen}
-              onToggleToc={() => setIsTocSidebarOpen((prev) => !prev)}
               onToggleContinuous={handleToggleContinuousView}
               onJumpCoverToc={handleJumpCoverToc}
               isFocusMode={isFocusMode}
@@ -762,8 +705,6 @@ export default function App() {
                 onParticleSubModeChange={setActiveParticleSubMode}
                 worksheetViewMode={worksheetViewMode}
                 onSetWorksheetViewMode={setWorksheetViewMode}
-                isTocOpen={isTocSidebarOpen}
-                onToggleToc={() => setIsTocSidebarOpen((prev) => !prev)}
                 onToggleContinuous={handleToggleContinuousView}
                 isFocusMode={isFocusMode}
                 onToggleFocusMode={() => setIsFocusMode((prev) => !prev)}
@@ -792,8 +733,6 @@ export default function App() {
                 }}
                 activeMethod={activeMethod}
                 onSelectMethod={handleSelectMethod}
-                isTocOpen={isTocSidebarOpen}
-                onToggleToc={() => setIsTocSidebarOpen((prev) => !prev)}
                 onToggleContinuous={handleToggleContinuousView}
                 onJumpCoverToc={handleJumpCoverToc}
                 isFocusMode={isFocusMode}
@@ -805,24 +744,21 @@ export default function App() {
       </main>
 
       {/* Footer */}
-      <footer
-        className={`mt-2 sm:mt-8 border-t border-slate-200/90 bg-[#F4F5F7] py-2.5 sm:py-4 px-3 sm:px-4 text-center no-print ${
-          isFocusMode ? 'lg:hidden' : ''
-        }`}
-      >
-        <div
-          className={`w-full ${
-            activeMethod === 'worksheet' ? 'lg:max-w-[1040px]' : 'lg:max-w-[928px]'
-          } mx-auto flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 text-[11px] sm:text-sm text-[#3B1668]`}
-        >
-          <div className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5">
-            <span className="font-bold text-rose-950 font-korean-gothic">해볼한국어</span>
-            <span className="font-semibold text-[#3B1668]">haebol.com</span>
-            <span className="text-[#3B1668]/50">|</span>
-            <span className="font-medium text-rose-950 font-korean-gothic">다국어로 배우는 쉬운 한국어</span>
-          </div>
-        </div>
-      </footer>
+      <div className={isFocusMode ? 'lg:hidden' : ''}>
+        <HaebolFamilyFooter
+          currentSiteId="ko"
+          lang={uiLang}
+          tagline="다국어로 배우는 쉬운 한국어"
+          mobileContent={
+            <div className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 font-badasseugi">
+              <span className="font-bold text-emerald-800">해볼한국어</span>
+              <span className="font-semibold text-slate-600">ko.haebol.com</span>
+              <span className="text-slate-300">|</span>
+              <span className="font-medium text-slate-500">다국어로 배우는 쉬운 한국어</span>
+            </div>
+          }
+        />
+      </div>
 
       {/* Emergency Full-Screen Polite Modal */}
       <AnimatePresence>

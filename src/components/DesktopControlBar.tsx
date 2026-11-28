@@ -1,7 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
-  PanelLeftOpen,
-  PanelLeftClose,
   Rows3,
   BookOpen,
   BookMarked,
@@ -26,9 +24,6 @@ interface DesktopControlBarProps {
   activeMethod?: LearningMethod;
   onSelectMethod?: (method: LearningMethod) => void;
   uiLang?: UiLanguage;
-  /** Left [메뉴펼치기] TOC Sidebar toggle */
-  isTocOpen?: boolean;
-  onToggleToc?: () => void;
   /** Left [연속보기] Continuous scroll toggle (default false = 1장씩 보기) */
   isContinuousView?: boolean;
   onToggleContinuous?: () => void;
@@ -46,8 +41,6 @@ interface DesktopControlBarProps {
 export const DesktopControlBar: React.FC<DesktopControlBarProps> = ({
   activeTrack,
   activeMethod = 'flashcard',
-  isTocOpen = false,
-  onToggleToc,
   isContinuousView = false,
   onToggleContinuous,
   onJumpCoverToc,
@@ -86,40 +79,48 @@ export const DesktopControlBar: React.FC<DesktopControlBarProps> = ({
 
   const pcWidthClass = activeMethod === 'worksheet' ? 'max-w-[1040px]' : 'max-w-[928px]';
 
+  const trackThemeMap = {
+    hangeul: {
+      idle: 'bg-white hover:bg-amber-50 text-amber-950 border-amber-300/90 hover:border-amber-400 cursor-pointer active:scale-[0.98]',
+      active: 'bg-amber-500 hover:bg-amber-600 text-white border-amber-500 cursor-pointer active:scale-[0.98] shadow-xs',
+      icon: 'text-amber-600',
+      toast: 'bg-amber-700 border-amber-400/50',
+    },
+    classroom: {
+      idle: 'bg-white hover:bg-rose-50 text-rose-950 border-rose-300/90 hover:border-[#D6336C] cursor-pointer active:scale-[0.98]',
+      active: 'bg-[#D6336C] hover:bg-[#B8285A] text-white border-[#D6336C] cursor-pointer active:scale-[0.98] shadow-xs',
+      icon: 'text-[#D6336C]',
+      toast: 'bg-[#D6336C] border-rose-300/50',
+    },
+    verb: {
+      idle: 'bg-white hover:bg-purple-50 text-purple-950 border-purple-300/90 hover:border-[#7E22CE] cursor-pointer active:scale-[0.98]',
+      active: 'bg-[#7E22CE] hover:bg-[#6B21A8] text-white border-[#7E22CE] cursor-pointer active:scale-[0.98] shadow-xs',
+      icon: 'text-[#7E22CE]',
+      toast: 'bg-[#7E22CE] border-purple-300/50',
+    },
+    particle: {
+      idle: 'bg-white hover:bg-[#F0F8F4] text-[#1B5E43] border-[#4BB485]/65 hover:border-[#4BB485] cursor-pointer active:scale-[0.98]',
+      active: 'bg-[#4BB485] hover:bg-[#3A9D71] text-white border-[#4BB485] cursor-pointer active:scale-[0.98] shadow-xs',
+      icon: 'text-[#237A57]',
+      toast: 'bg-[#1B5E43] border-[#4BB485]/50',
+    },
+  } as const;
+
+  const currentTheme = trackThemeMap[baseTrack];
+
   const baseBtnClass =
     'h-[38px] px-3.5 rounded-md border text-[13px] font-extrabold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-all shadow-2xs';
-  const idleBtnClass =
-    'bg-white hover:bg-purple-50 text-[#2E1052] border-purple-200/90 hover:border-purple-300 cursor-pointer active:scale-[0.98]';
-  const activeBtnClass =
-    'bg-[#3B1668] hover:bg-[#491C80] text-white border-[#3B1668] cursor-pointer active:scale-[0.98] shadow-xs';
+  const idleBtnClass = currentTheme.idle;
+  const activeBtnClass = currentTheme.active;
   const disabledBtnClass =
-    'bg-white/75 text-slate-400 border-purple-100 cursor-not-allowed opacity-70';
+    'bg-white/75 text-slate-400 border-slate-200 cursor-not-allowed opacity-70';
 
   return (
     <div className="hidden lg:block w-full px-4 mt-1.5 mb-2 no-print select-none font-korean-gothic">
       <div className={`relative w-full ${pcWidthClass} mx-auto flex items-center gap-1`}>
-        {/* Left 3 Crisp Rectangular Action Buttons */}
+        {/* Left Crisp Rectangular Action Buttons */}
         <div className="flex items-center gap-1 shrink-0">
-          {/* 1. [메뉴펼치기] */}
-          <button
-            type="button"
-            onClick={() => {
-              playCutePop();
-              onToggleToc?.();
-            }}
-            className={`${baseBtnClass} ${isTocOpen ? activeBtnClass : idleBtnClass}`}
-            title={isTocOpen ? '단원 목차 사이드바 닫기' : '단원 목차 사이드바 펼치기'}
-            aria-pressed={isTocOpen}
-          >
-            {isTocOpen ? (
-              <PanelLeftClose className="w-4 h-4 shrink-0" />
-            ) : (
-              <PanelLeftOpen className="w-4 h-4 shrink-0 text-[#5B21B6]" />
-            )}
-            <span>메뉴 펼치기</span>
-          </button>
-
-          {/* 2. [연속 보기] */}
+          {/* 1. [연속 보기] */}
           <button
             type="button"
             onClick={() => {
@@ -135,7 +136,7 @@ export const DesktopControlBar: React.FC<DesktopControlBarProps> = ({
             aria-pressed={isContinuousView}
           >
             <Rows3
-              className={`w-4 h-4 shrink-0 ${isContinuousView ? 'text-white' : 'text-[#5B21B6]'}`}
+              className={`w-4 h-4 shrink-0 ${isContinuousView ? 'text-white' : currentTheme.icon}`}
             />
             <span>연속 보기</span>
           </button>
@@ -157,7 +158,7 @@ export const DesktopControlBar: React.FC<DesktopControlBarProps> = ({
             }
           >
             <BookOpen
-              className={`w-4 h-4 shrink-0 ${disableCoverToc ? 'text-slate-400' : 'text-[#5B21B6]'}`}
+              className={`w-4 h-4 shrink-0 ${disableCoverToc ? 'text-slate-400' : currentTheme.icon}`}
             />
             <span>표지·차례</span>
           </button>
@@ -181,7 +182,7 @@ export const DesktopControlBar: React.FC<DesktopControlBarProps> = ({
               className={`${baseBtnClass} ${idleBtnClass} px-4 no-underline`}
               title="네이버 블로그 단어장 포스팅 새 창으로 열기"
             >
-              <BookMarked className="w-4 h-4 shrink-0 text-[#5B21B6]" />
+              <BookMarked className={`w-4 h-4 shrink-0 ${currentTheme.icon}`} />
               <span>단어장</span>
             </a>
           ) : (
@@ -191,7 +192,7 @@ export const DesktopControlBar: React.FC<DesktopControlBarProps> = ({
               className={`${baseBtnClass} ${idleBtnClass} px-4`}
               title="단어장 블로그 주소 준비 중"
             >
-              <BookMarked className="w-4 h-4 shrink-0 text-[#5B21B6]" />
+              <BookMarked className={`w-4 h-4 shrink-0 ${currentTheme.icon}`} />
               <span>단어장</span>
             </button>
           )}
@@ -206,7 +207,7 @@ export const DesktopControlBar: React.FC<DesktopControlBarProps> = ({
             className={`${baseBtnClass} ${idleBtnClass} px-4`}
             title="상단 메뉴를 접고 풀스크린 집중 모드로 보기"
           >
-            <Maximize2 className="w-3.5 h-3.5 shrink-0 text-[#5B21B6]" />
+            <Maximize2 className={`w-3.5 h-3.5 shrink-0 ${currentTheme.icon}`} />
             <span>집중</span>
           </button>
         </div>
@@ -215,7 +216,7 @@ export const DesktopControlBar: React.FC<DesktopControlBarProps> = ({
         {wordbookNotice && (
           <div
             role="status"
-            className="absolute right-0 -bottom-11 z-50 px-3 py-1.5 rounded-lg bg-[#3B1668] text-white text-xs font-bold shadow-lg border border-purple-400/40 whitespace-nowrap animate-in fade-in slide-in-from-top-1"
+            className={`absolute right-0 -bottom-11 z-50 px-3 py-1.5 rounded-lg text-white text-xs font-bold shadow-lg border whitespace-nowrap animate-in fade-in slide-in-from-top-1 ${currentTheme.toast}`}
           >
             {wordbookNotice}
           </div>

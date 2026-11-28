@@ -547,13 +547,13 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
     <div className="w-full flex flex-col items-center select-none font-korean-gothic pb-0 sm:pb-1">
       {/* Row 5 Top Bar (Mobile Only when desktop control bar is active): 소제목(한글기초) + [1x1 단원드롭] [1x1 그리드] */}
       {!isMenuCollapsed && (
-        <div className={`${hideDesktopUnitBar ? 'lg:hidden' : ''} sticky top-[66px] sm:top-[74px] lg:static z-[28] bg-[#F4F5F7]/95 backdrop-blur-md pb-1 mb-1.5 border-b border-amber-200/80 no-print -mx-1 w-[calc(100%+0.5rem)] sm:mx-auto sm:w-full max-w-3xl px-2.5 sm:px-4 select-none`}>
+        <div className={`${hideDesktopUnitBar ? 'lg:hidden' : ''} sticky top-[66px] sm:top-[74px] lg:static z-[28] bg-[#F4F5F7]/95 backdrop-blur-md pb-1 mb-1.5 border-b border-[#FCD34D]/75 no-print -mx-1 w-[calc(100%+0.5rem)] sm:mx-auto sm:w-full max-w-3xl px-2.5 sm:px-4 select-none`}>
         <div className="flex items-center justify-between gap-2 h-[38px] sm:h-[42px]">
           <div className="flex items-center gap-3.5 sm:gap-6 min-w-0 overflow-x-auto no-scrollbar">
             <button
               type="button"
               onClick={() => playCutePop()}
-              className="relative py-1.5 px-1 bg-transparent border-0 cursor-pointer flex items-center gap-1 whitespace-nowrap text-[13px] sm:text-[14.5px] text-amber-950 font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-amber-600"
+              className="relative py-1.5 px-1 bg-transparent border-0 cursor-pointer flex items-center gap-1 whitespace-nowrap text-[13px] sm:text-[14.5px] text-amber-950 font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#FCD34D]"
               title={subUi.flashcardTabs.hangeulBasic}
             >
               <span>{subUi.flashcardTabs.hangeulBasic}</span>
@@ -586,10 +586,10 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
         <div className="w-full">
           <div
             onClick={handleCardClick}
-            className="w-full min-h-[400px] sm:min-h-[460px] lg:min-h-[520px] bg-[#fffbeb] rounded-lg border-2 sm:border-4 border-amber-300 shadow-[0_8px_24px_rgba(217,119,6,0.10)] pt-3 sm:pt-5 px-3 sm:px-6 pb-3 sm:pb-5 flex flex-col items-center justify-between transition-all hover:shadow-[0_12px_30px_rgba(217,119,6,0.16)] cursor-pointer relative overflow-hidden"
+            className="w-full min-h-[400px] sm:min-h-[460px] lg:min-h-[520px] bg-[#FFFBEB] rounded-lg border-2 sm:border-4 border-[#FCD34D] shadow-lg pt-3 sm:pt-5 px-3 sm:px-6 pb-3 sm:pb-5 flex flex-col items-center justify-between transition-shadow hover:shadow-xl cursor-pointer relative overflow-hidden"
           >
-            {/* Top-Left Guide Text: 용언 플카 '낱말을 클릭해보세요'와 동일 디자인/크기 (레몬색) */}
-            <div className="absolute top-4 sm:top-5 left-4 sm:left-5 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-[#FEF9C3]/95 border border-[#FDE047] text-[#854D0E] text-[11px] sm:text-xs font-black pointer-events-none shadow-xs">
+            {/* Top-Left Guide Text */}
+            <div className="absolute top-4 sm:top-5 left-4 sm:left-5 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-white/90 border border-[#FCD34D]/50 text-[#78350F] text-[11px] sm:text-xs font-black pointer-events-none shadow-xs">
               <span>{card.combination ? commonUi.touchHint : t.strokeGuide}</span>
             </div>
 
@@ -601,8 +601,8 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
                   onClick={handleToggleContinuousPlay}
                   className={`min-w-9 sm:min-w-10 h-9 sm:h-10 px-1.5 rounded-md flex flex-col items-center justify-center transition-all cursor-pointer shadow-2xs border active:scale-95 ${
                     isContinuousPlaying
-                      ? 'bg-[#441A75] text-white border-[#441A75] ring-2 ring-purple-300'
-                      : 'bg-white/90 hover:bg-amber-100 text-amber-950 border-amber-300'
+                      ? 'bg-[#B45309] text-white border-[#78350F] ring-2 ring-[#FCD34D]/50'
+                      : 'bg-white/90 hover:bg-[#FEF3C7] text-[#78350F] border-[#FCD34D]/55'
                   }`}
                   title={isContinuousPlaying ? t.stopContinuous : t.listen}
                   aria-label={isContinuousPlaying ? t.stopContinuous : t.listen}
@@ -616,7 +616,7 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
                     </>
                   ) : (
                     <>
-                      <Play className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current text-amber-700" />
+                      <Play className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current text-[#B45309]" />
                       <span className="text-[8.5px] sm:text-[9.5px] font-black leading-none mt-0.5 whitespace-nowrap">
                         {t.listen}
                       </span>
@@ -635,10 +635,10 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
                     e.stopPropagation();
                     handleListen();
                   }}
-                  className="pointer-events-auto h-9 sm:h-11 px-4 sm:px-6 rounded-md bg-amber-200 hover:bg-amber-300 text-amber-950 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition-colors border border-amber-400 shadow-2xs cursor-pointer active:scale-95"
+                  className="pointer-events-auto h-9 sm:h-11 px-4 sm:px-6 rounded-md bg-white/95 hover:bg-[#FEF3C7] text-[#78350F] font-bold text-xs sm:text-sm flex items-center gap-1.5 transition-colors border border-[#FCD34D] shadow-2xs cursor-pointer active:scale-95"
                   title={commonUi.listenAll}
                 >
-                  <Volume2 className="w-4 h-4 text-amber-900" />
+                  <Volume2 className="w-4 h-4 text-[#B45309]" />
                   <span>{commonUi.listenAll}</span>
                 </button>
               </div>
@@ -654,7 +654,7 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
                       e.stopPropagation();
                       speakKorean(card.sampleWord, 1.0, 1.0);
                     }}
-                    className="cursor-pointer hover:scale-105 active:scale-95 transition-transform mb-3 flex items-center justify-center p-3 rounded-lg bg-white border-2 border-amber-200 shadow-md"
+                    className="cursor-pointer hover:scale-105 active:scale-95 transition-transform mb-3 flex items-center justify-center p-3 rounded-lg bg-white border border-[#FCD34D]/55 shadow-md"
                     title={`단어 듣기: ${card.sampleWord}`}
                   >
                     {card.combination.batchimIllustrationType ? (
@@ -678,7 +678,7 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
                     <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 mb-2 select-none">
                       {card.combination.wordSyllables.map((syl, sIdx) => (
                         <React.Fragment key={`word-syl-part-${sIdx}`}>
-                          {sIdx > 0 && <span className="text-purple-600 font-black text-xs sm:text-sm">➕</span>}
+                          {sIdx > 0 && <span className="text-[#B45309] font-black text-xs sm:text-sm">➕</span>}
                           <button
                             type="button"
                             onClick={(e) => {
@@ -694,8 +694,8 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
                           </button>
                         </React.Fragment>
                       ))}
-                      <span className="text-purple-600 font-black text-xs sm:text-sm">🟰</span>
-                      <div className="px-3 py-1 rounded-md bg-amber-300 text-amber-950 font-black text-lg sm:text-xl border-2 border-amber-400 shadow-xs font-badasseugi">
+                      <span className="text-[#B45309] font-black text-xs sm:text-sm">🟰</span>
+                      <div className="px-3 py-1 rounded-md bg-[#FEF3C7] text-[#78350F] font-black text-lg sm:text-xl border-2 border-[#FCD34D] shadow-xs font-badasseugi">
                         {card.combination.syllable}
                       </div>
                     </div>
@@ -709,7 +709,7 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
                               {card.combination.consonant}
                             </span>
                           </div>
-                          <span className="text-purple-600 font-black text-[10px] leading-none">➕</span>
+                          <span className="text-[#B45309] font-black text-[10px] leading-none">➕</span>
                           <div className="flex items-center gap-1">
                             {card.combination.firstBatchim && (
                               <div
@@ -739,8 +739,8 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
                             )}
                           </div>
                         </div>
-                        <span className="text-purple-600 font-black text-sm">🟰</span>
-                        <div className="px-3.5 py-1.5 rounded-md bg-amber-300 text-amber-950 font-black text-xl sm:text-2xl border-2 border-amber-400 shadow-xs font-badasseugi">
+                        <span className="text-[#B45309] font-black text-sm">🟰</span>
+                        <div className="px-3.5 py-1.5 rounded-md bg-[#FEF3C7] text-[#78350F] font-black text-xl sm:text-2xl border-2 border-[#FCD34D] shadow-xs font-badasseugi">
                           {card.combination.syllable}
                         </div>
                       </div>
@@ -752,15 +752,15 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
                               {card.combination.consonant}
                             </span>
                           </div>
-                          <span className="text-purple-600 font-black text-[10px] leading-none">➕</span>
+                          <span className="text-[#B45309] font-black text-[10px] leading-none">➕</span>
                           <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-md bg-[#eff6ff] border-2 border-[#60a5fa] flex items-center justify-center shadow-2xs">
                             <span className="text-base sm:text-lg font-black text-blue-600 font-badasseugi">
                               {card.combination.vowel}
                             </span>
                           </div>
                         </div>
-                        <span className="text-purple-600 font-black text-sm">🟰</span>
-                        <div className="px-3.5 py-1.5 rounded-md bg-amber-300 text-amber-950 font-black text-xl sm:text-2xl border-2 border-amber-400 shadow-xs font-badasseugi">
+                        <span className="text-[#B45309] font-black text-sm">🟰</span>
+                        <div className="px-3.5 py-1.5 rounded-md bg-[#FEF3C7] text-[#78350F] font-black text-xl sm:text-2xl border-2 border-[#FCD34D] shadow-xs font-badasseugi">
                           {card.combination.syllable}
                         </div>
                       </div>
@@ -779,15 +779,15 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
                               </span>
                             </div>
                           </div>
-                          <span className="text-purple-600 font-black text-xs">➕</span>
+                          <span className="text-[#B45309] font-black text-xs">➕</span>
                           <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-md bg-[#eff6ff] border-2 border-[#60a5fa] flex items-center justify-center shadow-2xs">
                             <span className="text-base sm:text-lg font-black text-blue-600 font-badasseugi">
                               {card.combination.vowelComponents[1]}
                             </span>
                           </div>
                         </div>
-                        <span className="text-purple-600 font-black text-sm">🟰</span>
-                        <div className="px-3.5 py-1.5 rounded-md bg-amber-300 text-amber-950 font-black text-xl sm:text-2xl border-2 border-amber-400 shadow-xs font-badasseugi">
+                        <span className="text-[#B45309] font-black text-sm">🟰</span>
+                        <div className="px-3.5 py-1.5 rounded-md bg-[#FEF3C7] text-[#78350F] font-black text-xl sm:text-2xl border-2 border-[#FCD34D] shadow-xs font-badasseugi">
                           {card.combination.syllable}
                         </div>
                       </div>
@@ -799,15 +799,15 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
                               {card.combination.consonant}
                             </span>
                           </div>
-                          <span className="text-purple-600 font-black text-[10px] leading-none">➕</span>
+                          <span className="text-[#B45309] font-black text-[10px] leading-none">➕</span>
                           <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-md bg-[#eff6ff] border-2 border-[#60a5fa] flex items-center justify-center shadow-2xs">
                             <span className="text-base sm:text-lg font-black text-blue-600 font-badasseugi">
                               {card.combination.vowel}
                             </span>
                           </div>
                         </div>
-                        <span className="text-purple-600 font-black text-sm">🟰</span>
-                        <div className="px-3.5 py-1.5 rounded-md bg-amber-300 text-amber-950 font-black text-xl sm:text-2xl border-2 border-amber-400 shadow-xs font-badasseugi">
+                        <span className="text-[#B45309] font-black text-sm">🟰</span>
+                        <div className="px-3.5 py-1.5 rounded-md bg-[#FEF3C7] text-[#78350F] font-black text-xl sm:text-2xl border-2 border-[#FCD34D] shadow-xs font-badasseugi">
                           {card.combination.syllable}
                         </div>
                       </div>
@@ -818,14 +818,14 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
                             {card.combination.consonant}
                           </span>
                         </div>
-                        <span className="text-purple-600 font-black text-sm">➕</span>
+                        <span className="text-[#B45309] font-black text-sm">➕</span>
                         <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-md bg-[#eff6ff] border-2 border-[#60a5fa] flex items-center justify-center shadow-2xs">
                           <span className="text-lg sm:text-xl font-black text-blue-600 font-badasseugi">
                             {card.combination.vowel}
                           </span>
                         </div>
-                        <span className="text-purple-600 font-black text-sm">🟰</span>
-                        <div className="px-3.5 py-1.5 rounded-md bg-amber-300 text-amber-950 font-black text-xl sm:text-2xl border-2 border-amber-400 shadow-xs font-badasseugi">
+                        <span className="text-[#B45309] font-black text-sm">🟰</span>
+                        <div className="px-3.5 py-1.5 rounded-md bg-[#FEF3C7] text-[#78350F] font-black text-xl sm:text-2xl border-2 border-[#FCD34D] shadow-xs font-badasseugi">
                           {card.combination.syllable}
                         </div>
                       </div>
@@ -838,15 +838,15 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
                             {card.combination.consonant}
                           </span>
                         </div>
-                        <span className="text-purple-600 font-black text-[10px] leading-none">➕</span>
+                        <span className="text-[#B45309] font-black text-[10px] leading-none">➕</span>
                         <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-md bg-[#eff6ff] border-2 border-[#60a5fa] flex items-center justify-center shadow-2xs">
                           <span className="text-base sm:text-lg font-black text-blue-600 font-badasseugi">
                             {card.combination.vowel}
                           </span>
                         </div>
                       </div>
-                      <span className="text-purple-600 font-black text-sm">🟰</span>
-                      <div className="px-3.5 py-1.5 rounded-md bg-amber-300 text-amber-950 font-black text-xl sm:text-2xl border-2 border-amber-400 shadow-xs font-badasseugi">
+                      <span className="text-[#B45309] font-black text-sm">🟰</span>
+                      <div className="px-3.5 py-1.5 rounded-md bg-[#FEF3C7] text-[#78350F] font-black text-xl sm:text-2xl border-2 border-[#FCD34D] shadow-xs font-badasseugi">
                         {card.combination.syllable}
                       </div>
                     </div>
@@ -865,7 +865,7 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
                           {card.combination.consonant}
                         </span>
                       </button>
-                      <span className="text-purple-600 font-black text-sm">➕</span>
+                      <span className="text-[#B45309] font-black text-sm">➕</span>
                       <button
                         type="button"
                         onClick={(e) => {
@@ -879,8 +879,8 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
                           {card.combination.vowel}
                         </span>
                       </button>
-                      <span className="text-purple-600 font-black text-sm">🟰</span>
-                      <div className="px-3.5 py-1 rounded-md bg-amber-300 text-amber-950 font-black text-xl sm:text-2xl border-2 border-amber-400 shadow-xs font-badasseugi">
+                      <span className="text-[#B45309] font-black text-sm">🟰</span>
+                      <div className="px-3.5 py-1 rounded-md bg-[#FEF3C7] text-[#78350F] font-black text-xl sm:text-2xl border-2 border-[#FCD34D] shadow-xs font-badasseugi">
                         {card.combination.syllable}
                       </div>
                     </div>
@@ -901,7 +901,7 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
                       {card.combination.pronunciationNote}
                     </span>
                   )}
-                  <span className="text-xs sm:text-sm font-bold text-amber-900 font-sans tracking-wide mt-0.5">
+                  <span className="mt-1 px-3 py-0.5 rounded-sm bg-white/90 border border-[#FCD34D]/50 text-xs sm:text-sm font-bold text-[#78350F] font-sans tracking-wide shadow-xs">
                     [{card.sampleWordRomaja}] · {card.meanings[lang] || card.meanings.en}
                   </span>
                 </div>
@@ -936,7 +936,7 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
                           </span>
                         </button>
 
-                        <span className="text-purple-600 font-black text-xs sm:text-sm select-none my-1">
+                        <span className="text-[#B45309] font-black text-xs sm:text-sm select-none my-1">
                           ➕
                         </span>
 
@@ -1039,7 +1039,7 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
                         </div>
                       </div>
 
-                      <span className="text-purple-600 font-black text-2xl sm:text-4xl select-none mx-1 sm:mx-2">
+                      <span className="text-[#B45309] font-black text-2xl sm:text-4xl select-none mx-1 sm:mx-2">
                         🟰
                       </span>
 
@@ -1106,7 +1106,7 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
                         </button>
 
                         {/* ➕ 연산자 */}
-                        <span className="text-purple-600 font-black text-xs sm:text-sm select-none my-0.5 sm:my-1">
+                        <span className="text-[#B45309] font-black text-xs sm:text-sm select-none my-0.5 sm:my-1">
                           ➕
                         </span>
 
@@ -1138,7 +1138,7 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
                       </div>
 
                       {/* 🟰 연산자 */}
-                      <span className="text-purple-600 font-black text-2xl sm:text-4xl select-none mx-1 sm:mx-2">
+                      <span className="text-[#B45309] font-black text-2xl sm:text-4xl select-none mx-1 sm:mx-2">
                         🟰
                       </span>
 
@@ -1226,7 +1226,7 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
 
                       {/* ➕ 연산자 + 아래 복합모음 로마자 */}
                       <div className="flex flex-col items-center justify-center">
-                        <span className="text-purple-600 font-black text-base sm:text-2xl select-none">
+                        <span className="text-[#B45309] font-black text-base sm:text-2xl select-none">
                           ➕
                         </span>
                         <span className="mt-1 text-[11px] sm:text-xs font-black text-blue-900 font-sans tracking-tight">
@@ -1257,7 +1257,7 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
                       </button>
 
                       {/* 🟰 연산자 */}
-                      <span className="text-purple-600 font-black text-xl sm:text-3xl select-none">
+                      <span className="text-[#B45309] font-black text-xl sm:text-3xl select-none">
                         🟰
                       </span>
 
@@ -1319,7 +1319,7 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
                       </div>
 
                       {/* ➕ 연산자 */}
-                      <span className="text-purple-600 font-black text-xl sm:text-3xl select-none mb-3 sm:mb-4">
+                      <span className="text-[#B45309] font-black text-xl sm:text-3xl select-none mb-3 sm:mb-4">
                         ➕
                       </span>
 
@@ -1351,7 +1351,7 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
                       </div>
 
                       {/* 🟰 연산자 */}
-                      <span className="text-purple-600 font-black text-xl sm:text-3xl select-none mb-3 sm:mb-4">
+                      <span className="text-[#B45309] font-black text-xl sm:text-3xl select-none mb-3 sm:mb-4">
                         🟰
                       </span>
 
@@ -1389,10 +1389,10 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
               /* 기존 자음/모음 획순 쓰기 애니메이션 스테이지 */
               <div className="flex-1 w-full pt-12 sm:pt-10 pb-2 sm:pb-3 relative flex flex-col items-center justify-center gap-3 sm:gap-4">
                 {/* Square Grid Box (Four-Quadrant 십자선 가이드) */}
-                <div className="relative w-48 h-48 sm:w-60 sm:h-60 rounded-lg bg-white border-2 border-dashed border-amber-300 shadow-inner flex items-center justify-center p-2.5 sm:p-3 overflow-hidden">
+                <div className="relative w-48 h-48 sm:w-60 sm:h-60 rounded-lg bg-white border-2 border-dashed border-[#FCD34D] shadow-inner flex items-center justify-center p-2.5 sm:p-3 overflow-hidden">
                   {/* Dashed Crosshair Lines */}
-                  <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 w-full border-t-2 border-dashed border-amber-200 pointer-events-none" />
-                  <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 h-full border-l-2 border-dashed border-amber-200 pointer-events-none" />
+                  <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 w-full border-t-2 border-dashed border-[#FCD34D]/45 pointer-events-none" />
+                  <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 h-full border-l-2 border-dashed border-[#FCD34D]/45 pointer-events-none" />
 
                   {/* SVG Stroke Renderer */}
                   <svg
@@ -1447,7 +1447,7 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
                   >
                     {card.name}
                   </span>
-                  <span className="px-2.5 py-0.5 rounded-sm text-xs sm:text-sm font-black bg-purple-100 text-[#441A75] border border-purple-200">
+                  <span className="px-2.5 py-0.5 rounded-sm text-xs sm:text-sm font-black bg-white/90 text-[#78350F] border border-[#FCD34D]/55 shadow-xs">
                     {card.romaja}
                   </span>
                 </div>
@@ -1462,20 +1462,20 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
                   e.stopPropagation();
                   handlePrev();
                 }}
-                className="h-20 sm:h-24 w-11 sm:w-15 rounded-md bg-transparent hover:bg-amber-500/10 active:scale-95 border-2 border-amber-300/80 shadow-none flex items-center justify-center text-slate-800 cursor-pointer transition-all hover:border-amber-400"
+                className="h-20 sm:h-24 w-11 sm:w-15 rounded-md bg-transparent hover:bg-[#FCD34D]/15 active:scale-95 border-2 border-[#FCD34D] shadow-none flex items-center justify-center text-slate-800 cursor-pointer transition-all hover:border-[#B45309]"
                 title={commonUi.prevCard}
                 aria-label={commonUi.prevCard}
               >
-                <ChevronLeft className="w-6 h-6 sm:w-7 sm:h-7 text-amber-700" />
+                <ChevronLeft className="w-6 h-6 sm:w-7 sm:h-7 text-[#B45309]" />
               </button>
               <button
                 type="button"
                 onClick={handlePrevUnit}
-                className="h-10 sm:h-12 w-11 sm:w-15 rounded-md bg-transparent hover:bg-amber-500/10 active:scale-95 border-2 border-amber-300/80 shadow-none flex items-center justify-center text-slate-800 cursor-pointer transition-all hover:border-amber-400"
+                className="h-10 sm:h-12 w-11 sm:w-15 rounded-md bg-transparent hover:bg-[#FCD34D]/15 active:scale-95 border-2 border-[#FCD34D] shadow-none flex items-center justify-center text-slate-800 cursor-pointer transition-all hover:border-[#B45309]"
                 title={commonUi.prevUnit}
                 aria-label={commonUi.prevUnit}
               >
-                <ChevronsLeft className="w-5 h-5 sm:w-6 sm:h-6 text-amber-700" />
+                <ChevronsLeft className="w-5 h-5 sm:w-6 sm:h-6 text-[#B45309]" />
               </button>
             </div>
 
@@ -1487,20 +1487,20 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
                   e.stopPropagation();
                   handleNext();
                 }}
-                className="h-20 sm:h-24 w-11 sm:w-15 rounded-md bg-transparent hover:bg-amber-500/10 active:scale-95 border-2 border-amber-300/80 shadow-none flex items-center justify-center text-slate-800 cursor-pointer transition-all hover:border-amber-400"
+                className="h-20 sm:h-24 w-11 sm:w-15 rounded-md bg-transparent hover:bg-[#FCD34D]/15 active:scale-95 border-2 border-[#FCD34D] shadow-none flex items-center justify-center text-slate-800 cursor-pointer transition-all hover:border-[#B45309]"
                 title={commonUi.nextCard}
                 aria-label={commonUi.nextCard}
               >
-                <ChevronRight className="w-6 h-6 sm:w-7 sm:h-7 text-amber-700" />
+                <ChevronRight className="w-6 h-6 sm:w-7 sm:h-7 text-[#B45309]" />
               </button>
               <button
                 type="button"
                 onClick={handleNextUnit}
-                className="h-10 sm:h-12 w-11 sm:w-15 rounded-md bg-transparent hover:bg-amber-500/10 active:scale-95 border-2 border-amber-300/80 shadow-none flex items-center justify-center text-slate-800 cursor-pointer transition-all hover:border-amber-400"
+                className="h-10 sm:h-12 w-11 sm:w-15 rounded-md bg-transparent hover:bg-[#FCD34D]/15 active:scale-95 border-2 border-[#FCD34D] shadow-none flex items-center justify-center text-slate-800 cursor-pointer transition-all hover:border-[#B45309]"
                 title={commonUi.nextUnit}
                 aria-label={commonUi.nextUnit}
               >
-                <ChevronsRight className="w-5 h-5 sm:w-6 sm:h-6 text-amber-700" />
+                <ChevronsRight className="w-5 h-5 sm:w-6 sm:h-6 text-[#B45309]" />
               </button>
             </div>
           </div>

@@ -9,7 +9,6 @@ import {
   Layers,
   ArrowUp,
   BookOpen,
-  Lock,
   Rows3,
   FileText
 } from 'lucide-react';
@@ -66,7 +65,6 @@ import { PARTICLE_UNIT_META } from '../data/particleWorksheetData';
 import { OverviewGridModal, OverviewCardItem, OverviewThemeColor } from './OverviewGridModal';
 import { CompactUnitSelectButton } from './CompactUnitSelectButton';
 import { DesktopControlBar } from './DesktopControlBar';
-import { DesktopTocSidebar } from './DesktopTocSidebar';
 import { MobileScaledWorksheetWrapper } from './MobileScaledWorksheetWrapper';
 import {
   JollaHiddenLettersSheet,
@@ -136,8 +134,6 @@ interface StudySectionProps {
   onParticleSubModeChange?: (subMode: 'combination' | 'sentence') => void;
   worksheetViewMode?: 'single' | 'continuous';
   onSetWorksheetViewMode?: (mode: 'single' | 'continuous') => void;
-  isTocOpen?: boolean;
-  onToggleToc?: () => void;
   onToggleContinuous?: () => void;
   isFocusMode?: boolean;
   onToggleFocusMode?: () => void;
@@ -230,8 +226,6 @@ export const StudySection: React.FC<StudySectionProps> = ({
   onParticleSubModeChange,
   worksheetViewMode,
   onSetWorksheetViewMode,
-  isTocOpen = false,
-  onToggleToc,
   onToggleContinuous,
   isFocusMode = false,
   onToggleFocusMode,
@@ -1243,7 +1237,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
 
     if (studyMode === 'jollaPlay') {
       return {
-        title: '졸라한글맨 놀이 · 동기부여 학습지 (10종)',
+        title: 'J-man한글 놀이 · 동기부여 학습지 (10종)',
         subtitle: menuExtras.overview.defaultSubtitle,
         accentTheme: 'amber',
         items: JOLLA_PLAY_ITEMS.map((item, idx) => ({
@@ -1473,7 +1467,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
             value: idx,
             label: item.title,
           }))}
-          theme="purple"
+          theme="amber"
           variant="twin"
           title="자음모음 페이지 선택"
           align="left"
@@ -1488,7 +1482,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
             value: idx,
             label: `${p.circledNumber} ${p.vowel}와 만나요`,
           }))}
-          theme="purple"
+          theme="amber"
           variant="twin"
           title="기본글자 페이지 선택"
           align="left"
@@ -1503,7 +1497,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
             value: idx,
             label: p.title.replace('✏️ ', ''),
           }))}
-          theme="purple"
+          theme="amber"
           variant="twin"
           title="받침글자 페이지 선택"
           align="left"
@@ -1519,7 +1513,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
             if (opt) handleJumpToSheet(opt.targetSheet);
           }}
           options={HANGEUL_EXAM_OPTIONS.map((opt) => ({ value: opt.id, label: opt.label }))}
-          theme="purple"
+          theme="amber"
           variant="twin"
           title="한글 시험 20강 선택"
           align="left"
@@ -1535,7 +1529,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
             if (opt) handleJumpToSheet(opt.targetSheet);
           }}
           options={JOLLA_PLAY_OPTIONS.map((opt) => ({ value: opt.id, label: opt.label }))}
-          theme="purple"
+          theme="amber"
           variant="twin"
           title="졸라 놀이 학습지 선택"
           align="left"
@@ -1556,7 +1550,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
               if (opt) handleJumpToSheet(opt.targetSheet);
             }}
             options={targetOpts.map((opt) => ({ value: opt.id, label: opt.label }))}
-            theme="purple"
+            theme="emerald"
             variant="twin"
             title={particleSubMode === 'sentence' ? '문장 만들기 단원 선택' : '조사 결합 단원 선택'}
             align="left"
@@ -1621,7 +1615,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
             if (opt) handleJumpToSheet(opt.targetSheet);
           }}
           options={PARTICLE_EXAM_OPTIONS.map((opt) => ({ value: opt.id, label: opt.label }))}
-          theme="purple"
+          theme="emerald"
           variant="twin"
           title="조사 종합 시험 6강 선택"
           align="left"
@@ -1637,7 +1631,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
             if (opt) handleJumpToSheet(opt.targetSheet);
           }}
           options={PARTICLE_PLAY_OPTIONS.map((opt) => ({ value: opt.id, label: opt.label }))}
-          theme="purple"
+          theme="emerald"
           variant="twin"
           title="조사 놀이 초안 5종 선택"
           align="left"
@@ -1649,7 +1643,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
           value={activeClassroomCh}
           onChange={(val) => handleJumpToSheet(Number(val))}
           options={classroomChapterOptions}
-          theme="purple"
+          theme="rose"
           variant="twin"
           title="교실 한국어 단원 선택"
           align="left"
@@ -1667,7 +1661,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
             if (opt) handleJumpToSheet(opt.targetSheet);
           }}
           options={classroomExamOptions}
-          theme="purple"
+          theme="rose"
           variant="twin"
           title="교실 한국어 종합 시험 6강 선택"
           align="left"
@@ -1685,7 +1679,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
             if (opt) handleJumpToSheet(opt.targetSheet);
           }}
           options={classroomPlayOptions}
-          theme="purple"
+          theme="rose"
           variant="twin"
           title="교실 한국어 놀이 초안 5종 선택"
           align="left"
@@ -1707,7 +1701,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
             playCutePop();
             setIsCustomLangOpen((prev) => !prev);
           }}
-          className="h-[38px] px-2.5 rounded-md bg-[#441A75] hover:bg-[#52208E] text-white flex items-center gap-1.5 transition-all cursor-pointer border border-[#6328A6] shadow-2xs"
+          className="h-[38px] px-2.5 rounded-md bg-[#D6336C] hover:bg-[#B8285A] text-white flex items-center gap-1.5 transition-all cursor-pointer border border-[#D6336C] shadow-2xs"
           title={tabUi.studyControls.pickLangsTitle}
           aria-expanded={isCustomLangOpen}
         >
@@ -1715,7 +1709,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
           <span className="hidden xl:inline text-[12px] font-extrabold text-white whitespace-nowrap">
             {tabUi.studyControls.pickLangs}
           </span>
-          <span className="bg-[#FEF08A] text-[#1E0B36] font-extrabold text-[10.5px] px-1.5 py-0.5 rounded whitespace-nowrap leading-none">
+          <span className="bg-[#FEF08A] text-rose-950 font-extrabold text-[10.5px] px-1.5 py-0.5 rounded whitespace-nowrap leading-none">
             [{customSelectedLangs.length}/3]
           </span>
           <ChevronDown className={`w-3.5 h-3.5 text-white transition-transform shrink-0 ${isCustomLangOpen ? 'rotate-180' : ''}`} />
@@ -1727,12 +1721,12 @@ export const StudySection: React.FC<StudySectionProps> = ({
               className="fixed inset-0 z-40 bg-black/10 backdrop-blur-[0.5px]"
               onClick={() => setIsCustomLangOpen(false)}
             />
-            <div className="absolute right-0 mt-1.5 w-[320px] bg-white rounded-xl shadow-2xl border-2 border-[#441A75]/30 p-3 z-50 font-korean-gothic text-xs text-slate-800 animate-in fade-in slide-in-from-top-1">
-              <div className="flex items-center justify-between pb-2 mb-2 border-b border-purple-100">
-                <span className="font-black text-purple-950 text-xs">
+            <div className="absolute right-0 mt-1.5 w-[320px] bg-white rounded-xl shadow-2xl border-2 border-[#D6336C]/35 p-3 z-50 font-korean-gothic text-xs text-slate-800 animate-in fade-in slide-in-from-top-1">
+              <div className="flex items-center justify-between pb-2 mb-2 border-b border-rose-100">
+                <span className="font-black text-rose-950 text-xs">
                   {tabUi.studyControls.pickModalHeader}
                 </span>
-                <span className="text-[11px] font-extrabold text-[#1E0B36] bg-[#FEF08A] px-2 py-0.5 rounded-sm shadow-2xs">
+                <span className="text-[11px] font-extrabold text-rose-950 bg-[#FEF08A] px-2 py-0.5 rounded-sm shadow-2xs">
                   [{customSelectedLangs.length}/3] {tabUi.studyControls.selectedSuffix}
                 </span>
               </div>
@@ -2911,8 +2905,6 @@ export const StudySection: React.FC<StudySectionProps> = ({
           activeMethod={activeMethod}
           onSelectMethod={onSelectMethod}
           uiLang={uiLang}
-          isTocOpen={isTocOpen}
-          onToggleToc={onToggleToc}
           isContinuousView={effectiveViewMode === 'continuous'}
           onToggleContinuous={
             onToggleContinuous ??
@@ -2939,9 +2931,9 @@ export const StudySection: React.FC<StudySectionProps> = ({
           isCustomLangOpen ? 'z-[35]' : 'z-[24]'
         } w-full bg-[#F4F5F7]/95 backdrop-blur-md pb-1 mb-1.5 select-none font-korean-gothic border-b ${
           sectionType === 'hangeul'
-            ? 'border-amber-200/80'
+            ? 'border-[#FCD34D]/75'
             : sectionType === 'particle'
-            ? 'border-[#C3E0B8]'
+            ? 'border-[#4BB485]/45'
             : sectionType === 'verb'
             ? 'border-purple-200/80'
             : 'border-rose-200/80'
@@ -2963,7 +2955,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
                     }}
                     className={`relative py-1.5 px-0.5 sm:px-1 bg-transparent border-0 cursor-pointer flex items-center gap-1 whitespace-nowrap text-[11px] xs:text-[12.5px] sm:text-[14.5px] transition-colors ${
                       studyMode === 'jamo'
-                        ? "text-amber-950 font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-amber-400"
+                        ? "text-amber-950 font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#FCD34D]"
                         : 'text-slate-500 hover:text-amber-900 font-semibold'
                     }`}
                     title={`${tabUi.studyTabs.jamo} (${isKoUi ? subLabels.jamo : '자음모음'})`}
@@ -2982,7 +2974,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
                     }}
                     className={`relative py-1.5 px-0.5 sm:px-1 bg-transparent border-0 cursor-pointer flex items-center gap-1 whitespace-nowrap text-[11px] xs:text-[12.5px] sm:text-[14.5px] transition-colors ${
                       studyMode === 'basic'
-                        ? "text-amber-950 font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-amber-400"
+                        ? "text-amber-950 font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#FCD34D]"
                         : 'text-slate-500 hover:text-amber-900 font-semibold'
                     }`}
                     title={`${tabUi.studyTabs.basic} (${isKoUi ? subLabels.basic : '기본글자'})`}
@@ -3001,7 +2993,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
                     }}
                     className={`relative py-1.5 px-0.5 sm:px-1 bg-transparent border-0 cursor-pointer flex items-center gap-1 whitespace-nowrap text-[11px] xs:text-[12.5px] sm:text-[14.5px] transition-colors ${
                       studyMode === 'batchim'
-                        ? "text-amber-950 font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-amber-400"
+                        ? "text-amber-950 font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#FCD34D]"
                         : 'text-slate-500 hover:text-amber-900 font-semibold'
                     }`}
                     title={`${tabUi.studyTabs.batchim} (${isKoUi ? subLabels.batchim : '받침글자'})`}
@@ -3010,48 +3002,6 @@ export const StudySection: React.FC<StudySectionProps> = ({
                     <span className={`hidden xl:inline text-[11px] font-bold ${studyMode === 'batchim' ? 'text-amber-800/85' : 'text-slate-400'}`}>
                       [{isKoUi ? subLabels.batchim : '받침글자'}]
                     </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled={isExamPlayLocked}
-                    onClick={() => {
-                      if (isExamPlayLocked) return;
-                      playCutePop();
-                      setStudyMode('hangeulExam');
-                    }}
-                    className={`relative py-1.5 px-0.5 sm:px-1 bg-transparent border-0 flex items-center gap-1 whitespace-nowrap text-[11px] xs:text-[12.5px] sm:text-[14.5px] transition-colors ${
-                      isExamPlayLocked
-                        ? 'text-slate-400 opacity-60 cursor-not-allowed font-semibold'
-                        : studyMode === 'hangeulExam'
-                        ? "text-amber-950 font-black cursor-pointer after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-amber-400"
-                        : 'text-slate-500 hover:text-amber-900 font-semibold cursor-pointer'
-                    }`}
-                    title={isExamPlayLocked ? '준비 중입니다 (곧 공개 예정)' : '한글 시험 (20강)'}
-                  >
-                    {isExamPlayLocked && <Lock className="w-3 h-3 shrink-0" />}
-                    <span>시험</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled={isExamPlayLocked}
-                    onClick={() => {
-                      if (isExamPlayLocked) return;
-                      playCutePop();
-                      setStudyMode('jollaPlay');
-                    }}
-                    className={`relative py-1.5 px-0.5 sm:px-1 bg-transparent border-0 flex items-center gap-1 whitespace-nowrap text-[11px] xs:text-[12.5px] sm:text-[14.5px] transition-colors ${
-                      isExamPlayLocked
-                        ? 'text-slate-400 opacity-60 cursor-not-allowed font-semibold'
-                        : studyMode === 'jollaPlay'
-                        ? "text-amber-950 font-black cursor-pointer after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-amber-400"
-                        : 'text-slate-500 hover:text-amber-900 font-semibold cursor-pointer'
-                    }`}
-                    title={isExamPlayLocked ? '준비 중입니다 (곧 공개 예정)' : '졸라 놀이 학습지 (10종)'}
-                  >
-                    {isExamPlayLocked && <Lock className="w-3 h-3 shrink-0" />}
-                    <span>놀이</span>
                   </button>
                 </div>
               );
@@ -3077,46 +3027,6 @@ export const StudySection: React.FC<StudySectionProps> = ({
                       [{isKoUi ? subLabels.words : '용언 활용'}]
                     </span>
                   </button>
-                  <button
-                    type="button"
-                    disabled={isExamPlayLocked}
-                    onClick={() => {
-                      if (isExamPlayLocked) return;
-                      playCutePop();
-                      setStudyMode('verbExam');
-                    }}
-                    className={`relative py-1.5 px-0.5 sm:px-1 bg-transparent border-0 flex items-center gap-1 whitespace-nowrap text-[11px] xs:text-[12.5px] sm:text-[14.5px] transition-colors ${
-                      isExamPlayLocked
-                        ? 'text-slate-400 opacity-60 cursor-not-allowed font-semibold'
-                        : studyMode === 'verbExam'
-                        ? "text-purple-950 font-black cursor-pointer after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#7E22CE]"
-                        : 'text-slate-500 hover:text-purple-900 font-semibold cursor-pointer'
-                    }`}
-                    title={isExamPlayLocked ? '준비 중입니다 (곧 공개 예정)' : '용언 종합 시험 6강'}
-                  >
-                    {isExamPlayLocked && <Lock className="w-3 h-3 shrink-0" />}
-                    <span>시험</span>
-                  </button>
-                  <button
-                    type="button"
-                    disabled={isExamPlayLocked}
-                    onClick={() => {
-                      if (isExamPlayLocked) return;
-                      playCutePop();
-                      setStudyMode('verbPlay');
-                    }}
-                    className={`relative py-1.5 px-0.5 sm:px-1 bg-transparent border-0 flex items-center gap-1 whitespace-nowrap text-[11px] xs:text-[12.5px] sm:text-[14.5px] transition-colors ${
-                      isExamPlayLocked
-                        ? 'text-slate-400 opacity-60 cursor-not-allowed font-semibold'
-                        : studyMode === 'verbPlay'
-                        ? "text-purple-950 font-black cursor-pointer after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#7E22CE]"
-                        : 'text-slate-500 hover:text-purple-900 font-semibold cursor-pointer'
-                    }`}
-                    title={isExamPlayLocked ? '준비 중입니다 (곧 공개 예정)' : '용언 놀이 학습지 초안 5종 (1강)'}
-                  >
-                    {isExamPlayLocked && <Lock className="w-3 h-3 shrink-0" />}
-                    <span>놀이</span>
-                  </button>
                 </div>
               );
             }
@@ -3135,13 +3045,13 @@ export const StudySection: React.FC<StudySectionProps> = ({
                     }}
                     className={`relative py-1.5 px-0.5 sm:px-1 bg-transparent border-0 cursor-pointer flex items-center gap-1 whitespace-nowrap text-[11px] xs:text-[12.5px] sm:text-[14.5px] transition-colors ${
                       studyMode === 'particle' && particleSubMode === 'combination'
-                        ? "text-[#214A1C] font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#5CA850]"
-                        : 'text-slate-500 hover:text-[#214A1C] font-semibold'
+                        ? "text-[#1B5E43] font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#4BB485]"
+                        : 'text-slate-500 hover:text-[#1B5E43] font-semibold'
                     }`}
                     title={`${tabUi.studyTabs.particle} (${isKoUi ? subLabels.particle : '조사 결합'})`}
                   >
                     <span>{tabUi.studyTabs.particle}</span>
-                    <span className="hidden xl:inline text-[11px] font-bold text-[#2F6F27]/85">
+                    <span className="hidden xl:inline text-[11px] font-bold text-[#237A57]/85">
                       [{isKoUi ? subLabels.particle : '조사 결합'}]
                     </span>
                   </button>
@@ -3157,52 +3067,12 @@ export const StudySection: React.FC<StudySectionProps> = ({
                     }}
                     className={`relative py-1.5 px-0.5 sm:px-1 bg-transparent border-0 cursor-pointer flex items-center gap-1 whitespace-nowrap text-[11px] xs:text-[12.5px] sm:text-[14.5px] transition-colors ${
                       studyMode === 'particle' && particleSubMode === 'sentence'
-                        ? "text-[#214A1C] font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#5CA850]"
-                        : 'text-slate-500 hover:text-[#214A1C] font-semibold'
+                        ? "text-[#1B5E43] font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#4BB485]"
+                        : 'text-slate-500 hover:text-[#1B5E43] font-semibold'
                     }`}
                     title={menuExtras.particleSentenceTab}
                   >
                     <span>{menuExtras.particleSentenceTab}</span>
-                  </button>
-                  <button
-                    type="button"
-                    disabled={isExamPlayLocked}
-                    onClick={() => {
-                      if (isExamPlayLocked) return;
-                      playCutePop();
-                      setStudyMode('particleExam');
-                    }}
-                    className={`relative py-1.5 px-0.5 sm:px-1 bg-transparent border-0 flex items-center gap-1 whitespace-nowrap text-[11px] xs:text-[12.5px] sm:text-[14.5px] transition-colors ${
-                      isExamPlayLocked
-                        ? 'text-slate-400 opacity-60 cursor-not-allowed font-semibold'
-                        : studyMode === 'particleExam'
-                        ? "text-[#214A1C] font-black cursor-pointer after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#5CA850]"
-                        : 'text-slate-500 hover:text-[#214A1C] font-semibold cursor-pointer'
-                    }`}
-                    title={isExamPlayLocked ? '준비 중입니다 (곧 공개 예정)' : '조사 종합 시험 6강'}
-                  >
-                    {isExamPlayLocked && <Lock className="w-3 h-3 shrink-0" />}
-                    <span>시험</span>
-                  </button>
-                  <button
-                    type="button"
-                    disabled={isExamPlayLocked}
-                    onClick={() => {
-                      if (isExamPlayLocked) return;
-                      playCutePop();
-                      setStudyMode('particlePlay');
-                    }}
-                    className={`relative py-1.5 px-0.5 sm:px-1 bg-transparent border-0 flex items-center gap-1 whitespace-nowrap text-[11px] xs:text-[12.5px] sm:text-[14.5px] transition-colors ${
-                      isExamPlayLocked
-                        ? 'text-slate-400 opacity-60 cursor-not-allowed font-semibold'
-                        : studyMode === 'particlePlay'
-                        ? "text-[#214A1C] font-black cursor-pointer after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#5CA850]"
-                        : 'text-slate-500 hover:text-[#214A1C] font-semibold cursor-pointer'
-                    }`}
-                    title={isExamPlayLocked ? '준비 중입니다 (곧 공개 예정)' : '조사 놀이 학습지 초안 5종 (1강)'}
-                  >
-                    {isExamPlayLocked && <Lock className="w-3 h-3 shrink-0" />}
-                    <span>놀이</span>
                   </button>
                 </div>
               );
@@ -3265,48 +3135,6 @@ export const StudySection: React.FC<StudySectionProps> = ({
                     [{isKoUi ? subLabels.quiz : '받아쓰기'}]
                   </span>
                 </button>
-
-                <button
-                  type="button"
-                  disabled={isExamPlayLocked}
-                  onClick={() => {
-                    if (isExamPlayLocked) return;
-                    playCutePop();
-                    setStudyMode('classroomExam');
-                  }}
-                  className={`relative py-1.5 px-0.5 sm:px-1 bg-transparent border-0 flex items-center gap-1 whitespace-nowrap text-[11px] xs:text-[12.5px] sm:text-[14.5px] transition-colors ${
-                    isExamPlayLocked
-                      ? 'text-slate-400 opacity-60 cursor-not-allowed font-semibold'
-                      : studyMode === 'classroomExam'
-                      ? "text-rose-950 font-black cursor-pointer after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#D94A6B]"
-                      : 'text-slate-500 hover:text-rose-900 font-semibold cursor-pointer'
-                  }`}
-                  title={isExamPlayLocked ? '준비 중입니다 (곧 공개 예정)' : '교실 한국어 종합 시험 6강'}
-                >
-                  {isExamPlayLocked && <Lock className="w-3 h-3 shrink-0" />}
-                  <span>시험</span>
-                </button>
-
-                <button
-                  type="button"
-                  disabled={isExamPlayLocked}
-                  onClick={() => {
-                    if (isExamPlayLocked) return;
-                    playCutePop();
-                    setStudyMode('classroomPlay');
-                  }}
-                  className={`relative py-1.5 px-0.5 sm:px-1 bg-transparent border-0 flex items-center gap-1 whitespace-nowrap text-[11px] xs:text-[12.5px] sm:text-[14.5px] transition-colors ${
-                    isExamPlayLocked
-                      ? 'text-slate-400 opacity-60 cursor-not-allowed font-semibold'
-                      : studyMode === 'classroomPlay'
-                      ? "text-rose-950 font-black cursor-pointer after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#D94A6B]"
-                      : 'text-slate-500 hover:text-rose-900 font-semibold cursor-pointer'
-                  }`}
-                  title={isExamPlayLocked ? '준비 중입니다 (곧 공개 예정)' : '교실 한국어 놀이 학습지 초안 5종 (1강)'}
-                >
-                  {isExamPlayLocked && <Lock className="w-3 h-3 shrink-0" />}
-                  <span>놀이</span>
-                </button>
               </div>
             );
           })()}
@@ -3322,7 +3150,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
                       playCutePop();
                       setIsCustomLangOpen(prev => !prev);
                     }}
-                    className="h-8 sm:h-8.5 px-1.5 sm:px-2.5 rounded-none bg-[#441A75] hover:bg-[#52208E] active:scale-[0.98] text-white shadow-none flex items-center gap-1 sm:gap-1.5 transition-all focus:outline-none cursor-pointer border border-[#6328A6]"
+                    className="h-8 sm:h-8.5 px-1.5 sm:px-2.5 rounded-none bg-[#237A57] hover:bg-[#1B5E43] active:scale-[0.98] text-white shadow-none flex items-center gap-1 sm:gap-1.5 transition-all focus:outline-none cursor-pointer border border-[#4BB485]/60"
                     title={(SUBTAB_UI[uiLang || 'ko'] || SUBTAB_UI.ko).studyControls.pickLangsTitle}
                     aria-expanded={isCustomLangOpen}
                   >
@@ -3330,7 +3158,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
                     <span className="hidden md:inline text-xs font-bold text-white tracking-tight whitespace-nowrap">
                       {(SUBTAB_UI[uiLang || 'ko'] || SUBTAB_UI.ko).studyControls.pickLangs}
                     </span>
-                    <span className="bg-[#FEF08A] text-[#1E0B36] font-extrabold text-[9px] sm:text-[10.5px] px-1 py-0.5 rounded-none whitespace-nowrap leading-none">
+                    <span className="bg-[#FEF08A] text-[#154A35] font-extrabold text-[9px] sm:text-[10.5px] px-1 py-0.5 rounded-none whitespace-nowrap leading-none">
                       [{customSelectedLangs.length}/3]
                     </span>
                     <ChevronDown className={`w-3 h-3 text-white transition-transform shrink-0 ${isCustomLangOpen ? 'rotate-180' : ''}`} />
@@ -3343,12 +3171,12 @@ export const StudySection: React.FC<StudySectionProps> = ({
                         className="fixed inset-0 z-40 bg-black/10 backdrop-blur-[0.5px]"
                         onClick={() => setIsCustomLangOpen(false)}
                       />
-                      <div className="absolute right-0 mt-1.5 w-[280px] xs:w-[320px] sm:w-[360px] max-w-[92vw] bg-white rounded-lg shadow-2xl border-2 border-[#441A75]/30 p-2.5 sm:p-3 z-50 font-korean-gothic text-xs text-slate-800 animate-in fade-in slide-in-from-top-1">
-                        <div className="flex items-center justify-between pb-2 mb-2 border-b border-purple-100">
-                          <span className="font-black text-purple-950 text-xs">
+                      <div className="absolute right-0 mt-1.5 w-[280px] xs:w-[320px] sm:w-[360px] max-w-[92vw] bg-white rounded-lg shadow-2xl border-2 border-[#237A57]/30 p-2.5 sm:p-3 z-50 font-korean-gothic text-xs text-slate-800 animate-in fade-in slide-in-from-top-1">
+                        <div className="flex items-center justify-between pb-2 mb-2 border-b border-[#4BB485]/30">
+                          <span className="font-black text-[#1B5E43] text-xs">
                             {(SUBTAB_UI[uiLang || 'ko'] || SUBTAB_UI.ko).studyControls.pickModalHeader}
                           </span>
-                          <span className="text-[11px] font-extrabold text-[#1E0B36] bg-[#FEF08A] px-2 py-0.5 rounded-sm shadow-2xs">
+                          <span className="text-[11px] font-extrabold text-[#154A35] bg-[#FEF08A] px-2 py-0.5 rounded-sm shadow-2xs">
                             [{customSelectedLangs.length}/3] {(SUBTAB_UI[uiLang || 'ko'] || SUBTAB_UI.ko).studyControls.selectedSuffix}
                           </span>
                         </div>
@@ -3764,8 +3592,8 @@ export const StudySection: React.FC<StudySectionProps> = ({
                     : 'bg-white hover:bg-purple-50 text-purple-800 border-purple-300'
                   : sectionType === 'particle'
                   ? effectiveViewMode === 'continuous'
-                    ? 'bg-[#E7F4E2] hover:bg-[#DCEFD5] text-[#214A1C] border-[#84C678]'
-                    : 'bg-white hover:bg-[#F3FAF0] text-[#265A20] border-[#84C678]'
+                    ? 'bg-[#F0F8F4] hover:bg-[#E2F3EC] text-[#1B5E43] border-[#4BB485]'
+                    : 'bg-white hover:bg-[#F0F8F4] text-[#1B5E43] border-[#4BB485]'
                   : effectiveViewMode === 'continuous'
                   ? 'bg-rose-100 hover:bg-rose-200 text-rose-900 border-rose-300'
                   : 'bg-white hover:bg-rose-50 text-rose-800 border-rose-300';
@@ -4028,9 +3856,9 @@ export const StudySection: React.FC<StudySectionProps> = ({
                   { idx: 3, label: '④ [동기부여 ①] 한글산 20칸 등산 도장판', width: 1040, node: <JollaMountainStampSheet /> },
                   { idx: 4, label: '⑤ [동기부여 ②] 주사위 글자 공장 챌린지', width: 1040, node: <JollaDiceFactorySheet /> },
                   { idx: 5, label: '⑥ [동기부여 ③] 한글 영웅 상장 & 쿠폰 3종', width: 1040, node: <JollaHeroAwardCouponSheet /> },
-                  { idx: 6, label: '⑦ 숨은 졸라한글맨 찾기', width: 990, node: <JollaHiddenLettersSheet /> },
+                  { idx: 6, label: '⑦ 숨은 J-man한글 찾기', width: 990, node: <JollaHiddenLettersSheet /> },
                   { idx: 7, label: '⑧ 기본글자 땅따먹기', width: 990, node: <JollaTerritoryGameSheet /> },
-                  { idx: 8, label: '⑨ 졸라한글맨 낱말 미로 탈출', width: 990, node: <JollaMazeGameSheet /> },
+                  { idx: 8, label: '⑨ J-man한글 낱말 미로 탈출', width: 990, node: <JollaMazeGameSheet /> },
                   { idx: 9, label: '⑩ 자모·낱말 3×3 초스피드 빙고', width: 990, node: <JollaBingoGameSheet /> },
                 ]
                   .filter((item) => shouldMountSheet(item.idx, activeJollaPlayIdx, `play-${item.idx}`))
@@ -4623,7 +4451,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
               : sectionType === 'verb'
               ? 'bg-white hover:bg-purple-50 active:scale-95 text-purple-950 border-purple-200 shadow-2xs cursor-pointer'
               : sectionType === 'particle'
-              ? 'bg-white hover:bg-[#F3FAF0] active:scale-95 text-[#214A1C] border-[#C3E0B8] shadow-2xs cursor-pointer'
+              ? 'bg-white hover:bg-[#F0F8F4] active:scale-95 text-[#1B5E43] border-[#4BB485]/60 shadow-2xs cursor-pointer'
               : 'bg-white hover:bg-rose-50 active:scale-95 text-rose-900 border-rose-200 shadow-2xs cursor-pointer';
 
           const indicatorColorClass =
@@ -4632,7 +4460,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
               : sectionType === 'verb'
               ? 'text-purple-900/80'
               : sectionType === 'particle'
-              ? 'text-[#265A20]/80'
+              ? 'text-[#1B5E43]/80'
               : 'text-rose-800/80';
 
           return (
@@ -4832,18 +4660,6 @@ export const StudySection: React.FC<StudySectionProps> = ({
           <ArrowUp className="w-4 h-4 sm:w-5 sm:h-5" />
         </button>
       )}
-
-      {/* PC PDF-Bookmark TOC Sidebar */}
-      <DesktopTocSidebar
-        isOpen={Boolean(isTocOpen)}
-        onClose={() => onToggleToc?.()}
-        title={overviewConfig.title}
-        items={overviewConfig.items}
-        onSelectItem={(item) => {
-          const found = overviewConfig.items.find((i) => i.id === item.id);
-          if (found) handleJumpToSheet(found.targetIdx);
-        }}
-      />
 
       {/* Overview Grid Modal */}
       <OverviewGridModal

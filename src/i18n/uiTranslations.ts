@@ -38,7 +38,6 @@ export interface HeaderUiStrings {
   fullscreenEnter: string;
   fullscreenExit: string;
   collapseMenu: string;
-  expandMenu: string;
   openMenu: string;
   exitFullscreenBtn: string;
   footerSubtitle: string;
@@ -55,7 +54,6 @@ export const HEADER_UI: Record<UiLanguage, HeaderUiStrings> = {
     fullscreenEnter: '전체 화면으로 크게 보기',
     fullscreenExit: '전체 화면 나가기',
     collapseMenu: '메뉴 접기',
-    expandMenu: '메뉴 펼치기',
     openMenu: '전체 메뉴 및 단원 열기',
     exitFullscreenBtn: '전체 화면 종료 (ESC)',
     footerSubtitle: '초등 다문화 학생용 한국어',
@@ -70,7 +68,6 @@ export const HEADER_UI: Record<UiLanguage, HeaderUiStrings> = {
     fullscreenEnter: 'Enter Fullscreen',
     fullscreenExit: 'Exit Fullscreen',
     collapseMenu: 'Hide Menu',
-    expandMenu: 'Show Menu',
     openMenu: 'Open All Menus & Units',
     exitFullscreenBtn: 'Exit Fullscreen (ESC)',
     footerSubtitle: 'Korean for Multicultural Elementary Students',
@@ -85,7 +82,6 @@ export const HEADER_UI: Record<UiLanguage, HeaderUiStrings> = {
     fullscreenEnter: 'Xem toàn màn hình',
     fullscreenExit: 'Thoát toàn màn hình',
     collapseMenu: 'Ẩn menu',
-    expandMenu: 'Hiện menu',
     openMenu: 'Mở menu & danh sách bài học',
     exitFullscreenBtn: 'Thoát toàn màn hình (ESC)',
     footerSubtitle: 'Tiếng Hàn cho học sinh tiểu học đa văn hóa',
@@ -100,7 +96,6 @@ export const HEADER_UI: Record<UiLanguage, HeaderUiStrings> = {
     fullscreenEnter: 'পূর্ণ স্ক্রিন দেখুন',
     fullscreenExit: 'পূর্ণ স্ক্রিন বন্ধ করুন',
     collapseMenu: 'মেনু লুকান',
-    expandMenu: 'মেনু দেখুন',
     openMenu: 'সব মেনু ও অধ্যায় খুলুন',
     exitFullscreenBtn: 'পূর্ণ স্ক্রিন বন্ধ করুন (ESC)',
     footerSubtitle: 'প্রাথমিক শিক্ষার্থীদের জন্য কোরিয়ান',
@@ -115,7 +110,6 @@ export const HEADER_UI: Record<UiLanguage, HeaderUiStrings> = {
     fullscreenEnter: '全屏显示',
     fullscreenExit: '退出全屏',
     collapseMenu: '收起菜单',
-    expandMenu: '展开菜单',
     openMenu: '打开全部菜单与单元',
     exitFullscreenBtn: '退出全屏 (ESC)',
     footerSubtitle: '面向小学多元文化学生的韩语',
@@ -130,7 +124,6 @@ export const HEADER_UI: Record<UiLanguage, HeaderUiStrings> = {
     fullscreenEnter: 'На весь экран',
     fullscreenExit: 'Выйти из полноэкранного режима',
     collapseMenu: 'Скрыть меню',
-    expandMenu: 'Показать меню',
     openMenu: 'Открыть меню и разделы',
     exitFullscreenBtn: 'Выйти из полного экрана (ESC)',
     footerSubtitle: 'Корейский для младших школьников',
@@ -145,7 +138,6 @@ export const HEADER_UI: Record<UiLanguage, HeaderUiStrings> = {
     fullscreenEnter: '全画面で大きく見る',
     fullscreenExit: '全画面を終了',
     collapseMenu: 'メニューを隠す',
-    expandMenu: 'メニューを開く',
     openMenu: 'すべてのメニューと単元を開く',
     exitFullscreenBtn: '全画面を終了 (ESC)',
     footerSubtitle: '小学生のための韓国語学習',
@@ -160,7 +152,6 @@ export const HEADER_UI: Record<UiLanguage, HeaderUiStrings> = {
     fullscreenEnter: 'Бүтэн дэлгэцээр харах',
     fullscreenExit: 'Бүтэн дэлгэцээс гарах',
     collapseMenu: 'Цэс нуух',
-    expandMenu: 'Цэс нээх',
     openMenu: 'Бүх цэс ба хичээл нээх',
     exitFullscreenBtn: 'Бүтэн дэлгэц хаах (ESC)',
     footerSubtitle: 'Бага ангийн сурагчдад зориулсан солонгос хэл',
@@ -1410,7 +1401,7 @@ export const MENU_EXTRAS_UI: Record<UiLanguage, MenuExtrasUiStrings> = {
       particleGroupLabel: '새총게임 · 조사 30단원',
     },
     stickman: {
-      modalTitle: '졸라한글맨',
+      modalTitle: 'J-man한글',
       episodes: {
         ep1_consonants: '01. 자음편',
         ep2_vowels: '02. 모음편',
@@ -1473,7 +1464,7 @@ export const MENU_EXTRAS_UI: Record<UiLanguage, MenuExtrasUiStrings> = {
       particleGroupLabel: 'Slingshot · 30 Particle Units',
     },
     stickman: {
-      modalTitle: 'Stickman Hangeul',
+      modalTitle: 'J-man Hangul',
       episodes: {
         ep1_consonants: '01. Consonants',
         ep2_vowels: '02. Vowels',
@@ -1536,7 +1527,7 @@ export const MENU_EXTRAS_UI: Record<UiLanguage, MenuExtrasUiStrings> = {
       particleGroupLabel: 'Ná cao su · 30 bài tiểu từ',
     },
     stickman: {
-      modalTitle: 'Người que Hangeul',
+      modalTitle: 'J-man Hangul',
       episodes: {
         ep1_consonants: '01. Phụ âm',
         ep2_vowels: '02. Nguyên âm',
@@ -1599,7 +1590,7 @@ export const MENU_EXTRAS_UI: Record<UiLanguage, MenuExtrasUiStrings> = {
       particleGroupLabel: 'গুলতি গেম · ৩০টি অধ্যায়',
     },
     stickman: {
-      modalTitle: 'স্টিকম্যান হাঙ্গুল',
+      modalTitle: 'J-man Hangul',
       episodes: {
         ep1_consonants: '01. ব্যঞ্জনবর্ণ',
         ep2_vowels: '02. স্বরবর্ণ',
@@ -1662,7 +1653,7 @@ export const MENU_EXTRAS_UI: Record<UiLanguage, MenuExtrasUiStrings> = {
       particleGroupLabel: '弹弓游戏 · 助词30单元',
     },
     stickman: {
-      modalTitle: '火柴人韩语',
+      modalTitle: 'J-man Hangul',
       episodes: {
         ep1_consonants: '01. 辅音篇',
         ep2_vowels: '02. 元音篇',
@@ -1725,7 +1716,7 @@ export const MENU_EXTRAS_UI: Record<UiLanguage, MenuExtrasUiStrings> = {
       particleGroupLabel: 'Рогатка · 30 тем частиц',
     },
     stickman: {
-      modalTitle: 'Стикмен Хангыль',
+      modalTitle: 'J-man Hangul',
       episodes: {
         ep1_consonants: '01. Согласные',
         ep2_vowels: '02. Гласные',
@@ -1788,7 +1779,7 @@ export const MENU_EXTRAS_UI: Record<UiLanguage, MenuExtrasUiStrings> = {
       particleGroupLabel: 'パチンコゲーム · 助詞30単元',
     },
     stickman: {
-      modalTitle: '棒人間ハングル',
+      modalTitle: 'J-man Hangul',
       episodes: {
         ep1_consonants: '01. 子音編',
         ep2_vowels: '02. 母音編',
@@ -1851,7 +1842,7 @@ export const MENU_EXTRAS_UI: Record<UiLanguage, MenuExtrasUiStrings> = {
       particleGroupLabel: 'Харвах тоглоом · 30 хичээл',
     },
     stickman: {
-      modalTitle: 'Зураасан Хангыл',
+      modalTitle: 'J-man Hangul',
       episodes: {
         ep1_consonants: '01. Гийгүүлэгч',
         ep2_vowels: '02. Эгшиг',

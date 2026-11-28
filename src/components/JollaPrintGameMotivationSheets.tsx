@@ -812,7 +812,7 @@ export const JollaVowelBingoSheet: React.FC = () => {
 };
 
 // ============================================================================
-// 4. 🏔️ [동기부여 학습지 ①] 졸라한글맨 한글산 정상 정복! (20칸 도장·스티커 등산판)
+// 4. 🏔️ [동기부여 학습지 ①] J-man한글 한글산 정상 정복! (20칸 도장·스티커 등산판)
 // ============================================================================
 const MOUNTAIN_STEPS: { step: number; x: number; y: number; milestone?: string }[] = [
   { step: 1, x: 70, y: 340, milestone: '출발!' },
@@ -860,7 +860,7 @@ export const JollaMountainStampSheet: React.FC = () => {
     >
       <PrintableSheetHeader
         badge="동기부여 ① · 도장판"
-        title="졸라한글맨 한글산 정상 정복! (20칸 스티커·도장판)"
+        title="J-man한글 한글산 정상 정복! (20칸 스티커·도장판)"
         subtitle="학습지 1장을 끝낼 때마다 도장이나 스티커를 붙이고, 한글산 정상(20칸)에 깃발을 꽂아요!"
         accentHex="#059669"
         tintBgHex="#ECFDF5"
@@ -1015,7 +1015,7 @@ export const JollaMountainStampSheet: React.FC = () => {
 };
 
 // ============================================================================
-// 5. 🎲 [동기부여 학습지 ②] 졸라한글맨 주사위 글자 공장! (자음+모음 합체 챌린지)
+// 5. 🎲 [동기부여 학습지 ②] J-man한글 주사위 글자 공장! (자음+모음 합체 챌린지)
 // ============================================================================
 const FACTORY_CONSONANTS = ['ㄱ', 'ㄴ', 'ㄷ', 'ㅁ', 'ㅂ', 'ㅅ'];
 const FACTORY_VOWELS = ['ㅏ', 'ㅓ', 'ㅗ', 'ㅜ', 'ㅡ', 'ㅣ'];
@@ -1029,7 +1029,7 @@ export const JollaDiceFactorySheet: React.FC = () => {
     >
       <PrintableSheetHeader
         badge="동기부여 ② · 주사위 합체"
-        title="졸라한글맨 주사위 글자 공장! (자음 + 모음 조립 챌린지)"
+        title="J-man한글 주사위 글자 공장! (자음 + 모음 조립 챌린지)"
         subtitle="주사위를 두 번 굴려 [자음]과 [모음]을 합체하고, 12칸 글자 공장을 완성해요! (혼자·짝꿍 모두 가능)"
         accentHex="#4F46E5"
         tintBgHex="#EEF2FF"
@@ -1157,7 +1157,7 @@ export const JollaDiceFactorySheet: React.FC = () => {
 };
 
 // ============================================================================
-// 6. 🏅 [동기부여 학습지 ③] 졸라한글맨 오늘의 한글 영웅 상장 & 칭찬 쿠폰 3종 (A4 가로 절취형)
+// 6. 🏅 [동기부여 학습지 ③] J-man한글 오늘의 한글 영웅 상장 & 칭찬 쿠폰 3종 (A4 가로 절취형)
 // ============================================================================
 export const JollaHeroAwardCouponSheet: React.FC = () => {
   const missionChecks = [
