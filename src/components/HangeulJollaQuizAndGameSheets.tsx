@@ -292,7 +292,7 @@ const HIDDEN_SPOTS: HiddenJollaSpot[] = [
   { id: 4, letter: 'ㅗ', pose: 'sleep', clue: 'ㅗ 위에서 꿀잠!', x: 26, y: 68, color: '#9333EA' },
   { id: 5, letter: 'ㄱ', pose: 'kick', clue: 'ㄱ 옆에서 날라차기!', x: 56, y: 58, color: '#EA580C' },
   { id: 6, letter: 'ㅏ', pose: 'cheer', clue: 'ㅏ 옆에서 만세!', x: 84, y: 66, color: '#E11D48' },
-  { id: 7, letter: 'ㅎ', pose: 'hat', clue: 'ㅎ 모자 쓴 졸라맨!', x: 8, y: 72, color: '#0284C7' },
+  { id: 7, letter: 'ㅎ', pose: 'hat', clue: 'ㅎ 모자 쓴 J-man!', x: 8, y: 72, color: '#0284C7' },
 ];
 
 const DECOY_LETTERS = [
@@ -338,9 +338,9 @@ export const JollaHiddenLettersSheet: React.FC = () => {
     >
       <JamoStyleSheet />
       <SheetHeaderBar
-        badge="졸라게임 ①"
+        badge="J-man 게임 ①"
         title="숨은 J-man한글 7명을 찾아라!"
-        subtitle="글자 크기의 작은 졸라맨을 찾아 동그라미 치고 글자를 쓰세요!"
+        subtitle="글자 크기의 작은 J-man을 찾아 동그라미 치고 글자를 쓰세요!"
         accentBg="bg-rose-200"
         accentText="text-rose-950"
         scoreBox={`발견: ${foundIds.length > 0 ? foundIds.length : '  '} / 7`}
@@ -569,7 +569,7 @@ export const JollaTerritoryGameSheet: React.FC = () => {
     >
       <JamoStyleSheet />
       <SheetHeaderBar
-        badge="졸라게임 ②"
+        badge="J-man 게임 ②"
         title="J-man한글 땅따먹기 (2인 주사위 게임)"
         subtitle="주사위 줄(1~6)에서 한 칸 읽고 내 깃발 색칠!"
         accentBg="bg-sky-200"
@@ -817,7 +817,7 @@ export const JollaMazeGameSheet: React.FC = () => {
     >
       <JamoStyleSheet />
       <SheetHeaderBar
-        badge="졸라게임 ③"
+        badge="J-man 게임 ③"
         title="J-man한글 낱말 미로 탈출!"
         subtitle="아래 7개 그림 순서대로 글자를 밟고 사과까지 탈출하세요!"
         accentBg="bg-emerald-200"
@@ -931,7 +931,7 @@ export const JollaMazeGameSheet: React.FC = () => {
 
       {/* Bottom Guide */}
       <div className="mt-2 flex items-center justify-between px-3 py-1 rounded-lg border border-slate-300 bg-slate-50 text-xs font-bold text-slate-700 shrink-0">
-        <span>✏️ 종이에서는 색연필로 길을 쭉 이어보세요! (어질어질 졸라맨 칸은 함정!)</span>
+        <span>✏️ 종이에서는 색연필로 길을 쭉 이어보세요! (어질어질 J-man 칸은 함정!)</span>
         <span className="font-black text-emerald-800">사자 → 버터 → 포도 → 구두 → 우유 → 가지 → 사과</span>
       </div>
       <div className="mt-1 pt-0.5 border-t border-slate-300 flex items-center justify-between text-[9px] sm:text-[9.5px] text-slate-500 font-korean-gothic shrink-0">
@@ -1120,7 +1120,7 @@ export const JollaBingoGameSheet: React.FC = () => {
     >
       <JamoStyleSheet />
       <SheetHeaderBar
-        badge="졸라게임 ④"
+        badge="J-man 게임 ④"
         title="J-man한글 3×3 초스피드 빙고 (2판 1장!)"
         subtitle="가운데 점선으로 잘라 짝꿍과 나눠 쓰거나 2라운드 도전!"
         accentBg="bg-purple-200"

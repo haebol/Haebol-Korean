@@ -36,8 +36,8 @@ const HangeulStrokeFlashcardSection = lazy(() =>
 );
 
 const FlashcardTrackFallback = () => (
-  <div className="w-full py-16 flex flex-col items-center justify-center gap-2.5 text-purple-700/70">
-    <div className="w-7 h-7 rounded-full border-2 border-purple-200 border-t-purple-600 animate-spin" />
+  <div className="w-full py-16 flex flex-col items-center justify-center gap-2.5 text-slate-500">
+    <div className="w-7 h-7 rounded-full border-2 border-slate-300 border-t-[#3E8E7E] animate-spin" />
     <span className="text-xs font-bold font-korean-gothic">불러오는 중...</span>
   </div>
 );
@@ -386,7 +386,7 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
       {!isMenuCollapsed && (activeTrack === 'verb' || activeTrack === 'particle') && (
         <div
           className={`lg:hidden sticky top-[66px] sm:top-[74px] z-[28] bg-[#F4F5F7]/95 backdrop-blur-md pb-1 mb-1.5 border-b no-print w-full max-w-3xl mx-auto px-2.5 sm:px-4 select-none ${
-            activeTrack === 'particle' ? 'border-[#4BB485]/45' : 'border-purple-200/80'
+            activeTrack === 'particle' ? 'border-[#3E8E7E]/50' : 'border-[#7669A8]/50'
           }`}
         >
           <div className="flex items-center justify-between gap-2 h-[38px] sm:h-[42px]">
@@ -396,11 +396,11 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
                 <button
                   type="button"
                   onClick={() => playCutePop()}
-                  className="relative py-1.5 px-1 bg-transparent border-0 cursor-pointer flex items-center gap-1 whitespace-nowrap text-[13px] sm:text-[14.5px] text-purple-950 font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#7E22CE]"
+                  className="relative py-1.5 px-1 bg-transparent border-0 cursor-pointer flex items-center gap-1 whitespace-nowrap text-[13px] sm:text-[14.5px] text-[#463B74] font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#7669A8]"
                   title={`${tabUi.flashcardTabs.verb} (${isKoUi ? subLabels.verbConjugation : '용언 활용'})`}
                 >
                   <span>{tabUi.flashcardTabs.verb}</span>
-                  <span className="hidden md:inline text-[11px] font-bold text-purple-700/80">
+                  <span className="hidden md:inline text-[11px] font-bold text-[#7669A8]/90">
                     [{isKoUi ? subLabels.verbConjugation : '용언 활용'}]
                   </span>
                 </button>
@@ -414,13 +414,13 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
                     }}
                     className={`relative py-1.5 px-1 bg-transparent border-0 cursor-pointer flex items-center gap-1 whitespace-nowrap text-[13px] sm:text-[14.5px] transition-colors ${
                       !isParticleSentenceMode
-                        ? "text-[#1B5E43] font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#4BB485]"
-                        : 'text-slate-500 hover:text-[#1B5E43] font-bold'
+                        ? "text-[#1E5449] font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#3E8E7E]"
+                        : 'text-slate-500 hover:text-[#1E5449] font-bold'
                     }`}
                     title={`${tabUi.flashcardTabs.particle} (${isKoUi ? subLabels.particle : '조사 결합'})`}
                   >
                     <span>{tabUi.flashcardTabs.particle}</span>
-                    <span className="hidden md:inline text-[11px] font-bold text-[#237A57]/85">
+                    <span className="hidden md:inline text-[11px] font-bold text-[#3E8E7E]/90">
                       [{isKoUi ? subLabels.particle : '조사 결합'}]
                     </span>
                   </button>
@@ -435,8 +435,8 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
                     }}
                     className={`relative py-1.5 px-1 bg-transparent border-0 cursor-pointer flex items-center gap-1 whitespace-nowrap text-[13px] sm:text-[14.5px] transition-colors ${
                       isParticleSentenceMode
-                        ? "text-[#1B5E43] font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#4BB485]"
-                        : 'text-slate-500 hover:text-[#1B5E43] font-bold'
+                        ? "text-[#1E5449] font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#3E8E7E]"
+                        : 'text-slate-500 hover:text-[#1E5449] font-bold'
                     }`}
                     title={menuExtras.particleSentenceTab}
                   >

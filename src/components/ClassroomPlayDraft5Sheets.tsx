@@ -25,7 +25,7 @@ export const CLASSROOM_PLAY_SHEETS_META: PlaySheetMeta[] = [
     idx: 0,
     circledNo: '①',
     title: '대빵 큰 그림 3×3 빙고 (2판 1장)',
-    subtitle: '1~5과 · 가위 선에 매달린 졸라맨을 잘라 짝꿍과 한판!',
+    subtitle: '1~5과 · 가위 선에 매달린 J-man을 잘라 짝꿍과 한판!',
     dropdownLabel: '① 1강(1~5과) · 대빵 큰 그림 3×3 빙고',
     previewMain: '3×3 빙고',
     previewChips: ['1~5과', '2판 1장', '큰 그림'],
@@ -34,7 +34,7 @@ export const CLASSROOM_PLAY_SHEETS_META: PlaySheetMeta[] = [
     id: 'classroom_play_2',
     idx: 1,
     circledNo: '②',
-    title: '졸라맨 학교 대탈출! 15칸 주사위 보드게임',
+    title: 'J-man 학교 대탈출! 15칸 주사위 보드게임',
     subtitle: '1~5과 · 큼직한 15칸 징검다리! 급해요·아파요 코믹 찬스!',
     dropdownLabel: '② 1강(1~5과) · 학교 대탈출 15칸 보드게임',
     previewMain: '🎲 15칸',
@@ -45,7 +45,7 @@ export const CLASSROOM_PLAY_SHEETS_META: PlaySheetMeta[] = [
     idx: 2,
     circledNo: '③',
     title: '앗! 화장실이 급해!! 대빵 큰 교실 미로',
-    subtitle: '1~5과 · 땀 뻘뻘 졸라맨! 꽝 벽을 피해 화장실까지 탈출!',
+    subtitle: '1~5과 · 땀 뻘뻘 J-man! 꽝 벽을 피해 화장실까지 탈출!',
     dropdownLabel: '③ 1강(1~5과) · 앗! 화장실이 급해!! 교실 미로',
     previewMain: '🚽 대탈출',
     previewChips: ['1~5과', '큰 그림 미로', '화장실 급해'],
@@ -54,9 +54,9 @@ export const CLASSROOM_PLAY_SHEETS_META: PlaySheetMeta[] = [
     id: 'classroom_play_4',
     idx: 3,
     circledNo: '④',
-    title: '쿵쾅! 교실 숨은 물건·졸라맨 찾기',
-    subtitle: '1~5과 · 대빵 큰 교실 그림 속에 숨은 물건 7개와 졸라맨 찾기!',
-    dropdownLabel: '④ 1강(1~5과) · 교실 숨은 물건·졸라맨 찾기',
+    title: '쿵쾅! 교실 숨은 물건·J-man 찾기',
+    subtitle: '1~5과 · 대빵 큰 교실 그림 속에 숨은 물건 7개와 J-man 찾기!',
+    dropdownLabel: '④ 1강(1~5과) · 교실 숨은 물건·J-man 찾기',
     previewMain: '🔍 숨은그림',
     previewChips: ['1~5과', '큰 교실 그림', '7개 찾기'],
   },
@@ -144,7 +144,7 @@ const ClassroomBingoSheet: React.FC<{
         <div className="flex-1 grid grid-cols-[1fr_54px_1fr] items-stretch gap-1 my-0.5">
           {[
             {
-              label: '빨강 졸라맨 판',
+              label: '빨강 J-man 판',
               color: '#E11D48',
               borderClass: 'border-rose-300/90',
               bgClass: 'bg-[#FFF9FA]',
@@ -154,7 +154,7 @@ const ClassroomBingoSheet: React.FC<{
               side: 'A' as const,
             },
             {
-              label: '파랑 졸라맨 판',
+              label: '파랑 J-man 판',
               color: '#2563EB',
               borderClass: 'border-sky-300/90',
               bgClass: 'bg-[#F7FBFF]',
@@ -324,7 +324,7 @@ const ClassroomBoardGameSheet: React.FC<{
       >
         <PlaybookHeader
           chapterTag="교실 놀이 ②"
-          title="졸라맨 학교 대탈출! 15칸 보드게임"
+          title="J-man 학교 대탈출! 15칸 보드게임"
           hint="도착한 칸의 낱말을 크게 외치기!"
           accentHex="#9F1239"
           tintHex="#FFE4E6"
@@ -722,7 +722,7 @@ const ClassroomHiddenPictureSheet: React.FC<{
       >
         <PlaybookHeader
           chapterTag="교실 놀이 ④"
-          title="쿵쾅! 교실 숨은 물건·졸라맨 찾기"
+          title="쿵쾅! 교실 숨은 물건·J-man 찾기"
           hint="교실 그림 속에 숨은 물건 7개를 찾아 동그라미 ○!"
           accentHex="#9F1239"
           tintHex="#FFE4E6"

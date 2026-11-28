@@ -114,9 +114,9 @@ type AdminRefSectionTab = 'summary_wordbook' | 'exam' | 'play';
 type AdminExamPlayTrack = 'hangeul' | 'classroom' | 'verb' | 'particle';
 
 const HANGEUL_JOLLA_PLAY_ITEMS = [
-  { idx: 0, shortLabel: '① 자모 땅따먹기 보드', title: '① 자음·모음 땅 차지하기 (졸라 보드게임)', subtitle: '한글 자음·모음 주사위 보드게임 · A4 가로 1장', width: 1040 },
-  { idx: 1, shortLabel: '② 자음 빙고 (2판)', title: '② 졸라맨 자음 빙고게임 (2판 1장)', subtitle: '짝꿍과 함께하는 한글 자음 빙고 · A4 가로 1장', width: 1040 },
-  { idx: 2, shortLabel: '③ 모음 빙고 (2판)', title: '③ 졸라맨 모음 빙고게임 (2판 1장)', subtitle: '짝꿍과 함께하는 한글 모음 빙고 · A4 가로 1장', width: 1040 },
+  { idx: 0, shortLabel: '① 자모 땅따먹기 보드', title: '① 자음·모음 땅 차지하기 (J-man 보드게임)', subtitle: '한글 자음·모음 주사위 보드게임 · A4 가로 1장', width: 1040 },
+  { idx: 1, shortLabel: '② 자음 빙고 (2판)', title: '② J-man 자음 빙고게임 (2판 1장)', subtitle: '짝꿍과 함께하는 한글 자음 빙고 · A4 가로 1장', width: 1040 },
+  { idx: 2, shortLabel: '③ 모음 빙고 (2판)', title: '③ J-man 모음 빙고게임 (2판 1장)', subtitle: '짝꿍과 함께하는 한글 모음 빙고 · A4 가로 1장', width: 1040 },
   { idx: 3, shortLabel: '④ 한글산 도장판', title: '④ [동기부여 ①] 한글산 20칸 등산 도장판', subtitle: '20단계 목표 달성 스티커·도장판 · A4 가로 1장', width: 1040 },
   { idx: 4, shortLabel: '⑤ 주사위 글자 공장', title: '⑤ [동기부여 ②] 주사위 글자 공장 챌린지', subtitle: '주사위를 굴려 글자를 조합하는 챌린지 · A4 가로 1장', width: 1040 },
   { idx: 5, shortLabel: '⑥ 한글 영웅 상장·쿠폰', title: '⑥ [동기부여 ③] 한글 영웅 상장 & 쿠폰 3종', subtitle: '칭찬 상장 및 수업 보상 쿠폰 3종 · A4 가로 1장', width: 1040 },
@@ -1543,7 +1543,7 @@ export const AdminPrintAndReferenceTab: React.FC<{
         }
       };
       return {
-        trackLabel: '한글 졸라 놀이',
+        trackLabel: '한글 J-man 놀이',
         items: HANGEUL_JOLLA_PLAY_ITEMS.map((item) => ({
           shortLabel: item.shortLabel,
           title: item.title,
@@ -2533,7 +2533,7 @@ export const AdminPrintAndReferenceTab: React.FC<{
                     [
                       {
                         id: 'hangeul' as const,
-                        label: `한글 졸라 놀이 (${HANGEUL_JOLLA_PLAY_ITEMS.length}종)`,
+                        label: `한글 J-man 놀이 (${HANGEUL_JOLLA_PLAY_ITEMS.length}종)`,
                         activeCls: 'bg-amber-600 text-white border-amber-600',
                         idleCls: 'bg-amber-50/70 text-amber-950 border-amber-200 hover:bg-amber-100',
                       },

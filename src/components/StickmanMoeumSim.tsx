@@ -62,7 +62,7 @@ export const VOWEL_EPISODES: VowelEpisodeItem[] = [
     phoneticRule: '양성 기본모음 [a] · 입을 크게 벌리고 혀를 낮춰 발음',
     triggerWord: '아기',
     speakLine: '아, 아기!',
-    gagSummary: '얼굴은 크고 팔다리·몸은 짧은 귀여운 아기가 "으앙~ 으앙~" 계속 울자 육아 중인 졸라맨도 눈물을 찔끔 흘린다!!',
+    gagSummary: '얼굴은 크고 팔다리·몸은 짧은 귀여운 아기가 "으앙~ 으앙~" 계속 울자 육아 중인 J-man도 눈물을 찔끔 흘린다!!',
     actionType: 'cryingBaby',
     durationSec: 2.35,
     impactAt: 0.42,
@@ -82,7 +82,7 @@ export const VOWEL_EPISODES: VowelEpisodeItem[] = [
     phoneticRule: '이중모음 [ja] · 반모음 [j] + [a] 결합',
     triggerWord: '야구공',
     speakLine: '야, 야구공!',
-    gagSummary: '아기가 졸라맨을 향해 던진 불꽃 야구공이 배를 정통으로 뚫고 지나간다!! 깡!!',
+    gagSummary: '아기가 J-man을 향해 던진 불꽃 야구공이 배를 정통으로 뚫고 지나간다!! 깡!!',
     actionType: 'fieryBaseball',
     durationSec: 1.75,
     impactAt: 0.36,
@@ -102,7 +102,7 @@ export const VOWEL_EPISODES: VowelEpisodeItem[] = [
     phoneticRule: '음성 기본모음 [ʌ] · 턱을 살짝 내리고 입안을 둥글지 않게 벌려 발음',
     triggerWord: '어항',
     speakLine: '어, 어항!',
-    gagSummary: '아기가 어항에서 놀다가 풍덩 빠져 거실이 물바다가 되자 졸라맨이 머리를 감싸쥐며 좌절한다!! "안돼~!!"',
+    gagSummary: '아기가 어항에서 놀다가 풍덩 빠져 거실이 물바다가 되자 J-man이 머리를 감싸쥐며 좌절한다!! "안돼~!!"',
     actionType: 'fishbowlFlood',
     durationSec: 2.35,
     impactAt: 0.28,
@@ -122,7 +122,7 @@ export const VOWEL_EPISODES: VowelEpisodeItem[] = [
     phoneticRule: '이중모음 [jʌ] · 반모음 [j] + [ʌ] 결합',
     triggerWord: '여우',
     speakLine: '여, 여우!',
-    gagSummary: '아기가 화면 밖에서 목줄을 한 여우를 데려오더니 여우가 방귀를 뿡 뀌어 졸라맨이 기절한다!!',
+    gagSummary: '아기가 화면 밖에서 목줄을 한 여우를 데려오더니 여우가 방귀를 뿡 뀌어 J-man이 기절한다!!',
     actionType: 'foxFart',
     durationSec: 1.75,
     impactAt: 0.44,
@@ -162,7 +162,7 @@ export const VOWEL_EPISODES: VowelEpisodeItem[] = [
     phoneticRule: '이중모음 [jo] · 반모음 [j] + 원순모음 [o] 결합',
     triggerWord: '요요',
     speakLine: '요, 요요!',
-    gagSummary: '아기가 소파 위에 서서 가지고 놀던 요요 줄이 쭉 늘어나더니 졸라맨을 정통으로 맞춰 날려버린다!!',
+    gagSummary: '아기가 소파 위에 서서 가지고 놀던 요요 줄이 쭉 늘어나더니 J-man을 정통으로 맞춰 날려버린다!!',
     actionType: 'giantYoyo',
     durationSec: 1.95,
     impactAt: 0.36,
@@ -182,7 +182,7 @@ export const VOWEL_EPISODES: VowelEpisodeItem[] = [
     phoneticRule: '음성 원순모음 [u] · 입술을 작고 동그랗게 오므려 발음',
     triggerWord: '우주선',
     speakLine: '우, 우주선!',
-    gagSummary: '깜깜한 밤의 도시를 산책하던 중 우주선이 나타나 아기 졸라맨만 광선으로 데려가버린다!! 아기야~~!!',
+    gagSummary: '깜깜한 밤의 도시를 산책하던 중 우주선이 나타나 아기 J-man만 광선으로 데려가버린다!! 아기야~~!!',
     actionType: 'ufoAbduction',
     durationSec: 2.2,
     impactAt: 0.28,
@@ -202,7 +202,7 @@ export const VOWEL_EPISODES: VowelEpisodeItem[] = [
     phoneticRule: '이중모음 [ju] · 반모음 [j] + 원순모음 [u] 결합',
     triggerWord: '유령',
     speakLine: '유, 유령!',
-    gagSummary: '깜깜한 밤의 도시에서 "아기야~ ㅠㅠ" 찾아다니던 졸라맨 등 뒤에 유령이 나타나 기절한다!!',
+    gagSummary: '깜깜한 밤의 도시에서 "아기야~ ㅠㅠ" 찾아다니던 J-man 등 뒤에 유령이 나타나 기절한다!!',
     actionType: 'sheetGhost',
     durationSec: 1.75,
     impactAt: 0.42,
@@ -222,7 +222,7 @@ export const VOWEL_EPISODES: VowelEpisodeItem[] = [
     phoneticRule: '평순 고모음 [ɯ] · 입술을 옆으로 펴고 혀 뒤쪽을 올려 발음',
     triggerWord: '으스스',
     speakLine: '으, 으스스!',
-    gagSummary: '깜깜한 밤의 도시, 아기를 찾아 으스스한 유령의 집 앞까지 온 졸라맨이 부들부들 떨며 용기를 내어 안으로 들어간다!!',
+    gagSummary: '깜깜한 밤의 도시, 아기를 찾아 으스스한 유령의 집 앞까지 온 J-man이 부들부들 떨며 용기를 내어 안으로 들어간다!!',
     actionType: 'spookyHouseSearch',
     durationSec: 2.0,
     impactAt: 0.45,
@@ -242,7 +242,7 @@ export const VOWEL_EPISODES: VowelEpisodeItem[] = [
     phoneticRule: '평순 전설 고모음 [i] · 입꼬리를 양옆으로 당기고 혀를 앞쪽 높이 올려 발음',
     triggerWord: '이빨괴물',
     speakLine: '이, 이빨괴물!',
-    gagSummary: '졸라맨이 집 문을 열자 이빨괴물이 튀어나오지만, 통쾌한 날라차기로 물리치고 울고 있던 아기를 구하는 해피엔딩!!',
+    gagSummary: 'J-man이 집 문을 열자 이빨괴물이 튀어나오지만, 통쾌한 날라차기로 물리치고 울고 있던 아기를 구하는 해피엔딩!!',
     actionType: 'teethMonsterReunion',
     durationSec: 3.1,
     impactAt: 0.46,
@@ -1194,7 +1194,7 @@ export const StickmanMoeumSim: React.FC<StickmanSimProps> = ({
       {/* Card / Modal Top Control Bar */}
       {!hideControlBar && (
         <StickmanControlBar
-          title="졸라모음맨 (ㅏ ~ ㅣ)"
+          title="J-man 모음 (ㅏ ~ ㅣ)"
           icon="👶"
           audioEnabled={audioEnabled}
           onToggleAudio={() => {
@@ -1232,7 +1232,7 @@ export const StickmanMoeumSim: React.FC<StickmanSimProps> = ({
           onClick={toggleJollaPause}
           className="w-full h-auto block cursor-pointer"
           role="img"
-          aria-label="졸라맨 한글 모음 2D 시뮬레이션 무대"
+          aria-label="J-man 한글 모음 2D 시뮬레이션 무대"
         >
           <DynamicBackdrop
             idPrefix={uid}

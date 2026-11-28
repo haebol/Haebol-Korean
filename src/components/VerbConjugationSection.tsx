@@ -358,10 +358,10 @@ export const VerbConjugationSection: React.FC<VerbConjugationSectionProps> = ({
         <div className="w-full">
           <div
             onClick={handleCardClick}
-            className="relative min-h-[400px] sm:min-h-[460px] lg:min-h-[520px] w-full rounded-lg pt-3 sm:pt-5 px-3 sm:px-6 pb-2 sm:pb-5 shadow-lg border-2 sm:border-4 border-[#9366E8] flex flex-col justify-between transition-shadow hover:shadow-xl bg-[#F6F2FF] cursor-pointer select-none overflow-hidden"
+            className="relative min-h-[400px] sm:min-h-[460px] lg:min-h-[520px] w-full rounded-lg pt-3 sm:pt-5 px-3 sm:px-6 pb-2 sm:pb-5 shadow-lg border-2 sm:border-4 border-[#B3ABD4] flex flex-col justify-between transition-shadow hover:shadow-xl bg-[#F5F3FA] cursor-pointer select-none overflow-hidden"
           >
               {/* Top-Left Guide Text: Click the word (다국어 연동) */}
-              <div className="absolute top-4 sm:top-5 left-4 sm:left-5 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-white/90 border border-[#9366E8]/50 text-[#4C1D95] text-[11px] sm:text-xs font-black pointer-events-none shadow-xs">
+              <div className="absolute top-4 sm:top-5 left-4 sm:left-5 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-white/90 border border-[#C5BFE0] text-[#463B74] text-[11px] sm:text-xs font-black pointer-events-none shadow-xs">
                 <span>{fcUiLabels.clickWordGuide}</span>
               </div>
 
@@ -388,12 +388,12 @@ export const VerbConjugationSection: React.FC<VerbConjugationSectionProps> = ({
                   className={`w-9 h-9 sm:w-10 sm:h-10 rounded-md flex flex-col items-center justify-center transition-all cursor-pointer shadow-2xs border ${
                     showHint
                       ? 'bg-amber-300 text-amber-950 border-amber-400 ring-2 ring-amber-300'
-                      : 'bg-white/90 hover:bg-[#EAE0FF] text-[#4C1D95] border-[#9366E8]/55'
+                      : 'bg-white/90 hover:bg-[#EAE5F5] text-[#463B74] border-[#C5BFE0]'
                   } active:scale-95`}
                   title={fcUiLabels.hintTitle}
                   aria-label={fcUiLabels.hint}
                 >
-                  <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#6D28D9]" />
+                  <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#7669A8]" />
                   <span className="text-[9px] sm:text-[10px] font-black leading-none mt-0.5">{fcUiLabels.hint}</span>
                 </button>
               </div>
@@ -737,8 +737,8 @@ export const VerbConjugationSection: React.FC<VerbConjugationSectionProps> = ({
                 <div
                   className={`mt-3 sm:mt-4 px-3.5 py-0.5 text-sm sm:text-base font-bold rounded-sm border shadow-xs tracking-wide transition-colors duration-300 ${
                     isCovered
-                      ? 'bg-[#EAE0FF] text-[#3B0764] border-[#9366E8]'
-                      : 'bg-white/90 text-[#4C1D95] border-[#9366E8]/50'
+                      ? 'bg-[#EAE5F5] text-[#342B5A] border-[#B3ABD4]'
+                      : 'bg-white/90 text-[#463B74] border-[#C5BFE0]'
                   }`}
                 >
                   [{currentMeaning}]
@@ -749,9 +749,9 @@ export const VerbConjugationSection: React.FC<VerbConjugationSectionProps> = ({
                   type="button"
                   onClick={(e) => handleSentenceSpeak(e, currentCard.sampleSentence)}
                   title={fcUiLabels.listenSentence}
-                  className="mt-3.5 sm:mt-4.5 px-4 py-2 bg-white/95 hover:bg-[#F6F2FF] rounded-md border border-[#9366E8]/55 shadow-sm max-w-md w-full flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                  className="mt-3.5 sm:mt-4.5 px-4 py-2 bg-white/95 hover:bg-[#F5F3FA] rounded-md border border-[#C5BFE0] shadow-sm max-w-md w-full flex items-center justify-center gap-2 cursor-pointer transition-colors"
                 >
-                  <Volume2 className="w-4 h-4 text-[#6D28D9] shrink-0" />
+                  <Volume2 className="w-4 h-4 text-[#7669A8] shrink-0" />
                   <p
                     style={{
                       fontFamily: "'Hakgyoansim Badasseugi', '학교안심 받아쓰기', '학교안심받아쓰기', 'HakgyoansimBadasseugiTTF-L', 'Hakgyoansim Badasseugi TTF L', '학교알림받아쓰기', 'KyoboHand', cursive, sans-serif",
@@ -773,20 +773,20 @@ export const VerbConjugationSection: React.FC<VerbConjugationSectionProps> = ({
                     e.stopPropagation();
                     handlePrev();
                   }}
-                  className="h-20 sm:h-24 w-12 sm:w-15 rounded-md bg-transparent hover:bg-[#9366E8]/15 active:scale-95 border-2 border-[#9366E8] shadow-none flex items-center justify-center text-slate-800 cursor-pointer transition-all hover:border-[#6D28D9]"
+                  className="h-20 sm:h-24 w-12 sm:w-15 rounded-md bg-transparent hover:bg-[#7669A8]/12 active:scale-95 border-2 border-[#B3ABD4] shadow-none flex items-center justify-center text-slate-800 cursor-pointer transition-all hover:border-[#9B91C2]"
                   title={commonUi.prevCard}
                   aria-label={commonUi.prevCard}
                 >
-                  <ChevronLeft className="w-6 h-6 sm:w-7 sm:h-7 text-[#6D28D9]" />
+                  <ChevronLeft className="w-6 h-6 sm:w-7 sm:h-7 text-[#7669A8]" />
                 </button>
                 <button
                   type="button"
                   onClick={handlePrevUnit}
-                  className="h-10 sm:h-12 w-12 sm:w-15 rounded-md bg-transparent hover:bg-[#9366E8]/15 active:scale-95 border-2 border-[#9366E8] shadow-none flex items-center justify-center text-slate-800 cursor-pointer transition-all hover:border-[#6D28D9]"
+                  className="h-10 sm:h-12 w-12 sm:w-15 rounded-md bg-transparent hover:bg-[#7669A8]/12 active:scale-95 border-2 border-[#B3ABD4] shadow-none flex items-center justify-center text-slate-800 cursor-pointer transition-all hover:border-[#9B91C2]"
                   title={commonUi.prevUnit}
                   aria-label={commonUi.prevUnit}
                 >
-                  <ChevronsLeft className="w-5 h-5 sm:w-6 sm:h-6 text-[#6D28D9]" />
+                  <ChevronsLeft className="w-5 h-5 sm:w-6 sm:h-6 text-[#7669A8]" />
                 </button>
               </div>
 
@@ -798,20 +798,20 @@ export const VerbConjugationSection: React.FC<VerbConjugationSectionProps> = ({
                     e.stopPropagation();
                     handleNext();
                   }}
-                  className="h-20 sm:h-24 w-12 sm:w-15 rounded-md bg-transparent hover:bg-[#9366E8]/15 active:scale-95 border-2 border-[#9366E8] shadow-none flex items-center justify-center text-slate-800 cursor-pointer transition-all hover:border-[#6D28D9]"
+                  className="h-20 sm:h-24 w-12 sm:w-15 rounded-md bg-transparent hover:bg-[#7669A8]/12 active:scale-95 border-2 border-[#B3ABD4] shadow-none flex items-center justify-center text-slate-800 cursor-pointer transition-all hover:border-[#9B91C2]"
                   title={commonUi.nextCard}
                   aria-label={commonUi.nextCard}
                 >
-                  <ChevronRight className="w-6 h-6 sm:w-7 sm:h-7 text-[#6D28D9]" />
+                  <ChevronRight className="w-6 h-6 sm:w-7 sm:h-7 text-[#7669A8]" />
                 </button>
                 <button
                   type="button"
                   onClick={handleNextUnit}
-                  className="h-10 sm:h-12 w-12 sm:w-15 rounded-md bg-transparent hover:bg-[#9366E8]/15 active:scale-95 border-2 border-[#9366E8] shadow-none flex items-center justify-center text-slate-800 cursor-pointer transition-all hover:border-[#6D28D9]"
+                  className="h-10 sm:h-12 w-12 sm:w-15 rounded-md bg-transparent hover:bg-[#7669A8]/12 active:scale-95 border-2 border-[#B3ABD4] shadow-none flex items-center justify-center text-slate-800 cursor-pointer transition-all hover:border-[#9B91C2]"
                   title={commonUi.nextUnit}
                   aria-label={commonUi.nextUnit}
                 >
-                  <ChevronsRight className="w-5 h-5 sm:w-6 sm:h-6 text-[#6D28D9]" />
+                  <ChevronsRight className="w-5 h-5 sm:w-6 sm:h-6 text-[#7669A8]" />
                 </button>
               </div>
 
@@ -835,7 +835,7 @@ export const VerbConjugationSection: React.FC<VerbConjugationSectionProps> = ({
               exit={{ opacity: 0, scale: 0.9, y: 8 }}
               transition={{ type: 'spring', stiffness: 450, damping: 28 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-lg max-h-[85vh] overflow-y-auto bg-white rounded-lg p-6 sm:p-7 shadow-2xl border-2 border-[#9366E8] text-left"
+              className="relative w-full max-w-lg max-h-[85vh] overflow-y-auto bg-white rounded-lg p-6 sm:p-7 shadow-2xl border-2 border-[#B3ABD4] text-left"
             >
               {/* Close Button */}
               <button

@@ -43,7 +43,7 @@ export const PARTICLE_PLAY_SHEETS_META: PlaySheetMeta[] = [
     subtitle: '3단원 · 대빵 큰 우주 로켓 4대! 알맞은 연료 글자 골라 발사!',
     dropdownLabel: '③ 1강(1~5단원) · 슈웅~! 문장 로켓 발사대',
     previewMain: '🚀 로켓발사',
-    previewChips: ['3단원 문장', '우주 졸라맨', '로켓 조립'],
+    previewChips: ['3단원 문장', '우주 J-man', '로켓 조립'],
   },
   {
     id: 'particle_play_4',

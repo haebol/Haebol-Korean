@@ -190,143 +190,145 @@ export const CompactUnitSelectButton: React.FC<CompactUnitSelectButtonProps> = (
   const outerThemeClasses =
     theme === 'amber'
       ? isTwin
-        ? 'bg-[#FFFDF5] text-amber-950 border-amber-300/95 shadow-2xs'
-        : 'bg-white text-amber-950 border-amber-300'
+        ? 'bg-[#FFFDF5] text-[#78350F] border-[#FCD34D] shadow-2xs'
+        : 'bg-white text-[#78350F] border-[#FCD34D]'
       : theme === 'purple'
       ? isTwin
-        ? 'bg-[#FAF5FF] text-purple-950 border-purple-300/95 shadow-2xs'
-        : 'bg-white text-purple-950 border-purple-300'
+        ? 'bg-[#F5F3FA] text-[#463B74] border-[#7669A8]/75 shadow-2xs'
+        : 'bg-white text-[#463B74] border-[#7669A8]'
       : theme === 'emerald'
       ? isTwin
-        ? 'bg-[#F0F8F4] text-[#1B5E43] border-[#4BB485]/70 shadow-2xs'
-        : 'bg-white text-[#1B5E43] border-[#4BB485]'
+        ? 'bg-[#EFF8F6] text-[#1E5449] border-[#3E8E7E]/75 shadow-2xs'
+        : 'bg-white text-[#1E5449] border-[#3E8E7E]'
       : isTwin
-      ? 'bg-[#FFF5F8] text-rose-950 border-rose-300/95 shadow-2xs'
-      : 'bg-white text-rose-950 border-rose-300';
+      ? 'bg-[#FFF6F9] text-[#7A2949] border-[#F2AEC4] shadow-2xs'
+      : 'bg-white text-[#7A2949] border-[#F2AEC4]';
 
   const hoverBgClasses =
     theme === 'amber'
-      ? 'hover:bg-amber-50'
+      ? 'hover:bg-[#FFFBEB]'
       : theme === 'purple'
-      ? 'hover:bg-purple-50'
+      ? isTwin
+        ? 'hover:bg-[#EAE5F5]'
+        : 'hover:bg-[#F5F3FA]'
       : theme === 'emerald'
       ? isTwin
-        ? 'hover:bg-[#E2F3EC]'
-        : 'hover:bg-[#F0F8F4]'
-      : 'hover:bg-rose-50';
+        ? 'hover:bg-[#DFF1ED]'
+        : 'hover:bg-[#EFF8F6]'
+      : 'hover:bg-[#FFF5F8]';
 
   const dividerThemeClasses =
     theme === 'amber'
-      ? 'border-amber-200'
+      ? 'border-[#FCD34D]/70'
       : theme === 'purple'
-      ? 'border-purple-200'
+      ? 'border-[#7669A8]/45'
       : theme === 'emerald'
-      ? 'border-[#4BB485]/45'
-      : 'border-rose-200';
+      ? 'border-[#3E8E7E]/45'
+      : 'border-[#F2AEC4]/70';
 
   const badgeThemeClasses =
     theme === 'amber'
       ? isTwin
-        ? 'bg-white border-amber-300 text-amber-900'
-        : 'bg-amber-50/70 border-amber-300/80 text-amber-950'
+        ? 'bg-white border-[#FCD34D] text-[#78350F]'
+        : 'bg-[#FFFBEB] border-[#FCD34D] text-[#78350F]'
       : theme === 'purple'
       ? isTwin
-        ? 'bg-white border-purple-300 text-[#7E22CE]'
-        : 'bg-purple-50/70 border-purple-300/80 text-purple-950'
+        ? 'bg-white border-[#7669A8]/55 text-[#463B74]'
+        : 'bg-[#F5F3FA] border-[#7669A8]/70 text-[#463B74]'
       : theme === 'emerald'
       ? isTwin
-        ? 'bg-white border-[#4BB485]/55 text-[#1B5E43]'
-        : 'bg-[#F0F8F4] border-[#4BB485]/70 text-[#1B5E43]'
+        ? 'bg-white border-[#3E8E7E]/55 text-[#1E5449]'
+        : 'bg-[#EFF8F6] border-[#3E8E7E]/70 text-[#1E5449]'
       : isTwin
-      ? 'bg-white border-rose-300 text-[#D6336C]'
-      : 'bg-rose-50/70 border-rose-300/80 text-rose-950';
+      ? 'bg-white border-[#F2AEC4] text-[#B84A70]'
+      : 'bg-[#FFF5F8] border-[#F2AEC4] text-[#7A2949]';
 
   const triggerThemeClasses = `${outerThemeClasses} ${hoverBgClasses}`;
 
   const chevronColor =
     theme === 'amber'
-      ? 'text-amber-600'
+      ? 'text-[#B45309]'
       : theme === 'purple'
-      ? 'text-[#7E22CE]'
+      ? 'text-[#7669A8]'
       : theme === 'emerald'
-      ? 'text-[#237A57]'
-      : 'text-[#D6336C]';
+      ? 'text-[#3E8E7E]'
+      : 'text-[#B84A70]';
 
   const panelBorderClasses =
     theme === 'amber'
-      ? 'border-amber-400'
+      ? 'border-[#FCD34D]'
       : theme === 'purple'
-      ? 'border-purple-400'
+      ? 'border-[#7669A8]'
       : theme === 'emerald'
-      ? 'border-[#4BB485]'
-      : 'border-[#D6336C]';
+      ? 'border-[#3E8E7E]'
+      : 'border-[#F2AEC4]';
 
   const activeItemClasses =
     theme === 'amber'
-      ? 'bg-amber-100/90 text-amber-950 font-black'
+      ? 'bg-[#FEF3C7] text-[#451A03] font-black'
       : theme === 'purple'
-      ? 'bg-purple-100/90 text-purple-950 font-black'
+      ? 'bg-[#F5F3FA] text-[#463B74] font-black'
       : theme === 'emerald'
-      ? 'bg-[#F0F8F4] text-[#1B5E43] font-black'
-      : 'bg-rose-100/90 text-rose-950 font-black';
+      ? 'bg-[#EFF8F6] text-[#1E5449] font-black'
+      : 'bg-[#FCE4EC] text-[#5C1732] font-black';
 
   const hoverItemClasses =
     theme === 'amber'
-      ? 'hover:bg-amber-50 text-slate-800'
+      ? 'hover:bg-[#FFFBEB] text-slate-800'
       : theme === 'purple'
-      ? 'hover:bg-purple-50 text-slate-800'
+      ? 'hover:bg-[#F5F3FA] text-slate-800'
       : theme === 'emerald'
-      ? 'hover:bg-[#F0F8F4] text-slate-800'
-      : 'hover:bg-rose-50 text-slate-800';
+      ? 'hover:bg-[#EFF8F6] text-slate-800'
+      : 'hover:bg-[#FFF5F8] text-slate-800';
 
   const gridOuterBorder =
     theme === 'amber'
-      ? 'border-amber-200'
+      ? 'border-[#FCD34D]'
       : theme === 'purple'
-      ? 'border-purple-200'
+      ? 'border-[#7669A8]/55'
       : theme === 'emerald'
-      ? 'border-[#4BB485]/50'
-      : 'border-rose-200';
+      ? 'border-[#3E8E7E]/55'
+      : 'border-[#F2AEC4]';
   const gridSearchBg =
     theme === 'amber'
-      ? 'bg-amber-50/70'
+      ? 'bg-[#FFFBEB]'
       : theme === 'purple'
-      ? 'bg-purple-50/70'
+      ? 'bg-[#F5F3FA]'
       : theme === 'emerald'
-      ? 'bg-[#F0F8F4]'
-      : 'bg-rose-50/70';
+      ? 'bg-[#EFF8F6]'
+      : 'bg-[#FFF5F8]';
   const gridSearchFocus =
     theme === 'amber'
-      ? 'focus-within:border-amber-400'
+      ? 'focus-within:border-[#FCD34D]'
       : theme === 'purple'
-      ? 'focus-within:border-purple-400'
+      ? 'focus-within:border-[#7669A8]'
       : theme === 'emerald'
-      ? 'focus-within:border-[#4BB485]'
-      : 'focus-within:border-[#D6336C]';
+      ? 'focus-within:border-[#3E8E7E]'
+      : 'focus-within:border-[#F2AEC4]';
   const gridTileActive =
     theme === 'amber'
-      ? 'bg-amber-100 border-amber-500 text-amber-950 font-black shadow-2xs ring-1 ring-amber-500/25'
+      ? 'bg-[#FEF3C7] border-[#FCD34D] text-[#451A03] font-black shadow-2xs ring-1 ring-[#FCD34D]/45'
       : theme === 'purple'
-      ? 'bg-purple-100 border-[#7E22CE] text-purple-950 font-black shadow-2xs ring-1 ring-[#7E22CE]/20'
+      ? 'bg-[#F5F3FA] border-[#7669A8] text-[#463B74] font-black shadow-2xs ring-1 ring-[#7669A8]/30'
       : theme === 'emerald'
-      ? 'bg-[#F0F8F4] border-[#4BB485] text-[#1B5E43] font-black shadow-2xs ring-1 ring-[#4BB485]/30'
-      : 'bg-rose-100 border-[#D6336C] text-rose-950 font-black shadow-2xs ring-1 ring-[#D6336C]/20';
+      ? 'bg-[#EFF8F6] border-[#3E8E7E] text-[#1E5449] font-black shadow-2xs ring-1 ring-[#3E8E7E]/30'
+      : 'bg-[#FCE4EC] border-[#F2AEC4] text-[#5C1732] font-black shadow-2xs ring-1 ring-[#F2AEC4]/40';
   const gridTileInactive =
     theme === 'amber'
-      ? 'bg-[#FFFDF7] hover:bg-amber-50 border-amber-200/85 hover:border-amber-400 text-slate-700 hover:text-amber-950 font-bold'
+      ? 'bg-[#FFFDF7] hover:bg-[#FFFBEB] border-[#FCD34D]/65 hover:border-[#FCD34D] text-slate-700 hover:text-[#451A03] font-bold'
       : theme === 'purple'
-      ? 'bg-[#FDFBFF] hover:bg-purple-50 border-purple-200/85 hover:border-purple-400 text-slate-700 hover:text-purple-950 font-bold'
+      ? 'bg-[#FAF9FD] hover:bg-[#F5F3FA] border-[#7669A8]/40 hover:border-[#7669A8] text-slate-700 hover:text-[#463B74] font-bold'
       : theme === 'emerald'
-      ? 'bg-[#F8FCF9] hover:bg-[#F0F8F4] border-[#4BB485]/40 hover:border-[#4BB485] text-slate-700 hover:text-[#1B5E43] font-bold'
-      : 'bg-[#FFFBFB] hover:bg-rose-50 border-rose-200/85 hover:border-[#D6336C]/70 text-slate-700 hover:text-rose-950 font-bold';
+      ? 'bg-[#F7FCFB] hover:bg-[#EFF8F6] border-[#3E8E7E]/40 hover:border-[#3E8E7E] text-slate-700 hover:text-[#1E5449] font-bold'
+      : 'bg-[#FFFBFD] hover:bg-[#FFF5F8] border-[#F2AEC4]/65 hover:border-[#F2AEC4] text-slate-700 hover:text-[#5C1732] font-bold';
   const gridFooterClasses =
     theme === 'amber'
-      ? 'border-amber-200 bg-amber-50/75 hover:bg-amber-100/80 text-amber-950'
+      ? 'border-[#FCD34D] bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[#451A03]'
       : theme === 'purple'
-      ? 'border-purple-200 bg-purple-50/75 hover:bg-purple-100/80 text-purple-950'
+      ? 'border-[#7669A8]/55 bg-[#F5F3FA] hover:bg-[#EAE5F5] text-[#463B74]'
       : theme === 'emerald'
-      ? 'border-[#4BB485]/50 bg-[#F0F8F4] hover:bg-[#E2F3EC] text-[#1B5E43]'
-      : 'border-rose-200 bg-rose-50/75 hover:bg-rose-100/80 text-rose-950';
+      ? 'border-[#3E8E7E]/55 bg-[#EFF8F6] hover:bg-[#DFF1ED] text-[#1E5449]'
+      : 'border-[#F2AEC4] bg-[#FFF5F8] hover:bg-[#FCE4EC] text-[#5C1732]';
 
   const listboxPortal =
     isOpen && typeof document !== 'undefined'

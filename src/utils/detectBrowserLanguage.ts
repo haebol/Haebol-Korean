@@ -1,6 +1,7 @@
 import { UiLanguage } from '../i18n/uiTranslations';
 
 export const UI_LANG_STORAGE_KEY = 'haebol_ui_lang';
+export const HAEBOL_LANG_COOKIE_NAME = 'haebol_lang';
 
 const VALID_UI_LANGUAGES: readonly UiLanguage[] = [
   'ko',
@@ -46,11 +47,44 @@ const mapBrowserTagToUiLanguage = (rawTag: string): UiLanguage | null => {
   return LANGUAGE_SUBTAG_MAP[primarySubtag] ?? null;
 };
 
+const readHaebolLangCookie = (): UiLanguage | null => {
+  if (typeof document === 'undefined') return null;
+  try {
+    const cookies = document.cookie ? document.cookie.split(';') : [];
+    for (const entry of cookies) {
+      const eqIdx = entry.indexOf('=');
+      if (eqIdx === -1) continue;
+      const name = entry.slice(0, eqIdx).trim();
+      if (name !== HAEBOL_LANG_COOKIE_NAME) continue;
+      const rawValue = decodeURIComponent(entry.slice(eqIdx + 1).trim()).toLowerCase();
+      if (isValidUiLanguage(rawValue)) {
+        return rawValue;
+      }
+    }
+  } catch {
+    // ignore cookie read errors
+  }
+  return null;
+};
+
+const writeHaebolLangCookie = (lang: UiLanguage): void => {
+  if (typeof document === 'undefined' || typeof window === 'undefined') return;
+  try {
+    const host = window.location.hostname.toLowerCase();
+    const isHaebolDomain = host === 'haebol.com' || host.endsWith('.haebol.com');
+    const domainAttr = isHaebolDomain ? '; domain=.haebol.com' : '';
+    document.cookie = `${HAEBOL_LANG_COOKIE_NAME}=${encodeURIComponent(lang)}${domainAttr}; path=/; max-age=31536000; SameSite=Lax`;
+  } catch {
+    // ignore cookie write errors
+  }
+};
+
 /**
  * 초기 표시 언어 결정 우선순위:
  * 1. URL 쿼리 (?lang=vi 등)
- * 2. 사용자가 🌐 드롭다운으로 수동 저장한 언어 (localStorage)
- * 3. 브라우저 기본 언어 자동 감지:
+ * 2. 패밀리 공유 쿠키 (haebol_lang)
+ * 3. 사용자가 🌐 드롭다운으로 수동 저장한 언어 (localStorage)
+ * 4. 브라우저 기본 언어 자동 감지:
  *    - 한국어(ko) -> 'ko'
  *    - 7개 지원 외국어(en, vi, bn, zh, ru, ja, mn) -> 해당 언어
  *    - 그 외 미지원 언어 -> 'en' (영어)
@@ -64,6 +98,11 @@ export function detectInitialUiLanguage(): UiLanguage {
       }
     } catch {
       // ignore URL parsing errors
+    }
+
+    const cookieLang = readHaebolLangCookie();
+    if (cookieLang) {
+      return cookieLang;
     }
 
     try {
@@ -101,4 +140,5 @@ export function saveUiLanguagePreference(lang: UiLanguage): void {
   } catch {
     // ignore storage quota/privacy errors
   }
+  writeHaebolLangCookie(lang);
 }

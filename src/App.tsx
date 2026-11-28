@@ -54,8 +54,8 @@ const StickmanBonusModal = lazy(() =>
 );
 
 const LazySectionFallback = () => (
-  <div className="w-full py-16 flex flex-col items-center justify-center gap-2.5 text-[#237A57]/80">
-    <div className="w-7 h-7 rounded-full border-2 border-[#4BB485]/35 border-t-[#237A57] animate-spin" />
+  <div className="w-full py-16 flex flex-col items-center justify-center gap-2.5 text-slate-500">
+    <div className="w-7 h-7 rounded-full border-2 border-slate-300 border-t-[#3E8E7E] animate-spin" />
     <span className="text-xs font-bold font-korean-gothic">불러오는 중...</span>
   </div>
 );
@@ -524,7 +524,7 @@ export default function App() {
 
   const [showLegacyDomainBanner, setShowLegacyDomainBanner] = useState(false);
 
-  // Redirect legacy hbkorean.ai.studio visitors (including iframe-wrapped views) to haebol.com
+  // Redirect legacy hbkorean.ai.studio visitors (including iframe-wrapped views) to ko.haebol.com
   useEffect(() => {
     try {
       const host = window.location.hostname.toLowerCase();
@@ -556,7 +556,7 @@ export default function App() {
       }
 
       if (isDirectLegacy || isFramedLegacy) {
-        const target = `https://haebol.com${window.location.pathname}${window.location.search}${window.location.hash}`;
+        const target = `https://ko.haebol.com${window.location.pathname}${window.location.search}${window.location.hash}`;
         setShowLegacyDomainBanner(true);
         try {
           if (window.top && window.top !== window.self) {
@@ -580,14 +580,14 @@ export default function App() {
     <div className="min-h-screen flex flex-col bg-[#F4F5F7] text-slate-800 font-sans">
       {showLegacyDomainBanner && (
         <div className="no-print bg-rose-600 text-white px-3 py-2 text-center text-xs sm:text-sm font-bold flex flex-wrap items-center justify-center gap-2">
-          <span>해볼한국어 주소가 새 도메인(haebol.com)으로 이사했습니다.</span>
+          <span>해볼한국어 주소가 새 도메인(ko.haebol.com)으로 이사했습니다.</span>
           <a
-            href="https://haebol.com"
+            href="https://ko.haebol.com"
             target="_top"
             rel="noopener noreferrer"
             className="underline font-black bg-white text-rose-700 px-2.5 py-0.5 rounded-md hover:bg-rose-50 transition-colors"
           >
-            haebol.com 바로가기 →
+            ko.haebol.com 바로가기 →
           </a>
         </div>
       )}
@@ -600,7 +600,7 @@ export default function App() {
             playCutePop();
             setIsFocusMode(false);
           }}
-          className="hidden lg:flex fixed top-3 right-4 z-[60] no-print items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#237A57]/90 hover:bg-[#237A57] backdrop-blur-md text-white border border-white/25 shadow-lg text-xs font-extrabold cursor-pointer transition-all font-korean-gothic"
+          className="hidden lg:flex fixed top-3 right-4 z-[60] no-print items-center gap-1.5 px-3.5 py-2 rounded-full bg-slate-800/90 hover:bg-slate-900 backdrop-blur-md text-white border border-white/25 shadow-lg text-xs font-extrabold cursor-pointer transition-all font-korean-gothic"
           title="상단 3행 메뉴 다시 표시 (ESC)"
         >
           <X className="w-3.5 h-3.5 shrink-0" />
@@ -750,7 +750,7 @@ export default function App() {
           lang={uiLang}
           tagline="다국어로 배우는 쉬운 한국어"
           mobileContent={
-            <div className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 font-badasseugi">
+            <div className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 font-body">
               <span className="font-bold text-emerald-800">해볼한국어</span>
               <span className="font-semibold text-slate-600">ko.haebol.com</span>
               <span className="text-slate-300">|</span>

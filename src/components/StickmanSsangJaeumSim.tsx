@@ -789,7 +789,7 @@ export const StickmanSsangJaeumSim: React.FC<StickmanSimProps> = ({
     <div className={`w-full flex flex-col gap-3 select-none ${className}`}>
       {!hideControlBar && (
         <StickmanControlBar
-          title="졸라쌍자음맨 (ㄲ ~ ㅉ)"
+          title="J-man 쌍자음 (ㄲ ~ ㅉ)"
           icon="🐦"
           audioEnabled={audioEnabled}
           onToggleAudio={() => {
@@ -827,7 +827,7 @@ export const StickmanSsangJaeumSim: React.FC<StickmanSimProps> = ({
           onClick={toggleJollaPause}
           className="w-full h-auto block cursor-pointer"
           role="img"
-          aria-label="졸라맨 한글 쌍자음 2D 시뮬레이션 무대"
+          aria-label="J-man 한글 쌍자음 2D 시뮬레이션 무대"
         >
           <DynamicBackdrop
             idPrefix={uid}

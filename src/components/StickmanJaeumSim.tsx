@@ -1363,7 +1363,7 @@ export const StickmanJaeumSim: React.FC<StickmanJaeumSimProps> = ({
       {/* Card / Modal Top Control Bar */}
       {!hideControlBar && (
         <StickmanControlBar
-          title="졸라자음맨 (ㄱ ~ ㅎ)"
+          title="J-man 자음 (ㄱ ~ ㅎ)"
           icon="🏃"
           audioEnabled={audioEnabled}
           onToggleAudio={() => {
@@ -1401,7 +1401,7 @@ export const StickmanJaeumSim: React.FC<StickmanJaeumSimProps> = ({
           onClick={toggleJollaPause}
           className="w-full h-auto block cursor-pointer"
           role="img"
-          aria-label="졸라맨 한글 자음 2D 시뮬레이션 무대"
+          aria-label="J-man 한글 자음 2D 시뮬레이션 무대"
         >
           <DynamicBackdrop
             idPrefix={uid}

@@ -742,7 +742,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
   const jollaPlayGridOptions = useMemo(() => {
     const shortLabels = [
       '01 땅차지', '02 자음빙고', '03 모음빙고', '04 도장판', '05 글자공장',
-      '06 상장쿠폰', '07 숨은졸라', '08 땅따먹기', '09 낱말미로', '10 3×3빙고',
+      '06 상장쿠폰', '07 숨은J-man', '08 땅따먹기', '09 낱말미로', '10 3×3빙고',
     ];
     return JOLLA_PLAY_OPTIONS.map((opt, idx) => ({
       value: opt.id,
@@ -1531,7 +1531,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
           options={JOLLA_PLAY_OPTIONS.map((opt) => ({ value: opt.id, label: opt.label }))}
           theme="amber"
           variant="twin"
-          title="졸라 놀이 학습지 선택"
+          title="J-man 놀이 학습지 선택"
           align="left"
           className="w-full"
         />
@@ -2933,10 +2933,10 @@ export const StudySection: React.FC<StudySectionProps> = ({
           sectionType === 'hangeul'
             ? 'border-[#FCD34D]/75'
             : sectionType === 'particle'
-            ? 'border-[#4BB485]/45'
+            ? 'border-[#3E8E7E]/50'
             : sectionType === 'verb'
-            ? 'border-purple-200/80'
-            : 'border-rose-200/80'
+            ? 'border-[#7669A8]/50'
+            : 'border-[#F2AEC4]/75'
         }`}
       >
         <div className="flex flex-nowrap items-center justify-between gap-2 h-[38px] sm:h-[42px] px-2.5 sm:px-4 overflow-visible">
@@ -3017,13 +3017,13 @@ export const StudySection: React.FC<StudySectionProps> = ({
                     }}
                     className={`relative py-1.5 px-0.5 sm:px-1 bg-transparent border-0 cursor-pointer flex items-center gap-1 whitespace-nowrap text-[11px] xs:text-[12.5px] sm:text-[14.5px] transition-colors ${
                       studyMode === 'words'
-                        ? "text-purple-950 font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#7E22CE]"
-                        : 'text-slate-500 hover:text-purple-900 font-semibold'
+                        ? "text-[#463B74] font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#7669A8]"
+                        : 'text-slate-500 hover:text-[#463B74] font-semibold'
                     }`}
                     title={`${tabUi.studyTabs.verb} (${isKoUi ? subLabels.words : '용언 활용'})`}
                   >
                     <span>{tabUi.studyTabs.verb}</span>
-                    <span className="hidden xl:inline text-[11px] font-bold text-purple-700/80">
+                    <span className="hidden xl:inline text-[11px] font-bold text-[#7669A8]/90">
                       [{isKoUi ? subLabels.words : '용언 활용'}]
                     </span>
                   </button>
@@ -3045,13 +3045,13 @@ export const StudySection: React.FC<StudySectionProps> = ({
                     }}
                     className={`relative py-1.5 px-0.5 sm:px-1 bg-transparent border-0 cursor-pointer flex items-center gap-1 whitespace-nowrap text-[11px] xs:text-[12.5px] sm:text-[14.5px] transition-colors ${
                       studyMode === 'particle' && particleSubMode === 'combination'
-                        ? "text-[#1B5E43] font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#4BB485]"
-                        : 'text-slate-500 hover:text-[#1B5E43] font-semibold'
+                        ? "text-[#1E5449] font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#3E8E7E]"
+                        : 'text-slate-500 hover:text-[#1E5449] font-semibold'
                     }`}
                     title={`${tabUi.studyTabs.particle} (${isKoUi ? subLabels.particle : '조사 결합'})`}
                   >
                     <span>{tabUi.studyTabs.particle}</span>
-                    <span className="hidden xl:inline text-[11px] font-bold text-[#237A57]/85">
+                    <span className="hidden xl:inline text-[11px] font-bold text-[#3E8E7E]/90">
                       [{isKoUi ? subLabels.particle : '조사 결합'}]
                     </span>
                   </button>
@@ -3067,8 +3067,8 @@ export const StudySection: React.FC<StudySectionProps> = ({
                     }}
                     className={`relative py-1.5 px-0.5 sm:px-1 bg-transparent border-0 cursor-pointer flex items-center gap-1 whitespace-nowrap text-[11px] xs:text-[12.5px] sm:text-[14.5px] transition-colors ${
                       studyMode === 'particle' && particleSubMode === 'sentence'
-                        ? "text-[#1B5E43] font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#4BB485]"
-                        : 'text-slate-500 hover:text-[#1B5E43] font-semibold'
+                        ? "text-[#1E5449] font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#3E8E7E]"
+                        : 'text-slate-500 hover:text-[#1E5449] font-semibold'
                     }`}
                     title={menuExtras.particleSentenceTab}
                   >
@@ -3087,13 +3087,13 @@ export const StudySection: React.FC<StudySectionProps> = ({
                   }}
                   className={`relative py-1.5 px-0.5 sm:px-1 bg-transparent border-0 cursor-pointer flex items-center gap-1 whitespace-nowrap text-[11px] xs:text-[12.5px] sm:text-[14.5px] transition-colors ${
                     studyMode === 'cards'
-                      ? "text-rose-950 font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#D94A6B]"
-                      : 'text-slate-500 hover:text-rose-900 font-semibold'
+                      ? "text-[#7A2949] font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#F2AEC4]"
+                      : 'text-slate-500 hover:text-[#7A2949] font-semibold'
                   }`}
                   title={`${tabUi.studyTabs.flashcards} (${isKoUi ? subLabels.cards : '그림카드'})`}
                 >
                   <span>{tabUi.studyTabs.flashcards}</span>
-                  <span className={`hidden xl:inline text-[11px] font-bold ${studyMode === 'cards' ? 'text-rose-700/85' : 'text-slate-400'}`}>
+                  <span className={`hidden xl:inline text-[11px] font-bold ${studyMode === 'cards' ? 'text-[#B84A70]/90' : 'text-slate-400'}`}>
                     [{isKoUi ? subLabels.cards : '그림카드'}]
                   </span>
                 </button>
@@ -3106,13 +3106,13 @@ export const StudySection: React.FC<StudySectionProps> = ({
                   }}
                   className={`relative py-1.5 px-0.5 sm:px-1 bg-transparent border-0 cursor-pointer flex items-center gap-1 whitespace-nowrap text-[11px] xs:text-[12.5px] sm:text-[14.5px] transition-colors ${
                     studyMode === 'writing'
-                      ? "text-rose-950 font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#D94A6B]"
-                      : 'text-slate-500 hover:text-rose-900 font-semibold'
+                      ? "text-[#7A2949] font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#F2AEC4]"
+                      : 'text-slate-500 hover:text-[#7A2949] font-semibold'
                   }`}
                   title={`${tabUi.studyTabs.writing} (${isKoUi ? subLabels.writing : '따라쓰기'})`}
                 >
                   <span>{tabUi.studyTabs.writing}</span>
-                  <span className={`hidden xl:inline text-[11px] font-bold ${studyMode === 'writing' ? 'text-rose-700/85' : 'text-slate-400'}`}>
+                  <span className={`hidden xl:inline text-[11px] font-bold ${studyMode === 'writing' ? 'text-[#B84A70]/90' : 'text-slate-400'}`}>
                     [{isKoUi ? subLabels.writing : '따라쓰기'}]
                   </span>
                 </button>
@@ -3125,13 +3125,13 @@ export const StudySection: React.FC<StudySectionProps> = ({
                   }}
                   className={`relative py-1.5 px-0.5 sm:px-1 bg-transparent border-0 cursor-pointer flex items-center gap-1 whitespace-nowrap text-[11px] xs:text-[12.5px] sm:text-[14.5px] transition-colors ${
                     studyMode === 'quiz'
-                      ? "text-rose-950 font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#D94A6B]"
-                      : 'text-slate-500 hover:text-rose-900 font-semibold'
+                      ? "text-[#7A2949] font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#F2AEC4]"
+                      : 'text-slate-500 hover:text-[#7A2949] font-semibold'
                   }`}
                   title={`${tabUi.studyTabs.quiz} (${isKoUi ? subLabels.quiz : '받아쓰기'})`}
                 >
                   <span>{tabUi.studyTabs.quiz}</span>
-                  <span className={`hidden xl:inline text-[11px] font-bold ${studyMode === 'quiz' ? 'text-rose-700/85' : 'text-slate-400'}`}>
+                  <span className={`hidden xl:inline text-[11px] font-bold ${studyMode === 'quiz' ? 'text-[#B84A70]/90' : 'text-slate-400'}`}>
                     [{isKoUi ? subLabels.quiz : '받아쓰기'}]
                   </span>
                 </button>
@@ -3150,18 +3150,18 @@ export const StudySection: React.FC<StudySectionProps> = ({
                       playCutePop();
                       setIsCustomLangOpen(prev => !prev);
                     }}
-                    className="h-8 sm:h-8.5 px-1.5 sm:px-2.5 rounded-none bg-[#237A57] hover:bg-[#1B5E43] active:scale-[0.98] text-white shadow-none flex items-center gap-1 sm:gap-1.5 transition-all focus:outline-none cursor-pointer border border-[#4BB485]/60"
+                    className="h-8 sm:h-8.5 px-1.5 sm:px-2.5 rounded-none bg-[#F2AEC4] hover:bg-[#E794B0] active:scale-[0.98] text-[#5C1732] shadow-none flex items-center gap-1 sm:gap-1.5 transition-all focus:outline-none cursor-pointer border border-[#F2AEC4]"
                     title={(SUBTAB_UI[uiLang || 'ko'] || SUBTAB_UI.ko).studyControls.pickLangsTitle}
                     aria-expanded={isCustomLangOpen}
                   >
                     <span className="text-xs sm:text-sm leading-none shrink-0" role="img" aria-label="Globe">🌐</span>
-                    <span className="hidden md:inline text-xs font-bold text-white tracking-tight whitespace-nowrap">
+                    <span className="hidden md:inline text-xs font-bold text-[#5C1732] tracking-tight whitespace-nowrap">
                       {(SUBTAB_UI[uiLang || 'ko'] || SUBTAB_UI.ko).studyControls.pickLangs}
                     </span>
-                    <span className="bg-[#FEF08A] text-[#154A35] font-extrabold text-[9px] sm:text-[10.5px] px-1 py-0.5 rounded-none whitespace-nowrap leading-none">
+                    <span className="bg-white/85 text-[#5C1732] font-extrabold text-[9px] sm:text-[10.5px] px-1 py-0.5 rounded-none whitespace-nowrap leading-none">
                       [{customSelectedLangs.length}/3]
                     </span>
-                    <ChevronDown className={`w-3 h-3 text-white transition-transform shrink-0 ${isCustomLangOpen ? 'rotate-180' : ''}`} />
+                    <ChevronDown className={`w-3 h-3 text-[#5C1732] transition-transform shrink-0 ${isCustomLangOpen ? 'rotate-180' : ''}`} />
                   </button>
 
                   {/* 다국어 커스텀 드롭다운 팝오버 (우측 정렬로 화면 밖 잘림 방지) */}
@@ -3171,12 +3171,12 @@ export const StudySection: React.FC<StudySectionProps> = ({
                         className="fixed inset-0 z-40 bg-black/10 backdrop-blur-[0.5px]"
                         onClick={() => setIsCustomLangOpen(false)}
                       />
-                      <div className="absolute right-0 mt-1.5 w-[280px] xs:w-[320px] sm:w-[360px] max-w-[92vw] bg-white rounded-lg shadow-2xl border-2 border-[#237A57]/30 p-2.5 sm:p-3 z-50 font-korean-gothic text-xs text-slate-800 animate-in fade-in slide-in-from-top-1">
-                        <div className="flex items-center justify-between pb-2 mb-2 border-b border-[#4BB485]/30">
-                          <span className="font-black text-[#1B5E43] text-xs">
+                      <div className="absolute right-0 mt-1.5 w-[280px] xs:w-[320px] sm:w-[360px] max-w-[92vw] bg-white rounded-lg shadow-2xl border-2 border-[#F2AEC4] p-2.5 sm:p-3 z-50 font-korean-gothic text-xs text-slate-800 animate-in fade-in slide-in-from-top-1">
+                        <div className="flex items-center justify-between pb-2 mb-2 border-b border-[#F2AEC4]/45">
+                          <span className="font-black text-[#7A2949] text-xs">
                             {(SUBTAB_UI[uiLang || 'ko'] || SUBTAB_UI.ko).studyControls.pickModalHeader}
                           </span>
-                          <span className="text-[11px] font-extrabold text-[#154A35] bg-[#FEF08A] px-2 py-0.5 rounded-sm shadow-2xs">
+                          <span className="text-[11px] font-extrabold text-[#5C1732] bg-[#F2AEC4]/40 px-2 py-0.5 rounded-sm shadow-2xs">
                             [{customSelectedLangs.length}/3] {(SUBTAB_UI[uiLang || 'ko'] || SUBTAB_UI.ko).studyControls.selectedSuffix}
                           </span>
                         </div>
@@ -3348,7 +3348,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
                 }}
                 options={jollaPlayGridOptions}
                 theme="amber"
-                title="졸라 놀이 학습지 선택"
+                title="J-man 놀이 학습지 선택"
                 align="right"
                 popoverLayout="grid"
                 searchPlaceholder="놀이 검색..."
@@ -3588,15 +3588,15 @@ export const StudySection: React.FC<StudySectionProps> = ({
                     : 'bg-white hover:bg-amber-50 text-amber-800 border-amber-300'
                   : sectionType === 'verb'
                   ? effectiveViewMode === 'continuous'
-                    ? 'bg-purple-100 hover:bg-purple-200 text-purple-950 border-purple-300'
-                    : 'bg-white hover:bg-purple-50 text-purple-800 border-purple-300'
+                    ? 'bg-[#F5F3FA] hover:bg-[#EAE5F5] text-[#463B74] border-[#7669A8]'
+                    : 'bg-white hover:bg-[#F5F3FA] text-[#463B74] border-[#7669A8]'
                   : sectionType === 'particle'
                   ? effectiveViewMode === 'continuous'
-                    ? 'bg-[#F0F8F4] hover:bg-[#E2F3EC] text-[#1B5E43] border-[#4BB485]'
-                    : 'bg-white hover:bg-[#F0F8F4] text-[#1B5E43] border-[#4BB485]'
+                    ? 'bg-[#EFF8F6] hover:bg-[#DFF1ED] text-[#1E5449] border-[#3E8E7E]'
+                    : 'bg-white hover:bg-[#EFF8F6] text-[#1E5449] border-[#3E8E7E]'
                   : effectiveViewMode === 'continuous'
-                  ? 'bg-rose-100 hover:bg-rose-200 text-rose-900 border-rose-300'
-                  : 'bg-white hover:bg-rose-50 text-rose-800 border-rose-300';
+                  ? 'bg-[#FFF5F8] hover:bg-[#FCE4EC] text-[#7A2949] border-[#F2AEC4]'
+                  : 'bg-white hover:bg-[#FFF5F8] text-[#7A2949] border-[#F2AEC4]';
               return (
                 <button
                   type="button"
@@ -3850,9 +3850,9 @@ export const StudySection: React.FC<StudySectionProps> = ({
             return (
               <>
                 {[
-                  { idx: 0, label: '① 자음·모음 땅 차지하기 (졸라 보드게임)', width: 1040, node: <JollaJamoTerritoryBoardSheet /> },
-                  { idx: 1, label: '② 졸라맨 자음 빙고게임 (2판 1장)', width: 1040, node: <JollaConsonantBingoSheet /> },
-                  { idx: 2, label: '③ 졸라맨 모음 빙고게임 (2판 1장)', width: 1040, node: <JollaVowelBingoSheet /> },
+                  { idx: 0, label: '① 자음·모음 땅 차지하기 (J-man 보드게임)', width: 1040, node: <JollaJamoTerritoryBoardSheet /> },
+                  { idx: 1, label: '② J-man 자음 빙고게임 (2판 1장)', width: 1040, node: <JollaConsonantBingoSheet /> },
+                  { idx: 2, label: '③ J-man 모음 빙고게임 (2판 1장)', width: 1040, node: <JollaVowelBingoSheet /> },
                   { idx: 3, label: '④ [동기부여 ①] 한글산 20칸 등산 도장판', width: 1040, node: <JollaMountainStampSheet /> },
                   { idx: 4, label: '⑤ [동기부여 ②] 주사위 글자 공장 챌린지', width: 1040, node: <JollaDiceFactorySheet /> },
                   { idx: 5, label: '⑥ [동기부여 ③] 한글 영웅 상장 & 쿠폰 3종', width: 1040, node: <JollaHeroAwardCouponSheet /> },
@@ -4449,19 +4449,19 @@ export const StudySection: React.FC<StudySectionProps> = ({
             sectionType === 'hangeul'
               ? 'bg-white hover:bg-amber-50 active:scale-95 text-amber-950 border-amber-200 shadow-2xs cursor-pointer'
               : sectionType === 'verb'
-              ? 'bg-white hover:bg-purple-50 active:scale-95 text-purple-950 border-purple-200 shadow-2xs cursor-pointer'
+              ? 'bg-white hover:bg-[#F5F3FA] active:scale-95 text-[#463B74] border-[#7669A8]/70 shadow-2xs cursor-pointer'
               : sectionType === 'particle'
-              ? 'bg-white hover:bg-[#F0F8F4] active:scale-95 text-[#1B5E43] border-[#4BB485]/60 shadow-2xs cursor-pointer'
-              : 'bg-white hover:bg-rose-50 active:scale-95 text-rose-900 border-rose-200 shadow-2xs cursor-pointer';
+              ? 'bg-white hover:bg-[#EFF8F6] active:scale-95 text-[#1E5449] border-[#3E8E7E]/70 shadow-2xs cursor-pointer'
+              : 'bg-white hover:bg-[#FFF5F8] active:scale-95 text-[#7A2949] border-[#F2AEC4] shadow-2xs cursor-pointer';
 
           const indicatorColorClass =
             sectionType === 'hangeul'
               ? 'text-amber-900/80'
               : sectionType === 'verb'
-              ? 'text-purple-900/80'
+              ? 'text-[#463B74]/85'
               : sectionType === 'particle'
-              ? 'text-[#1B5E43]/80'
-              : 'text-rose-800/80';
+              ? 'text-[#1E5449]/85'
+              : 'text-[#7A2949]/85';
 
           return (
             <div className="lg:hidden no-print w-full flex items-center justify-center gap-3 pt-1 pb-2 px-3 font-korean-gothic select-none">

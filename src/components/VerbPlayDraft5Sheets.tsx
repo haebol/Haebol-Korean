@@ -23,7 +23,7 @@ export const VERB_PLAY_SHEETS_META: PlaySheetMeta[] = [
     subtitle: '1~5단원 · 왕만두 용언을 알맞은 찜통(-아요·-어요·-해요)에 퐁당!',
     dropdownLabel: '① 1강(1~5단원) · 우당탕탕! 왕만두 찜통 요리사',
     previewMain: '🥟 찜통요리',
-    previewChips: ['1~5단원', '만두 선잇기', '요리사 졸라맨'],
+    previewChips: ['1~5단원', '만두 선잇기', '요리사 J-man'],
   },
   {
     id: 'verb_play_2',
@@ -39,7 +39,7 @@ export const VERB_PLAY_SHEETS_META: PlaySheetMeta[] = [
     id: 'verb_play_3',
     idx: 2,
     circledNo: '③',
-    title: '몸으로 말해요! 엉뚱 졸라맨 동작 무대',
+    title: '몸으로 말해요! 엉뚱 J-man 동작 무대',
     subtitle: '1~5단원 · 큼직한 12칸 바깥길 + 가운데 대빵 큰 댄스 무대!',
     dropdownLabel: '③ 1강(1~5단원) · 몸으로 말해요 동작 무대',
     previewMain: '🕺 동작무대',
@@ -59,9 +59,9 @@ export const VERB_PLAY_SHEETS_META: PlaySheetMeta[] = [
     id: 'verb_play_5',
     idx: 4,
     circledNo: '⑤',
-    title: '월척이다! 낚시왕 졸라맨 문장 낚시터',
+    title: '월척이다! 낚시왕 J-man 문장 낚시터',
     subtitle: '1~5단원 · 연못 속 대빵 큰 물고기 용언을 낚싯줄로 쭈욱 낚기!',
-    dropdownLabel: '⑤ 1강(1~5단원) · 낚시왕 졸라맨 문장 낚시터',
+    dropdownLabel: '⑤ 1강(1~5단원) · 낚시왕 J-man 문장 낚시터',
     previewMain: '🎣 문장낚시',
     previewChips: ['1~5단원', '물고기 선잇기', '낚시터'],
   },
@@ -495,7 +495,7 @@ const VerbActionStageSheet: React.FC<{
       >
         <PlaybookHeader
           chapterTag="용언 놀이 ③"
-          title="몸으로 말해요! 엉뚱 졸라맨 동작 무대"
+          title="몸으로 말해요! 엉뚱 J-man 동작 무대"
           hint="도착한 칸 동작을 몸으로 흉내 내며 '~해요!' 외치기!"
           accentHex="#6B21A8"
           tintHex="#F3E8FF"
@@ -538,7 +538,7 @@ const VerbActionStageSheet: React.FC<{
                   className="relative z-10 col-span-2 row-span-2 rounded-2xl border-[1.5px] border-purple-300 bg-purple-50/70 p-3 flex flex-col items-center justify-between"
                 >
                   <div className="px-3 py-0.5 rounded-full bg-purple-100 border border-purple-200 text-purple-900 text-[12.5px] font-black tracking-wide">
-                    ★ 엉뚱 졸라맨 동작 무대 ★
+                    ★ 엉뚱 J-man 동작 무대 ★
                   </div>
                   <div className="flex items-center justify-center gap-4">
                     <JollaComic pose="dance" size={82} color="#7E22CE" speech="따라 해 봐!" />
@@ -834,7 +834,7 @@ const VerbFishingPondSheet: React.FC<{
       >
         <PlaybookHeader
           chapterTag="용언 놀이 ⑤"
-          title="월척이다! 낚시왕 졸라맨 문장 낚시터"
+          title="월척이다! 낚시왕 J-man 문장 낚시터"
           hint="알맞은 물고기까지 낚싯줄을 쭈욱~ 이어 문장을 완성해요!"
           accentHex="#6B21A8"
           tintHex="#F3E8FF"

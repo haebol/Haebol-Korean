@@ -154,9 +154,9 @@ export const JollaJamoTerritoryBoardSheet: React.FC = () => {
       style={{ minHeight: '690px', padding: '16px 22px 14px' }}
     >
       <PrintableSheetHeader
-        badge="졸라 보드게임"
-        title="자음·모음 땅 차지하기 (졸라맨 주사위 보드게임)"
-        subtitle="기본자음 14자 + 기본모음 10자 = 24칸! 주사위를 굴려 읽고 졸라맨 깃발을 내 색깔로 칠해요."
+        badge="J-man 보드게임"
+        title="자음·모음 땅 차지하기 (J-man 주사위 보드게임)"
+        subtitle="기본자음 14자 + 기본모음 10자 = 24칸! 주사위를 굴려 읽고 J-man 깃발을 내 색깔로 칠해요."
         accentHex="#0284C7"
         tintBgHex="#F0F9FF"
         borderHex="#38BDF8"
@@ -356,7 +356,7 @@ export const JollaJamoTerritoryBoardSheet: React.FC = () => {
           </div>
           <div>
             ① 주사위를 굴려 나온 줄(1~6번 줄)에서 빈 땅 1칸을 골라 <strong>소리 내어 읽어요.</strong>{' '}
-            ② 맞게 읽으면 그 칸의 <strong>졸라맨과 □ 칸을 내 색깔로 칠해</strong> 땅을 차지해요!{' '}
+            ② 맞게 읽으면 그 칸의 <strong>J-man과 □ 칸을 내 색깔로 칠해</strong> 땅을 차지해요!{' '}
             ③ <strong>왕관 ×2</strong>은 2점, <strong>+1번 더!</strong>는 한 번 더 굴려요. 점수가 높은 사람 우승!
           </div>
         </div>
@@ -636,8 +636,8 @@ export const JollaConsonantBingoSheet: React.FC = () => {
       style={{ minHeight: '690px', padding: '16px 22px 14px' }}
     >
       <PrintableSheetHeader
-        badge="졸라 빙고 · 자음편"
-        title="졸라맨 자음 빙고게임 (2판 1장 절취형)"
+        badge="J-man 빙고 · 자음편"
+        title="J-man 자음 빙고게임 (2판 1장 절취형)"
         subtitle="기본자음 14자 중 8개를 골라 직접 써넣는 3×3 초스피드 빙고! 가운데 점선을 잘라 짝꿍과 나눠요."
         accentHex="#D97706"
         tintBgHex="#FFFBEB"
@@ -728,8 +728,8 @@ export const JollaVowelBingoSheet: React.FC = () => {
       style={{ minHeight: '690px', padding: '16px 22px 14px' }}
     >
       <PrintableSheetHeader
-        badge="졸라 빙고 · 모음편"
-        title="졸라맨 모음 빙고게임 (2판 1장 절취형)"
+        badge="J-man 빙고 · 모음편"
+        title="J-man 모음 빙고게임 (2판 1장 절취형)"
         subtitle="기본모음 10자(+보너스 ㅐ, ㅔ) 중 8개를 골라 직접 쓰는 3×3 모음 빙고! 가운데 점선으로 잘라 써요."
         accentHex="#0284C7"
         tintBgHex="#F0F9FF"
@@ -1278,7 +1278,7 @@ export const JollaHeroAwardCouponSheet: React.FC = () => {
           <span className="absolute -left-2.5 bottom-2 bg-white text-slate-500 text-xs">✂</span>
 
           <div className="text-center pb-1.5 border-b border-slate-200">
-            <div className="text-sm font-black text-slate-900">🎁 졸라맨 칭찬 쿠폰 3종</div>
+            <div className="text-sm font-black text-slate-900">🎁 J-man 칭찬 쿠폰 3종</div>
             <div className="text-[10.5px] font-bold text-slate-500">
               점선을 따라 잘라 선물해 주세요!
             </div>

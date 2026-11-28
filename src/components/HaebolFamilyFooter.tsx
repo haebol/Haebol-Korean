@@ -26,7 +26,7 @@ export const HAEBOL_FAMILY_SITES: readonly HaebolFamilySite[] = [
     nameEn: 'Haebol Korean',
     href: 'https://ko.haebol.com',
     accentColor: '#1B5E43',
-    supportedLangs: ['ko', 'en', 'vi', 'bn'],
+    supportedLangs: ['ko', 'en', 'vi', 'bn', 'zh', 'ru', 'ja', 'mn'],
   },
   {
     id: 'math',
@@ -63,7 +63,7 @@ const ACTIVE_SITE_TEXT_CLASS: Record<HaebolSiteId, string> = {
 };
 
 const FOOTER_FONT_STYLE: React.CSSProperties = {
-  fontFamily: "'Hakgyoansim Badasseugi', '학교안심 받아쓰기', '학교안심받아쓰기', '학교알림받아쓰기', sans-serif",
+  fontFamily: "'Gowun Dodum', -apple-system, BlinkMacSystemFont, sans-serif",
 };
 
 interface HaebolFamilyFooterProps {
@@ -82,18 +82,18 @@ export const HaebolFamilyFooter: React.FC<HaebolFamilyFooterProps> = ({
   return (
     <footer
       style={FOOTER_FONT_STYLE}
-      className="no-print bg-[#F4F5F7] md:-mt-6 font-badasseugi"
+      className="no-print bg-[#F4F5F7] md:-mt-6 font-body"
     >
       {mobileContent && (
         <div
           style={FOOTER_FONT_STYLE}
-          className="md:hidden border-t border-slate-200 max-w-[1200px] mx-auto px-3 sm:px-6 py-4 text-center text-sm text-slate-500 font-badasseugi"
+          className="md:hidden border-t border-slate-200 max-w-[1200px] mx-auto px-3 sm:px-6 py-4 text-center text-sm text-slate-500 font-body"
         >
           {mobileContent}
         </div>
       )}
 
-      <div style={FOOTER_FONT_STYLE} className="hidden md:block font-badasseugi">
+      <div style={FOOTER_FONT_STYLE} className="hidden md:block font-body">
         <div className="max-w-[1200px] mx-auto px-6 py-5 text-center">
           <p className="text-[15px] font-bold tracking-[0.03em] text-slate-500">
             {tagline}

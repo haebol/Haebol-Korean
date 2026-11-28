@@ -81,28 +81,32 @@ export const DesktopControlBar: React.FC<DesktopControlBarProps> = ({
 
   const trackThemeMap = {
     hangeul: {
-      idle: 'bg-white hover:bg-amber-50 text-amber-950 border-amber-300/90 hover:border-amber-400 cursor-pointer active:scale-[0.98]',
-      active: 'bg-amber-500 hover:bg-amber-600 text-white border-amber-500 cursor-pointer active:scale-[0.98] shadow-xs',
-      icon: 'text-amber-600',
-      toast: 'bg-amber-700 border-amber-400/50',
+      idle: 'bg-white hover:bg-[#FFFBEB] text-[#78350F] border-[#FCD34D] hover:border-[#F5C52F] cursor-pointer active:scale-[0.98]',
+      active: 'bg-[#FCD34D] hover:bg-[#F5C52F] text-[#451A03] border-[#FCD34D] cursor-pointer active:scale-[0.98] shadow-xs',
+      icon: 'text-[#B45309]',
+      activeIcon: 'text-[#451A03]',
+      toast: 'bg-[#78350F] border-[#FCD34D]/60',
     },
     classroom: {
-      idle: 'bg-white hover:bg-rose-50 text-rose-950 border-rose-300/90 hover:border-[#D6336C] cursor-pointer active:scale-[0.98]',
-      active: 'bg-[#D6336C] hover:bg-[#B8285A] text-white border-[#D6336C] cursor-pointer active:scale-[0.98] shadow-xs',
-      icon: 'text-[#D6336C]',
-      toast: 'bg-[#D6336C] border-rose-300/50',
+      idle: 'bg-white hover:bg-[#FFF5F8] text-[#7A2949] border-[#F2AEC4] hover:border-[#D97A9A] cursor-pointer active:scale-[0.98]',
+      active: 'bg-[#F2AEC4] hover:bg-[#E794B0] text-[#5C1732] border-[#F2AEC4] cursor-pointer active:scale-[0.98] shadow-xs',
+      icon: 'text-[#B84A70]',
+      activeIcon: 'text-[#5C1732]',
+      toast: 'bg-[#7A2949] border-[#F2AEC4]/60',
     },
     verb: {
-      idle: 'bg-white hover:bg-purple-50 text-purple-950 border-purple-300/90 hover:border-[#7E22CE] cursor-pointer active:scale-[0.98]',
-      active: 'bg-[#7E22CE] hover:bg-[#6B21A8] text-white border-[#7E22CE] cursor-pointer active:scale-[0.98] shadow-xs',
-      icon: 'text-[#7E22CE]',
-      toast: 'bg-[#7E22CE] border-purple-300/50',
+      idle: 'bg-white hover:bg-[#F5F3FA] text-[#463B74] border-[#7669A8]/70 hover:border-[#7669A8] cursor-pointer active:scale-[0.98]',
+      active: 'bg-[#7669A8] hover:bg-[#625594] text-white border-[#7669A8] cursor-pointer active:scale-[0.98] shadow-xs',
+      icon: 'text-[#7669A8]',
+      activeIcon: 'text-white',
+      toast: 'bg-[#463B74] border-[#7669A8]/50',
     },
     particle: {
-      idle: 'bg-white hover:bg-[#F0F8F4] text-[#1B5E43] border-[#4BB485]/65 hover:border-[#4BB485] cursor-pointer active:scale-[0.98]',
-      active: 'bg-[#4BB485] hover:bg-[#3A9D71] text-white border-[#4BB485] cursor-pointer active:scale-[0.98] shadow-xs',
-      icon: 'text-[#237A57]',
-      toast: 'bg-[#1B5E43] border-[#4BB485]/50',
+      idle: 'bg-white hover:bg-[#EFF8F6] text-[#1E5449] border-[#3E8E7E]/70 hover:border-[#3E8E7E] cursor-pointer active:scale-[0.98]',
+      active: 'bg-[#3E8E7E] hover:bg-[#317568] text-white border-[#3E8E7E] cursor-pointer active:scale-[0.98] shadow-xs',
+      icon: 'text-[#3E8E7E]',
+      activeIcon: 'text-white',
+      toast: 'bg-[#1E5449] border-[#3E8E7E]/50',
     },
   } as const;
 
@@ -136,7 +140,7 @@ export const DesktopControlBar: React.FC<DesktopControlBarProps> = ({
             aria-pressed={isContinuousView}
           >
             <Rows3
-              className={`w-4 h-4 shrink-0 ${isContinuousView ? 'text-white' : currentTheme.icon}`}
+              className={`w-4 h-4 shrink-0 ${isContinuousView ? currentTheme.activeIcon : currentTheme.icon}`}
             />
             <span>연속 보기</span>
           </button>

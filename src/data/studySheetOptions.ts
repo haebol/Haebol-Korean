@@ -76,28 +76,28 @@ export const BATCHIM_SECTION_OPTIONS = [
 ];
 
 export const JOLLA_PLAY_OPTIONS = [
-  { id: 'jolla_jamo_territory', label: '1쪽 자음·모음 땅 차지하기 (졸라 보드게임)', targetSheet: 0 },
-  { id: 'jolla_consonant_bingo', label: '2쪽 졸라맨 자음 빙고게임 (2판 1장)', targetSheet: 1 },
-  { id: 'jolla_vowel_bingo', label: '3쪽 졸라맨 모음 빙고게임 (2판 1장)', targetSheet: 2 },
+  { id: 'jolla_jamo_territory', label: '1쪽 자음·모음 땅 차지하기 (J-man 보드게임)', targetSheet: 0 },
+  { id: 'jolla_consonant_bingo', label: '2쪽 J-man 자음 빙고게임 (2판 1장)', targetSheet: 1 },
+  { id: 'jolla_vowel_bingo', label: '3쪽 J-man 모음 빙고게임 (2판 1장)', targetSheet: 2 },
   { id: 'jolla_mountain_stamp', label: '4쪽 동기부여 ① 한글산 20칸 도장판', targetSheet: 3 },
   { id: 'jolla_dice_factory', label: '5쪽 동기부여 ② 주사위 글자 공장', targetSheet: 4 },
   { id: 'jolla_hero_award', label: '6쪽 동기부여 ③ 한글 영웅 상장 & 쿠폰', targetSheet: 5 },
-  { id: 'jolla_game_1', label: '7쪽 졸라놀이 ④ 숨은 졸라맨 찾기', targetSheet: 6 },
-  { id: 'jolla_game_2', label: '8쪽 졸라놀이 ⑤ 기본글자 땅따먹기', targetSheet: 7 },
-  { id: 'jolla_game_3', label: '9쪽 졸라놀이 ⑥ 낱말 미로 탈출', targetSheet: 8 },
-  { id: 'jolla_game_4', label: '10쪽 졸라놀이 ⑦ 자모·낱말 빙고', targetSheet: 9 },
+  { id: 'jolla_game_1', label: '7쪽 J-man 놀이 ④ 숨은 J-man 찾기', targetSheet: 6 },
+  { id: 'jolla_game_2', label: '8쪽 J-man 놀이 ⑤ 기본글자 땅따먹기', targetSheet: 7 },
+  { id: 'jolla_game_3', label: '9쪽 J-man 놀이 ⑥ 낱말 미로 탈출', targetSheet: 8 },
+  { id: 'jolla_game_4', label: '10쪽 J-man 놀이 ⑦ 자모·낱말 빙고', targetSheet: 9 },
 ];
 
 export const JOLLA_PLAY_ITEMS = [
-  { id: 0, title: '① 자음·모음 땅 차지하기 (졸라 보드게임)', subtitle: '자음 14 + 모음 10 = 24칸 주사위 보드게임 · 규칙·점수표 포함', previewMain: '🎲 🚩', previewChips: ['자음14+모음10', '보드게임', 'A4가로'] },
-  { id: 1, title: '② 졸라맨 자음 빙고게임 (2판 1장)', subtitle: '기본자음 14자 전용 3×3 빙고 · 점선 절취선 짝꿍용', previewMain: 'ㄱ~ㅎ', previewChips: ['자음빙고', '2판1장', '절취형'] },
-  { id: 2, title: '③ 졸라맨 모음 빙고게임 (2판 1장)', subtitle: '기본모음 10자(+ㅐ,ㅔ) 전용 3×3 빙고 · 점선 절취선 짝꿍용', previewMain: 'ㅏ~ㅣ', previewChips: ['모음빙고', '2판1장', '절취형'] },
+  { id: 0, title: '① 자음·모음 땅 차지하기 (J-man 보드게임)', subtitle: '자음 14 + 모음 10 = 24칸 주사위 보드게임 · 규칙·점수표 포함', previewMain: '🎲 🚩', previewChips: ['자음14+모음10', '보드게임', 'A4가로'] },
+  { id: 1, title: '② J-man 자음 빙고게임 (2판 1장)', subtitle: '기본자음 14자 전용 3×3 빙고 · 점선 절취선 짝꿍용', previewMain: 'ㄱ~ㅎ', previewChips: ['자음빙고', '2판1장', '절취형'] },
+  { id: 2, title: '③ J-man 모음 빙고게임 (2판 1장)', subtitle: '기본모음 10자(+ㅐ,ㅔ) 전용 3×3 빙고 · 점선 절취선 짝꿍용', previewMain: 'ㅏ~ㅣ', previewChips: ['모음빙고', '2판1장', '절취형'] },
   { id: 3, title: '④ [동기부여 ①] 한글산 20칸 등산 도장판', subtitle: '학습지 완료마다 스티커·도장 쾅! 4단계 보상 약속표', previewMain: '🏔️ 20', previewChips: ['도장판', '동기부여', '보상약속'] },
   { id: 4, title: '⑤ [동기부여 ②] 주사위 글자 공장 챌린지', subtitle: '자음 주사위 + 모음 주사위 합체 쓰기 12칸 & 낱말 보너스', previewMain: '🏭 🎲', previewChips: ['글자합체', '주사위', '쓰기놀이'] },
   { id: 5, title: '⑥ [동기부여 ③] 한글 영웅 상장 & 쿠폰 3종', subtitle: '미션 체크 상장 + 점선 절취 미니 칭찬 쿠폰 3장', previewMain: '🏅 🎁', previewChips: ['상장', '칭찬쿠폰', '절취형'] },
-  { id: 6, title: '⑦ 숨은 J-man한글 찾기', subtitle: '자모 크기 미니 졸라맨 7명 숨바꼭질 놀이판', previewMain: '🕵️ 7명', previewChips: ['숨은그림', '미니졸라맨', '자음모음'] },
+  { id: 6, title: '⑦ 숨은 J-man한글 찾기', subtitle: '자모 크기 미니 J-man 7명 숨바꼭질 놀이판', previewMain: '🕵️ 7명', previewChips: ['숨은그림', '미니 J-man', '자음모음'] },
   { id: 7, title: '⑧ 기본글자 땅따먹기', subtitle: '2인 주사위 게임 · 기본글자 읽고 내 깃발 색칠!', previewMain: '🎲 가사', previewChips: ['2인게임', '기본글자', '특수칸'] },
-  { id: 8, title: '⑨ J-man한글 낱말 미로 탈출', subtitle: '사자→버터→포도→구두→우유→가지→사과 미로', previewMain: '🌀 🍎', previewChips: ['미로탈출', '7낱말', '함정졸라맨'] },
+  { id: 8, title: '⑨ J-man한글 낱말 미로 탈출', subtitle: '사자→버터→포도→구두→우유→가지→사과 미로', previewMain: '🌀 🍎', previewChips: ['미로탈출', '7낱말', '함정 J-man'] },
   { id: 9, title: '⑩ 자모·낱말 3×3 초스피드 빙고', subtitle: 'A판 자음모음 / B판 기본글자 낱말 2라운드 빙고', previewMain: '3×3', previewChips: ['2판1장', '공짜칸★', '빙고'] },
 ];
 

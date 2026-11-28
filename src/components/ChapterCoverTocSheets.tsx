@@ -57,7 +57,7 @@ const TRACK_CONFIGS: Record<'hangeul' | 'classroom' | 'verb' | 'particle', Track
     jollaPose: 'flag',
     speechLines: ['자음·모음 짝꿍이랑', '오늘도 한 장 해볼까요?'],
     tocGuide: '공부를 마친 쪽은 □에 예쁘게 체크하거나 색칠해요!',
-    tocFooter: '한글 쪽지시험 20강은 [시험] 탭, 졸라맨 놀이 학습지 10종은 [놀이] 탭에서 바로 인쇄할 수 있어요.',
+    tocFooter: '한글 쪽지시험 20강은 [시험] 탭, J-man 놀이 학습지 10종은 [놀이] 탭에서 바로 인쇄할 수 있어요.',
   },
   classroom: {
     volLabel: '제2권',
@@ -596,7 +596,7 @@ export const ChapterTocSheet: React.FC<ChapterSheetProps> = ({
       { no: '시험 6~10강', title: '2부 기본글자 쪽지시험 (5강)' },
       { no: '시험 11~15강', title: '3부 대표받침·가족 쪽지시험 (5강)' },
       { no: '시험 16~20강', title: '4부 겹받침 쪽지시험 (5강)' },
-      { no: '놀이 1~10쪽', title: '졸라 보드게임·빙고·도장판·상장' },
+      { no: '놀이 1~10쪽', title: 'J-man 보드게임·빙고·도장판·상장' },
     ];
 
     return (

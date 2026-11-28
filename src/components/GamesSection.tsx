@@ -454,10 +454,10 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
     track === 'hangeul'
       ? 'border-[#FCD34D]/75'
       : track === 'particle'
-      ? 'border-[#4BB485]/45'
+      ? 'border-[#3E8E7E]/50'
       : track === 'verb'
-      ? 'border-purple-200/80'
-      : 'border-rose-200/70';
+      ? 'border-[#7669A8]/50'
+      : 'border-[#F2AEC4]/75';
 
   const desktopCenterUnitControl = (
     <>
@@ -580,11 +580,11 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
               <button
                 type="button"
                 onClick={() => playCutePop()}
-                className="relative py-1.5 px-1 bg-transparent border-0 cursor-pointer flex items-center gap-1 whitespace-nowrap text-[13px] sm:text-[14.5px] text-rose-950 font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#D94A6B]"
+                className="relative py-1.5 px-1 bg-transparent border-0 cursor-pointer flex items-center gap-1 whitespace-nowrap text-[13px] sm:text-[14.5px] text-[#7A2949] font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#F2AEC4]"
                 title={`${tabUi.gameTabs.memory} (${isKoUi ? subLabels.memoryGame : '메모리게임'})`}
               >
                 <span>{tabUi.gameTabs.memory}</span>
-                <span className="hidden md:inline text-[11px] font-bold text-rose-700/85">
+                <span className="hidden md:inline text-[11px] font-bold text-[#B84A70]/90">
                   [{isKoUi ? subLabels.memoryGame : '메모리게임'}]
                 </span>
               </button>
@@ -594,11 +594,11 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
               <button
                 type="button"
                 onClick={() => playCutePop()}
-                className="relative py-1.5 px-1 bg-transparent border-0 cursor-pointer flex items-center gap-1 whitespace-nowrap text-[13px] sm:text-[14.5px] text-purple-950 font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#7E22CE]"
+                className="relative py-1.5 px-1 bg-transparent border-0 cursor-pointer flex items-center gap-1 whitespace-nowrap text-[13px] sm:text-[14.5px] text-[#463B74] font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#7669A8]"
                 title={`${tabUi.gameTabs.mandu} (${isKoUi ? subLabels.kartGame : '만두요리'})`}
               >
                 <span>{tabUi.gameTabs.mandu}</span>
-                <span className="hidden md:inline text-[11px] font-bold text-purple-700/85">
+                <span className="hidden md:inline text-[11px] font-bold text-[#7669A8]/90">
                   [{isKoUi ? subLabels.kartGame : '만두요리'}]
                 </span>
               </button>
@@ -608,11 +608,11 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
               <button
                 type="button"
                 onClick={() => playCutePop()}
-                className="relative py-1.5 px-1 bg-transparent border-0 cursor-pointer flex items-center gap-1 whitespace-nowrap text-[13px] sm:text-[14.5px] text-[#1B5E43] font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#4BB485]"
+                className="relative py-1.5 px-1 bg-transparent border-0 cursor-pointer flex items-center gap-1 whitespace-nowrap text-[13px] sm:text-[14.5px] text-[#1E5449] font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#3E8E7E]"
                 title={`${tabUi.gameTabs.slingshot} (${isKoUi ? subLabels.particle : '새총게임'})`}
               >
                 <span>{tabUi.gameTabs.slingshot}</span>
-                <span className="hidden md:inline text-[11px] font-bold text-[#237A57]/85">
+                <span className="hidden md:inline text-[11px] font-bold text-[#3E8E7E]/90">
                   [{isKoUi ? subLabels.particle : '새총게임'}]
                 </span>
               </button>

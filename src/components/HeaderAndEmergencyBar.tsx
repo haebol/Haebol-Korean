@@ -167,100 +167,140 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
 
   const headerThemeMap = {
     hangeul: {
-      row1Bg: 'bg-[#B45309]',
-      mobileHeaderBg: 'bg-[#B45309] lg:bg-transparent',
-      desktopCardBorder: 'border-[#FCD34D]/80 shadow-[0_2px_10px_rgba(180,83,9,0.12)]',
-      brandHoverText: 'group-hover:text-amber-100',
-      inactiveTrackText: 'text-amber-50/90 hover:text-white hover:bg-white/14 font-bold',
-      langChevron: 'text-amber-100',
-      printBtn: 'bg-white hover:bg-[#FFFBEB] text-[#78350F] border-white',
+      isLightHeader: true,
+      row1Bg: 'bg-[#FCD34D]',
+      row1Text: 'text-[#451A03]',
+      mobileHeaderBg: 'bg-[#FCD34D] lg:bg-transparent',
+      headerBottomBorder: 'border-[#E5B832]/45',
+      desktopCardBorder: 'border-[#FCD34D] shadow-[0_2px_10px_rgba(180,83,9,0.10)]',
+      brandText: 'text-[#451A03]',
+      brandHoverText: 'group-hover:text-[#78350F]',
+      row1Divider: 'bg-[#451A03]/20',
+      activeTrackBtn: 'bg-white/85 text-[#451A03] font-black ring-1 ring-[#451A03]/15 shadow-2xs',
+      inactiveTrackText: 'text-[#451A03]/80 hover:text-[#451A03] hover:bg-white/45 font-bold',
+      emergencyDesktop: 'bg-white/70 hover:bg-white/95 border-[#451A03]/15 hover:border-[#451A03]/30',
+      emergencyMobile: 'bg-white/70 hover:bg-white/95 border-[#451A03]/15 hover:border-[#451A03]/30',
+      langBtn: 'bg-white/80 hover:bg-white text-[#451A03] border-[#451A03]/20',
+      langPill: 'border-[#D97706]/45 bg-[#FFFBEB] text-[#451A03]',
+      langChevron: 'text-[#78350F]',
+      printBtn: 'bg-white hover:bg-[#FFFBEB] text-[#451A03] border-white',
       printIcon: 'text-[#B45309]',
       printChevron: 'text-[#B45309]/75',
       popoverBorder: 'border-[#FCD34D]',
-      popoverDivider: 'border-[#FCD34D]/60',
-      popoverTitle: 'text-[#78350F]',
-      popoverBadge: 'bg-[#FFFBEB] text-[#B45309] border-[#FCD34D]',
-      popoverPrimaryBtn: 'bg-[#B45309] hover:bg-[#92400E]',
-      popoverPrimaryIcon: 'text-amber-100',
+      popoverDivider: 'border-[#FCD34D]/65',
+      popoverTitle: 'text-[#451A03]',
+      popoverBadge: 'bg-[#FFFBEB] text-[#78350F] border-[#FCD34D]',
+      popoverPrimaryBtn: 'bg-[#FCD34D] hover:bg-[#F5C52F] text-[#451A03]',
+      popoverPrimaryIcon: 'text-[#78350F]',
       popoverChunkBtn: 'bg-[#FFFBEB] hover:bg-[#FEF3C7] border-[#FCD34D] text-[#78350F]',
       row2Nav: 'bg-[#FFFBEB] border-[#FCD34D]',
-      row2ActiveBtn: 'bg-[#B45309] text-white font-black shadow-xs cursor-pointer',
-      row2IdleBtn: 'text-[#78350F] hover:text-[#B45309] hover:bg-[#FCD34D]/35 font-bold cursor-pointer',
+      row2ActiveBtn: 'bg-[#FCD34D] text-[#451A03] font-black shadow-2xs cursor-pointer',
+      row2IdleBtn: 'text-[#78350F] hover:text-[#451A03] hover:bg-[#FCD34D]/35 font-bold cursor-pointer',
       row2Divider: 'bg-[#FCD34D]',
       stickmanHover: 'hover:bg-[#FCD34D]/35',
       stickmanStroke: '#B45309',
     },
     classroom: {
-      row1Bg: 'bg-[#8F1D45]',
-      mobileHeaderBg: 'bg-[#8F1D45] lg:bg-transparent',
-      desktopCardBorder: 'border-[#E25B88]/40 shadow-[0_2px_10px_rgba(143,29,69,0.12)]',
-      brandHoverText: 'group-hover:text-rose-100',
-      inactiveTrackText: 'text-rose-50/88 hover:text-white hover:bg-white/12 font-bold',
-      langChevron: 'text-rose-100',
-      printBtn: 'bg-white hover:bg-[#FFF2F6] text-[#8F1D45] border-white',
-      printIcon: 'text-[#C2255C]',
-      printChevron: 'text-[#C2255C]/75',
-      popoverBorder: 'border-[#E25B88]/40',
-      popoverDivider: 'border-[#E25B88]/30',
-      popoverTitle: 'text-[#8F1D45]',
-      popoverBadge: 'bg-[#FFF2F6] text-[#C2255C] border-[#E25B88]/45',
-      popoverPrimaryBtn: 'bg-[#C2255C] hover:bg-[#8F1D45]',
-      popoverPrimaryIcon: 'text-rose-100',
-      popoverChunkBtn: 'bg-[#FFF2F6] hover:bg-[#FFE3EC] border-[#E25B88]/45 text-[#8F1D45]',
-      row2Nav: 'bg-[#FFF2F6] border-[#E25B88]/45',
-      row2ActiveBtn: 'bg-[#C2255C] text-white font-black shadow-xs cursor-pointer',
-      row2IdleBtn: 'text-[#8F1D45] hover:text-[#C2255C] hover:bg-[#E25B88]/18 font-bold cursor-pointer',
-      row2Divider: 'bg-[#E25B88]/45',
-      stickmanHover: 'hover:bg-[#E25B88]/20',
-      stickmanStroke: '#C2255C',
+      isLightHeader: true,
+      row1Bg: 'bg-[#F2AEC4]',
+      row1Text: 'text-[#5C1732]',
+      mobileHeaderBg: 'bg-[#F2AEC4] lg:bg-transparent',
+      headerBottomBorder: 'border-[#E292AE]/45',
+      desktopCardBorder: 'border-[#F2AEC4] shadow-[0_2px_10px_rgba(184,74,112,0.10)]',
+      brandText: 'text-[#5C1732]',
+      brandHoverText: 'group-hover:text-[#7A2949]',
+      row1Divider: 'bg-[#5C1732]/20',
+      activeTrackBtn: 'bg-white/85 text-[#5C1732] font-black ring-1 ring-[#5C1732]/15 shadow-2xs',
+      inactiveTrackText: 'text-[#5C1732]/80 hover:text-[#5C1732] hover:bg-white/45 font-bold',
+      emergencyDesktop: 'bg-white/65 hover:bg-white/95 border-[#5C1732]/15 hover:border-[#5C1732]/30',
+      emergencyMobile: 'bg-white/65 hover:bg-white/95 border-[#5C1732]/15 hover:border-[#5C1732]/30',
+      langBtn: 'bg-white/75 hover:bg-white text-[#5C1732] border-[#5C1732]/20',
+      langPill: 'border-[#D97A9A]/50 bg-[#FFF5F8] text-[#5C1732]',
+      langChevron: 'text-[#7A2949]',
+      printBtn: 'bg-white hover:bg-[#FFF5F8] text-[#5C1732] border-white',
+      printIcon: 'text-[#B84A70]',
+      printChevron: 'text-[#B84A70]/75',
+      popoverBorder: 'border-[#F2AEC4]',
+      popoverDivider: 'border-[#F2AEC4]/60',
+      popoverTitle: 'text-[#5C1732]',
+      popoverBadge: 'bg-[#FFF5F8] text-[#7A2949] border-[#F2AEC4]',
+      popoverPrimaryBtn: 'bg-[#F2AEC4] hover:bg-[#E794B0] text-[#5C1732]',
+      popoverPrimaryIcon: 'text-[#7A2949]',
+      popoverChunkBtn: 'bg-[#FFF5F8] hover:bg-[#FCE4EC] border-[#F2AEC4] text-[#7A2949]',
+      row2Nav: 'bg-[#FFF5F8] border-[#F2AEC4]',
+      row2ActiveBtn: 'bg-[#F2AEC4] text-[#5C1732] font-black shadow-2xs cursor-pointer',
+      row2IdleBtn: 'text-[#7A2949] hover:text-[#5C1732] hover:bg-[#F2AEC4]/35 font-bold cursor-pointer',
+      row2Divider: 'bg-[#F2AEC4]',
+      stickmanHover: 'hover:bg-[#F2AEC4]/35',
+      stickmanStroke: '#B84A70',
     },
     verb: {
-      row1Bg: 'bg-[#4C1D95]',
-      mobileHeaderBg: 'bg-[#4C1D95] lg:bg-transparent',
-      desktopCardBorder: 'border-[#9366E8]/40 shadow-[0_2px_10px_rgba(76,29,149,0.12)]',
-      brandHoverText: 'group-hover:text-purple-100',
-      inactiveTrackText: 'text-purple-50/88 hover:text-white hover:bg-white/12 font-bold',
-      langChevron: 'text-purple-100',
-      printBtn: 'bg-white hover:bg-[#F6F2FF] text-[#4C1D95] border-white',
-      printIcon: 'text-[#6D28D9]',
-      printChevron: 'text-[#6D28D9]/75',
-      popoverBorder: 'border-[#9366E8]/40',
-      popoverDivider: 'border-[#9366E8]/30',
-      popoverTitle: 'text-[#4C1D95]',
-      popoverBadge: 'bg-[#F6F2FF] text-[#6D28D9] border-[#9366E8]/45',
-      popoverPrimaryBtn: 'bg-[#6D28D9] hover:bg-[#4C1D95]',
-      popoverPrimaryIcon: 'text-purple-100',
-      popoverChunkBtn: 'bg-[#F6F2FF] hover:bg-[#EAE0FF] border-[#9366E8]/45 text-[#4C1D95]',
-      row2Nav: 'bg-[#F6F2FF] border-[#9366E8]/45',
-      row2ActiveBtn: 'bg-[#6D28D9] text-white font-black shadow-xs cursor-pointer',
-      row2IdleBtn: 'text-[#4C1D95] hover:text-[#6D28D9] hover:bg-[#9366E8]/18 font-bold cursor-pointer',
-      row2Divider: 'bg-[#9366E8]/45',
-      stickmanHover: 'hover:bg-[#9366E8]/20',
-      stickmanStroke: '#6D28D9',
+      isLightHeader: false,
+      row1Bg: 'bg-[#7669A8]',
+      row1Text: 'text-white',
+      mobileHeaderBg: 'bg-[#7669A8] lg:bg-transparent',
+      headerBottomBorder: 'border-white/18',
+      desktopCardBorder: 'border-[#7669A8]/50 shadow-[0_2px_10px_rgba(118,105,168,0.12)]',
+      brandText: 'text-white',
+      brandHoverText: 'group-hover:text-[#F5F3FA]',
+      row1Divider: 'bg-white/25',
+      activeTrackBtn: 'bg-white/22 text-white font-black ring-1 ring-white/40 shadow-2xs',
+      inactiveTrackText: 'text-white/88 hover:text-white hover:bg-white/14 font-bold',
+      emergencyDesktop: 'bg-white/16 hover:bg-white/26 border-white/24 hover:border-white/45',
+      emergencyMobile: 'bg-white/16 hover:bg-white/26 border-white/24 hover:border-white/45',
+      langBtn: 'bg-white/16 hover:bg-white/24 text-white border-white/25',
+      langPill: 'border-yellow-200/80 bg-yellow-200/15 text-yellow-50',
+      langChevron: 'text-white/90',
+      printBtn: 'bg-white hover:bg-[#F5F3FA] text-[#463B74] border-white',
+      printIcon: 'text-[#7669A8]',
+      printChevron: 'text-[#7669A8]/75',
+      popoverBorder: 'border-[#7669A8]/45',
+      popoverDivider: 'border-[#7669A8]/25',
+      popoverTitle: 'text-[#463B74]',
+      popoverBadge: 'bg-[#F5F3FA] text-[#7669A8] border-[#7669A8]/45',
+      popoverPrimaryBtn: 'bg-[#7669A8] hover:bg-[#625594] text-white',
+      popoverPrimaryIcon: 'text-[#F5F3FA]',
+      popoverChunkBtn: 'bg-[#F5F3FA] hover:bg-[#EAE5F5] border-[#7669A8]/45 text-[#463B74]',
+      row2Nav: 'bg-[#F5F3FA] border-[#7669A8]/55',
+      row2ActiveBtn: 'bg-[#7669A8] text-white font-black shadow-xs cursor-pointer',
+      row2IdleBtn: 'text-[#463B74] hover:text-[#7669A8] hover:bg-[#7669A8]/15 font-bold cursor-pointer',
+      row2Divider: 'bg-[#7669A8]/45',
+      stickmanHover: 'hover:bg-[#7669A8]/18',
+      stickmanStroke: '#7669A8',
     },
     particle: {
-      row1Bg: 'bg-[#1B5E43]',
-      mobileHeaderBg: 'bg-[#1B5E43] lg:bg-transparent',
-      desktopCardBorder: 'border-[#4BB485]/35 shadow-[0_2px_10px_rgba(27,94,67,0.1)]',
-      brandHoverText: 'group-hover:text-emerald-100',
-      inactiveTrackText: 'text-emerald-50/85 hover:text-white hover:bg-white/12 font-bold',
-      langChevron: 'text-emerald-100',
-      printBtn: 'bg-white hover:bg-[#F0F8F4] text-[#1B5E43] border-white',
-      printIcon: 'text-[#237A57]',
-      printChevron: 'text-[#237A57]/75',
-      popoverBorder: 'border-[#237A57]/25',
-      popoverDivider: 'border-[#4BB485]/25',
-      popoverTitle: 'text-[#1B5E43]',
-      popoverBadge: 'bg-[#F0F8F4] text-[#237A57] border-[#4BB485]/35',
-      popoverPrimaryBtn: 'bg-[#237A57] hover:bg-[#1B5E43]',
-      popoverPrimaryIcon: 'text-emerald-100',
-      popoverChunkBtn: 'bg-[#F0F8F4] hover:bg-[#E2F3EC] border-[#4BB485]/45 text-[#1B5E43]',
-      row2Nav: 'bg-[#F0F8F4] border-[#4BB485]/40',
-      row2ActiveBtn: 'bg-[#237A57] text-white font-black shadow-xs cursor-pointer',
-      row2IdleBtn: 'text-[#1B5E43] hover:text-[#237A57] hover:bg-[#4BB485]/18 font-bold cursor-pointer',
-      row2Divider: 'bg-[#4BB485]/45',
-      stickmanHover: 'hover:bg-[#4BB485]/20',
-      stickmanStroke: '#237A57',
+      isLightHeader: false,
+      row1Bg: 'bg-[#3E8E7E]',
+      row1Text: 'text-white',
+      mobileHeaderBg: 'bg-[#3E8E7E] lg:bg-transparent',
+      headerBottomBorder: 'border-white/18',
+      desktopCardBorder: 'border-[#3E8E7E]/50 shadow-[0_2px_10px_rgba(62,142,126,0.12)]',
+      brandText: 'text-white',
+      brandHoverText: 'group-hover:text-[#EFF8F6]',
+      row1Divider: 'bg-white/25',
+      activeTrackBtn: 'bg-white/22 text-white font-black ring-1 ring-white/40 shadow-2xs',
+      inactiveTrackText: 'text-white/88 hover:text-white hover:bg-white/14 font-bold',
+      emergencyDesktop: 'bg-white/16 hover:bg-white/26 border-white/24 hover:border-white/45',
+      emergencyMobile: 'bg-white/16 hover:bg-white/26 border-white/24 hover:border-white/45',
+      langBtn: 'bg-white/16 hover:bg-white/24 text-white border-white/25',
+      langPill: 'border-yellow-200/80 bg-yellow-200/15 text-yellow-50',
+      langChevron: 'text-white/90',
+      printBtn: 'bg-white hover:bg-[#EFF8F6] text-[#1E5449] border-white',
+      printIcon: 'text-[#3E8E7E]',
+      printChevron: 'text-[#3E8E7E]/75',
+      popoverBorder: 'border-[#3E8E7E]/45',
+      popoverDivider: 'border-[#3E8E7E]/25',
+      popoverTitle: 'text-[#1E5449]',
+      popoverBadge: 'bg-[#EFF8F6] text-[#3E8E7E] border-[#3E8E7E]/45',
+      popoverPrimaryBtn: 'bg-[#3E8E7E] hover:bg-[#317568] text-white',
+      popoverPrimaryIcon: 'text-[#EFF8F6]',
+      popoverChunkBtn: 'bg-[#EFF8F6] hover:bg-[#DFF1ED] border-[#3E8E7E]/45 text-[#1E5449]',
+      row2Nav: 'bg-[#EFF8F6] border-[#3E8E7E]/55',
+      row2ActiveBtn: 'bg-[#3E8E7E] text-white font-black shadow-xs cursor-pointer',
+      row2IdleBtn: 'text-[#1E5449] hover:text-[#3E8E7E] hover:bg-[#3E8E7E]/15 font-bold cursor-pointer',
+      row2Divider: 'bg-[#3E8E7E]/45',
+      stickmanHover: 'hover:bg-[#3E8E7E]/18',
+      stickmanStroke: '#3E8E7E',
     },
   } as const;
 
@@ -339,8 +379,8 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
           onClick={() => handleCardClick(card)}
           className={`${
             size === 'desktop'
-              ? 'w-[34px] h-[34px] text-[15px] rounded-lg bg-white/14 hover:bg-white/24 border-white/20 hover:border-white/40'
-              : 'w-7 h-7 sm:w-9 sm:h-9 text-sm sm:text-lg rounded-md bg-white/14 hover:bg-white/24 border-white/22 hover:border-white/40'
+              ? `w-[34px] h-[34px] text-[15px] rounded-lg ${hTheme.emergencyDesktop}`
+              : `w-7 h-7 sm:w-9 sm:h-9 text-sm sm:text-lg rounded-md ${hTheme.emergencyMobile}`
           } active:scale-95 border shadow-2xs flex items-center justify-center transition-all cursor-pointer shrink-0`}
           title={`${card.titleKo} (${tip})`}
           aria-label={card.titleKo}
@@ -396,7 +436,7 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
           <button
             type="button"
             onClick={() => dispatchPrint({ type: 'current' })}
-            className={`w-full px-3 py-2.5 rounded-lg ${hTheme.popoverPrimaryBtn} active:scale-[0.99] text-white text-left flex items-center gap-2 transition-all cursor-pointer shadow-xs`}
+            className={`w-full px-3 py-2.5 rounded-lg ${hTheme.popoverPrimaryBtn} active:scale-[0.99] text-left flex items-center gap-2 transition-all cursor-pointer shadow-xs`}
           >
             <FileText className={`w-4 h-4 ${hTheme.popoverPrimaryIcon} shrink-0`} />
             <span className="text-xs font-black leading-none">현재 페이지 인쇄</span>
@@ -487,7 +527,7 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
     );
 
   return (
-    <header className={`relative z-40 w-full ${hTheme.mobileHeaderBg} border-b border-white/15 lg:border-b-0 shadow-2xs lg:shadow-none no-print select-none font-korean-gothic transition-colors duration-200`}>
+    <header className={`relative z-40 w-full ${hTheme.mobileHeaderBg} border-b ${hTheme.headerBottomBorder} lg:border-b-0 shadow-2xs lg:shadow-none no-print select-none font-korean-gothic transition-colors duration-200`}>
       {/* ===================================================================== */}
       {/* DESKTOP (lg+): Unified Twin Card (Row 1 + Row 2) with Dynamic Width   */}
       {/* Flashcard/Game: 928px | Worksheet: 1040px                             */}
@@ -499,7 +539,7 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
           } mx-auto rounded-lg bg-white border ${hTheme.desktopCardBorder} transition-colors duration-200`}
         >
           {/* ROW 1: Dynamic Track Signature Color Top Bar (height h-[56px] preserved) */}
-          <div className={`w-full px-4 h-[56px] flex items-center justify-between gap-2.5 ${hTheme.row1Bg} text-white rounded-t-lg transition-colors duration-200`}>
+          <div className={`w-full px-4 h-[56px] flex items-center justify-between gap-2.5 ${hTheme.row1Bg} ${hTheme.row1Text} rounded-t-lg transition-colors duration-200`}>
             {/* Left: Mandu Logo + '해볼 한국어' + 4 Main Tracks (한글, 교실한국어, 용언, 조사) */}
             <div className="flex items-center gap-2 min-w-0">
               <button
@@ -514,12 +554,12 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
                 title={ui.brandTitle}
               >
                 <ManduMascot size="xs" interactive={false} />
-                <h1 className={`text-[19px] font-black text-white font-korean-gothic tracking-tight leading-none whitespace-nowrap ${hTheme.brandHoverText} transition-colors`}>
+                <h1 className={`text-[19px] font-black ${hTheme.brandText} font-korean-gothic tracking-tight leading-none whitespace-nowrap ${hTheme.brandHoverText} transition-colors`}>
                   {ui.brandTitle}
                 </h1>
               </button>
 
-              <div className="h-5 w-px bg-white/20 shrink-0 mx-0.5" aria-hidden="true" />
+              <div className={`h-5 w-px ${hTheme.row1Divider} shrink-0 mx-0.5`} aria-hidden="true" />
 
               <nav aria-label="대분류 영역 선택" className="flex items-center gap-1 shrink-0">
                 {trackTabs.map(tab => {
@@ -533,9 +573,7 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
                         onSelectTrack(tab.id);
                       }}
                       className={`h-[34px] px-3 rounded-md flex items-center justify-center whitespace-nowrap shrink-0 cursor-pointer transition-all text-[14px] tracking-tight ${
-                        isActive
-                          ? 'bg-white/22 text-white font-black ring-1 ring-white/35 shadow-2xs'
-                          : hTheme.inactiveTrackText
+                        isActive ? hTheme.activeTrackBtn : hTheme.inactiveTrackText
                       }`}
                       title={uiLang === 'ko' ? tab.label : `${tab.label} (${tab.koLabel})`}
                     >
@@ -552,21 +590,21 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
                 {renderEmergencyButtons('desktop')}
               </div>
 
-              <div className="h-5 w-px bg-white/20 shrink-0" aria-hidden="true" />
+              <div className={`h-5 w-px ${hTheme.row1Divider} shrink-0`} aria-hidden="true" />
 
               {/* Compact Language Selector matching 해볼 수학 top-right selector */}
               <div className="relative shrink-0">
                 <button
                   type="button"
                   onClick={() => setIsLangOpen(prev => !prev)}
-                  className="h-[36px] px-2.5 rounded-md bg-white/14 hover:bg-white/22 active:scale-[0.98] text-white flex items-center gap-1.5 transition-all focus:outline-none cursor-pointer border border-white/22 whitespace-nowrap"
+                  className={`h-[36px] px-2.5 rounded-md active:scale-[0.98] flex items-center gap-1.5 transition-all focus:outline-none cursor-pointer border whitespace-nowrap ${hTheme.langBtn}`}
                   aria-label={ui.myLangTitle}
                   aria-expanded={isLangOpen}
                   title={`${ui.myLangTitle} · ${ui.dropdownHeader}`}
                 >
                   <span className="text-[14px] leading-none shrink-0" aria-hidden="true">🌐</span>
                   <CircularFlagIcon code={uiLang} size={17} />
-                  <span className="px-1.5 py-[2px] rounded-[4px] border border-yellow-300 bg-yellow-300/15 text-[12.5px] font-black text-yellow-100 leading-tight whitespace-nowrap">
+                  <span className={`px-1.5 py-[2px] rounded-[4px] border text-[12.5px] font-black leading-tight whitespace-nowrap ${hTheme.langPill}`}>
                     {selectedLangObj.nativeName}
                   </span>
                   <ChevronDown
@@ -761,7 +799,7 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
           <HaebolFamilyMenuMobile
             currentSiteId="ko"
             lang={uiLang}
-            tone="dark"
+            tone={hTheme.isLightHeader ? 'light' : 'dark'}
             onClickSound={playCutePop}
           />
           <button
@@ -776,7 +814,7 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
             title={ui.brandTitle}
           >
             <ManduMascot size="xs" interactive={false} />
-            <h1 className={`text-[13.5px] sm:text-lg font-black text-white font-korean-gothic tracking-tight leading-none whitespace-nowrap truncate ${hTheme.brandHoverText} transition-colors`}>
+            <h1 className={`text-[13.5px] sm:text-lg font-black ${hTheme.brandText} font-korean-gothic tracking-tight leading-none whitespace-nowrap truncate ${hTheme.brandHoverText} transition-colors`}>
               {ui.brandTitle}
             </h1>
           </button>
