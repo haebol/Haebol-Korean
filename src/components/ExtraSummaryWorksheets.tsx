@@ -177,25 +177,25 @@ export const VerbSummaryWorksheetPage: React.FC<{
 
   return (
     <div
-      className={`verb-worksheet-page verb-summary-sheet printable-a4-page print:m-0 print:p-2.5 print:shadow-none w-full max-w-[1040px] mx-auto bg-white rounded-xl shadow-lg border-2 border-slate-300 p-2.5 sm:p-3 text-slate-900 flex flex-col justify-between font-korean-gothic select-none ${className}`}
+      className={`verb-worksheet-page verb-summary-sheet printable-a4-page print:m-0 print:p-2.5 print:shadow-none w-full max-w-[1040px] mx-auto bg-white rounded-xl shadow-lg border-2 border-[#B3ABD4] p-2.5 sm:p-3 text-slate-900 flex flex-col justify-between font-korean-gothic select-none ${className}`}
       style={{ minHeight: '680px' }}
     >
       {/* 1. Sheet Header */}
-      <div className="flex flex-nowrap items-center justify-between gap-x-2.5 border-b-2 border-purple-700 pb-1.5 mb-2 text-slate-900 shrink-0">
+      <div className="flex flex-nowrap items-center justify-between gap-x-2.5 border-b-2 border-[#B3ABD4] pb-1.5 mb-2 text-slate-900 shrink-0">
         <div className="flex items-center gap-1.5 min-w-0 flex-1 overflow-x-hidden overflow-y-visible py-0.5">
           <span className="text-base leading-none shrink-0">🥟</span>
           <h1
-            className="text-[12px] sm:text-[13px] font-bold text-purple-950 tracking-normal whitespace-nowrap leading-normal"
+            className="text-[12px] sm:text-[13px] font-bold text-[#463B74] tracking-normal whitespace-nowrap leading-normal"
             style={{ fontFamily: FONT_TITLE, fontWeight: 700, letterSpacing: '0' }}
           >
             {copy.sheetTitle}{' '}
-            <span className="inline-block px-1.5 py-0.5 ml-1 rounded bg-purple-100 text-purple-900 text-[10px] font-bold align-middle">
+            <span className="inline-block px-1.5 py-0.5 ml-1 rounded bg-[#EAE5F5] text-[#463B74] text-[10px] font-bold align-middle">
               {pageBadge}
             </span>
           </h1>
         </div>
         <div className="text-[10px] sm:text-[10.5px] font-bold text-slate-700 flex flex-nowrap items-center gap-x-2.5 whitespace-nowrap shrink-0 leading-normal">
-          <span className="text-purple-700 font-bold whitespace-nowrap">{copy.totalBadge}</span>
+          <span className="text-[#7669A8] font-bold whitespace-nowrap">{copy.totalBadge}</span>
           <span className="whitespace-nowrap">{copy.gradeLabel}: _____</span>
           <span className="whitespace-nowrap">{copy.nameLabel}: __________</span>
         </div>
@@ -206,7 +206,7 @@ export const VerbSummaryWorksheetPage: React.FC<{
         <div className="flex flex-col gap-2 flex-1">
           <div className="flex flex-nowrap items-center justify-between gap-x-2 shrink-0 leading-normal">
             <div className="flex flex-nowrap items-center gap-1.5 text-[12px] sm:text-[12.5px] font-black text-slate-900 min-w-0">
-              <span className="w-5 h-5 rounded-md bg-purple-700 text-white text-[11px] font-black flex items-center justify-center shrink-0">
+              <span className="w-5 h-5 rounded-md bg-[#7669A8] text-white text-[11px] font-black flex items-center justify-center shrink-0">
                 1
               </span>
               <span className="whitespace-nowrap">{copy.sec1Title}</span>
@@ -249,20 +249,20 @@ export const VerbSummaryWorksheetPage: React.FC<{
 
             <div
               onClick={() => handleSpeak('앉았어요, 웃었어요, 시작했어요')}
-              className={`rounded-xl border-[1.5px] border-purple-300 bg-purple-50/45 px-3 py-2 flex items-center justify-between gap-2 shadow-2xs transition-all min-w-0 ${
-                interactiveAudio ? 'cursor-pointer hover:border-purple-500 hover:bg-purple-50/75 active:scale-[0.99]' : ''
+              className={`rounded-xl border-[1.5px] border-[#B3ABD4] bg-[#F5F3FA] px-3 py-2 flex items-center justify-between gap-2 shadow-2xs transition-all min-w-0 ${
+                interactiveAudio ? 'cursor-pointer hover:border-[#7669A8] hover:bg-[#EAE5F5]/75 active:scale-[0.99]' : ''
               }`}
               title={interactiveAudio ? '클릭하여 듣기: 앉았어요, 웃었어요, 시작했어요' : undefined}
             >
               <div className="min-w-0">
-                <div className="text-[12px] font-black text-purple-950 leading-snug break-words">
+                <div className="text-[12px] font-black text-[#463B74] leading-snug break-words">
                   {copy.mergedPastTitle}
                 </div>
                 <div className="text-[10.5px] font-bold text-slate-700 leading-snug mt-0.5 break-words">
                   앉다→앉았어요 · 웃다→웃었어요 · 시작하다→시작했어요 (★ 모르다→몰랐어요)
                 </div>
               </div>
-              <span className="text-[10.5px] font-black text-purple-800 bg-white border border-purple-200 rounded-md px-2 py-0.5 shrink-0">
+              <span className="text-[10.5px] font-black text-[#463B74] bg-white border border-[#C5BFE0] rounded-md px-2 py-0.5 shrink-0">
                 06~10
               </span>
             </div>
@@ -314,9 +314,9 @@ export const VerbSummaryWorksheetPage: React.FC<{
         /* PAGE 2: 대표적인 규칙 활용 3가지 & 한국어교육 기준 7대 불규칙 활용 (넉넉한 2단 레이아웃) */
         <div className="summary-verb-bottom grid grid-cols-[42fr_58fr] print:grid-cols-[42fr_58fr] gap-3 items-stretch flex-1">
           {/* Left: 대표적인 규칙 활용 3가지 */}
-          <div className="rounded-xl border-[1.5px] border-purple-300 bg-[#FCF9FF] p-3 flex flex-col justify-between gap-2.5 min-w-0">
-            <div className="flex flex-wrap items-center gap-2 text-[13px] font-black text-purple-950 shrink-0">
-              <span className="w-5.5 h-5.5 rounded-md bg-purple-700 text-white text-[11px] font-black flex items-center justify-center shrink-0">
+          <div className="rounded-xl border-[1.5px] border-[#B3ABD4] bg-[#F5F3FA] p-3 flex flex-col justify-between gap-2.5 min-w-0">
+            <div className="flex flex-wrap items-center gap-2 text-[13px] font-black text-[#463B74] shrink-0">
+              <span className="w-5.5 h-5.5 rounded-md bg-[#7669A8] text-white text-[11px] font-black flex items-center justify-center shrink-0">
                 2
               </span>
               <span className="break-words">{copy.regularSecTitle}</span>
@@ -327,17 +327,17 @@ export const VerbSummaryWorksheetPage: React.FC<{
                 <div
                   key={rule.title}
                   onClick={() => handleSpeak(rule.audio)}
-                  className={`rounded-xl bg-white border border-purple-200 px-3 py-3 flex-1 flex flex-col justify-center gap-1.5 shadow-2xs min-w-0 ${
-                    interactiveAudio ? 'cursor-pointer hover:bg-purple-50/60 hover:border-purple-400 transition-colors' : ''
+                  className={`rounded-xl bg-white border border-[#C5BFE0] px-3 py-3 flex-1 flex flex-col justify-center gap-1.5 shadow-2xs min-w-0 ${
+                    interactiveAudio ? 'cursor-pointer hover:bg-[#F5F3FA]/70 hover:border-[#B3ABD4] transition-colors' : ''
                   }`}
                 >
-                  <div className="text-[12.5px] font-black text-purple-900 leading-snug break-words">
+                  <div className="text-[12.5px] font-black text-[#463B74] leading-snug break-words">
                     {rule.title}
                   </div>
                   <div className="text-[11px] font-bold text-slate-700 leading-relaxed break-words">
                     {rule.body}
                   </div>
-                  <div className="text-[10px] font-bold text-purple-700 bg-purple-50/80 border border-purple-100 rounded-md px-2 py-1 leading-snug break-words">
+                  <div className="text-[10px] font-bold text-[#7669A8] bg-[#F5F3FA] border border-[#C5BFE0]/70 rounded-md px-2 py-1 leading-snug break-words">
                     🔊 {rule.audio}
                   </div>
                 </div>
@@ -388,7 +388,7 @@ export const VerbSummaryWorksheetPage: React.FC<{
       )}
 
       {/* 4. Sheet Footer */}
-      <div className="mt-2 pt-1.5 border-t border-purple-200 flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-[9.5px] text-slate-500 shrink-0">
+      <div className="mt-2 pt-1.5 border-t border-[#C5BFE0] flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-[9.5px] text-slate-500 shrink-0">
         <span className="font-bold break-words">{copy.footerLeft}</span>
         <span className="font-bold text-slate-400 break-words">
           {copy.footerRight} ({pageBadge})
@@ -511,11 +511,11 @@ const PARTICLE_CAT_STYLE: Record<
   { border: string; topBg: string; topText: string; mainText: string; hover: string }
 > = {
   case: {
-    border: 'border-[#4BB485]',
-    topBg: 'bg-[#F0F8F4] border-b border-[#A6DEC4]',
-    topText: 'text-[#1B5E43]',
-    mainText: 'text-[#1B5E43]',
-    hover: 'hover:border-[#237A57] hover:bg-[#F0F8F4]/40',
+    border: 'border-[#8BC7BB]',
+    topBg: 'bg-[#EFF8F6] border-b border-[#A9D6CD]',
+    topText: 'text-[#1E5449]',
+    mainText: 'text-[#1E5449]',
+    hover: 'hover:border-[#3E8E7E] hover:bg-[#EFF8F6]/60',
   },
   place: {
     border: 'border-teal-300',
@@ -583,25 +583,25 @@ export const ParticleSummaryWorksheetPage: React.FC<{
 
   return (
     <div
-      className={`verb-worksheet-page particle-summary-sheet printable-a4-page print:m-0 print:p-2.5 print:shadow-none w-full max-w-[1040px] mx-auto bg-white rounded-xl shadow-lg border-2 border-slate-300 p-2.5 sm:p-3 text-slate-900 flex flex-col justify-between font-korean-gothic select-none ${className}`}
+      className={`verb-worksheet-page particle-summary-sheet printable-a4-page print:m-0 print:p-2.5 print:shadow-none w-full max-w-[1040px] mx-auto bg-white rounded-xl shadow-lg border-2 border-[#8BC7BB] p-2.5 sm:p-3 text-slate-900 flex flex-col justify-between font-korean-gothic select-none ${className}`}
       style={{ minHeight: '680px' }}
     >
       {/* 1. Sheet Header */}
-      <div className="flex flex-nowrap items-center justify-between gap-x-2.5 border-b-2 border-[#237A57] pb-1.5 mb-2 text-slate-900 shrink-0">
+      <div className="flex flex-nowrap items-center justify-between gap-x-2.5 border-b-2 border-[#8BC7BB] pb-1.5 mb-2 text-slate-900 shrink-0">
         <div className="flex items-center gap-1.5 min-w-0 flex-1 overflow-x-hidden overflow-y-visible py-0.5">
           <span className="text-base leading-none shrink-0">🥟</span>
           <h1
-            className="text-[12px] sm:text-[13px] font-bold text-[#1B5E43] tracking-normal whitespace-nowrap leading-normal"
+            className="text-[12px] sm:text-[13px] font-bold text-[#1E5449] tracking-normal whitespace-nowrap leading-normal"
             style={{ fontFamily: FONT_TITLE, fontWeight: 700, letterSpacing: '0' }}
           >
             {copy.sheetTitle}{' '}
-            <span className="inline-block px-1.5 py-0.5 ml-1 rounded bg-[#F0F8F4] text-[#1B5E43] text-[10px] font-bold align-middle">
+            <span className="inline-block px-1.5 py-0.5 ml-1 rounded bg-[#EFF8F6] text-[#1E5449] text-[10px] font-bold align-middle">
               {pageBadge}
             </span>
           </h1>
         </div>
         <div className="text-[10px] sm:text-[10.5px] font-bold text-slate-700 flex flex-nowrap items-center gap-x-2.5 whitespace-nowrap shrink-0 leading-normal">
-          <span className="text-[#1B5E43] font-bold whitespace-nowrap">{copy.totalBadge}</span>
+          <span className="text-[#1E5449] font-bold whitespace-nowrap">{copy.totalBadge}</span>
           <span className="whitespace-nowrap">{copy.gradeLabel}: _____</span>
           <span className="whitespace-nowrap">{copy.nameLabel}: __________</span>
         </div>
@@ -612,14 +612,14 @@ export const ParticleSummaryWorksheetPage: React.FC<{
         <div className="flex flex-col gap-2 flex-1">
           <div className="flex flex-nowrap items-center justify-between gap-x-2 shrink-0 leading-normal">
             <div className="flex flex-nowrap items-center gap-1.5 text-[12px] sm:text-[12.5px] font-black text-slate-900 min-w-0">
-              <span className="w-5 h-5 rounded-md bg-[#237A57] text-white text-[11px] font-black flex items-center justify-center shrink-0">
+              <span className="w-5 h-5 rounded-md bg-[#3E8E7E] text-white text-[11px] font-black flex items-center justify-center shrink-0">
                 1
               </span>
               <span className="whitespace-nowrap">{copy.sec1Title}</span>
               <span className="text-[10px] font-bold text-slate-500 whitespace-nowrap">{copy.sec1Sub}</span>
             </div>
             <div className="flex flex-nowrap items-center gap-x-1.5 text-[9px] sm:text-[9.5px] font-bold text-slate-600 whitespace-nowrap shrink-0">
-              <span className="text-[#1B5E43]">{copy.catLegend[0]}</span>
+              <span className="text-[#1E5449]">{copy.catLegend[0]}</span>
               <span className="text-slate-300">·</span>
               <span className="text-teal-800">{copy.catLegend[1]}</span>
               <span className="text-slate-300">·</span>
@@ -684,15 +684,15 @@ export const ParticleSummaryWorksheetPage: React.FC<{
         /* PAGE 2: 받침 O/X 짝꿍 조사 표 & 변신·주의 4대 핵심 정리 */
         <div className="summary-particle-bottom grid grid-cols-[50fr_50fr] print:grid-cols-[50fr_50fr] gap-3 items-stretch flex-1">
           {/* Left: 받침 유무 짝꿍 조사 표 (1열 7행 — 넓은 폭으로 말줄임 0%) */}
-          <div className="rounded-xl border-[1.5px] border-[#4BB485] bg-[#F0F8F4] p-3 flex flex-col justify-between gap-2 min-w-0">
+          <div className="rounded-xl border-[1.5px] border-[#8BC7BB] bg-[#EFF8F6] p-3 flex flex-col justify-between gap-2 min-w-0">
             <div className="flex flex-nowrap items-center justify-between gap-x-2 shrink-0 leading-normal">
-              <div className="flex items-center gap-2 text-[12px] font-black text-[#1B5E43] min-w-0">
-                <span className="w-5.5 h-5.5 rounded-md bg-[#237A57] text-white text-[11px] font-black flex items-center justify-center shrink-0">
+              <div className="flex items-center gap-2 text-[12px] font-black text-[#1E5449] min-w-0">
+                <span className="w-5.5 h-5.5 rounded-md bg-[#3E8E7E] text-white text-[11px] font-black flex items-center justify-center shrink-0">
                   2
                 </span>
                 <span className="whitespace-nowrap">{copy.sec2Title}</span>
               </div>
-              <span className="text-[9.5px] font-black text-[#1B5E43] bg-white border border-[#A6DEC4] rounded-md px-2 py-0.5 whitespace-nowrap shrink-0">
+              <span className="text-[9.5px] font-black text-[#1E5449] bg-white border border-[#A9D6CD] rounded-md px-2 py-0.5 whitespace-nowrap shrink-0">
                 {copy.sec2Hint}
               </span>
             </div>
@@ -702,11 +702,11 @@ export const ParticleSummaryWorksheetPage: React.FC<{
                 <div
                   key={idx}
                   onClick={() => handleSpeak(pair.audio)}
-                  className={`rounded-lg bg-white border border-[#A6DEC4] px-3 py-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 shadow-2xs min-w-0 ${
-                    interactiveAudio ? 'cursor-pointer hover:bg-[#F0F8F4]/80 hover:border-[#4BB485] transition-colors' : ''
+                  className={`rounded-lg bg-white border border-[#A9D6CD] px-3 py-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 shadow-2xs min-w-0 ${
+                    interactiveAudio ? 'cursor-pointer hover:bg-[#EFF8F6]/80 hover:border-[#8BC7BB] transition-colors' : ''
                   }`}
                 >
-                  <span className="text-[11.5px] font-black text-[#1B5E43] break-words">
+                  <span className="text-[11.5px] font-black text-[#1E5449] break-words">
                     {pair.role}
                   </span>
                   <span className="text-[11.5px] font-bold text-slate-800 flex flex-wrap items-center gap-x-2 gap-y-0.5">
@@ -723,7 +723,7 @@ export const ParticleSummaryWorksheetPage: React.FC<{
               ))}
             </div>
 
-            <div className="rounded-lg bg-[#F0F8F4] border border-dashed border-[#4BB485] px-3 py-2 text-center text-[11px] leading-snug font-black text-[#1B5E43] break-words shrink-0">
+            <div className="rounded-lg bg-[#EFF8F6] border border-dashed border-[#8BC7BB] px-3 py-2 text-center text-[11px] leading-snug font-black text-[#1E5449] break-words shrink-0">
               {copy.fixedListText}
             </div>
           </div>
@@ -961,25 +961,25 @@ export const ClassroomSummaryWorksheetPage: React.FC<{
 
   return (
     <div
-      className={`print-sheet printable-word-sheet classroom-summary-sheet w-full max-w-[1040px] bg-white rounded-xl border-2 border-slate-300 p-2.5 sm:p-3 text-slate-800 flex flex-col justify-between shadow-lg font-korean-gothic select-none ${className}`}
+      className={`print-sheet printable-word-sheet classroom-summary-sheet w-full max-w-[1040px] bg-white rounded-xl border-2 border-[#F2AEC4] p-2.5 sm:p-3 text-slate-800 flex flex-col justify-between shadow-lg font-korean-gothic select-none ${className}`}
       style={{ minHeight: '690px' }}
     >
       {/* 1. Sheet Header */}
-      <div className="flex flex-nowrap items-center justify-between gap-x-2.5 border-b-2 border-rose-500 pb-1.5 mb-2 text-slate-900 shrink-0">
+      <div className="flex flex-nowrap items-center justify-between gap-x-2.5 border-b-2 border-[#F2AEC4] pb-1.5 mb-2 text-slate-900 shrink-0">
         <div className="flex items-center gap-1.5 min-w-0 flex-1 overflow-x-hidden overflow-y-visible py-0.5">
           <span className="text-base leading-none shrink-0">🥟</span>
           <span
-            className="text-[12px] sm:text-[13px] font-bold text-rose-950 tracking-normal whitespace-nowrap leading-normal"
+            className="text-[12px] sm:text-[13px] font-bold text-[#5C1732] tracking-normal whitespace-nowrap leading-normal"
             style={{ fontFamily: FONT_TITLE, fontWeight: 700, letterSpacing: '0' }}
           >
             {uiCopy.headerPrefix} {unitRangeLabel} (#{pageMeta.rangeText}){' '}
-            <span className="inline-block px-1.5 py-0.5 ml-1 rounded bg-rose-100 text-rose-900 text-[10px] font-bold align-middle">
+            <span className="inline-block px-1.5 py-0.5 ml-1 rounded bg-[#FCE4EC] text-[#5C1732] text-[10px] font-bold align-middle">
               {pageIndex + 1}/{totalPages}
             </span>
           </span>
         </div>
         <div className="text-[10px] sm:text-[10.5px] font-bold text-slate-700 flex flex-nowrap items-center gap-x-2.5 whitespace-nowrap shrink-0 leading-normal">
-          <span className="text-rose-700 font-bold whitespace-nowrap">
+          <span className="text-[#B84A70] font-bold whitespace-nowrap">
             {unitRangeLabel} ({uiCopy.wordsCountText})
           </span>
           <span className="whitespace-nowrap">{uiCopy.gradeLabel}: _____</span>
@@ -1092,22 +1092,22 @@ export const VerbSummaryCompactWorksheetPage: React.FC<{
 
   return (
     <div
-      className={`verb-worksheet-page verb-summary-sheet verb-summary-compact-sheet printable-a4-page print:m-0 print:p-2 print:shadow-none w-full max-w-[1040px] mx-auto bg-white rounded-xl shadow-lg border-2 border-slate-300 p-2 sm:p-2.5 text-slate-900 flex flex-col justify-between font-korean-gothic select-none ${className}`}
+      className={`verb-worksheet-page verb-summary-sheet verb-summary-compact-sheet printable-a4-page print:m-0 print:p-2 print:shadow-none w-full max-w-[1040px] mx-auto bg-white rounded-xl shadow-lg border-2 border-[#B3ABD4] p-2 sm:p-2.5 text-slate-900 flex flex-col justify-between font-korean-gothic select-none ${className}`}
       style={{ minHeight: '620px' }}
     >
       {/* Header */}
-      <div className="flex flex-nowrap items-center justify-between gap-2 border-b-2 border-purple-700 pb-1 mb-1.5 text-slate-900 shrink-0">
+      <div className="flex flex-nowrap items-center justify-between gap-2 border-b-2 border-[#B3ABD4] pb-1 mb-1.5 text-slate-900 shrink-0">
         <div className="flex items-center gap-1.5 min-w-0 flex-1 overflow-hidden">
           <span className="text-sm leading-none shrink-0">🥟</span>
           <h1
-            className="text-xs sm:text-[13px] font-bold text-purple-950 tracking-tight whitespace-nowrap"
+            className="text-xs sm:text-[13px] font-bold text-[#463B74] tracking-tight whitespace-nowrap"
             style={{ fontFamily: FONT_TITLE, fontWeight: 700 }}
           >
             {copy.sheetTitle}
           </h1>
         </div>
         <div className="text-[10px] font-bold text-slate-700 flex flex-nowrap items-center gap-2.5 whitespace-nowrap shrink-0">
-          <span className="text-purple-700 font-bold">{copy.totalBadge}</span>
+          <span className="text-[#7669A8] font-bold">{copy.totalBadge}</span>
           <span>{copy.gradeLabel}: _____</span>
           <span>{copy.nameLabel}: __________</span>
         </div>
@@ -1117,7 +1117,7 @@ export const VerbSummaryCompactWorksheetPage: React.FC<{
       <div className="flex flex-col gap-1 shrink-0">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 text-[11px] font-black text-slate-900 min-w-0">
-            <span className="w-4 h-4 rounded bg-purple-700 text-white text-[9.5px] font-black flex items-center justify-center shrink-0">
+            <span className="w-4 h-4 rounded bg-[#7669A8] text-white text-[9.5px] font-black flex items-center justify-center shrink-0">
               1
             </span>
             <span className="truncate">{copy.sec1Title}</span>
@@ -1152,17 +1152,17 @@ export const VerbSummaryCompactWorksheetPage: React.FC<{
           </div>
           <div
             onClick={() => handleSpeak('앉았어요, 웃었어요, 시작했어요')}
-            className={`rounded-lg border border-purple-300 bg-purple-50/50 px-2 py-1 flex items-center justify-between gap-1.5 ${
-              interactiveAudio ? 'cursor-pointer hover:border-purple-500' : ''
+            className={`rounded-lg border border-[#B3ABD4] bg-[#F5F3FA] px-2 py-1 flex items-center justify-between gap-1.5 ${
+              interactiveAudio ? 'cursor-pointer hover:border-[#7669A8]' : ''
             }`}
           >
             <div className="min-w-0">
-              <div className="text-[10px] font-black text-purple-950 truncate">{copy.mergedPastTitle}</div>
+              <div className="text-[10px] font-black text-[#463B74] truncate">{copy.mergedPastTitle}</div>
               <div className="text-[8.5px] font-bold text-slate-700 truncate">
                 앉다→앉았어요 · 웃다→웃었어요 · 시작하다→시작했어요 (★ 모르다→몰랐어요)
               </div>
             </div>
-            <span className="text-[8.5px] font-black text-purple-800 bg-white border border-purple-200 rounded px-1.5 py-0.5 shrink-0">
+            <span className="text-[8.5px] font-black text-[#463B74] bg-white border border-[#C5BFE0] rounded px-1.5 py-0.5 shrink-0">
               06~10
             </span>
           </div>
@@ -1211,9 +1211,9 @@ export const VerbSummaryCompactWorksheetPage: React.FC<{
       {/* Bottom Compact Section 2 & 3 */}
       <div className="summary-verb-compact-bottom grid grid-cols-[37fr_63fr] print:grid-cols-[37fr_63fr] gap-2 mt-1.5 flex-1 items-stretch">
         {/* Regular Rules 3 */}
-        <div className="rounded-lg border border-purple-300 bg-[#FCF9FF] p-1.5 flex flex-col justify-between gap-1 min-w-0">
-          <div className="flex items-center gap-1 text-[10px] font-black text-purple-950">
-            <span className="w-4 h-4 rounded bg-purple-700 text-white text-[9px] font-black flex items-center justify-center shrink-0">
+        <div className="rounded-lg border border-[#B3ABD4] bg-[#F5F3FA] p-1.5 flex flex-col justify-between gap-1 min-w-0">
+          <div className="flex items-center gap-1 text-[10px] font-black text-[#463B74]">
+            <span className="w-4 h-4 rounded bg-[#7669A8] text-white text-[9px] font-black flex items-center justify-center shrink-0">
               2
             </span>
             <span className="truncate">{copy.regularSecTitle}</span>
@@ -1223,11 +1223,11 @@ export const VerbSummaryCompactWorksheetPage: React.FC<{
               <div
                 key={rule.title}
                 onClick={() => handleSpeak(rule.audio)}
-                className={`rounded bg-white border border-purple-200 px-1.5 py-1 flex flex-col justify-center ${
-                  interactiveAudio ? 'cursor-pointer hover:bg-purple-50/60' : ''
+                className={`rounded bg-white border border-[#C5BFE0] px-1.5 py-1 flex flex-col justify-center ${
+                  interactiveAudio ? 'cursor-pointer hover:bg-[#F5F3FA]/70' : ''
                 }`}
               >
-                <div className="text-[9px] font-black text-purple-900 leading-tight">{rule.title}</div>
+                <div className="text-[9px] font-black text-[#463B74] leading-tight">{rule.title}</div>
                 <div className="text-[8px] font-semibold text-slate-700 leading-tight mt-0.5">{rule.body}</div>
               </div>
             ))}
@@ -1265,7 +1265,7 @@ export const VerbSummaryCompactWorksheetPage: React.FC<{
       </div>
 
       {/* Footer */}
-      <div className="mt-1 pt-1 border-t border-purple-200 flex items-center justify-between text-[8.5px] text-slate-500 shrink-0">
+      <div className="mt-1 pt-1 border-t border-[#C5BFE0] flex items-center justify-between text-[8.5px] text-slate-500 shrink-0">
         <span className="font-bold">{copy.footerLeft}</span>
         <span className="font-bold text-slate-400">{copy.footerRight} (압축 1쪽)</span>
       </div>
@@ -1305,22 +1305,22 @@ export const ParticleSummaryCompactWorksheetPage: React.FC<{
 
   return (
     <div
-      className={`verb-worksheet-page particle-summary-sheet particle-summary-compact-sheet printable-a4-page print:m-0 print:p-2 print:shadow-none w-full max-w-[1040px] mx-auto bg-white rounded-xl shadow-lg border-2 border-slate-300 p-2 sm:p-2.5 text-slate-900 flex flex-col justify-between font-korean-gothic select-none ${className}`}
+      className={`verb-worksheet-page particle-summary-sheet particle-summary-compact-sheet printable-a4-page print:m-0 print:p-2 print:shadow-none w-full max-w-[1040px] mx-auto bg-white rounded-xl shadow-lg border-2 border-[#8BC7BB] p-2 sm:p-2.5 text-slate-900 flex flex-col justify-between font-korean-gothic select-none ${className}`}
       style={{ minHeight: '620px' }}
     >
       {/* Header */}
-      <div className="flex flex-nowrap items-center justify-between gap-2 border-b-2 border-[#237A57] pb-1 mb-1.5 text-slate-900 shrink-0">
+      <div className="flex flex-nowrap items-center justify-between gap-2 border-b-2 border-[#8BC7BB] pb-1 mb-1.5 text-slate-900 shrink-0">
         <div className="flex items-center gap-1.5 min-w-0 flex-1 overflow-hidden">
           <span className="text-sm leading-none shrink-0">🥟</span>
           <h1
-            className="text-xs sm:text-[13px] font-bold text-[#1B5E43] tracking-tight whitespace-nowrap"
+            className="text-xs sm:text-[13px] font-bold text-[#1E5449] tracking-tight whitespace-nowrap"
             style={{ fontFamily: FONT_TITLE, fontWeight: 700 }}
           >
             {copy.sheetTitle}
           </h1>
         </div>
         <div className="text-[10px] font-bold text-slate-700 flex flex-nowrap items-center gap-2.5 whitespace-nowrap shrink-0">
-          <span className="text-[#1B5E43] font-bold">{copy.totalBadge}</span>
+          <span className="text-[#1E5449] font-bold">{copy.totalBadge}</span>
           <span>{copy.gradeLabel}: _____</span>
           <span>{copy.nameLabel}: __________</span>
         </div>
@@ -1330,14 +1330,14 @@ export const ParticleSummaryCompactWorksheetPage: React.FC<{
       <div className="flex flex-col gap-1 shrink-0">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 text-[11px] font-black text-slate-900 min-w-0">
-            <span className="w-4 h-4 rounded bg-[#237A57] text-white text-[9.5px] font-black flex items-center justify-center shrink-0">
+            <span className="w-4 h-4 rounded bg-[#3E8E7E] text-white text-[9.5px] font-black flex items-center justify-center shrink-0">
               1
             </span>
             <span className="truncate">{copy.sec1Title}</span>
             <span className="text-[9px] font-bold text-slate-400 truncate">{copy.sec1Sub}</span>
           </div>
           <div className="flex items-center gap-1 text-[8.5px] font-bold text-slate-600 shrink-0">
-            <span className="text-[#1B5E43]">{copy.catLegend[0]}</span>·
+            <span className="text-[#1E5449]">{copy.catLegend[0]}</span>·
             <span className="text-teal-800">{copy.catLegend[1]}</span>·
             <span className="text-sky-800">{copy.catLegend[2]}</span>·
             <span className="text-amber-800">{copy.catLegend[3]}</span>·
@@ -1387,15 +1387,15 @@ export const ParticleSummaryCompactWorksheetPage: React.FC<{
       {/* Bottom Compact Section 2 & 3 */}
       <div className="summary-particle-compact-bottom grid grid-cols-[52fr_48fr] print:grid-cols-[52fr_48fr] gap-2 mt-1.5 flex-1 items-stretch">
         {/* Batchim O/X pairs */}
-        <div className="rounded-lg border border-[#4BB485] bg-[#F0F8F4] p-1.5 flex flex-col justify-between gap-1 min-w-0">
+        <div className="rounded-lg border border-[#8BC7BB] bg-[#EFF8F6] p-1.5 flex flex-col justify-between gap-1 min-w-0">
           <div className="flex items-center justify-between gap-1">
-            <div className="flex items-center gap-1 text-[10px] font-black text-[#1B5E43] min-w-0">
-              <span className="w-4 h-4 rounded bg-[#237A57] text-white text-[9px] font-black flex items-center justify-center shrink-0">
+            <div className="flex items-center gap-1 text-[10px] font-black text-[#1E5449] min-w-0">
+              <span className="w-4 h-4 rounded bg-[#3E8E7E] text-white text-[9px] font-black flex items-center justify-center shrink-0">
                 2
               </span>
               <span className="truncate">{copy.sec2Title}</span>
             </div>
-            <span className="text-[8px] font-black text-[#1B5E43] bg-white border border-[#A6DEC4] rounded px-1.5 py-0.5 shrink-0">
+            <span className="text-[8px] font-black text-[#1E5449] bg-white border border-[#A9D6CD] rounded px-1.5 py-0.5 shrink-0">
               {copy.sec2Hint}
             </span>
           </div>
@@ -1404,18 +1404,18 @@ export const ParticleSummaryCompactWorksheetPage: React.FC<{
               <div
                 key={idx}
                 onClick={() => handleSpeak(pair.audio)}
-                className={`rounded bg-white border border-[#A6DEC4] px-1.5 py-0.5 flex items-center justify-between gap-1 min-w-0 ${
-                  interactiveAudio ? 'cursor-pointer hover:bg-[#F0F8F4]/80' : ''
+                className={`rounded bg-white border border-[#A9D6CD] px-1.5 py-0.5 flex items-center justify-between gap-1 min-w-0 ${
+                  interactiveAudio ? 'cursor-pointer hover:bg-[#EFF8F6]/80' : ''
                 }`}
               >
-                <span className="text-[8px] font-black text-[#1B5E43] truncate">{pair.role}</span>
+                <span className="text-[8px] font-black text-[#1E5449] truncate">{pair.role}</span>
                 <span className="text-[8px] font-bold text-slate-800 shrink-0">
                   <b className="text-amber-800">{oLbl}</b> {pair.oForm} / <b className="text-rose-700">{pair.xLabel}</b> {pair.xForm}
                 </span>
               </div>
             ))}
           </div>
-          <div className="rounded bg-[#F0F8F4] border border-dashed border-[#4BB485] px-1.5 py-0.5 text-center text-[8px] font-black text-[#1B5E43] truncate">
+          <div className="rounded bg-[#EFF8F6] border border-dashed border-[#8BC7BB] px-1.5 py-0.5 text-center text-[8px] font-black text-[#1E5449] truncate">
             {copy.fixedListText}
           </div>
         </div>
@@ -1446,7 +1446,7 @@ export const ParticleSummaryCompactWorksheetPage: React.FC<{
       </div>
 
       {/* Footer */}
-      <div className="mt-1 pt-1 border-t border-[#A6DEC4] flex items-center justify-between text-[8.5px] text-slate-500 shrink-0">
+      <div className="mt-1 pt-1 border-t border-[#A9D6CD] flex items-center justify-between text-[8.5px] text-slate-500 shrink-0">
         <span className="font-bold">{copy.footerLeft}</span>
         <span className="font-bold text-slate-400">{copy.footerRight} (압축 1쪽)</span>
       </div>
@@ -1513,22 +1513,22 @@ export const ClassroomSummaryCompactWorksheetPage: React.FC<{
 
   return (
     <div
-      className={`print-sheet printable-word-sheet classroom-summary-sheet classroom-summary-compact-sheet w-full max-w-[1040px] bg-white rounded-xl border-2 border-slate-300 p-2 sm:p-2.5 text-slate-800 flex flex-col justify-between shadow-lg font-korean-gothic select-none ${className}`}
+      className={`print-sheet printable-word-sheet classroom-summary-sheet classroom-summary-compact-sheet w-full max-w-[1040px] bg-white rounded-xl border-2 border-[#F2AEC4] p-2 sm:p-2.5 text-slate-800 flex flex-col justify-between shadow-lg font-korean-gothic select-none ${className}`}
       style={{ minHeight: '620px' }}
     >
       {/* Header */}
-      <div className="flex flex-nowrap items-center justify-between gap-2 border-b-2 border-rose-500 pb-1 mb-1.5 text-slate-900 shrink-0">
+      <div className="flex flex-nowrap items-center justify-between gap-2 border-b-2 border-[#F2AEC4] pb-1 mb-1.5 text-slate-900 shrink-0">
         <div className="flex items-center gap-1.5 min-w-0 flex-1 overflow-hidden">
           <span className="text-sm leading-none shrink-0">🥟</span>
           <span
-            className="text-xs sm:text-[13px] font-bold text-rose-950 tracking-tight whitespace-nowrap"
+            className="text-xs sm:text-[13px] font-bold text-[#5C1732] tracking-tight whitespace-nowrap"
             style={{ fontFamily: FONT_TITLE, fontWeight: 700 }}
           >
             {uiCopy.headerPrefix} {unitRangeLabel} (#{pageMeta.rangeText}) ({pageIndex + 1}/3)
           </span>
         </div>
         <div className="text-[10px] font-bold text-slate-700 flex flex-nowrap items-center gap-2.5 whitespace-nowrap shrink-0">
-          <span className="text-rose-700 font-bold">{unitRangeLabel} (100어휘)</span>
+          <span className="text-[#B84A70] font-bold">{unitRangeLabel} (100어휘)</span>
           <span>{uiCopy.gradeLabel}: _____</span>
           <span>{uiCopy.nameLabel}: __________</span>
         </div>

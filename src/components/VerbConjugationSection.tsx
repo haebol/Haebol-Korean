@@ -32,6 +32,10 @@ interface VerbConjugationSectionProps {
   onSelectUnit?: (unit: VerbUnitType) => void;
   onOpenOverview?: () => void;
   hideStickyUnitBar?: boolean;
+  hideCardTopControls?: boolean;
+  externalTipTrigger?: number;
+  externalHintTrigger?: number;
+  onActionStateChange?: (state: { showHint: boolean; showTip: boolean }) => void;
 }
 
 
@@ -42,6 +46,10 @@ export const VerbConjugationSection: React.FC<VerbConjugationSectionProps> = ({
   onSelectUnit,
   onOpenOverview,
   hideStickyUnitBar = false,
+  hideCardTopControls = false,
+  externalTipTrigger = 0,
+  externalHintTrigger = 0,
+  onActionStateChange,
 }) => {
   const [viewMode, setViewMode] = useState<'flashcard' | 'worksheet'>('flashcard');
   const [internalUnit, setInternalUnit] = useState<VerbUnitType>('unit1');
@@ -53,6 +61,8 @@ export const VerbConjugationSection: React.FC<VerbConjugationSectionProps> = ({
   const [showTipModal, setShowTipModal] = useState(false);
   const [savedVerbs, setSavedVerbs] = useState<string[]>([]);
   const magicTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const prevTipTriggerRef = useRef<number>(externalTipTrigger);
+  const prevHintTriggerRef = useRef<number>(externalHintTrigger);
 
   const cardList = VERB_CARDS_BY_UNIT[selectedUnit] || VERB_CARDS_BY_UNIT.unit1;
   const currentCard = cardList[cardIndex] || cardList[0];
@@ -169,6 +179,24 @@ export const VerbConjugationSection: React.FC<VerbConjugationSectionProps> = ({
     playCutePop();
     setShowTipModal(true);
   };
+
+  useEffect(() => {
+    if (externalTipTrigger !== prevTipTriggerRef.current) {
+      prevTipTriggerRef.current = externalTipTrigger;
+      setShowTipModal(true);
+    }
+  }, [externalTipTrigger]);
+
+  useEffect(() => {
+    if (externalHintTrigger !== prevHintTriggerRef.current) {
+      prevHintTriggerRef.current = externalHintTrigger;
+      setShowHint((prev) => !prev);
+    }
+  }, [externalHintTrigger]);
+
+  useEffect(() => {
+    onActionStateChange?.({ showHint, showTip: showTipModal });
+  }, [showHint, showTipModal, onActionStateChange]);
 
   // 6. 음성 듣기 버튼 클릭
   const handleSpeak = (e: React.MouseEvent) => {
@@ -365,7 +393,8 @@ export const VerbConjugationSection: React.FC<VerbConjugationSectionProps> = ({
                 <span>{fcUiLabels.clickWordGuide}</span>
               </div>
 
-              {/* Top Row on Card: 해볼쌤 팁(왼쪽) + 힌트(오른쪽) 가로 배치 */}
+              {/* Top Row on Card: 해볼쌤 팁(왼쪽) + 힌트(오른쪽) 가로 배치 (3행 승격 시 중복 숨김) */}
+              {!hideCardTopControls && (
               <div className="absolute top-4 sm:top-5 right-4 sm:right-5 flex items-center gap-2 z-20">
                 {/* 1) 해볼쌤 팁 버튼 (돋보기 왼쪽으로 이동) */}
                 <button
@@ -397,6 +426,7 @@ export const VerbConjugationSection: React.FC<VerbConjugationSectionProps> = ({
                   <span className="text-[9px] sm:text-[10px] font-black leading-none mt-0.5">{fcUiLabels.hint}</span>
                 </button>
               </div>
+              )}
 
               {/* Card Center Content with streamlined vertical gaps */}
               <div className="flex flex-col items-center justify-start sm:justify-center flex-1 text-center pt-14 sm:pt-0 sm:my-auto">

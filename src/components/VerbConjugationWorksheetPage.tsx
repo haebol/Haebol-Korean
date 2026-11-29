@@ -1268,18 +1268,18 @@ export const VerbConjugationWorksheetPage: React.FC<VerbConjugationWorksheetPage
     <div
       className={
         renderOnly
-          ? `w-full bg-white rounded-2xl border-2 border-purple-200 p-5 sm:p-6 text-slate-900 font-korean-gothic select-none ${className}`
-          : `verb-worksheet-page printable-a4-page print:m-0 print:p-1.5 print:shadow-none print:border-none w-full max-w-[1040px] mx-auto bg-white rounded-xl shadow-lg border-2 border-slate-300 p-2 sm:p-2.5 text-slate-900 flex flex-col justify-between font-korean-gothic select-none ${className}`
+          ? `w-full bg-white rounded-2xl border-2 border-[#B3ABD4] p-5 sm:p-6 text-slate-900 font-korean-gothic select-none ${className}`
+          : `verb-worksheet-page printable-a4-page print:m-0 print:p-1.5 print:shadow-none print:border-none w-full max-w-[1040px] mx-auto bg-white rounded-xl shadow-lg border-2 border-[#B3ABD4] p-2 sm:p-2.5 text-slate-900 flex flex-col justify-between font-korean-gothic select-none ${className}`
       }
       style={renderOnly ? undefined : { minHeight: '620px' }}
     >
       {!renderOnly && (
         <>
           {/* 1. HEADER ROW */}
-          <div className="flex flex-wrap items-center justify-between gap-1.5 border-b-2 border-slate-700 pb-0.5 mb-1 text-slate-900 shrink-0">
+          <div className="flex flex-wrap items-center justify-between gap-1.5 border-b-2 border-[#B3ABD4] pb-0.5 mb-1 text-slate-900 shrink-0">
             <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
               <ManduMascot size="xs" interactive={false} />
-              <h1 className="text-xs sm:text-sm md:text-base font-black text-slate-950 font-korean-gothic tracking-tight break-keep">
+              <h1 className="text-xs sm:text-sm md:text-base font-black text-[#463B74] font-korean-gothic tracking-tight break-keep">
                 {getUnitTitle()}
               </h1>
             </div>
@@ -1315,20 +1315,20 @@ export const VerbConjugationWorksheetPage: React.FC<VerbConjugationWorksheetPage
             <div
               key={item.id}
               onClick={() => handleWordClick(item)}
-              className={`relative border-2 border-dashed border-purple-300 hover:border-purple-400 bg-white rounded-xl p-2 sm:p-2.5 pb-4 sm:pb-5 flex flex-col transition-all group ${
+              className={`relative border-2 border-dashed border-[#B3ABD4] hover:border-[#7669A8] bg-white rounded-xl p-2 sm:p-2.5 pb-4 sm:pb-5 flex flex-col transition-all group ${
                 interactiveAudio
-                  ? 'cursor-pointer hover:shadow-md hover:bg-purple-50/20 active:scale-[0.99]'
+                  ? 'cursor-pointer hover:shadow-md hover:bg-[#F5F3FA]/50 active:scale-[0.99]'
                   : ''
               }`}
               title={interactiveAudio ? `클릭하여 발음 듣기: "${item.baseWord}, ${item.conjugatedWord}"` : undefined}
             >
               {/* Badge */}
               <div className="flex items-center justify-between mb-1 shrink-0">
-                <span className="bg-purple-100 text-purple-950 px-1.5 py-0.2 rounded font-black text-[9.5px] sm:text-[10px] font-korean-gothic border border-purple-200 shadow-2xs">
+                <span className="bg-[#F5F3FA] text-[#463B74] px-1.5 py-0.2 rounded font-black text-[9.5px] sm:text-[10px] font-korean-gothic border border-[#C5BFE0] shadow-2xs">
                   {item.badge}
                 </span>
                 {interactiveAudio && (
-                  <span className="text-[9px] text-purple-500 opacity-0 group-hover:opacity-100 transition-opacity font-bold">
+                  <span className="text-[9px] text-[#7669A8] opacity-0 group-hover:opacity-100 transition-opacity font-bold">
                     🔊
                   </span>
                 )}
@@ -1367,7 +1367,7 @@ export const VerbConjugationWorksheetPage: React.FC<VerbConjugationWorksheetPage
                         : conjugatedTranslation.length > 15
                         ? 'text-[10.5px] sm:text-[11.5px]'
                         : 'text-[11.5px] sm:text-[12.5px]'
-                    } font-black text-purple-900 leading-[1.15] block break-words max-w-full`}
+                    } font-black text-[#463B74] leading-[1.15] block break-words max-w-full`}
                   >
                     → {conjugatedTranslation}
                   </span>
@@ -1501,14 +1501,14 @@ export const VerbConjugationWorksheetPage: React.FC<VerbConjugationWorksheetPage
         style={{
           fontFamily: "'NanumBarunGothic', 'NanumSquare', 'Pretendard', sans-serif"
         }}
-        className={renderOnly ? 'w-full select-none' : 'w-full pt-2.5 pb-2 sm:pt-3 sm:pb-2.5 border-t-2 border-slate-700 shrink-0 select-none'}
+        className={renderOnly ? 'w-full select-none' : 'w-full pt-2.5 pb-2 sm:pt-3 sm:pb-2.5 border-t-2 border-[#B3ABD4] shrink-0 select-none'}
       >
         <div className={renderOnly ? 'w-full' : 'verb-tips-grid grid grid-cols-[15fr_33fr] print:grid-cols-[15fr_33fr] gap-2.5 sm:gap-3.5 items-stretch'}>
           
           {/* [왼쪽 영역: 탐정 찬스] */}
           {renderOnly !== 'tip' && (
-          <div className={renderOnly ? 'flex flex-col justify-start gap-2 min-w-0' : 'border-r border-slate-300 pb-0 pr-2.5 sm:pr-3 flex flex-col justify-start gap-1 min-w-0'}>
-            <div className={renderOnly ? 'flex items-center gap-2 pb-2 mb-1 border-b border-purple-200 text-slate-900' : 'flex items-center gap-1.5 text-slate-900'}>
+          <div className={renderOnly ? 'flex flex-col justify-start gap-2 min-w-0' : 'border-r border-[#C5BFE0] pb-0 pr-2.5 sm:pr-3 flex flex-col justify-start gap-1 min-w-0'}>
+            <div className={renderOnly ? 'flex items-center gap-2 pb-2 mb-1 border-b border-[#C5BFE0] text-slate-900' : 'flex items-center gap-1.5 text-slate-900'}>
               <span className={renderOnly ? 'text-xl' : 'text-sm sm:text-base'}>😎</span>
               <span className={renderOnly ? 'font-black text-lg text-slate-950 tracking-tight' : 'font-black text-[15px] sm:text-[16px] text-slate-950 tracking-tight'}>
                 {renderOnly ? `${getUnitTitle().replace('해볼한국어 [용언 활용] ', '')} · 탐정 찬스` : '탐정 찬스'}

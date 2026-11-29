@@ -29,6 +29,7 @@ interface MemoryCardGameSectionProps {
   selectedChapter?: number;
   onSelectChapter?: (ch: number) => void;
   hideChapterBar?: boolean;
+  hideInlineBadgeButton?: boolean;
 }
 
 type CardRole = 'both' | 'image' | 'word';
@@ -94,6 +95,7 @@ export const MemoryCardGameSection: React.FC<MemoryCardGameSectionProps> = ({
   selectedChapter,
   onSelectChapter,
   hideChapterBar = false,
+  hideInlineBadgeButton = false,
 }) => {
   const [internalChapter, setInternalChapter] = useState<number>(selectedChapter ?? 1);
   const activeChapter = selectedChapter !== undefined ? selectedChapter : internalChapter;
@@ -398,25 +400,29 @@ export const MemoryCardGameSection: React.FC<MemoryCardGameSectionProps> = ({
       )}
 
       {/* Main Board Stage - 카드게임 컨테이너 */}
-      <div className="relative bg-[#fff5f7] border-2 border-rose-200 rounded-lg p-2 sm:p-4 shadow-md shadow-rose-200/40 flex flex-col font-korean-gothic h-[400px] sm:h-[500px] justify-between gap-1 sm:gap-1.5 overflow-hidden">
+      <div className="relative bg-[#FFF5F8] border-2 border-[#F2AEC4] rounded-lg p-2 sm:p-4 shadow-md shadow-[#F2AEC4]/35 flex flex-col font-korean-gothic h-[400px] sm:h-[500px] justify-between gap-1 sm:gap-1.5 overflow-hidden">
         {/* TOP HEADER: Left instruction, Top-Center Gold Medal Album Icon (No Text), Right instruction */}
         <div className="w-full grid grid-cols-[1fr_auto_1fr] items-start gap-1.5 sm:gap-4 px-1 pt-0 sm:pt-0.5 shrink-0">
           {/* Left Top: Slightly tilted down-left instruction text */}
           <div className="flex justify-start pt-0.5 sm:pt-1">
-            <p className="font-badasseugi text-xs sm:text-sm font-bold text-rose-950 leading-snug text-left break-keep -rotate-3 origin-center select-none">
+            <p className="font-badasseugi text-xs sm:text-sm font-bold text-[#5C1732] leading-snug text-left break-keep -rotate-3 origin-center select-none">
               {gameUi.guideLine1}
             </p>
           </div>
 
           {/* Top Center: Icon-only Gold Medal Badge Album Button */}
-          <GameBadgeAlbumButton
-            onClick={() => setIsBadgeModalOpen(true)}
-            title={gameUi.albumBtn}
-          />
+          {!hideInlineBadgeButton ? (
+            <GameBadgeAlbumButton
+              onClick={() => setIsBadgeModalOpen(true)}
+              title={gameUi.albumBtn}
+            />
+          ) : (
+            <div />
+          )}
 
           {/* Right Top: Slightly tilted down-right instruction text */}
           <div className="flex justify-end pt-0.5 sm:pt-1">
-            <p className="font-badasseugi text-xs sm:text-sm font-bold text-rose-900 leading-snug text-right break-keep rotate-3 origin-center select-none">
+            <p className="font-badasseugi text-xs sm:text-sm font-bold text-[#7A2949] leading-snug text-right break-keep rotate-3 origin-center select-none">
               {gameUi.guideLine2}
             </p>
           </div>
@@ -462,7 +468,7 @@ export const MemoryCardGameSection: React.FC<MemoryCardGameSectionProps> = ({
                 >
                   {/* BACK of card (Face Down: Beautiful Pastel Pink Fairy Pattern) */}
                   <div
-                    className="absolute inset-0 w-full h-full rounded-md bg-gradient-to-br from-pink-300 via-rose-300 to-pink-400 border-2 border-pink-200 flex flex-col items-center justify-center p-2 shadow-inner"
+                    className="absolute inset-0 w-full h-full rounded-md bg-gradient-to-br from-[#F7C7D7] via-[#F2AEC4] to-[#E593AE] border-2 border-[#F2AEC4] flex flex-col items-center justify-center p-2 shadow-inner"
                     style={{
                       backfaceVisibility: 'hidden',
                       WebkitBackfaceVisibility: 'hidden',
@@ -481,10 +487,10 @@ export const MemoryCardGameSection: React.FC<MemoryCardGameSectionProps> = ({
                   <div
                     className={`absolute inset-0 w-full h-full rounded-md p-1 sm:p-1.5 flex flex-col items-center justify-between border-3 overflow-hidden transition-colors ${
                       card.isMatched
-                        ? 'bg-gradient-to-b from-amber-50 to-pink-50 border-amber-300 shadow-md shadow-amber-100'
+                        ? 'bg-gradient-to-b from-[#FFFBEB] to-[#FFF5F8] border-[#FCD34D] shadow-md shadow-amber-100'
                         : card.cardRole === 'word'
-                        ? 'bg-gradient-to-b from-white to-amber-50/50 border-amber-300 shadow-sm'
-                        : 'bg-white border-pink-300 shadow-sm'
+                        ? 'bg-gradient-to-b from-white to-[#FFFBEB]/60 border-[#FCD34D] shadow-sm'
+                        : 'bg-white border-[#F2AEC4] shadow-sm'
                     }`}
                     style={{
                       backfaceVisibility: 'hidden',
@@ -617,13 +623,13 @@ export const MemoryCardGameSection: React.FC<MemoryCardGameSectionProps> = ({
 
         {/* BOTTOM ROW: Collected Stickers (수집한 스티커) + Hard / Easy Toggle Button */}
         <div className="w-full max-w-2xl mx-auto mt-auto flex items-stretch gap-1.5 sm:gap-2.5 shrink-0">
-          <div className="flex-1 min-w-0 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg bg-white/90 border border-rose-200/80 shadow-2xs">
+          <div className="flex-1 min-w-0 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg bg-white/90 border border-[#F2AEC4] shadow-2xs">
             <div className="flex items-center justify-between gap-2 mb-0.5 sm:mb-1">
-              <span className="text-[10px] sm:text-xs font-black text-rose-900 flex items-center gap-1">
+              <span className="text-[10px] sm:text-xs font-black text-[#7A2949] flex items-center gap-1">
                 <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-500" />
                 <span>수집한 스티커</span>
               </span>
-              <span className="text-[10px] sm:text-xs font-black text-rose-600 tabular-nums">
+              <span className="text-[10px] sm:text-xs font-black text-[#B84A70] tabular-nums">
                 {collectedPairs.length} / {PAIR_COUNT}
               </span>
             </div>
@@ -634,7 +640,7 @@ export const MemoryCardGameSection: React.FC<MemoryCardGameSectionProps> = ({
                   return (
                     <div
                       key={`empty-slot-${slotIdx}`}
-                      className="h-7 sm:h-9 rounded-md border-2 border-dashed border-rose-200 bg-rose-50/40 flex items-center justify-center text-xs sm:text-sm font-black text-rose-300 select-none"
+                      className="h-7 sm:h-9 rounded-md border-2 border-dashed border-[#F2AEC4] bg-[#FFF5F8]/70 flex items-center justify-center text-xs sm:text-sm font-black text-[#D97A9A] select-none"
                     >
                       ?
                     </div>
@@ -648,7 +654,7 @@ export const MemoryCardGameSection: React.FC<MemoryCardGameSectionProps> = ({
                     animate={{ scale: 1, opacity: 1, y: 0 }}
                     transition={{ type: 'spring', stiffness: 360, damping: 20 }}
                     onClick={() => speakKorean(collectedItem.ko, 0.85)}
-                    className="h-7 sm:h-9 px-1 rounded-md border-2 border-amber-300 bg-gradient-to-b from-amber-50 to-rose-50 shadow-xs flex items-center justify-center gap-1 cursor-pointer hover:scale-105 active:scale-95 transition-transform overflow-hidden"
+                    className="h-7 sm:h-9 px-1 rounded-md border-2 border-[#FCD34D] bg-gradient-to-b from-[#FFFBEB] to-[#FFF5F8] shadow-xs flex items-center justify-center gap-1 cursor-pointer hover:scale-105 active:scale-95 transition-transform overflow-hidden"
                     title={`${collectedItem.ko} 듣기`}
                   >
                     <div className="shrink-0 scale-[0.5] sm:scale-[0.62] -mx-2">
@@ -671,8 +677,8 @@ export const MemoryCardGameSection: React.FC<MemoryCardGameSectionProps> = ({
             }}
             className={`shrink-0 w-[62px] sm:w-[88px] rounded-lg border-2 font-black text-xs sm:text-sm flex flex-col items-center justify-center gap-0.5 px-1.5 py-1 shadow-xs cursor-pointer active:scale-95 transition-all select-none ${
               matchMode === 'standard'
-                ? 'bg-[#D94A6B] hover:bg-[#BE3A58] border-rose-300 text-white'
-                : 'bg-amber-400 hover:bg-amber-500 border-amber-200 text-amber-950'
+                ? 'bg-[#F2AEC4] hover:bg-[#E794B0] border-[#F2AEC4] text-[#5C1732]'
+                : 'bg-[#FCD34D] hover:bg-[#F5C52F] border-[#FCD34D] text-[#451A03]'
             }`}
             title={
               matchMode === 'standard'
@@ -714,7 +720,7 @@ export const MemoryCardGameSection: React.FC<MemoryCardGameSectionProps> = ({
                 initial={{ scale: 0.85, opacity: 0, y: 18 }}
                 animate={{ scale: 1, opacity: 1, y: 0 }}
                 exit={{ scale: 0.9, opacity: 0 }}
-                className="w-full max-w-sm bg-[#FFF5F7] border-3 border-rose-400 rounded-xl shadow-2xl p-6 text-center space-y-4"
+                className="w-full max-w-sm bg-[#FFF5F8] border-3 border-[#F2AEC4] rounded-xl shadow-2xl p-6 text-center space-y-4"
               >
                 {/* Circular Medal Frame with Existing Chapter Illustration SVG */}
                 <div className="flex flex-col items-center gap-2">
@@ -724,7 +730,7 @@ export const MemoryCardGameSection: React.FC<MemoryCardGameSectionProps> = ({
                     >
                       <VocabVisual item={levelUpModal.badgeItem} size="lg" />
                     </div>
-                    <span className="absolute -top-2 -right-2 w-8 h-8 rounded-full bg-white border border-rose-200 shadow-sm flex items-center justify-center text-lg">
+                    <span className="absolute -top-2 -right-2 w-8 h-8 rounded-full bg-white border border-[#F2AEC4] shadow-sm flex items-center justify-center text-lg">
                       {medalMeta.emoji}
                     </span>
                   </div>
@@ -753,7 +759,7 @@ export const MemoryCardGameSection: React.FC<MemoryCardGameSectionProps> = ({
                       setLevelUpModal(null);
                       handleChapterChange(nextCh.ch);
                     }}
-                    className="w-full py-3 bg-[#D94A6B] hover:bg-[#BE3A58] active:scale-95 text-white font-black text-base rounded-none shadow-md cursor-pointer transition-all flex items-center justify-center gap-2"
+                    className="w-full py-3 bg-[#F2AEC4] hover:bg-[#E794B0] active:scale-95 text-[#5C1732] font-black text-base rounded-none shadow-md cursor-pointer transition-all flex items-center justify-center gap-2"
                   >
                     <span>{gameUi.nextUnitBtn}</span>
                     <ArrowRight className="w-5 h-5" />
@@ -766,7 +772,7 @@ export const MemoryCardGameSection: React.FC<MemoryCardGameSectionProps> = ({
                       setLevelUpModal(null);
                       setupBoard(matchMode);
                     }}
-                    className="w-full py-2.5 bg-rose-100 hover:bg-rose-200 active:scale-95 text-rose-900 font-black text-sm rounded-none border border-rose-300 cursor-pointer transition-all"
+                    className="w-full py-2.5 bg-white hover:bg-[#FCE4EC] active:scale-95 text-[#7A2949] font-black text-sm rounded-none border border-[#F2AEC4] cursor-pointer transition-all"
                   >
                     {gameUi.retryGoldBtn}
                   </button>

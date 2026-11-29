@@ -1644,12 +1644,14 @@ interface ParticleArcadeQuizProps {
   activeUnit?: ParticleGameUnitId;
   uiLang?: UiLanguage;
   onSelectUnit?: (unit: ParticleGameUnitId) => void;
+  hideInlineBadgeButton?: boolean;
 }
 
 export const ParticleArcadeQuiz = ({
   activeUnit = 'unit1',
   uiLang = 'ko',
   onSelectUnit,
+  hideInlineBadgeButton = false,
 }: ParticleArcadeQuizProps) => {
   const gameUi = (GAMES_UI[uiLang] || GAMES_UI.ko).slingshot;
   const [controlMode, setControlMode] = useState<ControlMode>('arcade');
@@ -3123,8 +3125,8 @@ export const ParticleArcadeQuiz = ({
   return (
     <div className="w-full max-w-4xl lg:max-w-full mx-auto font-korean-gothic select-none">
       <div
-        className={`relative h-[400px] sm:h-[500px] rounded-lg border-2 border-[#4BB485] shadow-md ${
-          isAnyCorrect ? 'bg-[#E2F3EC]' : 'bg-[#F0F8F4]'
+        className={`relative h-[400px] sm:h-[500px] rounded-lg border-2 border-[#8BC7BB] shadow-md ${
+          isAnyCorrect ? 'bg-[#DFF1ED]' : 'bg-[#EFF8F6]'
         } overflow-hidden flex flex-col justify-between`}
         style={{
           transform:
@@ -3137,18 +3139,22 @@ export const ParticleArcadeQuiz = ({
         <div className="relative z-20 w-full shrink-0 px-2 sm:px-4 pt-1.5 sm:pt-2.5 pb-0.5">
           <div className="w-full grid grid-cols-[1fr_auto_1fr] items-start gap-1.5 sm:gap-4 px-1 pt-0 sm:pt-0.5">
             <div className="flex justify-start pt-0.5 sm:pt-1 pointer-events-none">
-              <p className="font-badasseugi text-xs sm:text-sm font-bold text-[#1B5E43] leading-snug text-left break-keep -rotate-3 origin-center select-none">
+              <p className="font-badasseugi text-xs sm:text-sm font-bold text-[#1E5449] leading-snug text-left break-keep -rotate-3 origin-center select-none">
                 알맞은 조사를 골라요
               </p>
             </div>
 
-            <GameBadgeAlbumButton
-              onClick={() => setIsBadgeModalOpen(true)}
-              title="내 앨범"
-            />
+            {!hideInlineBadgeButton ? (
+              <GameBadgeAlbumButton
+                onClick={() => setIsBadgeModalOpen(true)}
+                title="내 앨범"
+              />
+            ) : (
+              <div />
+            )}
 
             <div className="flex justify-end pt-0.5 sm:pt-1 pointer-events-none">
-              <p className="font-badasseugi text-xs sm:text-sm font-bold text-[#1B5E43] leading-snug text-right break-keep rotate-3 origin-center select-none">
+              <p className="font-badasseugi text-xs sm:text-sm font-bold text-[#1E5449] leading-snug text-right break-keep rotate-3 origin-center select-none">
                 버튼을 꾹 눌렀다 떼요
               </p>
             </div>
@@ -3161,8 +3167,8 @@ export const ParticleArcadeQuiz = ({
           className="relative w-full flex-1 min-h-0 overflow-hidden"
           style={{
             background: isAnyCorrect
-              ? 'linear-gradient(to bottom, #E2F3EC 0%, #F0F8F4 68%, #74C7A2 100%)'
-              : 'linear-gradient(to bottom, #F0F8F4 0%, #F0F8F4 68%, #74C7A2 100%)',
+              ? 'linear-gradient(to bottom, #DFF1ED 0%, #EFF8F6 68%, #8BC7BB 100%)'
+              : 'linear-gradient(to bottom, #EFF8F6 0%, #EFF8F6 68%, #8BC7BB 100%)',
           }}
         >
           <svg
@@ -3177,26 +3183,26 @@ export const ParticleArcadeQuiz = ({
           >
             <defs>
               <linearGradient id="abSkyDefault" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#F0F8F4" />
-                <stop offset="55%" stopColor="#F0F8F4" />
-                <stop offset="100%" stopColor="#F0F8F4" />
+                <stop offset="0%" stopColor="#EFF8F6" />
+                <stop offset="55%" stopColor="#EFF8F6" />
+                <stop offset="100%" stopColor="#EFF8F6" />
               </linearGradient>
               <linearGradient id="abSkyWin" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#E2F3EC" />
-                <stop offset="58%" stopColor="#F0F8F4" />
+                <stop offset="0%" stopColor="#DFF1ED" />
+                <stop offset="58%" stopColor="#EFF8F6" />
                 <stop offset="100%" stopColor="#FEF9C3" />
               </linearGradient>
               <linearGradient id="mintHillFront" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#88D0B0" stopOpacity="0.72" />
-                <stop offset="35%" stopColor="#A6DEC4" />
-                <stop offset="100%" stopColor="#62BE95" />
+                <stop offset="0%" stopColor="#A9D6CD" stopOpacity="0.78" />
+                <stop offset="35%" stopColor="#8BC7BB" />
+                <stop offset="100%" stopColor="#6FB5A7" />
               </linearGradient>
               <filter id="boardShadow" x="-8%" y="-12%" width="116%" height="132%">
-                <feDropShadow dx="0" dy="6" stdDeviation="6" floodColor="#237A57" floodOpacity="0.14" />
+                <feDropShadow dx="0" dy="6" stdDeviation="6" floodColor="#3E8E7E" floodOpacity="0.14" />
               </filter>
             </defs>
 
-            {/* 1. 산뜻한 연두 파스텔 하늘 (상단 끝까지 이음새 없이 풀 블리드) */}
+            {/* 1. 산뜻한 유칼립투스 민트 하늘 (상단 끝까지 이음새 없이 풀 블리드) */}
             <rect
               x="-220"
               y={viewMinY - 160}
@@ -3206,11 +3212,11 @@ export const ParticleArcadeQuiz = ({
             />
 
             {/* 하늘 반짝임 별빛 포인트 */}
-            <g fill="#4BB485" opacity="0.45">
+            <g fill="#8BC7BB" opacity="0.55">
               <path d={`M120 ${viewMinY + 38} L123 ${viewMinY + 46} L131 ${viewMinY + 49} L123 ${viewMinY + 52} L120 ${viewMinY + 60} L117 ${viewMinY + 52} L109 ${viewMinY + 49} L117 ${viewMinY + 46} Z`} />
               <path d={`M895 ${viewMinY + 34} L897.5 ${viewMinY + 40} L903.5 ${viewMinY + 42.5} L897.5 ${viewMinY + 45} L895 ${viewMinY + 51} L892.5 ${viewMinY + 45} L886.5 ${viewMinY + 42.5} L892.5 ${viewMinY + 40} Z`} />
-              <circle cx="290" cy={viewMinY + 36} r="3" fill="#A6DEC4" />
-              <circle cx="780" cy={Math.round(boardY + (240 - boardY) * 0.48)} r="3.5" fill="#A6DEC4" />
+              <circle cx="290" cy={viewMinY + 36} r="3" fill="#A9D6CD" />
+              <circle cx="780" cy={Math.round(boardY + (240 - boardY) * 0.48)} r="3.5" fill="#A9D6CD" />
             </g>
 
             {/* 2. 몽글몽글 파스텔 구름 (확장된 하늘 전체에 고르게 배치) */}
@@ -3604,7 +3610,7 @@ export const ParticleArcadeQuiz = ({
                   <g key={i} transform={`translate(${d.x}, ${d.y}) scale(${Math.max(0.55, 1.05 - i * 0.04)})`} opacity={Math.max(0.28, 0.94 - i * 0.06)}>
                     <path
                       d="M0 -8 L2.2 -2.2 L8 0 L2.2 2.2 L0 8 L-2.2 2.2 L-8 0 L-2.2 -2.2 Z"
-                      fill="#237A57"
+                      fill="#3E8E7E"
                       stroke="#FFFFFF"
                       strokeWidth="1.2"
                     />
@@ -3615,7 +3621,7 @@ export const ParticleArcadeQuiz = ({
                     cx={d.x}
                     cy={d.y}
                     r={Math.max(3, 6.2 - i * 0.32)}
-                    fill={i % 2 === 1 ? '#4BB485' : '#A6DEC4'}
+                    fill={i % 2 === 1 ? '#8BC7BB' : '#A9D6CD'}
                     stroke="#FFFFFF"
                     strokeWidth="1.8"
                     opacity={Math.max(0.28, 0.92 - i * 0.06)}
@@ -3624,7 +3630,7 @@ export const ParticleArcadeQuiz = ({
               )}
 
               {/* 새총 발판 그림자 */}
-              <ellipse cx={SLING_X} cy="354" rx="26" ry="7" fill="#237A57" opacity="0.22" />
+              <ellipse cx={SLING_X} cy="354" rx="26" ry="7" fill="#3E8E7E" opacity="0.22" />
 
               {/* 뒤쪽 새총 가지 (따뜻한 라이트 우드 + 다크 네이비 외곽선) */}
               <path
@@ -3643,13 +3649,13 @@ export const ParticleArcadeQuiz = ({
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
-              {/* 뒤쪽 연초록 고무줄 */}
+              {/* 뒤쪽 유칼립투스 민트 고무줄 */}
               <line
                 x1={SLING_X + 22}
                 y1="260"
                 x2={effectivePull ? SLING_X + effectivePull.dx : SLING_X}
                 y2={effectivePull ? SLING_Y + effectivePull.dy : SLING_Y}
-                stroke="#1B5E43"
+                stroke="#1E5449"
                 strokeWidth="5.5"
                 strokeLinecap="round"
               />
@@ -3678,12 +3684,12 @@ export const ParticleArcadeQuiz = ({
                 y1="260"
                 x2={effectivePull ? SLING_X + effectivePull.dx : SLING_X}
                 y2={effectivePull ? SLING_Y + effectivePull.dy : SLING_Y}
-                stroke="#4BB485"
+                stroke="#8BC7BB"
                 strokeWidth="5.5"
                 strokeLinecap="round"
               />
 
-              {/* 앞쪽 새총 손잡이 & 가지 (따뜻한 라이트 우드 + 연초록 포인트 밴드) */}
+              {/* 앞쪽 새총 손잡이 & 가지 (따뜻한 라이트 우드 + 민트 포인트 밴드) */}
               <path
                 d={`M ${SLING_X} 352 L ${SLING_X} 290 Q ${SLING_X - 10} 276 ${SLING_X - 18} 260`}
                 fill="none"
@@ -3700,17 +3706,17 @@ export const ParticleArcadeQuiz = ({
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
-              {/* 연초록 포인트 그립 & 가지 밴드 */}
-              <rect x={SLING_X - 7} y="310" width="14" height="32" rx="6" fill="#237A57" stroke="#1E293B" strokeWidth="2.5" />
-              <line x1={SLING_X - 4} y1="319" x2={SLING_X + 4} y2="319" stroke="#A6DEC4" strokeWidth="2" strokeLinecap="round" />
-              <line x1={SLING_X - 4} y1="328" x2={SLING_X + 4} y2="328" stroke="#A6DEC4" strokeWidth="2" strokeLinecap="round" />
-              <circle cx={SLING_X - 18} cy="260" r="6" fill="#4BB485" stroke="#1E293B" strokeWidth="2.5" />
-              <circle cx={SLING_X + 22} cy="260" r="6" fill="#237A57" stroke="#1E293B" strokeWidth="2.5" />
+              {/* 민트 포인트 그립 & 가지 밴드 */}
+              <rect x={SLING_X - 7} y="310" width="14" height="32" rx="6" fill="#3E8E7E" stroke="#1E293B" strokeWidth="2.5" />
+              <line x1={SLING_X - 4} y1="319" x2={SLING_X + 4} y2="319" stroke="#A9D6CD" strokeWidth="2" strokeLinecap="round" />
+              <line x1={SLING_X - 4} y1="328" x2={SLING_X + 4} y2="328" stroke="#A9D6CD" strokeWidth="2" strokeLinecap="round" />
+              <circle cx={SLING_X - 18} cy="260" r="6" fill="#8BC7BB" stroke="#1E293B" strokeWidth="2.5" />
+              <circle cx={SLING_X + 22} cy="260" r="6" fill="#3E8E7E" stroke="#1E293B" strokeWidth="2.5" />
             </g>
 
             {phase === 'flying' && (
               <g transform={`translate(${flightRef.current.x}, ${flightRef.current.y})`}>
-                {/* 기본 반짝이는 연초록 별빛 궤적 */}
+                {/* 기본 반짝이는 민트 별빛 궤적 */}
                 {[18, 36, 54, 72].map((dist, idx) => {
                   const tx = -flightUx * dist + Math.sin(animTime * 26 + idx * 1.5) * (idx + 1) * 1.9;
                   const ty = -flightUy * dist + Math.cos(animTime * 22 + idx * 1.7) * (idx + 1) * 1.9;
@@ -3718,7 +3724,7 @@ export const ParticleArcadeQuiz = ({
                     <g key={dist} transform={`translate(${tx}, ${ty}) scale(${Math.max(0.55, 1.1 - idx * 0.14)})`} opacity={0.85 - idx * 0.16}>
                       <path
                         d="M0 -10 L2.6 -2.6 L10 0 L2.6 2.6 L0 10 L-2.6 2.6 L-10 0 L-2.6 -2.6 Z"
-                        fill="#237A57"
+                        fill="#3E8E7E"
                         stroke="#FFFFFF"
                         strokeWidth="1.2"
                       />
@@ -3729,7 +3735,7 @@ export const ParticleArcadeQuiz = ({
                       cx={tx}
                       cy={ty}
                       r={Math.max(4, 11 - idx * 2)}
-                      fill={comboStreak >= 2 ? '#4BB485' : '#4BB485'}
+                      fill={comboStreak >= 2 ? '#8BC7BB' : '#8BC7BB'}
                       opacity={0.78 - idx * 0.16}
                     />
                   );
@@ -3740,7 +3746,7 @@ export const ParticleArcadeQuiz = ({
                     cy="0"
                     r={flightRef.current.particle.length > 1 ? 39 : 36}
                     fill="none"
-                    stroke="#4BB485"
+                    stroke="#8BC7BB"
                     strokeWidth="4.5"
                     strokeDasharray="8 6"
                     opacity="0.82"
@@ -3783,7 +3789,7 @@ export const ParticleArcadeQuiz = ({
         </div>
 
         {/* 동일 통합 박스 하단 조작부: 아이콘 간소화된 발사 모드 토글 + 분홍 게이지 바 + 후추통 선택지 */}
-        <div className="shrink-0 relative z-20 bg-gradient-to-b from-[#F0F8F4] to-[#F0F8F4] border-t-2 border-[#A6DEC4] px-2 sm:px-5 pt-1.5 sm:pt-2 pb-2 sm:pb-2.5 flex flex-col gap-1.5">
+        <div className="shrink-0 relative z-20 bg-gradient-to-b from-[#EFF8F6] to-[#EFF8F6] border-t-2 border-[#A9D6CD] px-2 sm:px-5 pt-1.5 sm:pt-2 pb-2 sm:pb-2.5 flex flex-col gap-1.5">
           {/* 간소화 모드 토글 + 파워 게이지 바 한 줄 배치 (플레이박스 확장 없음) */}
           <div
             className={`${
@@ -3797,7 +3803,7 @@ export const ParticleArcadeQuiz = ({
             } w-full mx-auto flex items-center gap-2`}
           >
             <div
-              className="inline-flex items-center rounded-md border border-[#4BB485] bg-white overflow-hidden shrink-0 shadow-2xs"
+              className="inline-flex items-center rounded-md border border-[#8BC7BB] bg-white overflow-hidden shrink-0 shadow-2xs"
               role="group"
               aria-label="발사 방식 선택"
             >
@@ -3809,8 +3815,8 @@ export const ParticleArcadeQuiz = ({
                 }}
                 className={`px-2 py-0.5 text-[11px] sm:text-xs font-black flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap ${
                   controlMode === 'arcade'
-                    ? 'bg-[#237A57] text-white'
-                    : 'bg-transparent text-slate-700 hover:bg-[#F0F8F4]'
+                    ? 'bg-[#3E8E7E] text-white'
+                    : 'bg-transparent text-slate-700 hover:bg-[#EFF8F6]'
                 }`}
                 title="꾹 누르기"
               >
@@ -3826,10 +3832,10 @@ export const ParticleArcadeQuiz = ({
                   setChargePower(0);
                   setControlMode('easy');
                 }}
-                className={`px-2 py-0.5 text-[11px] sm:text-xs font-black border-l border-[#A6DEC4] flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap ${
+                className={`px-2 py-0.5 text-[11px] sm:text-xs font-black border-l border-[#A9D6CD] flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap ${
                   controlMode === 'easy'
-                    ? 'bg-[#237A57] text-white'
-                    : 'bg-transparent text-slate-700 hover:bg-[#F0F8F4]'
+                    ? 'bg-[#3E8E7E] text-white'
+                    : 'bg-transparent text-slate-700 hover:bg-[#EFF8F6]'
                 }`}
                 title="원터치 발사"
               >
@@ -3839,7 +3845,7 @@ export const ParticleArcadeQuiz = ({
             </div>
 
             {controlMode === 'arcade' ? (
-              <div className="relative flex-1 h-3.5 sm:h-4 rounded-full bg-white/95 border-2 border-[#4BB485] overflow-hidden shadow-inner">
+              <div className="relative flex-1 h-3.5 sm:h-4 rounded-full bg-white/95 border-2 border-[#8BC7BB] overflow-hidden shadow-inner">
                 <div
                   className="absolute top-0 bottom-0 bg-pink-300/85 border-x-2 border-pink-500"
                   style={{ left: `${SWEET_MIN * 100}%`, width: `${(SWEET_MAX - SWEET_MIN) * 100}%` }}
@@ -3849,12 +3855,12 @@ export const ParticleArcadeQuiz = ({
                   className="h-full rounded-l-full"
                   style={{
                     width: `${chargePower * 100}%`,
-                    backgroundColor: chargePower < SWEET_MIN ? '#4BB485' : chargePower <= SWEET_MAX ? '#EC4899' : '#FB7185',
+                    backgroundColor: chargePower < SWEET_MIN ? '#8BC7BB' : chargePower <= SWEET_MAX ? '#EC4899' : '#FB7185',
                   }}
                 />
               </div>
             ) : (
-              <span className="text-[11px] sm:text-xs font-bold text-[#1B5E43] truncate">
+              <span className="text-[11px] sm:text-xs font-bold text-[#1E5449] truncate">
                 조사를 한 번 누르면 바로 명중 구간으로 날아가요!
               </span>
             )}
@@ -3886,7 +3892,7 @@ export const ParticleArcadeQuiz = ({
                   }}
                   onPointerUp={() => releaseChargingButton(btn.particle)}
                   onPointerCancel={() => releaseChargingButton(btn.particle)}
-                  className={`relative ${shapeClass} flex items-center justify-center overflow-hidden transition-transform cursor-pointer touch-none select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4BB485]`}
+                  className={`relative ${shapeClass} flex items-center justify-center overflow-hidden transition-transform cursor-pointer touch-none select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8BC7BB]`}
                   style={{
                     backgroundColor: btn.bgHex,
                     border: '2.5px solid #1E293B',
@@ -3931,10 +3937,10 @@ export const ParticleArcadeQuiz = ({
 
       {/* 단원 클리어 팝업: 뷰포트 중앙에 상하 스크롤 없이 크게 띄우기 */}
       {phase === 'cleared' && (
-        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-[#1B5E43]/45 backdrop-blur-xs p-4">
-          <div className="w-full max-w-md rounded-3xl border-4 border-[#4BB485] bg-white px-6 py-7 sm:px-8 sm:py-8 shadow-2xl text-center space-y-5">
+        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-[#1E5449]/45 backdrop-blur-xs p-4">
+          <div className="w-full max-w-md rounded-3xl border-4 border-[#8BC7BB] bg-white px-6 py-7 sm:px-8 sm:py-8 shadow-2xl text-center space-y-5">
             {clearBadgeOutcome ? (
-              <div className="w-18 h-18 mx-auto rounded-full bg-[#F0F8F4] border-3 border-[#4BB485] flex items-center justify-center shadow-xs p-2">
+              <div className="w-18 h-18 mx-auto rounded-full bg-[#EFF8F6] border-3 border-[#8BC7BB] flex items-center justify-center shadow-xs p-2">
                 <BulletBadgeGraphic tier={clearBadgeOutcome.tier} className="w-13 h-13" />
               </div>
             ) : (
@@ -3963,7 +3969,7 @@ export const ParticleArcadeQuiz = ({
                         ? '👑 금색 총알'
                         : clearBadgeOutcome.tier === 'silver'
                         ? '🥈 은색 총알'
-                        : '🌿 연두 총알'
+                        : '🌿 민트 총알'
                     } 뱃지 획득! (실수 ${totalMissesInUnit}회)`
                   : earnedStars === 3
                   ? '한 번에 모든 조사를 정확히 맞혔어요!'
@@ -3981,14 +3987,14 @@ export const ParticleArcadeQuiz = ({
               })()}
             </div>
 
-            <div className="grid grid-cols-3 gap-2 bg-[#F0F8F4] border border-[#A6DEC4] rounded-2xl p-3.5 sm:p-4">
+            <div className="grid grid-cols-3 gap-2 bg-[#EFF8F6] border border-[#A9D6CD] rounded-2xl p-3.5 sm:p-4">
               <div className="min-w-0 px-0.5">
                 <div className="text-xs font-bold text-slate-500 break-keep">첫 시도 명중</div>
-                <div className="text-lg sm:text-xl font-black text-[#1B5E43] tabular-nums mt-0.5">
+                <div className="text-lg sm:text-xl font-black text-[#1E5449] tabular-nums mt-0.5">
                   {firstTryCount}/{totalQuestions}
                 </div>
               </div>
-              <div className="min-w-0 px-0.5 border-x border-[#A6DEC4]">
+              <div className="min-w-0 px-0.5 border-x border-[#A9D6CD]">
                 <div className="text-xs font-bold text-slate-500 break-keep">실수</div>
                 <div className="text-lg sm:text-xl font-black text-rose-600 tabular-nums mt-0.5">
                   {totalMissesInUnit}회
@@ -4014,7 +4020,7 @@ export const ParticleArcadeQuiz = ({
                 <button
                   type="button"
                   onClick={() => onSelectUnit(nextUnitTarget)}
-                  className="flex-1 min-w-0 min-h-[46px] px-4 py-2.5 rounded-xl bg-[#237A57] hover:bg-[#1B5E43] text-white text-sm sm:text-base font-black cursor-pointer shadow-sm leading-snug break-keep whitespace-normal text-center"
+                  className="flex-1 min-w-0 min-h-[46px] px-4 py-2.5 rounded-xl bg-[#3E8E7E] hover:bg-[#317568] text-white text-sm sm:text-base font-black cursor-pointer shadow-sm leading-snug break-keep whitespace-normal text-center"
                 >
                   {nextUnitBtnLabel}
                 </button>

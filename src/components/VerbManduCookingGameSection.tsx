@@ -40,6 +40,7 @@ interface VerbManduCookingGameSectionProps {
   selectedUnit?: VerbUnitType;
   onSelectUnit?: (unit: VerbUnitType) => void;
   hideUnitBar?: boolean;
+  hideInlineBadgeButton?: boolean;
 }
 
 type ManduExpression = 'idle' | 'happy' | 'fever' | 'wince' | 'burnt';
@@ -211,6 +212,7 @@ export const VerbManduCookingGameSection: React.FC<VerbManduCookingGameSectionPr
   uiLang = 'ko',
   selectedUnit: propUnit,
   onSelectUnit,
+  hideInlineBadgeButton = false,
 }) => {
   const [internalUnit, setInternalUnit] = useState<VerbUnitType>(propUnit || 'unit1');
   const activeUnit = propUnit ?? internalUnit;
@@ -601,10 +603,10 @@ export const VerbManduCookingGameSection: React.FC<VerbManduCookingGameSectionPr
     <div className="w-full max-w-4xl lg:max-w-full mx-auto font-korean-gothic select-none">
       {/* MAIN KITCHEN STAGE (모든 점수·게이지를 플레이박스 내부에 컴팩트하게 배치) */}
       <div
-        className={`relative h-[400px] sm:h-[500px] rounded-lg bg-[#FAF7FF] ${
+        className={`relative h-[400px] sm:h-[500px] rounded-lg bg-[#F5F3FA] ${
           isFever
             ? 'border-amber-400 shadow-lg'
-            : 'border-purple-200 shadow-md'
+            : 'border-[#B3ABD4] shadow-md'
         } border-2 p-2 sm:p-3 overflow-hidden flex flex-col items-center justify-between gap-0.5 sm:gap-1 transition-colors duration-300`}
       >
         {/* DECORATIVE WHITE KITCHEN UTENSILS */}
@@ -672,7 +674,7 @@ export const VerbManduCookingGameSection: React.FC<VerbManduCookingGameSectionPr
         <div className="relative z-20 w-full flex flex-col gap-0.5 sm:gap-1 shrink-0">
           <div className="w-full grid grid-cols-[1fr_auto_1fr] items-start gap-1.5 sm:gap-4 px-1 pt-0 sm:pt-0.5 pb-0">
             <div className="flex justify-start pt-0.5 sm:pt-1">
-              <p className="font-badasseugi text-xs sm:text-sm font-bold text-purple-950 leading-snug text-left break-keep -rotate-3 origin-center select-none">
+              <p className="font-badasseugi text-xs sm:text-sm font-bold text-[#342B5A] leading-snug text-left break-keep -rotate-3 origin-center select-none">
                 {gameUi.guideLine1}
                 {gameUi.guideLine2 && (
                   <>
@@ -683,13 +685,17 @@ export const VerbManduCookingGameSection: React.FC<VerbManduCookingGameSectionPr
               </p>
             </div>
 
-            <GameBadgeAlbumButton
-              onClick={() => setIsBadgeModalOpen(true)}
-              title="내 앨범"
-            />
+            {!hideInlineBadgeButton ? (
+              <GameBadgeAlbumButton
+                onClick={() => setIsBadgeModalOpen(true)}
+                title="내 앨범"
+              />
+            ) : (
+              <div />
+            )}
 
             <div className="flex justify-end pt-0.5 sm:pt-1">
-              <p className="font-badasseugi text-xs sm:text-sm font-bold text-purple-900 leading-snug text-right break-keep rotate-3 origin-center select-none">
+              <p className="font-badasseugi text-xs sm:text-sm font-bold text-[#463B74] leading-snug text-right break-keep rotate-3 origin-center select-none">
                 {gameUi.dragHint}
               </p>
             </div>
@@ -703,17 +709,17 @@ export const VerbManduCookingGameSection: React.FC<VerbManduCookingGameSectionPr
                   playCutePop();
                   speakKorean(currentQuestion.card.baseWord, 0.88);
                 }}
-                className="bg-white/95 hover:bg-purple-50 border border-slate-300 text-slate-800 px-2.5 py-0.5 text-xs sm:text-sm font-bold rounded-md flex items-center gap-1 cursor-pointer transition-colors"
+                className="bg-white/95 hover:bg-[#F5F3FA] border border-[#C5BFE0] text-[#342B5A] px-2.5 py-0.5 text-xs sm:text-sm font-bold rounded-md flex items-center gap-1 cursor-pointer transition-colors"
                 title="기본형 발음 다시 듣기"
               >
-                <Volume2 className="w-3.5 h-3.5 text-purple-600 shrink-0" />
+                <Volume2 className="w-3.5 h-3.5 text-[#7669A8] shrink-0" />
                 <span>
                   {currentQuestion.card.baseWord} ({currentMeaning})
                 </span>
               </button>
 
               {currentQuestion.cueBadge && (
-                <span className="bg-purple-100 border border-purple-300 text-purple-900 px-2.5 py-0.5 text-xs font-black rounded-md">
+                <span className="bg-[#EAE5F5] border border-[#B3ABD4] text-[#463B74] px-2.5 py-0.5 text-xs font-black rounded-md">
                   {currentQuestion.cueBadge}
                 </span>
               )}
@@ -795,12 +801,12 @@ export const VerbManduCookingGameSection: React.FC<VerbManduCookingGameSectionPr
         {/* CENTER DROP ZONE: Giant Haebol Mandu + White Pot + Fire + Desktop Flanking Scores */}
         <div className="relative z-20 w-full flex items-end justify-center gap-3 sm:gap-5">
           {/* Left Flank Scoreboard on sm+ (inside playbox next to pot) */}
-          <div className="hidden sm:flex flex-col items-center gap-1 bg-white/95 border border-purple-200 rounded-lg px-3 py-2 shadow-2xs mb-4 tabular-nums min-w-[92px]">
-            <span className="flex items-center gap-1 text-[11px] font-black text-purple-900 whitespace-nowrap">
+          <div className="hidden sm:flex flex-col items-center gap-1 bg-white/95 border border-[#C5BFE0] rounded-lg px-3 py-2 shadow-2xs mb-4 tabular-nums min-w-[92px]">
+            <span className="flex items-center gap-1 text-[11px] font-black text-[#463B74] whitespace-nowrap">
               <Trophy className="w-3.5 h-3.5 text-amber-500 shrink-0" />
               <span>점수</span>
             </span>
-            <span className="text-base font-black text-purple-950 leading-none">{score}</span>
+            <span className="text-base font-black text-[#342B5A] leading-none">{score}</span>
             <span className="text-[11px] font-bold text-slate-500 whitespace-nowrap">최고 {bestScore}</span>
           </div>
 
@@ -1054,15 +1060,15 @@ export const VerbManduCookingGameSection: React.FC<VerbManduCookingGameSectionPr
                       {currentQuestion.stemDisplay}
                     </div>
 
-                    <span className="text-lg sm:text-xl font-bold text-purple-600 font-nanum-barun-gothic">+</span>
+                    <span className="text-lg sm:text-xl font-bold text-[#7669A8] font-nanum-barun-gothic">+</span>
 
                     <div
                       className={`min-w-[68px] sm:min-w-[88px] h-9 sm:h-11 px-2 sm:px-2.5 rounded-lg flex items-center justify-center text-base sm:text-lg font-bold font-nanum-barun-gothic transition-all ${
                         feedbackState?.type === 'correct'
                           ? 'bg-emerald-50 border-2 border-emerald-500 text-emerald-700'
                           : dragState?.isOverTarget
-                          ? 'bg-purple-100 border-2 border-dashed border-purple-600 text-purple-800 scale-105'
-                          : 'bg-[#FAF5FF] border-2 border-dashed border-purple-400 text-purple-600'
+                          ? 'bg-[#EAE5F5] border-2 border-dashed border-[#7669A8] text-[#463B74] scale-105'
+                          : 'bg-[#F5F3FA] border-2 border-dashed border-[#B3ABD4] text-[#7669A8]'
                       }`}
                     >
                       {feedbackState?.type === 'correct' ? (
@@ -1097,15 +1103,15 @@ export const VerbManduCookingGameSection: React.FC<VerbManduCookingGameSectionPr
 
                 {/* Cooked / Burnt State Overlay inside Pot */}
                 {manduStatus === 'cooked' && (
-                  <div className="w-full bg-purple-50 border-2 border-purple-300 rounded-lg p-2.5 text-center space-y-2">
-                    <p className="text-sm sm:text-base font-black text-purple-950">
+                  <div className="w-full bg-[#F5F3FA] border-2 border-[#B3ABD4] rounded-lg p-2.5 text-center space-y-2">
+                    <p className="text-sm sm:text-base font-black text-[#342B5A]">
                       {gameUi.clearBanner}
                     </p>
                     <div className="flex items-center justify-center gap-2 flex-wrap">
                       <button
                         type="button"
                         onClick={handleGoToNextUnit}
-                        className="px-3 py-1.5 bg-purple-700 hover:bg-purple-800 text-white text-xs sm:text-sm font-black rounded-md cursor-pointer flex items-center gap-1"
+                        className="px-3 py-1.5 bg-[#7669A8] hover:bg-[#625594] text-white text-xs sm:text-sm font-black rounded-md cursor-pointer flex items-center gap-1"
                       >
                         <span>{gameUi.nextUnitBtn}</span>
                         <ArrowRight className="w-3.5 h-3.5" />
@@ -1116,7 +1122,7 @@ export const VerbManduCookingGameSection: React.FC<VerbManduCookingGameSectionPr
                           playCutePop();
                           startNewMandu(activeUnit, false);
                         }}
-                        className="px-3 py-1.5 bg-amber-400 hover:bg-amber-500 text-amber-950 text-xs sm:text-sm font-black rounded-md cursor-pointer flex items-center gap-1"
+                        className="px-3 py-1.5 bg-[#FCD34D] hover:bg-[#F5C52F] text-[#451A03] text-xs sm:text-sm font-black rounded-md cursor-pointer flex items-center gap-1"
                       >
                         <RefreshCw className="w-3.5 h-3.5" />
                         <span>{gameUi.nextManduBtn}</span>
@@ -1136,7 +1142,7 @@ export const VerbManduCookingGameSection: React.FC<VerbManduCookingGameSectionPr
                         playCutePop();
                         startNewMandu(activeUnit, false);
                       }}
-                      className="px-3.5 py-1.5 bg-purple-700 hover:bg-purple-800 text-white text-xs sm:text-sm font-black rounded-md cursor-pointer inline-flex items-center gap-1.5 shadow-sm"
+                      className="px-3.5 py-1.5 bg-[#7669A8] hover:bg-[#625594] text-white text-xs sm:text-sm font-black rounded-md cursor-pointer inline-flex items-center gap-1.5 shadow-sm"
                     >
                       <RefreshCw className="w-3.5 h-3.5" />
                       <span>{gameUi.retryManduBtn}</span>
@@ -1170,9 +1176,9 @@ export const VerbManduCookingGameSection: React.FC<VerbManduCookingGameSectionPr
           </div>
 
           {/* Right Flank Completed Mandu & Combo on sm+ (inside playbox next to pot) */}
-          <div className="hidden sm:flex flex-col items-center gap-1 bg-white/95 border border-purple-200 rounded-lg px-3 py-2 shadow-2xs mb-4 tabular-nums min-w-[92px]">
-            <span className="text-[11px] font-black text-purple-900 whitespace-nowrap">🥟 완성</span>
-            <span className="text-base font-black text-purple-950 leading-none">{completedMandus}개</span>
+          <div className="hidden sm:flex flex-col items-center gap-1 bg-white/95 border border-[#C5BFE0] rounded-lg px-3 py-2 shadow-2xs mb-4 tabular-nums min-w-[92px]">
+            <span className="text-[11px] font-black text-[#463B74] whitespace-nowrap">🥟 완성</span>
+            <span className="text-base font-black text-[#342B5A] leading-none">{completedMandus}개</span>
             {multiplierLabel ? (
               <span className="px-1.5 py-0.5 bg-amber-100 border border-amber-400 text-amber-900 rounded text-[10px] font-black flex items-center gap-0.5 whitespace-nowrap">
                 <Flame className="w-3 h-3 text-amber-600 shrink-0" />
@@ -1187,7 +1193,7 @@ export const VerbManduCookingGameSection: React.FC<VerbManduCookingGameSectionPr
         {/* COMPACT BOTTOM AREA INSIDE PLAYBOX: Mobile Score Row + Growth & Burn Gauges */}
         <div className="relative z-20 w-full max-w-2xl mx-auto mt-0 sm:mt-0.5 space-y-1 shrink-0">
           {/* Mobile-only ultra-compact 1-line score strip inside playbox */}
-          <div className="flex sm:hidden items-center justify-center gap-2.5 text-[11px] font-black text-purple-950 bg-white/90 border border-purple-200 px-2 py-0.5 rounded-md tabular-nums">
+          <div className="flex sm:hidden items-center justify-center gap-2.5 text-[11px] font-black text-[#342B5A] bg-white/90 border border-[#C5BFE0] px-2 py-0.5 rounded-md tabular-nums">
             <span className="flex items-center gap-0.5 whitespace-nowrap">
               <Trophy className="w-3 h-3 text-amber-500 shrink-0" />
               <span>점수 {score}</span>
@@ -1204,8 +1210,8 @@ export const VerbManduCookingGameSection: React.FC<VerbManduCookingGameSectionPr
           </div>
 
           <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
-            <div className="bg-white/95 border border-purple-200 px-2 sm:px-2.5 py-1 sm:py-1.5 flex items-center justify-between gap-1.5 sm:gap-2 shadow-2xs tabular-nums">
-              <span className="text-[11px] sm:text-xs font-black text-purple-900 whitespace-nowrap">
+            <div className="bg-white/95 border border-[#C5BFE0] px-2 sm:px-2.5 py-1 sm:py-1.5 flex items-center justify-between gap-1.5 sm:gap-2 shadow-2xs tabular-nums">
+              <span className="text-[11px] sm:text-xs font-black text-[#463B74] whitespace-nowrap">
                 {gameUi.growthLabel} ({cookedCount}/{MAX_COOK_STEPS})
               </span>
               <div className="flex items-center gap-1 flex-1 justify-end">
@@ -1214,7 +1220,7 @@ export const VerbManduCookingGameSection: React.FC<VerbManduCookingGameSectionPr
                     key={idx}
                     className={`h-2.5 flex-1 max-w-[24px] border transition-colors ${
                       idx < cookedCount
-                        ? 'bg-purple-500 border-purple-700'
+                        ? 'bg-[#B3ABD4] border-[#7669A8]'
                         : 'bg-slate-100 border-slate-200'
                     }`}
                   />
@@ -1262,8 +1268,8 @@ export const VerbManduCookingGameSection: React.FC<VerbManduCookingGameSectionPr
               }}
               className="pointer-events-none absolute inset-0 z-40 flex items-center justify-center px-3"
             >
-              <div className="bg-white/97 border-3 border-purple-500 rounded-xl shadow-2xl px-6 py-4 sm:px-10 sm:py-5 flex flex-col items-center gap-1.5 max-w-md text-center">
-                <span className="text-3xl sm:text-5xl font-black text-purple-950 font-badasseugi tracking-tight leading-none">
+              <div className="bg-white/97 border-3 border-[#B3ABD4] rounded-xl shadow-2xl px-6 py-4 sm:px-10 sm:py-5 flex flex-col items-center gap-1.5 max-w-md text-center">
+                <span className="text-3xl sm:text-5xl font-black text-[#342B5A] font-badasseugi tracking-tight leading-none">
                   ✨ {feedbackState.text}
                 </span>
                 {feedbackState.meaning && (
@@ -1272,7 +1278,7 @@ export const VerbManduCookingGameSection: React.FC<VerbManduCookingGameSectionPr
                   </span>
                 )}
                 {feedbackState.sampleSentence && (
-                  <p className="text-xs sm:text-sm font-bold text-purple-900 break-keep">
+                  <p className="text-xs sm:text-sm font-bold text-[#463B74] break-keep">
                     “{feedbackState.sampleSentence}”
                   </p>
                 )}
@@ -1323,14 +1329,14 @@ export const VerbManduCookingGameSection: React.FC<VerbManduCookingGameSectionPr
               initial={{ scale: 0.85, opacity: 0, y: 18 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.9, opacity: 0 }}
-              className="w-full max-w-md bg-white border-3 border-purple-500 rounded-xl shadow-2xl p-5 sm:p-6 text-center space-y-4"
+              className="w-full max-w-md bg-white border-3 border-[#B3ABD4] rounded-xl shadow-2xl p-5 sm:p-6 text-center space-y-4"
             >
-              <div className="w-18 h-18 mx-auto rounded-full bg-purple-50 border-3 border-purple-300 flex items-center justify-center shadow-xs p-2">
+              <div className="w-18 h-18 mx-auto rounded-full bg-[#F5F3FA] border-3 border-[#B3ABD4] flex items-center justify-center shadow-xs p-2">
                 <ManduBadgeGraphic tier={levelUpModal.tier} className="w-13 h-13" />
               </div>
 
               <div className="space-y-1">
-                <p className="text-xl sm:text-2xl font-black text-purple-950">
+                <p className="text-xl sm:text-2xl font-black text-[#342B5A]">
                   {gameUi.clearBanner}
                 </p>
                 <p className="text-xs sm:text-sm font-bold text-slate-600 tabular-nums">
@@ -1352,19 +1358,19 @@ export const VerbManduCookingGameSection: React.FC<VerbManduCookingGameSectionPr
               </div>
 
               {levelUpModal.cookedItems.length > 0 && (
-                <div className="bg-purple-50/80 border border-purple-200 rounded-lg p-2.5 text-left space-y-1.5">
-                  <p className="text-[11px] sm:text-xs font-black text-purple-900">
+                <div className="bg-[#F5F3FA] border border-[#C5BFE0] rounded-lg p-2.5 text-left space-y-1.5">
+                  <p className="text-[11px] sm:text-xs font-black text-[#463B74]">
                     🥟 오늘 완성한 활용 패턴 ({levelUpModal.cookedItems.length}개)
                   </p>
                   <div className="flex flex-wrap gap-1.5">
                     {levelUpModal.cookedItems.map((card, idx) => (
                       <span
                         key={`${card.id}-${idx}`}
-                        className="inline-flex items-center gap-1 px-2 py-0.5 bg-white border border-purple-200 rounded-md text-xs font-bold text-slate-800"
+                        className="inline-flex items-center gap-1 px-2 py-0.5 bg-white border border-[#C5BFE0] rounded-md text-xs font-bold text-slate-800"
                       >
                         <span className="text-slate-500">{card.baseWord}</span>
-                        <span className="text-purple-500">→</span>
-                        <span className="text-purple-900 font-black">
+                        <span className="text-[#7669A8]">→</span>
+                        <span className="text-[#463B74] font-black">
                           {card.conjugatedWord}
                         </span>
                       </span>
@@ -1377,7 +1383,7 @@ export const VerbManduCookingGameSection: React.FC<VerbManduCookingGameSectionPr
                 <button
                   type="button"
                   onClick={handleGoToNextUnit}
-                  className="w-full py-3 bg-purple-700 hover:bg-purple-800 active:scale-95 text-white font-black text-base rounded-md shadow-md cursor-pointer transition-all flex items-center justify-center gap-2"
+                  className="w-full py-3 bg-[#7669A8] hover:bg-[#625594] active:scale-95 text-white font-black text-base rounded-md shadow-md cursor-pointer transition-all flex items-center justify-center gap-2"
                 >
                   <span>{gameUi.nextUnitBtn}</span>
                   <ArrowRight className="w-5 h-5" />
@@ -1390,7 +1396,7 @@ export const VerbManduCookingGameSection: React.FC<VerbManduCookingGameSectionPr
                     setLevelUpModal(null);
                     startNewMandu(levelUpModal.clearedUnitId, false);
                   }}
-                  className="w-full py-2.5 bg-purple-100 hover:bg-purple-200 active:scale-95 text-purple-900 font-black text-sm rounded-md border border-purple-300 cursor-pointer transition-all"
+                  className="w-full py-2.5 bg-[#F5F3FA] hover:bg-[#EAE5F5] active:scale-95 text-[#463B74] font-black text-sm rounded-md border border-[#B3ABD4] cursor-pointer transition-all"
                 >
                   {gameUi.nextManduBtn}
                 </button>

@@ -26,6 +26,10 @@ interface CompactUnitSelectButtonProps {
   popoverLayout?: 'list' | 'grid';
   searchPlaceholder?: string;
   variant?: 'default' | 'twin';
+  hideArrows?: boolean;
+  hideCountBadge?: boolean;
+  showMobileCountBadge?: boolean;
+  enableHorizontalSwipe?: boolean;
   footerAction?: {
     label: string;
     onClick: () => void;
@@ -45,6 +49,10 @@ export const CompactUnitSelectButton: React.FC<CompactUnitSelectButtonProps> = (
   popoverLayout = 'list',
   searchPlaceholder = '단원 검색...',
   variant = 'default',
+  hideArrows = false,
+  hideCountBadge = false,
+  showMobileCountBadge = false,
+  enableHorizontalSwipe = false,
   footerAction,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -52,6 +60,8 @@ export const CompactUnitSelectButton: React.FC<CompactUnitSelectButtonProps> = (
   const containerRef = useRef<HTMLDivElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const activeOptionRef = useRef<HTMLButtonElement | null>(null);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const swipeHandledRef = useRef(false);
   const [panelStyle, setPanelStyle] = useState<React.CSSProperties>({});
 
   const isGridPopover = popoverLayout === 'grid';
@@ -194,12 +204,12 @@ export const CompactUnitSelectButton: React.FC<CompactUnitSelectButtonProps> = (
         : 'bg-white text-[#78350F] border-[#FCD34D]'
       : theme === 'purple'
       ? isTwin
-        ? 'bg-[#F5F3FA] text-[#463B74] border-[#7669A8]/75 shadow-2xs'
-        : 'bg-white text-[#463B74] border-[#7669A8]'
+        ? 'bg-[#F5F3FA] text-[#463B74] border-[#B3ABD4] shadow-2xs'
+        : 'bg-white text-[#463B74] border-[#B3ABD4]'
       : theme === 'emerald'
       ? isTwin
-        ? 'bg-[#EFF8F6] text-[#1E5449] border-[#3E8E7E]/75 shadow-2xs'
-        : 'bg-white text-[#1E5449] border-[#3E8E7E]'
+        ? 'bg-[#EFF8F6] text-[#1E5449] border-[#8BC7BB] shadow-2xs'
+        : 'bg-white text-[#1E5449] border-[#8BC7BB]'
       : isTwin
       ? 'bg-[#FFF6F9] text-[#7A2949] border-[#F2AEC4] shadow-2xs'
       : 'bg-white text-[#7A2949] border-[#F2AEC4]';
@@ -221,9 +231,9 @@ export const CompactUnitSelectButton: React.FC<CompactUnitSelectButtonProps> = (
     theme === 'amber'
       ? 'border-[#FCD34D]/70'
       : theme === 'purple'
-      ? 'border-[#7669A8]/45'
+      ? 'border-[#C5BFE0]'
       : theme === 'emerald'
-      ? 'border-[#3E8E7E]/45'
+      ? 'border-[#A9D6CD]'
       : 'border-[#F2AEC4]/70';
 
   const badgeThemeClasses =
@@ -233,12 +243,12 @@ export const CompactUnitSelectButton: React.FC<CompactUnitSelectButtonProps> = (
         : 'bg-[#FFFBEB] border-[#FCD34D] text-[#78350F]'
       : theme === 'purple'
       ? isTwin
-        ? 'bg-white border-[#7669A8]/55 text-[#463B74]'
-        : 'bg-[#F5F3FA] border-[#7669A8]/70 text-[#463B74]'
+        ? 'bg-white border-[#C5BFE0] text-[#463B74]'
+        : 'bg-[#F5F3FA] border-[#B3ABD4] text-[#463B74]'
       : theme === 'emerald'
       ? isTwin
-        ? 'bg-white border-[#3E8E7E]/55 text-[#1E5449]'
-        : 'bg-[#EFF8F6] border-[#3E8E7E]/70 text-[#1E5449]'
+        ? 'bg-white border-[#A9D6CD] text-[#1E5449]'
+        : 'bg-[#EFF8F6] border-[#8BC7BB] text-[#1E5449]'
       : isTwin
       ? 'bg-white border-[#F2AEC4] text-[#B84A70]'
       : 'bg-[#FFF5F8] border-[#F2AEC4] text-[#7A2949]';
@@ -258,18 +268,18 @@ export const CompactUnitSelectButton: React.FC<CompactUnitSelectButtonProps> = (
     theme === 'amber'
       ? 'border-[#FCD34D]'
       : theme === 'purple'
-      ? 'border-[#7669A8]'
+      ? 'border-[#B3ABD4]'
       : theme === 'emerald'
-      ? 'border-[#3E8E7E]'
+      ? 'border-[#8BC7BB]'
       : 'border-[#F2AEC4]';
 
   const activeItemClasses =
     theme === 'amber'
       ? 'bg-[#FEF3C7] text-[#451A03] font-black'
       : theme === 'purple'
-      ? 'bg-[#F5F3FA] text-[#463B74] font-black'
+      ? 'bg-[#EAE5F5] text-[#463B74] font-black'
       : theme === 'emerald'
-      ? 'bg-[#EFF8F6] text-[#1E5449] font-black'
+      ? 'bg-[#DFF1ED] text-[#1E5449] font-black'
       : 'bg-[#FCE4EC] text-[#5C1732] font-black';
 
   const hoverItemClasses =
@@ -285,9 +295,9 @@ export const CompactUnitSelectButton: React.FC<CompactUnitSelectButtonProps> = (
     theme === 'amber'
       ? 'border-[#FCD34D]'
       : theme === 'purple'
-      ? 'border-[#7669A8]/55'
+      ? 'border-[#B3ABD4]'
       : theme === 'emerald'
-      ? 'border-[#3E8E7E]/55'
+      ? 'border-[#8BC7BB]'
       : 'border-[#F2AEC4]';
   const gridSearchBg =
     theme === 'amber'
@@ -301,33 +311,33 @@ export const CompactUnitSelectButton: React.FC<CompactUnitSelectButtonProps> = (
     theme === 'amber'
       ? 'focus-within:border-[#FCD34D]'
       : theme === 'purple'
-      ? 'focus-within:border-[#7669A8]'
+      ? 'focus-within:border-[#B3ABD4]'
       : theme === 'emerald'
-      ? 'focus-within:border-[#3E8E7E]'
+      ? 'focus-within:border-[#8BC7BB]'
       : 'focus-within:border-[#F2AEC4]';
   const gridTileActive =
     theme === 'amber'
       ? 'bg-[#FEF3C7] border-[#FCD34D] text-[#451A03] font-black shadow-2xs ring-1 ring-[#FCD34D]/45'
       : theme === 'purple'
-      ? 'bg-[#F5F3FA] border-[#7669A8] text-[#463B74] font-black shadow-2xs ring-1 ring-[#7669A8]/30'
+      ? 'bg-[#EAE5F5] border-[#B3ABD4] text-[#463B74] font-black shadow-2xs ring-1 ring-[#B3ABD4]/40'
       : theme === 'emerald'
-      ? 'bg-[#EFF8F6] border-[#3E8E7E] text-[#1E5449] font-black shadow-2xs ring-1 ring-[#3E8E7E]/30'
+      ? 'bg-[#DFF1ED] border-[#8BC7BB] text-[#1E5449] font-black shadow-2xs ring-1 ring-[#8BC7BB]/40'
       : 'bg-[#FCE4EC] border-[#F2AEC4] text-[#5C1732] font-black shadow-2xs ring-1 ring-[#F2AEC4]/40';
   const gridTileInactive =
     theme === 'amber'
       ? 'bg-[#FFFDF7] hover:bg-[#FFFBEB] border-[#FCD34D]/65 hover:border-[#FCD34D] text-slate-700 hover:text-[#451A03] font-bold'
       : theme === 'purple'
-      ? 'bg-[#FAF9FD] hover:bg-[#F5F3FA] border-[#7669A8]/40 hover:border-[#7669A8] text-slate-700 hover:text-[#463B74] font-bold'
+      ? 'bg-[#FAF9FD] hover:bg-[#F5F3FA] border-[#C5BFE0] hover:border-[#B3ABD4] text-slate-700 hover:text-[#463B74] font-bold'
       : theme === 'emerald'
-      ? 'bg-[#F7FCFB] hover:bg-[#EFF8F6] border-[#3E8E7E]/40 hover:border-[#3E8E7E] text-slate-700 hover:text-[#1E5449] font-bold'
+      ? 'bg-[#F7FCFB] hover:bg-[#EFF8F6] border-[#A9D6CD] hover:border-[#8BC7BB] text-slate-700 hover:text-[#1E5449] font-bold'
       : 'bg-[#FFFBFD] hover:bg-[#FFF5F8] border-[#F2AEC4]/65 hover:border-[#F2AEC4] text-slate-700 hover:text-[#5C1732] font-bold';
   const gridFooterClasses =
     theme === 'amber'
       ? 'border-[#FCD34D] bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[#451A03]'
       : theme === 'purple'
-      ? 'border-[#7669A8]/55 bg-[#F5F3FA] hover:bg-[#EAE5F5] text-[#463B74]'
+      ? 'border-[#B3ABD4] bg-[#F5F3FA] hover:bg-[#EAE5F5] text-[#463B74]'
       : theme === 'emerald'
-      ? 'border-[#3E8E7E]/55 bg-[#EFF8F6] hover:bg-[#DFF1ED] text-[#1E5449]'
+      ? 'border-[#8BC7BB] bg-[#EFF8F6] hover:bg-[#DFF1ED] text-[#1E5449]'
       : 'border-[#F2AEC4] bg-[#FFF5F8] hover:bg-[#FCE4EC] text-[#5C1732]';
 
   const listboxPortal =
@@ -539,32 +549,73 @@ export const CompactUnitSelectButton: React.FC<CompactUnitSelectButtonProps> = (
         </button>
       ) : (
         <div
+          onTouchStart={
+            enableHorizontalSwipe
+              ? (e) => {
+                  e.stopPropagation();
+                  const t = e.touches[0];
+                  if (t) {
+                    touchStartRef.current = { x: t.clientX, y: t.clientY };
+                    swipeHandledRef.current = false;
+                  }
+                }
+              : undefined
+          }
+          onTouchEnd={
+            enableHorizontalSwipe
+              ? (e) => {
+                  e.stopPropagation();
+                  const start = touchStartRef.current;
+                  const t = e.changedTouches[0];
+                  touchStartRef.current = null;
+                  if (!start || !t) return;
+                  const dx = t.clientX - start.x;
+                  const dy = t.clientY - start.y;
+                  if (Math.abs(dx) >= 36 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+                    swipeHandledRef.current = true;
+                    if (dx < 0 && hasNext) {
+                      playCutePop();
+                      onChange(String(options[nextEnabledIndex].value));
+                    } else if (dx > 0 && hasPrev) {
+                      playCutePop();
+                      onChange(String(options[prevEnabledIndex].value));
+                    }
+                  }
+                }
+              : undefined
+          }
           className={`w-full ${
-            isTwin ? 'h-[38px] rounded-md' : 'h-8 sm:h-8.5 rounded-none'
+            isTwin ? 'h-[38px] rounded-md' : 'h-8 sm:h-8.5 rounded-md'
           } border flex items-stretch overflow-hidden ${outerThemeClasses}`}
         >
           {/* Left Prev Unit Button */}
-          <button
-            type="button"
-            disabled={!hasPrev}
-            onClick={handlePrev}
-            aria-label="이전 단원"
-            title={hasPrev ? `이전: ${options[prevEnabledIndex].label}` : '첫 번째 단원'}
-            className={`${
-              isTwin ? 'w-[34px]' : 'w-5.5 sm:w-7'
-            } h-full shrink-0 flex items-center justify-center border-r transition-colors focus:outline-none ${dividerThemeClasses} ${
-              hasPrev
-                ? `cursor-pointer ${hoverBgClasses} ${chevronColor}`
-                : 'opacity-30 cursor-not-allowed'
-            }`}
-          >
-            <ChevronLeft className={isTwin ? 'w-4 h-4 stroke-[2.25]' : 'w-3.5 h-3.5 stroke-[2.25]'} />
-          </button>
+          {!hideArrows && (
+            <button
+              type="button"
+              disabled={!hasPrev}
+              onClick={handlePrev}
+              aria-label="이전 단원"
+              title={hasPrev ? `이전: ${options[prevEnabledIndex].label}` : '첫 번째 단원'}
+              className={`${
+                isTwin ? 'w-[34px]' : 'w-6 sm:w-7'
+              } h-full shrink-0 flex items-center justify-center border-r transition-colors focus:outline-none ${dividerThemeClasses} ${
+                hasPrev
+                  ? `cursor-pointer ${hoverBgClasses} ${chevronColor}`
+                  : 'opacity-30 cursor-not-allowed'
+              }`}
+            >
+              <ChevronLeft className={isTwin ? 'w-4 h-4 stroke-[2.25]' : 'w-3.5 h-3.5 stroke-[2.25]'} />
+            </button>
+          )}
 
-          {/* Center Dropdown Trigger: Label + [current/total on PC twin only] + ChevronDown */}
+          {/* Center Dropdown Trigger: Label + [current/total] + ChevronDown */}
           <button
             type="button"
             onClick={() => {
+              if (swipeHandledRef.current) {
+                swipeHandledRef.current = false;
+                return;
+              }
               playCutePop();
               setIsOpen((prev) => !prev);
             }}
@@ -573,7 +624,7 @@ export const CompactUnitSelectButton: React.FC<CompactUnitSelectButtonProps> = (
             aria-haspopup="listbox"
             title={fullTooltip}
             className={`flex-1 min-w-0 h-full ${
-              isTwin ? 'px-3 gap-2' : 'px-1.5 sm:px-2 gap-1'
+              isTwin ? 'px-3 gap-2' : 'px-2 gap-1.5'
             } flex items-center justify-between cursor-pointer transition-colors focus:outline-none whitespace-nowrap overflow-hidden ${hoverBgClasses}`}
           >
             <span
@@ -584,9 +635,11 @@ export const CompactUnitSelectButton: React.FC<CompactUnitSelectButtonProps> = (
               {currentOption ? currentOption.label : title}
             </span>
             <span className="flex items-center gap-1.5 shrink-0">
-              {isTwin && totalCount > 0 && (
+              {!hideCountBadge && (isTwin || showMobileCountBadge) && totalCount > 0 && (
                 <span
-                  className={`px-2 py-0.5 rounded-sm text-[11.5px] font-extrabold border leading-none tabular-nums tracking-tight ${badgeThemeClasses}`}
+                  className={`${
+                    isTwin ? 'px-2 py-0.5 text-[11.5px]' : 'px-1.5 py-[2px] text-[10px]'
+                  } rounded-sm font-extrabold border leading-none tabular-nums tracking-tight ${badgeThemeClasses}`}
                 >
                   {currentIndex + 1}/{totalCount}
                 </span>
@@ -602,22 +655,24 @@ export const CompactUnitSelectButton: React.FC<CompactUnitSelectButtonProps> = (
           </button>
 
           {/* Right Next Unit Button */}
-          <button
-            type="button"
-            disabled={!hasNext}
-            onClick={handleNext}
-            aria-label="다음 단원"
-            title={hasNext ? `다음: ${options[nextEnabledIndex].label}` : '마지막 단원'}
-            className={`${
-              isTwin ? 'w-[34px]' : 'w-5.5 sm:w-7'
-            } h-full shrink-0 flex items-center justify-center border-l transition-colors focus:outline-none ${dividerThemeClasses} ${
-              hasNext
-                ? `cursor-pointer ${hoverBgClasses} ${chevronColor}`
-                : 'opacity-30 cursor-not-allowed'
-            }`}
-          >
-            <ChevronRight className={isTwin ? 'w-4 h-4 stroke-[2.25]' : 'w-3.5 h-3.5 stroke-[2.25]'} />
-          </button>
+          {!hideArrows && (
+            <button
+              type="button"
+              disabled={!hasNext}
+              onClick={handleNext}
+              aria-label="다음 단원"
+              title={hasNext ? `다음: ${options[nextEnabledIndex].label}` : '마지막 단원'}
+              className={`${
+                isTwin ? 'w-[34px]' : 'w-6 sm:w-7'
+              } h-full shrink-0 flex items-center justify-center border-l transition-colors focus:outline-none ${dividerThemeClasses} ${
+                hasNext
+                  ? `cursor-pointer ${hoverBgClasses} ${chevronColor}`
+                  : 'opacity-30 cursor-not-allowed'
+              }`}
+            >
+              <ChevronRight className={isTwin ? 'w-4 h-4 stroke-[2.25]' : 'w-3.5 h-3.5 stroke-[2.25]'} />
+            </button>
+          )}
         </div>
       )}
 

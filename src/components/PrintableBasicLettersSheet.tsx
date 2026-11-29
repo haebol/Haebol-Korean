@@ -425,12 +425,12 @@ export const BasicLetterWorksheetPage: React.FC<BasicLetterWorksheetPageProps> =
 
   return (
     <div
-      className={`print-sheet printable-word-sheet w-full max-w-[1040px] bg-white rounded-xl border-2 border-slate-300 p-2 sm:p-3 text-slate-800 flex flex-col justify-between shadow-lg ${className}`}
+      className={`print-sheet printable-word-sheet w-full max-w-[1040px] bg-white rounded-xl border-2 border-[#FCD34D] p-2 sm:p-3 text-slate-800 flex flex-col justify-between shadow-lg ${className}`}
       style={{ minHeight: '620px' }}
     >
       {/* 1. Header Row (동적 원기호 및 해당 모음 표기) */}
-      <div className="flex flex-wrap items-center justify-between gap-1 border-b-2 border-slate-700 pb-1 mb-1 text-slate-900 shrink-0">
-        <div className="flex items-center gap-1.5 font-black text-xs sm:text-sm font-korean-gothic min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-1 border-b-2 border-[#FCD34D] pb-1 mb-1 text-slate-900 shrink-0">
+        <div className="flex items-center gap-1.5 font-black text-xs sm:text-sm font-korean-gothic min-w-0 text-[#451A03]">
           <span className="text-base leading-none shrink-0">✏️</span>
           <span className="break-keep">
             해볼한국어 [기본글자] {data.circledNumber} {data.vowel}와 만나요 | Build Syllables with {data.vowel}
@@ -448,7 +448,7 @@ export const BasicLetterWorksheetPage: React.FC<BasicLetterWorksheetPageProps> =
         {data.cards.map((card, idx) => (
           <div
             key={`card-${idx}-${card.syllable}`}
-            className="stroke-card jamo-stroke-card bg-white rounded-2xl sm:rounded-3xl border border-slate-300 shadow-[0_4px_16px_rgba(0,0,0,0.06)] p-2 sm:p-2.5 flex flex-col justify-between"
+            className="stroke-card jamo-stroke-card bg-white rounded-2xl sm:rounded-3xl border-2 border-dashed border-[#FCD34D] shadow-[0_4px_16px_rgba(0,0,0,0.06)] p-2 sm:p-2.5 flex flex-col justify-between"
           >
             {/* 상단 공식 박스 (4번 카드 일러스트와 정확히 동일한 수직 높이 및 중앙 정렬) */}
             <div className="jamo-card-top flex items-center justify-center py-1 sm:py-2 flex-1 min-h-[90px] sm:min-h-[105px]">
@@ -511,7 +511,7 @@ export const BasicLetterWorksheetPage: React.FC<BasicLetterWorksheetPageProps> =
         ))}
 
         {/* ==================== CARD 4: 단어장 가변 레이아웃 ==================== */}
-        <div className="stroke-card jamo-stroke-card bg-white rounded-2xl sm:rounded-3xl border border-slate-300 shadow-[0_4px_16px_rgba(0,0,0,0.06)] p-2 sm:p-2.5 flex flex-col justify-between">
+        <div className="stroke-card jamo-stroke-card bg-white rounded-2xl sm:rounded-3xl border-2 border-dashed border-[#FCD34D] shadow-[0_4px_16px_rgba(0,0,0,0.06)] p-2 sm:p-2.5 flex flex-col justify-between">
           {/* 상단: 완성된 단어(검정 텍스트) + 해당 단어 유아용 그림 일러스트 */}
           <div
             className={`jamo-card-top flex flex-col items-center justify-center py-1 sm:py-2 flex-1 min-h-[90px] sm:min-h-[105px] ${

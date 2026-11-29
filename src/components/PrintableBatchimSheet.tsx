@@ -1683,12 +1683,12 @@ export const BatchimWorksheetPage: React.FC<BatchimWorksheetPageProps> = ({
 
   return (
     <div
-      className={`print-sheet printable-word-sheet w-full max-w-[1040px] bg-white rounded-xl border-2 border-slate-300 p-2 sm:p-3 text-slate-800 flex flex-col justify-between shadow-lg ${className}`}
+      className={`print-sheet printable-word-sheet w-full max-w-[1040px] bg-white rounded-xl border-2 border-[#FCD34D] p-2 sm:p-3 text-slate-800 flex flex-col justify-between shadow-lg ${className}`}
       style={{ minHeight: '620px' }}
     >
       {/* 1. Header Row (표준 타이틀 & 학년/이름 영역) */}
-      <div className="flex flex-wrap items-center justify-between gap-1 border-b-2 border-slate-700 pb-1 mb-1 text-slate-900 shrink-0">
-        <div className="flex items-center gap-1.5 font-black text-xs sm:text-sm font-korean-gothic min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-1 border-b-2 border-[#FCD34D] pb-1 mb-1 text-slate-900 shrink-0">
+        <div className="flex items-center gap-1.5 font-black text-xs sm:text-sm font-korean-gothic min-w-0 text-[#451A03]">
           <span className="text-base leading-none shrink-0">✏️</span>
           <span className="break-keep">{pageData.title.replace('✏️ ', '')}</span>
         </div>
@@ -1704,7 +1704,7 @@ export const BatchimWorksheetPage: React.FC<BatchimWorksheetPageProps> = ({
         {pageData.cards.map((card, idx) => (
           <div
             key={`batchim-card-${pageData.pageNumber}-${idx}-${card.syllable}`}
-            className="stroke-card jamo-stroke-card bg-white rounded-2xl sm:rounded-3xl border border-slate-300 shadow-[0_4px_16px_rgba(0,0,0,0.06)] p-2 sm:p-2.5 flex flex-col justify-between"
+            className="stroke-card jamo-stroke-card bg-white rounded-2xl sm:rounded-3xl border-2 border-dashed border-[#FCD34D] shadow-[0_4px_16px_rgba(0,0,0,0.06)] p-2 sm:p-2.5 flex flex-col justify-between"
           >
             {/* 상단 공식 박스 */}
             <div className="jamo-card-top flex flex-col items-center justify-center py-1 sm:py-1.5 flex-1 min-h-[90px] sm:min-h-[105px]">
@@ -2029,7 +2029,7 @@ export const BatchimWorksheetPage: React.FC<BatchimWorksheetPageProps> = ({
 
         {/* ==================== CARD 4: 단어 카드 또는 핵심 규칙 패널 (해볼쌤 팁 A안) ==================== */}
         {pageData.rulePanel ? (
-          <div className="stroke-card jamo-stroke-card bg-white rounded-2xl sm:rounded-3xl border border-slate-300 shadow-[0_4px_16px_rgba(0,0,0,0.06)] p-2 sm:p-2.5 flex flex-col justify-between text-slate-800">
+          <div className="stroke-card jamo-stroke-card bg-white rounded-2xl sm:rounded-3xl border-2 border-dashed border-[#FCD34D] shadow-[0_4px_16px_rgba(0,0,0,0.06)] p-2 sm:p-2.5 flex flex-col justify-between text-slate-800">
             {/* 상단: 11쪽 그림체, 글씨체, 위치를 참조한 일러스트 + 한글단어 */}
             {pageData.wordCard && (
               <div
@@ -2109,7 +2109,7 @@ export const BatchimWorksheetPage: React.FC<BatchimWorksheetPageProps> = ({
             </div>
           </div>
         ) : (
-          <div className="stroke-card jamo-stroke-card bg-white rounded-2xl sm:rounded-3xl border border-slate-300 shadow-[0_4px_16px_rgba(0,0,0,0.06)] p-2 sm:p-2.5 flex flex-col justify-between">
+          <div className="stroke-card jamo-stroke-card bg-white rounded-2xl sm:rounded-3xl border-2 border-dashed border-[#FCD34D] shadow-[0_4px_16px_rgba(0,0,0,0.06)] p-2 sm:p-2.5 flex flex-col justify-between">
             {/* 상단: 일러스트 + 말풍선 + 단어 텍스트 또는 예외 규칙 배지 */}
             <div
               className={`jamo-card-top flex flex-col items-center justify-center py-1 sm:py-2 flex-1 min-h-[90px] sm:min-h-[105px] ${
@@ -2393,12 +2393,12 @@ export const BatchimSummaryWorksheetPage: React.FC<{
 
   return (
     <div
-      className={`print-sheet printable-word-sheet batchim-summary-sheet w-full max-w-[1040px] bg-white rounded-xl border-2 border-slate-300 p-2.5 sm:p-3 text-slate-800 flex flex-col justify-between shadow-lg ${className}`}
+      className={`print-sheet printable-word-sheet batchim-summary-sheet w-full max-w-[1040px] bg-white rounded-xl border-2 border-[#FCD34D] p-2.5 sm:p-3 text-slate-800 flex flex-col justify-between shadow-lg ${className}`}
       style={{ minHeight: '660px' }}
     >
       {/* 1. Sheet Header */}
-      <div className="flex flex-nowrap items-center justify-between gap-x-2.5 border-b-2 border-slate-700 pb-1.5 mb-2 text-slate-900 shrink-0">
-        <div className="flex items-center gap-1.5 font-bold text-[12px] sm:text-[13px] font-korean-gothic min-w-0 flex-1 overflow-x-hidden overflow-y-visible py-0.5">
+      <div className="flex flex-nowrap items-center justify-between gap-x-2.5 border-b-2 border-[#FCD34D] pb-1.5 mb-2 text-slate-900 shrink-0">
+        <div className="flex items-center gap-1.5 font-bold text-[12px] sm:text-[13px] font-korean-gothic min-w-0 flex-1 overflow-x-hidden overflow-y-visible py-0.5 text-[#451A03]">
           <span className="text-base leading-none shrink-0">🥟</span>
           <span
             className="font-bold whitespace-nowrap leading-normal"
@@ -2557,7 +2557,7 @@ export const BatchimSummaryWorksheetPage: React.FC<{
               })}
 
               {/* 12th slot: Exception Warning Card */}
-              <div className="rounded-xl border-[1.5px] border-dashed border-amber-400 bg-amber-50/80 p-1.5 flex flex-col items-center justify-center text-center font-korean-gothic min-w-0">
+              <div className="rounded-xl border-[1.5px] border-dashed border-[#FCD34D] bg-[#FFFBEB] p-1.5 flex flex-col items-center justify-center text-center font-korean-gothic min-w-0">
                 <span className="text-[9.5px] font-black text-amber-900 mb-0.5 leading-tight break-words w-full">
                   {copy.exceptionTitle}
                 </span>

@@ -42,6 +42,11 @@ interface FlashcardSectionProps {
   onLanguageChange?: (lang: UiLanguage) => void;
   onOpenOverview?: () => void;
   hideDesktopUnitBar?: boolean;
+  hideMobileUnitBar?: boolean;
+  hideCardTopControls?: boolean;
+  externalMeaningTrigger?: number;
+  externalLangTrigger?: number;
+  onActionStateChange?: (state: { isExpanded: boolean }) => void;
   isMenuCollapsed?: boolean;
 }
 
@@ -57,6 +62,11 @@ export const FlashcardSection: React.FC<FlashcardSectionProps> = ({
   onLanguageChange,
   onOpenOverview,
   hideDesktopUnitBar = false,
+  hideMobileUnitBar = false,
+  hideCardTopControls = false,
+  externalMeaningTrigger = 0,
+  externalLangTrigger = 0,
+  onActionStateChange,
   isMenuCollapsed = false,
 }) => {
   const [adminConfig] = useAdminCurriculumConfig();
@@ -77,6 +87,8 @@ export const FlashcardSection: React.FC<FlashcardSectionProps> = ({
   const [isExpanded, setIsExpanded] = useState(false);
   const [autoPronounce, setAutoPronounce] = useState(true);
   const [isLangModalOpen, setIsLangModalOpen] = useState(false);
+  const prevMeaningTriggerRef = React.useRef<number>(externalMeaningTrigger);
+  const prevLangTriggerRef = React.useRef<number>(externalLangTrigger);
 
   // Filter items based on selected chapter or search
   const filteredList = useMemo(() => {
@@ -167,6 +179,24 @@ export const FlashcardSection: React.FC<FlashcardSectionProps> = ({
       setIsExpanded(true);
     }
   };
+
+  useEffect(() => {
+    if (externalMeaningTrigger !== prevMeaningTriggerRef.current) {
+      prevMeaningTriggerRef.current = externalMeaningTrigger;
+      handleToggleExpand();
+    }
+  }, [externalMeaningTrigger]);
+
+  useEffect(() => {
+    if (externalLangTrigger !== prevLangTriggerRef.current) {
+      prevLangTriggerRef.current = externalLangTrigger;
+      setIsLangModalOpen(true);
+    }
+  }, [externalLangTrigger]);
+
+  useEffect(() => {
+    onActionStateChange?.({ isExpanded });
+  }, [isExpanded, onActionStateChange]);
 
   const isCurrentSaved = currentItem ? savedWords.includes(currentItem.ko) : false;
 
@@ -291,9 +321,9 @@ export const FlashcardSection: React.FC<FlashcardSectionProps> = ({
   return (
     <>
       <div className="w-full max-w-[1312px] lg:max-w-full mx-auto px-1 sm:px-4 lg:px-0 space-y-1 sm:space-y-1.5 font-korean-gothic no-print">
-        {/* Row 5 Top Bar (Mobile Only when desktop control bar is active): 소제목(교실어휘) + [1x1 단원드롭] [1x1 그리드] */}
-        {!isMenuCollapsed && (
-          <div className={`${hideDesktopUnitBar ? 'lg:hidden' : ''} sticky top-[66px] sm:top-[74px] lg:static z-[28] bg-[#F4F5F7]/95 backdrop-blur-md pb-1 mb-1.5 border-b border-[#F2AEC4]/75 no-print -mx-2 w-[calc(100%+1rem)] sm:mx-auto sm:w-full max-w-3xl px-3 sm:px-4 select-none`}>
+        {/* Row 5 Top Bar (Mobile Only when not unified in StudyTabSection) */}
+        {!isMenuCollapsed && !hideMobileUnitBar && (
+          <div className={`${hideDesktopUnitBar ? 'lg:hidden' : ''} relative z-[28] bg-[#F4F5F7]/95 backdrop-blur-md pb-1 mb-1.5 border-b border-[#F2AEC4]/75 no-print -mx-2 w-[calc(100%+1rem)] sm:mx-auto sm:w-full max-w-3xl px-3 sm:px-4 select-none`}>
           <div className="flex items-center justify-between gap-2 h-[38px] sm:h-[42px]">
             <div className="flex items-center gap-3.5 sm:gap-6 min-w-0 overflow-x-auto no-scrollbar">
               <button
@@ -346,7 +376,8 @@ export const FlashcardSection: React.FC<FlashcardSectionProps> = ({
                 <span>{commonUi.meaningHint}</span>
               </div>
 
-              {/* Top-Right: Globe Language Selector Button (내 언어로 이용하기) */}
+              {/* Top-Right: Globe Language Selector Button (3행 승격 시 중복 숨김) */}
+              {!hideCardTopControls && (
               <div className="absolute top-4 sm:top-5 right-4 sm:right-5 z-20">
                 <button
                   type="button"
@@ -362,6 +393,7 @@ export const FlashcardSection: React.FC<FlashcardSectionProps> = ({
                   <Globe className="w-5 h-5 text-[#B84A70]" />
                 </button>
               </div>
+              )}
 
               {/* Card Center Content: 일러스트 · 단어 · 로마자 · 예문 크기·상하위치 조사 플카와 일치 */}
               <div className="flex flex-col items-center justify-start sm:justify-center flex-1 text-center pt-14 sm:pt-4 sm:my-auto w-full relative z-10">

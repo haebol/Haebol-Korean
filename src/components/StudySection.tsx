@@ -9,6 +9,7 @@ import {
   Layers,
   ArrowUp,
   BookOpen,
+  BookMarked,
   Rows3,
   FileText
 } from 'lucide-react';
@@ -64,7 +65,7 @@ import { ParticleWorksheetPage } from './ParticleWorksheetPage';
 import { PARTICLE_UNIT_META } from '../data/particleWorksheetData';
 import { OverviewGridModal, OverviewCardItem, OverviewThemeColor } from './OverviewGridModal';
 import { CompactUnitSelectButton } from './CompactUnitSelectButton';
-import { DesktopControlBar } from './DesktopControlBar';
+import { DesktopControlBar, WORDBOOK_BLOG_URLS, resolveBaseTrack } from './DesktopControlBar';
 import { MobileScaledWorksheetWrapper } from './MobileScaledWorksheetWrapper';
 import {
   JollaHiddenLettersSheet,
@@ -141,6 +142,7 @@ interface StudySectionProps {
   webPrintRequest?: WebPrintRequest | null;
   coverTocTrigger?: number;
   worksheetFocusTrigger?: number;
+  blogBundleUrl?: string;
 }
 
 
@@ -232,6 +234,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
   headerPrintTrigger,
   webPrintRequest,
   coverTocTrigger,
+  blogBundleUrl = '',
 }) => {
   const isExamPlayLocked = !isTeacherAuthed;
   const isLockedMode = (mode: StudyMode): boolean =>
@@ -493,13 +496,6 @@ export const StudySection: React.FC<StudySectionProps> = ({
       if (studyMode !== 'cards' && studyMode !== 'writing' && studyMode !== 'quiz') {
         setStudyMode('cards');
       }
-      setTimeout(() => {
-        const targetId = `study-sheet-ch-${propSelectedChapter}`;
-        const element = document.getElementById(targetId);
-        if (element) {
-          element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      }, 60);
     }
   }, [propSelectedChapter, sectionType]);
 
@@ -1456,7 +1452,152 @@ export const StudySection: React.FC<StudySectionProps> = ({
     studyMode === 'classroomExam' ||
     studyMode === 'classroomPlay';
 
-  // PC Row 3 Center Unit Select Dropdown (Twin Purple Spec matching 해볼 수학)
+  // PC Row 3 Independent Major Chapter Dropdown ([큰 챕터 선택 ▼])
+  const desktopMajorChapterControl = (() => {
+    if (sectionType === 'hangeul') {
+      const options = [
+        { value: 'jamo', label: '자음모음' },
+        { value: 'basic', label: '기본글자' },
+        { value: 'batchim', label: '받침글자' },
+        ...(!isExamPlayLocked
+          ? [
+              { value: 'hangeulExam', label: '시험 20강' },
+              { value: 'jollaPlay', label: '놀이 10종' },
+            ]
+          : []),
+      ];
+      return (
+        <CompactUnitSelectButton
+          value={studyMode}
+          onChange={(val) => {
+            setStudyMode(val as StudyMode);
+            setSelectedJumpCh(0);
+          }}
+          options={options}
+          theme="amber"
+          variant="twin"
+          hideArrows={true}
+          hideCountBadge={true}
+          title="큰 챕터 선택"
+          ariaLabel="큰 챕터 선택"
+          align="left"
+          className="w-[114px]"
+        />
+      );
+    }
+
+    if (sectionType === 'classroom') {
+      const options = [
+        { value: 'cards', label: '그림카드' },
+        { value: 'writing', label: '따라쓰기' },
+        { value: 'quiz', label: '받아쓰기' },
+        ...(!isExamPlayLocked
+          ? [
+              { value: 'classroomExam', label: '종합 시험' },
+              { value: 'classroomPlay', label: '놀이 초안' },
+            ]
+          : []),
+      ];
+      return (
+        <CompactUnitSelectButton
+          value={studyMode}
+          onChange={(val) => {
+            setStudyMode(val as StudyMode);
+          }}
+          options={options}
+          theme="rose"
+          variant="twin"
+          hideArrows={true}
+          hideCountBadge={true}
+          title="큰 챕터 선택"
+          ariaLabel="큰 챕터 선택"
+          align="left"
+          className="w-[114px]"
+        />
+      );
+    }
+
+    if (sectionType === 'particle') {
+      const currentVal =
+        studyMode === 'particleExam'
+          ? 'particleExam'
+          : studyMode === 'particlePlay'
+          ? 'particlePlay'
+          : particleSubMode === 'sentence'
+          ? 'sentence'
+          : 'combination';
+      const options = [
+        { value: 'combination', label: '조사 결합' },
+        { value: 'sentence', label: '문장 만들기' },
+        ...(!isExamPlayLocked
+          ? [
+              { value: 'particleExam', label: '종합 시험' },
+              { value: 'particlePlay', label: '놀이 초안' },
+            ]
+          : []),
+      ];
+      return (
+        <CompactUnitSelectButton
+          value={currentVal}
+          onChange={(val) => {
+            if (val === 'combination' || val === 'sentence') {
+              setStudyMode('particle');
+              setParticleSubMode(val);
+              setSelectedJumpCh(0);
+              setSelectedParticleSection(
+                val === 'sentence'
+                  ? PARTICLE_SENTENCE_OPTIONS[0]?.id || 'particle_unit3'
+                  : PARTICLE_COMBINATION_OPTIONS[0]?.id || 'particle_unit1'
+              );
+            } else {
+              setStudyMode(val as StudyMode);
+              setSelectedJumpCh(0);
+            }
+          }}
+          options={options}
+          theme="emerald"
+          variant="twin"
+          hideArrows={true}
+          hideCountBadge={true}
+          title="큰 챕터 선택"
+          ariaLabel="큰 챕터 선택"
+          align="left"
+          className="w-[126px]"
+        />
+      );
+    }
+
+    // verb
+    const options = [
+      { value: 'words', label: '용언 활용' },
+      ...(!isExamPlayLocked
+        ? [
+            { value: 'verbExam', label: '종합 시험' },
+            { value: 'verbPlay', label: '놀이 초안' },
+          ]
+        : []),
+    ];
+    return (
+      <CompactUnitSelectButton
+        value={studyMode}
+        onChange={(val) => {
+          setStudyMode(val as StudyMode);
+          setSelectedJumpCh(0);
+        }}
+        options={options}
+        theme="purple"
+        variant="twin"
+        hideArrows={true}
+        hideCountBadge={true}
+        title="큰 챕터 선택"
+        ariaLabel="큰 챕터 선택"
+        align="left"
+        className="w-[116px]"
+      />
+    );
+  })();
+
+  // PC Row 3 Center Unit Select Dropdown ([세부 단원 선택 ▼])
   const desktopCenterUnitControl = (
     <>
       {sectionType === 'hangeul' && studyMode === 'jamo' && (
@@ -2918,8 +3059,10 @@ export const StudySection: React.FC<StudySectionProps> = ({
           }
           onJumpCoverToc={scrollToChapterExtras}
           disableCoverToc={isExamOrPlayMode}
+          majorChapterControl={desktopMajorChapterControl}
           centerUnitControl={desktopCenterUnitControl}
           extraAfterCenter={desktopExtraAfterCenter}
+          blogBundleUrl={blogBundleUrl}
           onToggleFocusMode={onToggleFocusMode}
         />
       )}
@@ -2927,16 +3070,16 @@ export const StudySection: React.FC<StudySectionProps> = ({
       {/* Mobile Only Row 5 (< lg, Screen Only): Transparent 최하위 텍스트 메뉴 + [언어담기] + [1x1 단원드롭] [1x1 그리드] [1x1 인쇄] */}
       {!isMenuCollapsed && (
       <div
-        className={`lg:hidden no-print sticky top-[66px] sm:top-[74px] ${
+        className={`lg:hidden no-print relative ${
           isCustomLangOpen ? 'z-[35]' : 'z-[24]'
         } w-full bg-[#F4F5F7]/95 backdrop-blur-md pb-1 mb-1.5 select-none font-korean-gothic border-b ${
           sectionType === 'hangeul'
-            ? 'border-[#FCD34D]/75'
+            ? 'border-[#FCD34D]'
             : sectionType === 'particle'
-            ? 'border-[#3E8E7E]/50'
+            ? 'border-[#8BC7BB]'
             : sectionType === 'verb'
-            ? 'border-[#7669A8]/50'
-            : 'border-[#F2AEC4]/75'
+            ? 'border-[#B3ABD4]'
+            : 'border-[#F2AEC4]'
         }`}
       >
         <div className="flex flex-nowrap items-center justify-between gap-2 h-[38px] sm:h-[42px] px-2.5 sm:px-4 overflow-visible">
@@ -3017,7 +3160,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
                     }}
                     className={`relative py-1.5 px-0.5 sm:px-1 bg-transparent border-0 cursor-pointer flex items-center gap-1 whitespace-nowrap text-[11px] xs:text-[12.5px] sm:text-[14.5px] transition-colors ${
                       studyMode === 'words'
-                        ? "text-[#463B74] font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#7669A8]"
+                        ? "text-[#463B74] font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#B3ABD4]"
                         : 'text-slate-500 hover:text-[#463B74] font-semibold'
                     }`}
                     title={`${tabUi.studyTabs.verb} (${isKoUi ? subLabels.words : '용언 활용'})`}
@@ -3045,7 +3188,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
                     }}
                     className={`relative py-1.5 px-0.5 sm:px-1 bg-transparent border-0 cursor-pointer flex items-center gap-1 whitespace-nowrap text-[11px] xs:text-[12.5px] sm:text-[14.5px] transition-colors ${
                       studyMode === 'particle' && particleSubMode === 'combination'
-                        ? "text-[#1E5449] font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#3E8E7E]"
+                        ? "text-[#1E5449] font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#8BC7BB]"
                         : 'text-slate-500 hover:text-[#1E5449] font-semibold'
                     }`}
                     title={`${tabUi.studyTabs.particle} (${isKoUi ? subLabels.particle : '조사 결합'})`}
@@ -3067,7 +3210,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
                     }}
                     className={`relative py-1.5 px-0.5 sm:px-1 bg-transparent border-0 cursor-pointer flex items-center gap-1 whitespace-nowrap text-[11px] xs:text-[12.5px] sm:text-[14.5px] transition-colors ${
                       studyMode === 'particle' && particleSubMode === 'sentence'
-                        ? "text-[#1E5449] font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#3E8E7E]"
+                        ? "text-[#1E5449] font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#8BC7BB]"
                         : 'text-slate-500 hover:text-[#1E5449] font-semibold'
                     }`}
                     title={menuExtras.particleSentenceTab}
@@ -3584,16 +3727,16 @@ export const StudySection: React.FC<StudySectionProps> = ({
               const toggleThemeClass =
                 sectionType === 'hangeul'
                   ? effectiveViewMode === 'continuous'
-                    ? 'bg-amber-100 hover:bg-amber-200 text-amber-950 border-amber-300'
-                    : 'bg-white hover:bg-amber-50 text-amber-800 border-amber-300'
+                    ? 'bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#451A03] border-[#FCD34D]'
+                    : 'bg-white hover:bg-[#FFFBEB] text-[#78350F] border-[#FCD34D]'
                   : sectionType === 'verb'
                   ? effectiveViewMode === 'continuous'
-                    ? 'bg-[#F5F3FA] hover:bg-[#EAE5F5] text-[#463B74] border-[#7669A8]'
-                    : 'bg-white hover:bg-[#F5F3FA] text-[#463B74] border-[#7669A8]'
+                    ? 'bg-[#F5F3FA] hover:bg-[#EAE5F5] text-[#463B74] border-[#B3ABD4]'
+                    : 'bg-white hover:bg-[#F5F3FA] text-[#463B74] border-[#B3ABD4]'
                   : sectionType === 'particle'
                   ? effectiveViewMode === 'continuous'
-                    ? 'bg-[#EFF8F6] hover:bg-[#DFF1ED] text-[#1E5449] border-[#3E8E7E]'
-                    : 'bg-white hover:bg-[#EFF8F6] text-[#1E5449] border-[#3E8E7E]'
+                    ? 'bg-[#EFF8F6] hover:bg-[#DFF1ED] text-[#1E5449] border-[#8BC7BB]'
+                    : 'bg-white hover:bg-[#EFF8F6] text-[#1E5449] border-[#8BC7BB]'
                   : effectiveViewMode === 'continuous'
                   ? 'bg-[#FFF5F8] hover:bg-[#FCE4EC] text-[#7A2949] border-[#F2AEC4]'
                   : 'bg-white hover:bg-[#FFF5F8] text-[#7A2949] border-[#F2AEC4]';
@@ -3617,6 +3760,44 @@ export const StudySection: React.FC<StudySectionProps> = ({
                   ) : (
                     <FileText className="w-4 h-4 shrink-0" />
                   )}
+                </button>
+              );
+            })()}
+
+            {/* Mobile 1x1 [블로그 자료실] Icon Link/Button (단어장 · 총정리표) */}
+            {(() => {
+              const resolvedTrack = resolveBaseTrack(sectionType);
+              const mobileBlogUrl =
+                WORDBOOK_BLOG_URLS[resolvedTrack]?.trim() || blogBundleUrl?.trim() || '';
+              const blogBtnTheme =
+                sectionType === 'hangeul'
+                  ? 'bg-white hover:bg-[#FFFBEB] text-[#78350F] border-[#FCD34D]'
+                  : sectionType === 'verb'
+                  ? 'bg-white hover:bg-[#F5F3FA] text-[#463B74] border-[#B3ABD4]'
+                  : sectionType === 'particle'
+                  ? 'bg-white hover:bg-[#EFF8F6] text-[#1E5449] border-[#8BC7BB]'
+                  : 'bg-white hover:bg-[#FFF5F8] text-[#7A2949] border-[#F2AEC4]';
+              return mobileBlogUrl ? (
+                <a
+                  href={mobileBlogUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => playCutePop()}
+                  className={`h-8 sm:h-8.5 w-8 sm:w-8.5 rounded-md shadow-none active:scale-95 flex items-center justify-center transition-all cursor-pointer border shrink-0 ${blogBtnTheme}`}
+                  title="블로그 자료실 (단어장 · 총정리표 새 창 열기)"
+                  aria-label="블로그 자료실"
+                >
+                  <BookMarked className="w-4 h-4 shrink-0" />
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => playCutePop()}
+                  className={`h-8 sm:h-8.5 w-8 sm:w-8.5 rounded-md shadow-none opacity-65 flex items-center justify-center border shrink-0 cursor-not-allowed ${blogBtnTheme}`}
+                  title="블로그 자료실 (단어장 · 총정리표 주소 준비 중)"
+                  aria-label="블로그 자료실"
+                >
+                  <BookMarked className="w-4 h-4 shrink-0" />
                 </button>
               );
             })()}
@@ -4447,11 +4628,11 @@ export const StudySection: React.FC<StudySectionProps> = ({
 
           const navActiveClass =
             sectionType === 'hangeul'
-              ? 'bg-white hover:bg-amber-50 active:scale-95 text-amber-950 border-amber-200 shadow-2xs cursor-pointer'
+              ? 'bg-white hover:bg-[#FFFBEB] active:scale-95 text-[#78350F] border-[#FCD34D] shadow-2xs cursor-pointer'
               : sectionType === 'verb'
-              ? 'bg-white hover:bg-[#F5F3FA] active:scale-95 text-[#463B74] border-[#7669A8]/70 shadow-2xs cursor-pointer'
+              ? 'bg-white hover:bg-[#F5F3FA] active:scale-95 text-[#463B74] border-[#B3ABD4] shadow-2xs cursor-pointer'
               : sectionType === 'particle'
-              ? 'bg-white hover:bg-[#EFF8F6] active:scale-95 text-[#1E5449] border-[#3E8E7E]/70 shadow-2xs cursor-pointer'
+              ? 'bg-white hover:bg-[#EFF8F6] active:scale-95 text-[#1E5449] border-[#8BC7BB] shadow-2xs cursor-pointer'
               : 'bg-white hover:bg-[#FFF5F8] active:scale-95 text-[#7A2949] border-[#F2AEC4] shadow-2xs cursor-pointer';
 
           const indicatorColorClass =
@@ -4528,9 +4709,25 @@ export const StudySection: React.FC<StudySectionProps> = ({
               <>
                 <div
                   id="chapter-bottom-extras"
-                  className={`no-print w-full max-w-[1040px] mx-auto mt-6 pt-6 border-t-2 border-dashed border-slate-300 scroll-mt-[124px] sm:scroll-mt-[138px] lg:scroll-mt-4 ${hideExtrasClass}`}
+                  className={`no-print w-full max-w-[1040px] mx-auto mt-6 pt-6 border-t-2 border-dashed ${
+                    sectionType === 'hangeul'
+                      ? 'border-[#FCD34D]'
+                      : sectionType === 'verb'
+                      ? 'border-[#B3ABD4]'
+                      : sectionType === 'particle'
+                      ? 'border-[#8BC7BB]'
+                      : 'border-[#F2AEC4]'
+                  } scroll-mt-[124px] sm:scroll-mt-[138px] lg:scroll-mt-4 ${hideExtrasClass}`}
                 >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-white border border-slate-200 rounded-xl px-4 py-3 shadow-xs">
+                  <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-white border ${
+                    sectionType === 'hangeul'
+                      ? 'border-[#FCD34D]'
+                      : sectionType === 'verb'
+                      ? 'border-[#B3ABD4]'
+                      : sectionType === 'particle'
+                      ? 'border-[#8BC7BB]'
+                      : 'border-[#F2AEC4]'
+                  } rounded-xl px-4 py-3 shadow-xs`}>
                     <div className="flex items-center gap-2.5">
                       <BookOpen className="w-4 h-4 text-slate-700 shrink-0" />
                       <div>

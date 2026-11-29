@@ -39,6 +39,10 @@ interface ParticleFlashcardSectionProps {
   selectedUnit?: ParticleFlashcardUnitId;
   onSelectUnit?: (unit: ParticleFlashcardUnitId) => void;
   filterMode?: 'combination' | 'sentence';
+  hideCardTopControls?: boolean;
+  externalTipTrigger?: number;
+  externalHintTrigger?: number;
+  onActionStateChange?: (state: { showHint: boolean; showTip: boolean; hasTip: boolean }) => void;
 }
 
 export const COLS_HINTS: Record<string, string> = {
@@ -331,6 +335,10 @@ export const ParticleFlashcardSection: React.FC<ParticleFlashcardSectionProps> =
   selectedUnit: propSelectedUnit,
   onSelectUnit,
   filterMode = 'combination',
+  hideCardTopControls = false,
+  externalTipTrigger = 0,
+  externalHintTrigger = 0,
+  onActionStateChange,
 }) => {
   const [internalUnit, setInternalUnit] = useState<ParticleFlashcardUnitId>('unit1');
   const selectedUnit = propSelectedUnit ?? internalUnit;
@@ -340,6 +348,8 @@ export const ParticleFlashcardSection: React.FC<ParticleFlashcardSectionProps> =
   const [showHint, setShowHint] = useState(false);
   const [showTipModal, setShowTipModal] = useState(false);
   const magicTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const prevTipTriggerRef = useRef<number>(externalTipTrigger);
+  const prevHintTriggerRef = useRef<number>(externalHintTrigger);
 
   const unitMeta =
     PARTICLE_UNIT_META.find((m) => m.id === selectedUnit) || PARTICLE_UNIT_META[0];
@@ -499,6 +509,26 @@ export const ParticleFlashcardSection: React.FC<ParticleFlashcardSectionProps> =
     playCutePop();
     setShowTipModal(true);
   };
+
+  useEffect(() => {
+    if (externalTipTrigger !== prevTipTriggerRef.current) {
+      prevTipTriggerRef.current = externalTipTrigger;
+      if (!isRowUnit) {
+        setShowTipModal(true);
+      }
+    }
+  }, [externalTipTrigger, isRowUnit]);
+
+  useEffect(() => {
+    if (externalHintTrigger !== prevHintTriggerRef.current) {
+      prevHintTriggerRef.current = externalHintTrigger;
+      setShowHint((prev) => !prev);
+    }
+  }, [externalHintTrigger]);
+
+  useEffect(() => {
+    onActionStateChange?.({ showHint, showTip: showTipModal, hasTip: !isRowUnit });
+  }, [showHint, showTipModal, isRowUnit, onActionStateChange]);
 
   const handleSentenceSpeak = (e: React.MouseEvent, text: string) => {
     e.stopPropagation();
@@ -1353,7 +1383,8 @@ export const ParticleFlashcardSection: React.FC<ParticleFlashcardSectionProps> =
               <span>{fcUiLabels.clickWordGuide}</span>
             </div>
 
-            {/* Top-Right Buttons: 해볼쌤 팁(단어형 단원만) + 힌트 */}
+            {/* Top-Right Buttons: 해볼쌤 팁(단어형 단원만) + 힌트 (3행 승격 시 중복 숨김) */}
+            {!hideCardTopControls && (
             <div className="absolute top-4 sm:top-5 right-4 sm:right-5 flex items-center gap-2 z-20">
               {!isRowUnit && (
                 <button
@@ -1389,6 +1420,7 @@ export const ParticleFlashcardSection: React.FC<ParticleFlashcardSectionProps> =
                 </span>
               </button>
             </div>
+            )}
 
             {/* Card Center Content */}
             <div className="flex flex-col items-center justify-start sm:justify-center flex-1 text-center pt-14 sm:pt-4 sm:my-auto">

@@ -9,7 +9,6 @@ import {
   getUiLanguageMeta,
   HEADER_UI,
   NAV_UI,
-  MENU_EXTRAS_UI,
 } from '../i18n/uiTranslations';
 import { playCutePop } from '../utils/audio';
 import { CircularFlagIcon, LanguageDropdownMenu } from './LanguageDropdownMenu';
@@ -21,7 +20,6 @@ interface MainLearningNavProps {
   onSelectMethod: (method: LearningMethod) => void;
   currentLang: UiLanguage;
   onLanguageChange?: (lang: UiLanguage) => void;
-  onOpenStickmanBonus?: () => void;
 }
 
 export const MainLearningNav: React.FC<MainLearningNavProps> = ({
@@ -31,14 +29,15 @@ export const MainLearningNav: React.FC<MainLearningNavProps> = ({
   onSelectMethod,
   currentLang,
   onLanguageChange,
-  onOpenStickmanBonus,
 }) => {
   const [isLangOpen, setIsLangOpen] = useState(false);
   const isKo = currentLang === 'ko';
   const activeUi = NAV_UI[currentLang] || NAV_UI.ko;
   const headerUi = HEADER_UI[currentLang] || HEADER_UI.ko;
   const selectedLangObj = getUiLanguageMeta(currentLang);
-  const stickmanTitle = (MENU_EXTRAS_UI[currentLang] || MENU_EXTRAS_UI.ko).stickman.modalTitle;
+  const jmanLang = ['ko', 'en', 'vi', 'bn'].includes(currentLang) ? currentLang : 'en';
+  const jmanHref = `https://jk.haebol.com?lang=${encodeURIComponent(jmanLang)}`;
+  const jmanTitle = isKo ? 'J-man한글 (새 창)' : 'J-man Hangul (New Tab)';
   const koUi = NAV_UI.ko;
   const enUi = NAV_UI.en;
 
@@ -76,7 +75,7 @@ export const MainLearningNav: React.FC<MainLearningNavProps> = ({
       koDesc: koUi.tracks.verb,
       activeClass: 'text-[#463B74] font-black bg-[#F5F3FA]',
       inactiveClass: 'text-slate-700 hover:text-[#7669A8] hover:bg-[#F5F3FA]/70 font-bold',
-      underlineClass: 'bg-[#7669A8]',
+      underlineClass: 'bg-[#B3ABD4]',
     },
     {
       id: 'particle',
@@ -84,7 +83,7 @@ export const MainLearningNav: React.FC<MainLearningNavProps> = ({
       koDesc: koUi.tracks.particle,
       activeClass: 'text-[#1E5449] font-black bg-[#EFF8F6]',
       inactiveClass: 'text-slate-700 hover:text-[#3E8E7E] hover:bg-[#EFF8F6]/70 font-bold',
-      underlineClass: 'bg-[#3E8E7E]',
+      underlineClass: 'bg-[#8BC7BB]',
     },
   ];
 
@@ -116,22 +115,22 @@ export const MainLearningNav: React.FC<MainLearningNavProps> = ({
       langBtn: 'bg-[#F2AEC4] hover:bg-[#E794B0] text-[#5C1732] border-[#D97A9A]/45',
     },
     verb: {
-      nav: 'border-b border-[#7669A8]/45 bg-[#9488C2]',
+      nav: 'border-b border-[#B3ABD4] bg-[#EAE5F5]',
       activeBtn: 'bg-white text-[#463B74] font-black shadow-2xs',
-      inactiveBtn: 'bg-transparent text-white/95 hover:bg-white/15 hover:text-white font-bold',
-      activeIcon: 'text-[#463B74]',
-      inactiveIcon: 'text-white/95',
-      divider: 'border-white/30',
-      langBtn: 'bg-[#625594] hover:bg-[#463B74] text-white border-white/35',
+      inactiveBtn: 'bg-transparent text-[#463B74] hover:bg-white/55 font-bold',
+      activeIcon: 'text-[#7669A8]',
+      inactiveIcon: 'text-[#463B74]',
+      divider: 'border-[#9B91C2]/40',
+      langBtn: 'bg-[#B3ABD4] hover:bg-[#9B91C2] text-[#2E2552] border-[#9B91C2]/55',
     },
     particle: {
-      nav: 'border-b border-[#3E8E7E]/45 bg-[#5AA899]',
+      nav: 'border-b border-[#8BC7BB] bg-[#DFF1ED]',
       activeBtn: 'bg-white text-[#1E5449] font-black shadow-2xs',
-      inactiveBtn: 'bg-transparent text-white/95 hover:bg-white/15 hover:text-white font-bold',
-      activeIcon: 'text-[#1E5449]',
-      inactiveIcon: 'text-white/95',
-      divider: 'border-white/30',
-      langBtn: 'bg-[#317568] hover:bg-[#1E5449] text-white border-white/35',
+      inactiveBtn: 'bg-transparent text-[#1E5449] hover:bg-white/55 font-bold',
+      activeIcon: 'text-[#3E8E7E]',
+      inactiveIcon: 'text-[#1E5449]',
+      divider: 'border-[#6FB5A7]/40',
+      langBtn: 'bg-[#8BC7BB] hover:bg-[#6FB5A7] text-[#143D35] border-[#6FB5A7]/55',
     },
   } as const;
 
@@ -149,7 +148,7 @@ export const MainLearningNav: React.FC<MainLearningNavProps> = ({
   ];
 
   return (
-    <div className={`lg:hidden sticky top-0 ${isLangOpen ? 'z-50' : 'z-30'} w-full bg-[#F4F5F7]/95 backdrop-blur-md no-print select-none font-korean-gothic`}>
+    <div className={`lg:hidden relative ${isLangOpen ? 'z-50' : 'z-30'} w-full bg-[#F4F5F7]/95 backdrop-blur-md no-print select-none font-korean-gothic`}>
       {/* Mobile Row 2 (Top-Level Mode Switcher): [플래시카드 | 학습지 | 게임] + [🌐 Flag] */}
       <nav aria-label="학습 방법 선택" className={`${row2Theme.nav} transition-colors duration-200`}>
         <div className="flex items-center w-full h-[32px] sm:h-[36px] gap-1 sm:gap-2 px-1.5 sm:px-3 py-1">
@@ -243,45 +242,22 @@ export const MainLearningNav: React.FC<MainLearningNavProps> = ({
           </div>
         </div>
 
-        {/* Stationary Waving Stickman at the far right */}
-        {onOpenStickmanBonus && (
-          <button
-            type="button"
-            onClick={() => {
-              playCutePop();
-              onOpenStickmanBonus();
-            }}
-            className="absolute right-0.5 sm:right-2.5 bottom-0 z-20 p-0 m-0 bg-transparent border-0 cursor-pointer focus:outline-none transition-transform hover:scale-110 active:scale-95"
-            title={stickmanTitle}
-            aria-label={stickmanTitle}
-          >
-            <svg
-              viewBox="-26 -60 52 114"
-              className="w-[16px] h-[27px] sm:w-[19px] sm:h-[31px] block"
-              aria-hidden="true"
-            >
-              <circle cx="0" cy="-38" r="18" fill="#FFFFFF" stroke="#0F172A" strokeWidth="4" />
-              <circle cx="-6" cy="-41" r="2.5" fill="#0F172A" />
-              <circle cx="6" cy="-41" r="2.5" fill="#0F172A" />
-              <path
-                d="M-6 -32 Q0 -26 6 -32"
-                fill="none"
-                stroke="#0F172A"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-              />
-              <line x1="0" y1="-20" x2="0" y2="16" stroke="#0F172A" strokeWidth="5.5" strokeLinecap="round" />
-              <line x1="0" y1="-10" x2="-16" y2="6" stroke="#0F172A" strokeWidth="4.5" strokeLinecap="round" />
-              <g transform="translate(0, -10)">
-                <g className="stickman-arm-wave">
-                  <line x1="0" y1="0" x2="0" y2="23" stroke="#0F172A" strokeWidth="4.5" strokeLinecap="round" />
-                </g>
-              </g>
-              <line x1="0" y1="16" x2="-11" y2="48" stroke="#0F172A" strokeWidth="5.5" strokeLinecap="round" />
-              <line x1="0" y1="16" x2="11" y2="48" stroke="#0F172A" strokeWidth="5.5" strokeLinecap="round" />
-            </svg>
-          </button>
-        )}
+        {/* J-man Hangul external link at the far right */}
+        <a
+          href={jmanHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => playCutePop()}
+          className="absolute right-1 sm:right-2.5 bottom-0.5 z-20 p-0 m-0 bg-transparent border-0 cursor-pointer focus:outline-none transition-transform hover:scale-110 active:scale-95 flex items-center justify-center"
+          title={jmanTitle}
+          aria-label={jmanTitle}
+        >
+          <img
+            src="/assets/jman-icon.png"
+            alt="J-man한글"
+            className="w-[19px] h-[27px] sm:w-[22px] sm:h-[31px] object-contain block select-none pointer-events-none"
+          />
+        </a>
       </nav>
     </div>
   );

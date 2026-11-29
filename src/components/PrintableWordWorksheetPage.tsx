@@ -103,12 +103,12 @@ export const PrintableWordWorksheetPage: React.FC<PrintableWordWorksheetPageProp
 
   return (
     <div
-      className={`print-sheet printable-word-sheet w-full max-w-[1040px] bg-white rounded-xl border-2 border-slate-300 p-2 sm:p-3 text-slate-800 flex flex-col justify-between shadow-lg ${className}`}
+      className={`print-sheet printable-word-sheet w-full max-w-[1040px] bg-white rounded-xl border-2 border-[#F2AEC4] p-2 sm:p-3 text-slate-800 flex flex-col justify-between shadow-lg ${className}`}
       style={{ minHeight: '620px' }}
     >
       {/* 1. Header Row */}
-      <div className="flex flex-wrap items-center justify-between gap-1 border-b-2 border-slate-700 pb-1 mb-1 text-slate-900 shrink-0">
-        <div className="flex items-center gap-1.5 font-black text-xs sm:text-sm font-korean-gothic min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-1 border-b-2 border-[#F2AEC4] pb-1 mb-1 text-slate-900 shrink-0">
+        <div className="flex items-center gap-1.5 font-black text-xs sm:text-sm font-korean-gothic min-w-0 text-[#5C1732]">
           <span className="text-base leading-none shrink-0">🥟</span>
           <span className="break-keep">
             {mode === 'writing'

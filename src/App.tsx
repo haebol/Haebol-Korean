@@ -47,15 +47,10 @@ const TeacherAdminStudioModal = lazy(() =>
     default: m.TeacherAdminStudioModal,
   }))
 );
-const StickmanBonusModal = lazy(() =>
-  import('./components/StickmanBonusModal').then((m) => ({
-    default: m.StickmanBonusModal,
-  }))
-);
 
 const LazySectionFallback = () => (
   <div className="w-full py-16 flex flex-col items-center justify-center gap-2.5 text-slate-500">
-    <div className="w-7 h-7 rounded-full border-2 border-slate-300 border-t-[#3E8E7E] animate-spin" />
+    <div className="w-7 h-7 rounded-full border-2 border-slate-300 border-t-[#8BC7BB] animate-spin" />
     <span className="text-xs font-bold font-korean-gothic">불러오는 중...</span>
   </div>
 );
@@ -117,7 +112,6 @@ export default function App() {
       return false;
     }
   });
-  const [isStickmanModalOpen, setIsStickmanModalOpen] = useState(false);
   const [headerPrintTrigger, setHeaderPrintTrigger] = useState(0);
   const [webPrintRequest, setWebPrintRequest] = useState<WebPrintRequest | null>(null);
   const [worksheetFocusTrigger, setWorksheetFocusTrigger] = useState(0);
@@ -210,142 +204,27 @@ export default function App() {
     activeTrack === 'exam' || activeTrack === 'play' ? lastMainTrack : activeTrack;
 
   const desktopRow2Tabs = useMemo<DesktopRow2TabItem[]>(() => {
-    if (baseMainTrack === 'hangeul') {
-      return [
-        {
-          id: 'hangeul-flashcard',
-          label: '1. 플래시카드',
-          isActive: activeMethod === 'flashcard',
-          onClick: () => handleSelectMethod('flashcard'),
-        },
-        {
-          id: 'hangeul-game',
-          label: '2. 게임',
-          isActive: activeMethod === 'game',
-          onClick: () => handleSelectMethod('game'),
-        },
-        {
-          id: 'hangeul-jamo',
-          label: '자음모음',
-          group: 'worksheet',
-          isActive: activeMethod === 'worksheet' && activeStudyMode === 'jamo',
-          onClick: () => selectDesktopWorksheetSubMode('jamo'),
-        },
-        {
-          id: 'hangeul-basic',
-          label: '기본글자',
-          group: 'worksheet',
-          isActive: activeMethod === 'worksheet' && activeStudyMode === 'basic',
-          onClick: () => selectDesktopWorksheetSubMode('basic'),
-        },
-        {
-          id: 'hangeul-batchim',
-          label: '받침글자',
-          group: 'worksheet',
-          isActive: activeMethod === 'worksheet' && activeStudyMode === 'batchim',
-          onClick: () => selectDesktopWorksheetSubMode('batchim'),
-        },
-      ];
-    }
-
-    if (baseMainTrack === 'classroom') {
-      return [
-        {
-          id: 'classroom-flashcard',
-          label: '1. 플래시카드',
-          isActive: activeMethod === 'flashcard',
-          onClick: () => handleSelectMethod('flashcard'),
-        },
-        {
-          id: 'classroom-game',
-          label: '2. 게임',
-          isActive: activeMethod === 'game',
-          onClick: () => handleSelectMethod('game'),
-        },
-        {
-          id: 'classroom-cards',
-          label: '그림카드',
-          group: 'worksheet',
-          isActive: activeMethod === 'worksheet' && activeStudyMode === 'cards',
-          onClick: () => selectDesktopWorksheetSubMode('cards'),
-        },
-        {
-          id: 'classroom-writing',
-          label: '따라쓰기',
-          group: 'worksheet',
-          isActive: activeMethod === 'worksheet' && activeStudyMode === 'writing',
-          onClick: () => selectDesktopWorksheetSubMode('writing'),
-        },
-        {
-          id: 'classroom-quiz',
-          label: '받아쓰기',
-          group: 'worksheet',
-          isActive: activeMethod === 'worksheet' && activeStudyMode === 'quiz',
-          onClick: () => selectDesktopWorksheetSubMode('quiz'),
-        },
-      ];
-    }
-
-    if (baseMainTrack === 'particle') {
-      return [
-        {
-          id: 'particle-flashcard',
-          label: '1. 플래시카드',
-          isActive: activeMethod === 'flashcard',
-          onClick: () => handleSelectMethod('flashcard'),
-        },
-        {
-          id: 'particle-game',
-          label: '2. 게임',
-          isActive: activeMethod === 'game',
-          onClick: () => handleSelectMethod('game'),
-        },
-        {
-          id: 'particle-combination',
-          label: '조사 결합',
-          group: 'worksheet',
-          isActive:
-            activeMethod === 'worksheet' &&
-            activeStudyMode === 'particle' &&
-            activeParticleSubMode === 'combination',
-          onClick: () => selectDesktopWorksheetSubMode('particle', 'combination'),
-        },
-        {
-          id: 'particle-sentence',
-          label: '문장 만들기',
-          group: 'worksheet',
-          isActive:
-            activeMethod === 'worksheet' &&
-            activeStudyMode === 'particle' &&
-            activeParticleSubMode === 'sentence',
-          onClick: () => selectDesktopWorksheetSubMode('particle', 'sentence'),
-        },
-      ];
-    }
-
-    // verb
     return [
       {
-        id: 'verb-flashcard',
-        label: '1. 플래시카드',
+        id: `${baseMainTrack}-flashcard`,
+        label: '플래시카드',
         isActive: activeMethod === 'flashcard',
         onClick: () => handleSelectMethod('flashcard'),
       },
       {
-        id: 'verb-game',
-        label: '2. 게임',
+        id: `${baseMainTrack}-game`,
+        label: '게임',
         isActive: activeMethod === 'game',
         onClick: () => handleSelectMethod('game'),
       },
       {
-        id: 'verb-words',
-        label: '용언 활용',
-        group: 'worksheet',
-        isActive: activeMethod === 'worksheet' && activeStudyMode === 'words',
-        onClick: () => selectDesktopWorksheetSubMode('words'),
+        id: `${baseMainTrack}-worksheet`,
+        label: '학습지',
+        isActive: activeMethod === 'worksheet',
+        onClick: () => handleSelectMethod('worksheet'),
       },
     ];
-  }, [baseMainTrack, activeMethod, activeStudyMode, activeParticleSubMode]);
+  }, [baseMainTrack, activeMethod]);
 
   const [savedWords, setSavedWords] = useState<string[]>(() => {
     try {
@@ -608,37 +487,35 @@ export default function App() {
         </button>
       )}
 
-      {/* Row 1 (Deep Plum Top Bar) + Row 2 (Desktop Rounded Pill Sub-Menu Bar) */}
-      <div className={isFocusMode ? 'lg:hidden' : ''}>
-        <HeaderAndEmergencyBar
-          currentLang={currentLang}
-          uiLang={uiLang}
-          activeTrack={activeTrack}
-          onSelectTrack={handleSelectTrack}
-          activeMethod={activeMethod}
-          onSelectMethod={handleSelectMethod}
-          onLanguageChange={handleUiLanguageChange}
-          onSelectEmergencyCard={setActiveEmergencyCard}
-          onOpenVoiceModal={() => setIsVoiceModalOpen(true)}
-          onOpenStickmanBonus={() => setIsStickmanModalOpen(true)}
-          onOpenTeacherAdmin={() => setIsTeacherAdminOpen(true)}
-          onGoHome={() => {
-            setLastMainTrack('verb');
-            setActiveTrack('verb');
-            setActiveMethod('flashcard');
-            setActiveStudyMode('words');
-            setSelectedVerbUnit('unit10');
-            setSelectedParticleUnit('unit1');
-            setSelectedParticleGameUnit('unit1');
-            setSelectedChapter(1);
-          }}
-          onPrint={handleHeaderPrint}
-          onPrintRequest={dispatchWebPrintRequest}
-          printMenuMeta={printMenuMeta}
-          blogBundleUrl={adminConfig.blogBundleUrl}
-          desktopRow2Tabs={desktopRow2Tabs}
-        />
-      </div>
+      {/* Row 1 (Sticky Top Bar) + Row 2 (Desktop Rounded Pill Sub-Menu Bar) */}
+      <HeaderAndEmergencyBar
+        currentLang={currentLang}
+        uiLang={uiLang}
+        activeTrack={activeTrack}
+        onSelectTrack={handleSelectTrack}
+        activeMethod={activeMethod}
+        onSelectMethod={handleSelectMethod}
+        onLanguageChange={handleUiLanguageChange}
+        onSelectEmergencyCard={setActiveEmergencyCard}
+        onOpenVoiceModal={() => setIsVoiceModalOpen(true)}
+        onOpenTeacherAdmin={() => setIsTeacherAdminOpen(true)}
+        onGoHome={() => {
+          setLastMainTrack('verb');
+          setActiveTrack('verb');
+          setActiveMethod('flashcard');
+          setActiveStudyMode('words');
+          setSelectedVerbUnit('unit10');
+          setSelectedParticleUnit('unit1');
+          setSelectedParticleGameUnit('unit1');
+          setSelectedChapter(1);
+        }}
+        onPrint={handleHeaderPrint}
+        onPrintRequest={dispatchWebPrintRequest}
+        printMenuMeta={printMenuMeta}
+        blogBundleUrl={adminConfig.blogBundleUrl}
+        desktopRow2Tabs={desktopRow2Tabs}
+        isFocusMode={isFocusMode}
+      />
 
       {/* Main Content Workspace */}
       <main className={`flex-1 w-full flex flex-col pb-4 sm:pb-10 ${isFocusMode ? 'lg:pt-3 pt-0' : 'pt-0'}`}>
@@ -651,7 +528,6 @@ export default function App() {
             onSelectMethod={handleSelectMethod}
             currentLang={uiLang}
             onLanguageChange={handleUiLanguageChange}
-            onOpenStickmanBonus={() => setIsStickmanModalOpen(true)}
           />
 
           {/* Method 1: 플래시카드 (한글 / 교실한국어 / 용언 / 조사) */}
@@ -708,6 +584,7 @@ export default function App() {
                 onToggleContinuous={handleToggleContinuousView}
                 isFocusMode={isFocusMode}
                 onToggleFocusMode={() => setIsFocusMode((prev) => !prev)}
+                blogBundleUrl={adminConfig.blogBundleUrl}
               />
             </Suspense>
           )}
@@ -751,7 +628,7 @@ export default function App() {
           tagline="다국어로 배우는 쉬운 한국어"
           mobileContent={
             <div className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 font-body">
-              <span className="font-bold text-emerald-800">해볼한국어</span>
+              <span className="font-bold text-[#8BC7BB]">해볼한국어</span>
               <span className="font-semibold text-slate-600">ko.haebol.com</span>
               <span className="text-slate-300">|</span>
               <span className="font-medium text-slate-500">다국어로 배우는 쉬운 한국어</span>
@@ -788,20 +665,6 @@ export default function App() {
           />
         </Suspense>
       )}
-
-      {/* Stickman Hangeul Simulation Bonus Modal */}
-      <AnimatePresence>
-        {isStickmanModalOpen && (
-          <Suspense fallback={null}>
-            <StickmanBonusModal
-              isOpen={isStickmanModalOpen}
-              onClose={() => setIsStickmanModalOpen(false)}
-              lang={currentLang}
-              uiLang={uiLang}
-            />
-          </Suspense>
-        )}
-      </AnimatePresence>
     </div>
   );
 }

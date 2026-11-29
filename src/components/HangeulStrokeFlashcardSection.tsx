@@ -182,6 +182,11 @@ interface HangeulStrokeFlashcardSectionProps {
   onSelectGroupId?: (groupId: string) => void;
   onOpenOverview?: () => void;
   hideDesktopUnitBar?: boolean;
+  hideMobileUnitBar?: boolean;
+  hideCardTopControls?: boolean;
+  externalStrokeTrigger?: number;
+  externalListenTrigger?: number;
+  onActionStateChange?: (state: { isContinuousPlaying: boolean; isCombination: boolean }) => void;
   isMenuCollapsed?: boolean;
 }
 
@@ -194,6 +199,11 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
   onSelectGroupId,
   onOpenOverview,
   hideDesktopUnitBar = false,
+  hideMobileUnitBar = false,
+  hideCardTopControls = false,
+  externalStrokeTrigger = 0,
+  externalListenTrigger = 0,
+  onActionStateChange,
   isMenuCollapsed = false,
 }) => {
   const [adminConfig] = useAdminCurriculumConfig();
@@ -208,6 +218,8 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
   const continuousSessionRef = useRef<number>(0);
   const isContinuousPlayingRef = useRef<boolean>(false);
   const activeTimersRef = useRef<number[]>([]);
+  const prevStrokeTriggerRef = useRef<number>(externalStrokeTrigger);
+  const prevListenTriggerRef = useRef<number>(externalListenTrigger);
 
   const clearActiveTimers = () => {
     activeTimersRef.current.forEach((id) => window.clearTimeout(id));
@@ -543,11 +555,34 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
     }
   };
 
+  useEffect(() => {
+    if (externalStrokeTrigger !== prevStrokeTriggerRef.current) {
+      prevStrokeTriggerRef.current = externalStrokeTrigger;
+      if (!card.combination) {
+        handleToggleContinuousPlay();
+      }
+    }
+  }, [externalStrokeTrigger]);
+
+  useEffect(() => {
+    if (externalListenTrigger !== prevListenTriggerRef.current) {
+      prevListenTriggerRef.current = externalListenTrigger;
+      handleListen();
+    }
+  }, [externalListenTrigger]);
+
+  useEffect(() => {
+    onActionStateChange?.({
+      isContinuousPlaying,
+      isCombination: Boolean(card.combination),
+    });
+  }, [isContinuousPlaying, card.combination, onActionStateChange]);
+
   return (
     <div className="w-full flex flex-col items-center select-none font-korean-gothic pb-0 sm:pb-1">
-      {/* Row 5 Top Bar (Mobile Only when desktop control bar is active): 소제목(한글기초) + [1x1 단원드롭] [1x1 그리드] */}
-      {!isMenuCollapsed && (
-        <div className={`${hideDesktopUnitBar ? 'lg:hidden' : ''} sticky top-[66px] sm:top-[74px] lg:static z-[28] bg-[#F4F5F7]/95 backdrop-blur-md pb-1 mb-1.5 border-b border-[#FCD34D]/75 no-print -mx-1 w-[calc(100%+0.5rem)] sm:mx-auto sm:w-full max-w-3xl px-2.5 sm:px-4 select-none`}>
+      {/* Row 5 Top Bar (Mobile Only when not unified in StudyTabSection) */}
+      {!isMenuCollapsed && !hideMobileUnitBar && (
+        <div className={`${hideDesktopUnitBar ? 'lg:hidden' : ''} relative z-[28] bg-[#F4F5F7]/95 backdrop-blur-md pb-1 mb-1.5 border-b border-[#FCD34D]/75 no-print -mx-1 w-[calc(100%+0.5rem)] sm:mx-auto sm:w-full max-w-3xl px-2.5 sm:px-4 select-none`}>
         <div className="flex items-center justify-between gap-2 h-[38px] sm:h-[42px]">
           <div className="flex items-center gap-3.5 sm:gap-6 min-w-0 overflow-x-auto no-scrollbar">
             <button
@@ -593,8 +628,8 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
               <span>{card.combination ? commonUi.touchHint : t.strokeGuide}</span>
             </div>
 
-            {/* Top-Right: 1~4단원 전용 연속감상 작은 아이콘 버튼 (용언 플카 '힌트' 자리와 동일 위치) */}
-            {!card.combination && (
+            {/* Top-Right: 1~4단원 전용 연속감상 작은 아이콘 버튼 (3행 승격 시 중복 숨김) */}
+            {!card.combination && !hideCardTopControls && (
               <div className="absolute top-4 sm:top-5 right-4 sm:right-5 flex items-center gap-2 z-20">
                 <button
                   type="button"

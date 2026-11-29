@@ -31,6 +31,7 @@ interface HangeulBalloonGameSectionProps {
   selectedGroupId?: string;
   onSelectGroupId?: (groupId: string) => void;
   hideGroupBar?: boolean;
+  hideInlineBadgeButton?: boolean;
 }
 
 interface HangeulBalloonItem {
@@ -303,6 +304,7 @@ export const HangeulBalloonGameSection: React.FC<HangeulBalloonGameSectionProps>
   selectedGroupId: propGroupId,
   onSelectGroupId,
   hideGroupBar = false,
+  hideInlineBadgeButton = false,
 }) => {
   const [internalGroupId, setInternalGroupId] = useState<string>(
     propGroupId || HANGEUL_GROUPS[0].id
@@ -1269,7 +1271,7 @@ export const HangeulBalloonGameSection: React.FC<HangeulBalloonGameSectionProps>
         }
         transition={isWindEvent ? { duration: 0.28, ease: 'easeInOut' } : { duration: 0.15 }}
         onClick={handlePlayboardClick}
-        className="relative bg-[#FFFDF5] border-2 border-amber-300 rounded-lg p-2 sm:p-4 shadow-md shadow-amber-200/40 flex flex-col font-korean-gothic h-[400px] sm:h-[500px] justify-between gap-0.5 sm:gap-1 overflow-hidden cursor-pointer"
+        className="relative bg-[#FFFDF5] border-2 border-[#FCD34D] rounded-lg p-2 sm:p-4 shadow-md shadow-amber-200/40 flex flex-col font-korean-gothic h-[400px] sm:h-[500px] justify-between gap-0.5 sm:gap-1 overflow-hidden cursor-pointer"
       >
 
         {/* TOP SYMMETRIC CORNER INSTRUCTIONS + TOP-CENTER BADGE ALBUM BUTTON + RELOCATED LISTEN ICON */}
@@ -1277,7 +1279,7 @@ export const HangeulBalloonGameSection: React.FC<HangeulBalloonGameSectionProps>
           <div className="w-full grid grid-cols-[1fr_auto_1fr] items-start gap-1.5 sm:gap-4 px-1 pt-0 sm:pt-0.5">
             {/* Left Top: Slightly tilted down-left instruction + compact replay icon button */}
             <div className="flex flex-col items-start gap-1">
-              <p className="font-badasseugi text-xs sm:text-sm font-bold text-amber-950 leading-snug text-left break-keep -rotate-3 origin-center select-none">
+              <p className="font-badasseugi text-xs sm:text-sm font-bold text-[#451A03] leading-snug text-left break-keep -rotate-3 origin-center select-none">
                 {guideVoiceLine1}
                 {guideVoiceLine2 && (
                   <>
@@ -1292,20 +1294,24 @@ export const HangeulBalloonGameSection: React.FC<HangeulBalloonGameSectionProps>
                   e.stopPropagation();
                   handleReplayTargetSound();
                 }}
-                className="bg-[#FEF08A] hover:bg-[#FDE047] border border-[#EAB308] text-amber-950 px-2 py-0.5 text-[11px] sm:text-xs font-bold rounded-md inline-flex items-center gap-1 cursor-pointer transition-colors select-none shadow-2xs"
+                className="bg-[#FCD34D] hover:bg-[#F5C52F] border border-[#FCD34D] text-[#451A03] px-2 py-0.5 text-[11px] sm:text-xs font-bold rounded-md inline-flex items-center gap-1 cursor-pointer transition-colors select-none shadow-2xs"
                 title={gameUi.listenBtn}
                 aria-label={gameUi.listenBtn}
               >
-                <Volume2 className="w-3.5 h-3.5 text-amber-900 shrink-0" />
+                <Volume2 className="w-3.5 h-3.5 text-[#78350F] shrink-0" />
                 <span>{gameUi.listenBtn}</span>
               </button>
             </div>
 
             {/* Top Center: Identical Gold Medal Badge Album Button */}
-            <GameBadgeAlbumButton
-              onClick={() => setIsBadgeModalOpen(true)}
-              title="내 앨범"
-            />
+            {!hideInlineBadgeButton ? (
+              <GameBadgeAlbumButton
+                onClick={() => setIsBadgeModalOpen(true)}
+                title="내 앨범"
+              />
+            ) : (
+              <div />
+            )}
 
             {/* Right Top: Tilted instruction + Round counter */}
             <div className="flex flex-col items-end gap-0.5 pt-0.5 sm:pt-1">
@@ -1407,23 +1413,23 @@ export const HangeulBalloonGameSection: React.FC<HangeulBalloonGameSectionProps>
               initial={{ scale: 0.85, opacity: 0, y: 18 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.9, opacity: 0 }}
-              className="w-full max-w-sm bg-[#FFFDF5] border-3 border-amber-400 rounded-xl shadow-2xl p-6 text-center space-y-4"
+              className="w-full max-w-sm bg-[#FFFDF5] border-3 border-[#FCD34D] rounded-xl shadow-2xl p-6 text-center space-y-4"
             >
-              <div className="w-18 h-18 mx-auto rounded-full bg-amber-50 border-3 border-amber-400 flex items-center justify-center shadow-xs p-2">
+              <div className="w-18 h-18 mx-auto rounded-full bg-[#FFFBEB] border-3 border-[#FCD34D] flex items-center justify-center shadow-xs p-2">
                 <BalloonBadgeGraphic tier={clearModal.tier} className="w-13 h-13" />
               </div>
 
               <div className="space-y-1">
-                <p className="text-xl sm:text-2xl font-black text-amber-950">
+                <p className="text-xl sm:text-2xl font-black text-[#451A03]">
                   {gameUi.clearTitle}
                 </p>
-                <p className="text-xs sm:text-sm font-bold text-amber-800">
+                <p className="text-xs sm:text-sm font-bold text-[#78350F]">
                   {currentGroup.titleKo} · {clearModal.tier === 'gold' ? '👑 금색 풍선' : clearModal.tier === 'silver' ? '🥈 은색 풍선' : '🌿 민트 풍선'} 뱃지 획득! (실수 {clearModal.mistakes}회)
                 </p>
                 {clearModal.newlyUnlockedTrophyMilestone && (() => {
                   const hallUi = (MENU_EXTRAS_UI[uiLang] || MENU_EXTRAS_UI.ko).hallOfFame;
                   return (
-                    <p className="text-xs font-black text-amber-900 bg-amber-100 border border-amber-300 px-3 py-1 rounded-md">
+                    <p className="text-xs font-black text-[#78350F] bg-[#FEF3C7] border border-[#FCD34D] px-3 py-1 rounded-md">
                       {hallUi.trophyUnlockedPrefix} ({clearModal.newlyUnlockedTrophyMilestone} {hallUi.badgeLabel})
                     </p>
                   );
@@ -1443,7 +1449,7 @@ export const HangeulBalloonGameSection: React.FC<HangeulBalloonGameSectionProps>
                     setInternalGroupId(nextGroup.id);
                     onSelectGroupId?.(nextGroup.id);
                   }}
-                  className="w-full py-3 bg-amber-400 hover:bg-amber-500 active:scale-95 text-amber-950 font-black text-base rounded-none border-2 border-amber-500 shadow-md cursor-pointer transition-all flex items-center justify-center gap-2"
+                  className="w-full py-3 bg-[#FCD34D] hover:bg-[#F5C52F] active:scale-95 text-[#451A03] font-black text-base rounded-none border-2 border-[#FCD34D] shadow-md cursor-pointer transition-all flex items-center justify-center gap-2"
                 >
                   <span>{gameUi.nextStageBtn}</span>
                   <ArrowRight className="w-5 h-5" />
@@ -1456,7 +1462,7 @@ export const HangeulBalloonGameSection: React.FC<HangeulBalloonGameSectionProps>
                     setClearModal(null);
                     initGame();
                   }}
-                  className="w-full py-2.5 bg-amber-100 hover:bg-amber-200 active:scale-95 text-amber-900 font-black text-sm rounded-none border border-amber-300 cursor-pointer transition-all flex items-center justify-center gap-1.5"
+                  className="w-full py-2.5 bg-[#FFFBEB] hover:bg-[#FEF3C7] active:scale-95 text-[#78350F] font-black text-sm rounded-none border border-[#FCD34D] cursor-pointer transition-all flex items-center justify-center gap-1.5"
                 >
                   <RefreshCw className="w-4 h-4" />
                   <span>{gameUi.replayBtn}</span>

@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { LayoutGrid } from 'lucide-react';
+import { LayoutGrid, Trophy } from 'lucide-react';
 import { VocabularyItem, SupportedLanguage, LearningTrack, LearningMethod, SUB_MENU_LABELS } from '../types';
 import { UiLanguage, SUBTAB_UI, NAV_UI, MENU_EXTRAS_UI } from '../i18n/uiTranslations';
 import { VOCABULARY_DATA, CHAPTER_LIST, getChapterCircledTitle } from '../data/vocabulary';
@@ -452,12 +452,12 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
   // Unified Single Row 5 across ALL 4 tracks
   const row5BorderClass =
     track === 'hangeul'
-      ? 'border-[#FCD34D]/75'
+      ? 'border-[#FCD34D]'
       : track === 'particle'
-      ? 'border-[#3E8E7E]/50'
+      ? 'border-[#8BC7BB]'
       : track === 'verb'
-      ? 'border-[#7669A8]/50'
-      : 'border-[#F2AEC4]/75';
+      ? 'border-[#B3ABD4]'
+      : 'border-[#F2AEC4]';
 
   const desktopCenterUnitControl = (
     <>
@@ -547,9 +547,7 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
           activeMethod={activeMethod}
           onSelectMethod={onSelectMethod}
           uiLang={uiLang}
-          isContinuousView={false}
-          onToggleContinuous={onToggleContinuous}
-          onJumpCoverToc={onJumpCoverToc}
+          onOpenTrophy={() => setIsHallOfFameOpen(true)}
           centerUnitControl={desktopCenterUnitControl}
           onToggleFocusMode={onToggleFocusMode}
         />
@@ -557,7 +555,7 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
 
       {!isMenuCollapsed && (
       <div
-        className={`lg:hidden sticky top-[66px] sm:top-[74px] z-[35] bg-[#F4F5F7]/95 backdrop-blur-md pb-1 mb-1.5 border-b no-print w-full max-w-4xl mx-auto px-2.5 sm:px-4 select-none ${row5BorderClass}`}
+        className={`lg:hidden relative z-[35] bg-[#F4F5F7]/95 backdrop-blur-md pb-1 mb-1.5 border-b no-print w-full max-w-4xl mx-auto px-2.5 sm:px-4 select-none ${row5BorderClass}`}
       >
         <div className="flex items-center justify-between gap-2 h-[38px] sm:h-[42px]">
           {/* Left: Track-specific transparent text tab */}
@@ -594,7 +592,7 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
               <button
                 type="button"
                 onClick={() => playCutePop()}
-                className="relative py-1.5 px-1 bg-transparent border-0 cursor-pointer flex items-center gap-1 whitespace-nowrap text-[13px] sm:text-[14.5px] text-[#463B74] font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#7669A8]"
+                className="relative py-1.5 px-1 bg-transparent border-0 cursor-pointer flex items-center gap-1 whitespace-nowrap text-[13px] sm:text-[14.5px] text-[#463B74] font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#B3ABD4]"
                 title={`${tabUi.gameTabs.mandu} (${isKoUi ? subLabels.kartGame : '만두요리'})`}
               >
                 <span>{tabUi.gameTabs.mandu}</span>
@@ -608,7 +606,7 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
               <button
                 type="button"
                 onClick={() => playCutePop()}
-                className="relative py-1.5 px-1 bg-transparent border-0 cursor-pointer flex items-center gap-1 whitespace-nowrap text-[13px] sm:text-[14.5px] text-[#1E5449] font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#3E8E7E]"
+                className="relative py-1.5 px-1 bg-transparent border-0 cursor-pointer flex items-center gap-1 whitespace-nowrap text-[13px] sm:text-[14.5px] text-[#1E5449] font-black after:content-[''] after:absolute after:bottom-0 after:left-0.5 after:right-0.5 after:h-[2.5px] after:bg-[#8BC7BB]"
                 title={`${tabUi.gameTabs.slingshot} (${isKoUi ? subLabels.particle : '새총게임'})`}
               >
                 <span>{tabUi.gameTabs.slingshot}</span>
@@ -619,8 +617,29 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
             )}
           </div>
 
-          {/* Right: Compact Single-line Unit Dropdown (Mobile) */}
-          <div className="flex items-center gap-1 shrink-0 min-w-0">
+          {/* Right: Mobile Trophy Button + Compact Single-line Unit Dropdown */}
+          <div className="flex items-center gap-1.5 shrink-0 min-w-0">
+            <button
+              type="button"
+              onClick={() => {
+                playCutePop();
+                setIsHallOfFameOpen(true);
+              }}
+              className={`h-8 sm:h-8.5 px-2 sm:px-2.5 rounded-md border text-[11px] sm:text-xs font-extrabold inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition-colors shadow-2xs ${
+                track === 'hangeul'
+                  ? 'bg-white hover:bg-[#FFFBEB] text-[#78350F] border-[#FCD34D]'
+                  : track === 'classroom'
+                  ? 'bg-white hover:bg-[#FFF5F8] text-[#7A2949] border-[#F2AEC4]'
+                  : track === 'verb'
+                  ? 'bg-white hover:bg-[#F5F3FA] text-[#463B74] border-[#B3ABD4]'
+                  : 'bg-white hover:bg-[#EFF8F6] text-[#1E5449] border-[#8BC7BB]'
+              }`}
+              title="단원별 금·은·동메달 및 통합 트로피 수집 현황 보기"
+              aria-label="트로피"
+            >
+              <Trophy className="w-3.5 h-3.5 shrink-0" />
+              <span>트로피</span>
+            </button>
             {track === 'hangeul' && (
               <CompactUnitSelectButton
                 value={selectedHangeulGroupId}
@@ -710,6 +729,7 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
             selectedGroupId={selectedHangeulGroupId}
             onSelectGroupId={onSelectHangeulGroupId}
             hideGroupBar={true}
+            hideInlineBadgeButton={true}
           />
         )}
 
@@ -721,6 +741,7 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
             selectedChapter={selectedChapter}
             onSelectChapter={onSelectChapter}
             hideChapterBar={true}
+            hideInlineBadgeButton={true}
           />
         )}
 
@@ -731,6 +752,7 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
             selectedUnit={selectedVerbUnit}
             onSelectUnit={onSelectVerbUnit}
             hideUnitBar={true}
+            hideInlineBadgeButton={true}
           />
         )}
 
@@ -739,6 +761,7 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
             uiLang={uiLang}
             activeUnit={selectedParticleUnit}
             onSelectUnit={(u) => setSelectedParticleUnit(u)}
+            hideInlineBadgeButton={true}
           />
         )}
         </div>

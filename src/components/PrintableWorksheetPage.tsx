@@ -27,14 +27,14 @@ export const PrintableWorksheetPage: React.FC<PrintableWorksheetPageProps> = ({
 
   return (
     <div
-      className={`printable-a4-page w-full max-w-[1040px] bg-white rounded-xl shadow-lg border-2 border-slate-300 p-2 sm:p-2.5 text-slate-800 flex flex-col justify-between transition-shadow ${className}`}
+      className={`printable-a4-page w-full max-w-[1040px] bg-white rounded-xl shadow-lg border-2 border-[#F2AEC4] p-2 sm:p-2.5 text-slate-800 flex flex-col justify-between transition-shadow ${className}`}
       style={{ minHeight: '620px' }}
     >
       {/* Sheet Top Header: 2. 최상단 "해볼한국어 <그림카드>", 3. "학년: ________ 이름: ________________" (날짜 삭제) */}
-      <div className="flex flex-wrap items-center justify-between gap-1 border-b-2 border-slate-700 pb-1 mb-1 text-slate-800 shrink-0">
+      <div className="flex flex-wrap items-center justify-between gap-1 border-b-2 border-[#F2AEC4] pb-1 mb-1 text-slate-800 shrink-0">
         <div className="flex items-center gap-1.5 min-w-0">
           <span className="text-base leading-none shrink-0">🥟</span>
-          <span className="text-xs sm:text-sm font-black text-slate-900 font-korean-gothic break-keep">
+          <span className="text-xs sm:text-sm font-black text-[#5C1732] font-korean-gothic break-keep">
             해볼한국어 [그림카드] {chapter.circledTitle}
           </span>
         </div>
@@ -56,16 +56,16 @@ export const PrintableWorksheetPage: React.FC<PrintableWorksheetPageProps> = ({
                 speakKorean(item.ko, 0.85);
               }
             }}
-            className={`print-card relative border-2 border-dashed border-slate-400 rounded-xl p-1.5 bg-white flex flex-col justify-between text-center overflow-hidden transition-all ${
+            className={`print-card relative border-2 border-dashed border-[#F2AEC4] rounded-xl p-1.5 bg-white flex flex-col justify-between text-center overflow-hidden transition-all ${
               interactiveAudio
-                ? 'cursor-pointer hover:border-emerald-500 hover:shadow-md hover:bg-emerald-50/20 active:scale-[0.98]'
-                : 'hover:border-emerald-500'
+                ? 'cursor-pointer hover:border-[#D97A9A] hover:shadow-md hover:bg-[#FFF5F8]/50 active:scale-[0.98]'
+                : 'hover:border-[#D97A9A]'
             }`}
             title={interactiveAudio ? `클릭하여 한국어 발음 듣기: "${item.ko}"` : undefined}
           >
             {/* Card Index */}
             <div className="flex items-center justify-start text-[10px] font-bold text-slate-400 mb-0 leading-none">
-              <span className="bg-amber-100 text-amber-950 px-1.5 py-0.5 rounded font-black text-[9.5px] font-korean-gothic">
+              <span className="bg-[#FFF5F8] text-[#7A2949] border border-[#F2AEC4]/70 px-1.5 py-0.5 rounded font-black text-[9.5px] font-korean-gothic">
                 {getCircledNumber(item.ch)}-{idx + 1}
               </span>
             </div>

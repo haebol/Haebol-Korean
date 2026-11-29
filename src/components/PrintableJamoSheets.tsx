@@ -223,12 +223,12 @@ export const ConsonantsWorksheetPage: React.FC<JamoSheetProps> = ({
 
   return (
     <div
-      className={`print-sheet printable-word-sheet printable-jamo-sheet w-full max-w-[1040px] bg-white rounded-xl border-2 border-slate-300 p-2 sm:p-3 text-slate-800 flex flex-col justify-between shadow-lg ${className}`}
+      className={`print-sheet printable-word-sheet printable-jamo-sheet w-full max-w-[1040px] bg-white rounded-xl border-2 border-[#FCD34D] p-2 sm:p-3 text-slate-800 flex flex-col justify-between shadow-lg ${className}`}
       style={{ minHeight: '620px' }}
     >
       <JamoStyleSheet />
       {/* 1. Header Row */}
-      <div className="flex flex-wrap items-center justify-between gap-1 border-b-2 border-slate-700 pb-1 mb-1 text-slate-900 shrink-0">
+      <div className="flex flex-wrap items-center justify-between gap-1 border-b-2 border-[#FCD34D] pb-1 mb-1 text-slate-900 shrink-0">
         <div className="flex items-center gap-1.5 font-black text-xs sm:text-sm font-nanum-barun-gothic sheet-header-title min-w-0">
           <span className="text-base leading-none shrink-0">🥟</span>
           <span
@@ -456,12 +456,12 @@ export const VowelsWorksheetPage: React.FC<JamoSheetProps> = ({
 
   return (
     <div
-      className={`print-sheet printable-word-sheet printable-jamo-sheet w-full max-w-[1040px] bg-white rounded-xl border-2 border-slate-300 p-2 sm:p-3 text-slate-800 flex flex-col justify-between shadow-lg ${className}`}
+      className={`print-sheet printable-word-sheet printable-jamo-sheet w-full max-w-[1040px] bg-white rounded-xl border-2 border-[#FCD34D] p-2 sm:p-3 text-slate-800 flex flex-col justify-between shadow-lg ${className}`}
       style={{ minHeight: '620px' }}
     >
       <JamoStyleSheet />
       {/* 1. Header Row */}
-      <div className="flex items-center justify-between border-b-2 border-slate-700 pb-1 mb-1 text-slate-900 shrink-0">
+      <div className="flex items-center justify-between border-b-2 border-[#FCD34D] pb-1 mb-1 text-slate-900 shrink-0">
         <div className="flex items-center gap-1.5 font-black text-xs sm:text-sm font-nanum-barun-gothic sheet-header-title">
           <span className="text-base leading-none">🥟</span>
           <span
@@ -689,12 +689,12 @@ export const ComboTracingWorksheetPage: React.FC<JamoSheetProps> = ({
 
   return (
     <div
-      className={`print-sheet printable-word-sheet printable-jamo-sheet w-full max-w-[1040px] bg-white rounded-xl border-2 border-slate-300 p-2 sm:p-3 text-slate-800 flex flex-col justify-between shadow-lg ${className}`}
+      className={`print-sheet printable-word-sheet printable-jamo-sheet w-full max-w-[1040px] bg-white rounded-xl border-2 border-[#FCD34D] p-2 sm:p-3 text-slate-800 flex flex-col justify-between shadow-lg ${className}`}
       style={{ minHeight: '620px' }}
     >
       <JamoStyleSheet />
       {/* 1. Header Row */}
-      <div className="flex items-center justify-between border-b-2 border-slate-700 pb-1 mb-1 text-slate-900 shrink-0">
+      <div className="flex items-center justify-between border-b-2 border-[#FCD34D] pb-1 mb-1 text-slate-900 shrink-0">
         <div className="flex items-center gap-1.5 font-black text-xs sm:text-sm font-nanum-barun-gothic sheet-header-title">
           <span className="text-base leading-none">🥟</span>
           <span
@@ -840,12 +840,12 @@ export const ComboWorksheetPage: React.FC<JamoSheetProps> = ({
 
   return (
     <div
-      className={`print-sheet printable-word-sheet printable-jamo-sheet w-full max-w-[1040px] bg-white rounded-xl border-2 border-slate-300 p-2 sm:p-3 text-slate-800 flex flex-col justify-between shadow-lg ${className}`}
+      className={`print-sheet printable-word-sheet printable-jamo-sheet w-full max-w-[1040px] bg-white rounded-xl border-2 border-[#FCD34D] p-2 sm:p-3 text-slate-800 flex flex-col justify-between shadow-lg ${className}`}
       style={{ minHeight: '620px' }}
     >
       <JamoStyleSheet />
       {/* 1. Header Row */}
-      <div className="flex items-center justify-between border-b-2 border-slate-700 pb-1 mb-1 text-slate-900 shrink-0">
+      <div className="flex items-center justify-between border-b-2 border-[#FCD34D] pb-1 mb-1 text-slate-900 shrink-0">
         <div className="flex items-center gap-1.5 font-black text-xs sm:text-sm font-nanum-barun-gothic sheet-header-title">
           <span className="text-base leading-none">🥟</span>
           <span
@@ -1007,12 +1007,12 @@ export const ConsonantsStrokeSheetBase: React.FC<StrokeSheetBaseProps> = ({
 
   return (
     <div
-      className={`print-sheet printable-word-sheet printable-jamo-sheet w-full max-w-[1040px] bg-white rounded-xl border-2 border-slate-300 p-2 sm:p-2.5 text-slate-800 flex flex-col justify-between shadow-lg ${className}`}
+      className={`print-sheet printable-word-sheet printable-jamo-sheet w-full max-w-[1040px] bg-white rounded-xl border-2 border-[#FCD34D] p-2 sm:p-2.5 text-slate-800 flex flex-col justify-between shadow-lg ${className}`}
       style={{ minHeight: '620px' }}
     >
       <JamoStyleSheet />
       {/* 1. Header Row */}
-      <div className="flex items-center justify-between border-b-2 border-slate-700 pb-1 mb-1 text-slate-900 shrink-0">
+      <div className="flex items-center justify-between border-b-2 border-[#FCD34D] pb-1 mb-1 text-slate-900 shrink-0">
         <div className="flex items-center gap-1.5 font-black text-xs sm:text-sm font-nanum-barun-gothic sheet-header-title">
           <span className="text-base leading-none">🍂</span>
           <span
@@ -1065,7 +1065,7 @@ export const ConsonantsStrokeSheetBase: React.FC<StrokeSheetBaseProps> = ({
         {items.map((item) => (
           <div
             key={item.char}
-            className="stroke-card jamo-stroke-card bg-white rounded-2xl sm:rounded-3xl border border-slate-300 shadow-[0_4px_16px_rgba(0,0,0,0.06)] p-2 sm:p-2.5 flex flex-col justify-between"
+            className="stroke-card jamo-stroke-card bg-white rounded-2xl sm:rounded-3xl border-2 border-dashed border-[#FCD34D] shadow-[0_4px_16px_rgba(0,0,0,0.06)] p-2 sm:p-2.5 flex flex-col justify-between"
           >
             {/* 1행: 큰 본보기 자음 (획순별 색상 기능 유지 & 균형잡힌 크기/여백) + 이름과 로마자표기 */}
             <div
@@ -2641,13 +2641,13 @@ export const ConsonantsSummaryWorksheetPage: React.FC<
 
   return (
     <div
-      className={`print-sheet printable-word-sheet printable-jamo-sheet consonants-summary-sheet w-full max-w-[1040px] bg-white rounded-xl border-2 border-slate-300 p-2.5 sm:p-3 text-slate-800 flex flex-col justify-between shadow-lg ${className}`}
+      className={`print-sheet printable-word-sheet printable-jamo-sheet consonants-summary-sheet w-full max-w-[1040px] bg-white rounded-xl border-2 border-[#FCD34D] p-2.5 sm:p-3 text-slate-800 flex flex-col justify-between shadow-lg ${className}`}
       style={{ minHeight: '660px' }}
     >
       <JamoStyleSheet />
 
       {/* 1. Sheet Header */}
-      <div className="flex flex-nowrap items-center justify-between gap-x-2.5 border-b-2 border-slate-700 pb-1.5 mb-2 text-slate-900 shrink-0">
+      <div className="flex flex-nowrap items-center justify-between gap-x-2.5 border-b-2 border-[#FCD34D] pb-1.5 mb-2 text-slate-900 shrink-0">
         <div className="flex items-center gap-1.5 font-bold text-[12px] sm:text-[13px] font-nanum-barun-gothic sheet-header-title min-w-0 flex-1 overflow-x-hidden overflow-y-visible py-0.5">
           <span className="text-base leading-none shrink-0">🥟</span>
           <span
@@ -2925,13 +2925,13 @@ export const VowelsSummaryWorksheetPage: React.FC<
 
   return (
     <div
-      className={`print-sheet printable-word-sheet printable-jamo-sheet vowels-summary-sheet w-full max-w-[1040px] bg-white rounded-xl border-2 border-slate-300 p-2.5 sm:p-3 text-slate-800 flex flex-col justify-between shadow-lg ${className}`}
+      className={`print-sheet printable-word-sheet printable-jamo-sheet vowels-summary-sheet w-full max-w-[1040px] bg-white rounded-xl border-2 border-[#FCD34D] p-2.5 sm:p-3 text-slate-800 flex flex-col justify-between shadow-lg ${className}`}
       style={{ minHeight: '660px' }}
     >
       <JamoStyleSheet />
 
       {/* 1. Sheet Header */}
-      <div className="flex flex-nowrap items-center justify-between gap-x-2.5 border-b-2 border-slate-700 pb-1.5 mb-2 text-slate-900 shrink-0">
+      <div className="flex flex-nowrap items-center justify-between gap-x-2.5 border-b-2 border-[#FCD34D] pb-1.5 mb-2 text-slate-900 shrink-0">
         <div className="flex items-center gap-1.5 font-bold text-[12px] sm:text-[13px] font-nanum-barun-gothic sheet-header-title min-w-0 flex-1 overflow-x-hidden overflow-y-visible py-0.5">
           <span className="text-base leading-none shrink-0">🥟</span>
           <span
@@ -2987,7 +2987,7 @@ export const VowelsSummaryWorksheetPage: React.FC<
 
             <div className="summary-vowel-compound-grid grid grid-cols-6 print:grid-cols-6 gap-1.5 flex-1">
               {SUMMARY_COMPOUND_VOWELS.map((item) => renderVowelCard(item, true))}
-              <div className="rounded-xl border-[1.5px] border-dashed border-amber-300 bg-amber-50/60 p-1.5 flex flex-col items-center justify-center text-center font-korean-gothic min-w-0">
+              <div className="rounded-xl border-[1.5px] border-dashed border-[#FCD34D] bg-[#FFFBEB] p-1.5 flex flex-col items-center justify-center text-center font-korean-gothic min-w-0">
                 <span className="text-[10.5px] font-black text-amber-950 leading-tight break-words w-full">
                   {copy.completeCardTitle}
                 </span>

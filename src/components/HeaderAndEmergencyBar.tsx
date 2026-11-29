@@ -20,7 +20,6 @@ import {
   getUiLanguageMeta,
   HEADER_UI,
   NAV_UI,
-  MENU_EXTRAS_UI,
 } from '../i18n/uiTranslations';
 import { CircularFlagIcon, LanguageDropdownMenu } from './LanguageDropdownMenu';
 import { HaebolFamilyMenuMobile } from './HaebolFamilyMenuMobile';
@@ -56,7 +55,6 @@ interface HeaderAndEmergencyBarProps {
   onLanguageChange: (lang: UiLanguage) => void;
   onSelectEmergencyCard?: (card: EmergencyCardData) => void;
   onOpenVoiceModal?: () => void;
-  onOpenStickmanBonus?: () => void;
   onOpenTeacherAdmin?: () => void;
   onGoHome?: () => void;
   onPrint?: () => void;
@@ -66,6 +64,7 @@ interface HeaderAndEmergencyBarProps {
   desktopRow2Tabs?: DesktopRow2TabItem[];
   isMenuCollapsed?: boolean;
   onToggleMenuCollapse?: () => void;
+  isFocusMode?: boolean;
 }
 
 export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
@@ -77,7 +76,6 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
   onLanguageChange,
   onSelectEmergencyCard,
   onOpenVoiceModal,
-  onOpenStickmanBonus,
   onOpenTeacherAdmin,
   onGoHome,
   onPrint,
@@ -86,6 +84,7 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
   blogBundleUrl = '',
   desktopRow2Tabs = [],
   onToggleMenuCollapse,
+  isFocusMode = false,
 }) => {
   const [isLangOpen, setIsLangOpen] = useState(false);
   const [isPrintMenuOpen, setIsPrintMenuOpen] = useState(false);
@@ -104,7 +103,9 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
   const selectedLangObj = getUiLanguageMeta(uiLang);
   const ui = HEADER_UI[uiLang] || HEADER_UI.ko;
   const navUi = NAV_UI[uiLang] || NAV_UI.ko;
-  const stickmanTitle = (MENU_EXTRAS_UI[uiLang] || MENU_EXTRAS_UI.ko).stickman.modalTitle;
+  const jmanLang = ['ko', 'en', 'vi', 'bn'].includes(uiLang) ? uiLang : 'en';
+  const jmanHref = `https://jk.haebol.com?lang=${encodeURIComponent(jmanLang)}`;
+  const jmanTitle = uiLang === 'ko' ? 'J-man한글 (새 창)' : 'J-man Hangul (New Tab)';
   const koNavUi = NAV_UI.ko;
 
   const emergencyTooltipLabels: Record<string, Record<SupportedLanguage, string>> = {
@@ -240,32 +241,32 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
       row1Text: 'text-white',
       mobileHeaderBg: 'bg-[#7669A8] lg:bg-transparent',
       headerBottomBorder: 'border-white/18',
-      desktopCardBorder: 'border-[#7669A8]/50 shadow-[0_2px_10px_rgba(118,105,168,0.12)]',
+      desktopCardBorder: 'border-[#B3ABD4] shadow-[0_2px_10px_rgba(118,105,168,0.12)]',
       brandText: 'text-white',
       brandHoverText: 'group-hover:text-[#F5F3FA]',
       row1Divider: 'bg-white/25',
-      activeTrackBtn: 'bg-white/22 text-white font-black ring-1 ring-white/40 shadow-2xs',
-      inactiveTrackText: 'text-white/88 hover:text-white hover:bg-white/14 font-bold',
-      emergencyDesktop: 'bg-white/16 hover:bg-white/26 border-white/24 hover:border-white/45',
-      emergencyMobile: 'bg-white/16 hover:bg-white/26 border-white/24 hover:border-white/45',
-      langBtn: 'bg-white/16 hover:bg-white/24 text-white border-white/25',
-      langPill: 'border-yellow-200/80 bg-yellow-200/15 text-yellow-50',
-      langChevron: 'text-white/90',
+      activeTrackBtn: 'bg-[#F5F3FA]/92 text-[#463B74] font-black ring-1 ring-white/50 shadow-2xs',
+      inactiveTrackText: 'text-white/90 hover:text-white hover:bg-white/16 font-bold',
+      emergencyDesktop: 'bg-[#EAE5F5]/85 hover:bg-white border-white/40 hover:border-white/75',
+      emergencyMobile: 'bg-[#EAE5F5]/85 hover:bg-white border-white/40 hover:border-white/75',
+      langBtn: 'bg-[#EAE5F5]/88 hover:bg-white text-[#463B74] border-white/45',
+      langPill: 'border-[#B3ABD4] bg-white text-[#463B74]',
+      langChevron: 'text-[#463B74]',
       printBtn: 'bg-white hover:bg-[#F5F3FA] text-[#463B74] border-white',
       printIcon: 'text-[#7669A8]',
       printChevron: 'text-[#7669A8]/75',
-      popoverBorder: 'border-[#7669A8]/45',
-      popoverDivider: 'border-[#7669A8]/25',
+      popoverBorder: 'border-[#B3ABD4]',
+      popoverDivider: 'border-[#C5BFE0]/70',
       popoverTitle: 'text-[#463B74]',
-      popoverBadge: 'bg-[#F5F3FA] text-[#7669A8] border-[#7669A8]/45',
-      popoverPrimaryBtn: 'bg-[#7669A8] hover:bg-[#625594] text-white',
-      popoverPrimaryIcon: 'text-[#F5F3FA]',
-      popoverChunkBtn: 'bg-[#F5F3FA] hover:bg-[#EAE5F5] border-[#7669A8]/45 text-[#463B74]',
-      row2Nav: 'bg-[#F5F3FA] border-[#7669A8]/55',
-      row2ActiveBtn: 'bg-[#7669A8] text-white font-black shadow-xs cursor-pointer',
-      row2IdleBtn: 'text-[#463B74] hover:text-[#7669A8] hover:bg-[#7669A8]/15 font-bold cursor-pointer',
-      row2Divider: 'bg-[#7669A8]/45',
-      stickmanHover: 'hover:bg-[#7669A8]/18',
+      popoverBadge: 'bg-[#F5F3FA] text-[#463B74] border-[#B3ABD4]',
+      popoverPrimaryBtn: 'bg-[#B3ABD4] hover:bg-[#9B91C2] text-[#2E2552]',
+      popoverPrimaryIcon: 'text-[#463B74]',
+      popoverChunkBtn: 'bg-[#F5F3FA] hover:bg-[#EAE5F5] border-[#B3ABD4] text-[#463B74]',
+      row2Nav: 'bg-[#F5F3FA] border-[#B3ABD4]',
+      row2ActiveBtn: 'bg-[#B3ABD4] text-[#2E2552] font-black shadow-2xs cursor-pointer',
+      row2IdleBtn: 'text-[#463B74] hover:text-[#2E2552] hover:bg-[#B3ABD4]/30 font-bold cursor-pointer',
+      row2Divider: 'bg-[#B3ABD4]',
+      stickmanHover: 'hover:bg-[#B3ABD4]/30',
       stickmanStroke: '#7669A8',
     },
     particle: {
@@ -274,32 +275,32 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
       row1Text: 'text-white',
       mobileHeaderBg: 'bg-[#3E8E7E] lg:bg-transparent',
       headerBottomBorder: 'border-white/18',
-      desktopCardBorder: 'border-[#3E8E7E]/50 shadow-[0_2px_10px_rgba(62,142,126,0.12)]',
+      desktopCardBorder: 'border-[#8BC7BB] shadow-[0_2px_10px_rgba(62,142,126,0.12)]',
       brandText: 'text-white',
       brandHoverText: 'group-hover:text-[#EFF8F6]',
       row1Divider: 'bg-white/25',
-      activeTrackBtn: 'bg-white/22 text-white font-black ring-1 ring-white/40 shadow-2xs',
-      inactiveTrackText: 'text-white/88 hover:text-white hover:bg-white/14 font-bold',
-      emergencyDesktop: 'bg-white/16 hover:bg-white/26 border-white/24 hover:border-white/45',
-      emergencyMobile: 'bg-white/16 hover:bg-white/26 border-white/24 hover:border-white/45',
-      langBtn: 'bg-white/16 hover:bg-white/24 text-white border-white/25',
-      langPill: 'border-yellow-200/80 bg-yellow-200/15 text-yellow-50',
-      langChevron: 'text-white/90',
+      activeTrackBtn: 'bg-[#EFF8F6]/92 text-[#1E5449] font-black ring-1 ring-white/50 shadow-2xs',
+      inactiveTrackText: 'text-white/90 hover:text-white hover:bg-white/16 font-bold',
+      emergencyDesktop: 'bg-[#DFF1ED]/85 hover:bg-white border-white/40 hover:border-white/75',
+      emergencyMobile: 'bg-[#DFF1ED]/85 hover:bg-white border-white/40 hover:border-white/75',
+      langBtn: 'bg-[#DFF1ED]/88 hover:bg-white text-[#1E5449] border-white/45',
+      langPill: 'border-[#8BC7BB] bg-white text-[#1E5449]',
+      langChevron: 'text-[#1E5449]',
       printBtn: 'bg-white hover:bg-[#EFF8F6] text-[#1E5449] border-white',
       printIcon: 'text-[#3E8E7E]',
       printChevron: 'text-[#3E8E7E]/75',
-      popoverBorder: 'border-[#3E8E7E]/45',
-      popoverDivider: 'border-[#3E8E7E]/25',
+      popoverBorder: 'border-[#8BC7BB]',
+      popoverDivider: 'border-[#A9D6CD]/70',
       popoverTitle: 'text-[#1E5449]',
-      popoverBadge: 'bg-[#EFF8F6] text-[#3E8E7E] border-[#3E8E7E]/45',
-      popoverPrimaryBtn: 'bg-[#3E8E7E] hover:bg-[#317568] text-white',
-      popoverPrimaryIcon: 'text-[#EFF8F6]',
-      popoverChunkBtn: 'bg-[#EFF8F6] hover:bg-[#DFF1ED] border-[#3E8E7E]/45 text-[#1E5449]',
-      row2Nav: 'bg-[#EFF8F6] border-[#3E8E7E]/55',
-      row2ActiveBtn: 'bg-[#3E8E7E] text-white font-black shadow-xs cursor-pointer',
-      row2IdleBtn: 'text-[#1E5449] hover:text-[#3E8E7E] hover:bg-[#3E8E7E]/15 font-bold cursor-pointer',
-      row2Divider: 'bg-[#3E8E7E]/45',
-      stickmanHover: 'hover:bg-[#3E8E7E]/18',
+      popoverBadge: 'bg-[#EFF8F6] text-[#1E5449] border-[#8BC7BB]',
+      popoverPrimaryBtn: 'bg-[#8BC7BB] hover:bg-[#6FB5A7] text-[#143D35]',
+      popoverPrimaryIcon: 'text-[#1E5449]',
+      popoverChunkBtn: 'bg-[#EFF8F6] hover:bg-[#DFF1ED] border-[#8BC7BB] text-[#1E5449]',
+      row2Nav: 'bg-[#EFF8F6] border-[#8BC7BB]',
+      row2ActiveBtn: 'bg-[#8BC7BB] text-[#143D35] font-black shadow-2xs cursor-pointer',
+      row2IdleBtn: 'text-[#1E5449] hover:text-[#143D35] hover:bg-[#8BC7BB]/30 font-bold cursor-pointer',
+      row2Divider: 'bg-[#8BC7BB]',
+      stickmanHover: 'hover:bg-[#8BC7BB]/30',
       stickmanStroke: '#3E8E7E',
     },
   } as const;
@@ -527,19 +528,18 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
     );
 
   return (
-    <header className={`relative z-40 w-full ${hTheme.mobileHeaderBg} border-b ${hTheme.headerBottomBorder} lg:border-b-0 shadow-2xs lg:shadow-none no-print select-none font-korean-gothic transition-colors duration-200`}>
-      {/* ===================================================================== */}
-      {/* DESKTOP (lg+): Unified Twin Card (Row 1 + Row 2) with Dynamic Width   */}
-      {/* Flashcard/Game: 928px | Worksheet: 1040px                             */}
-      {/* ===================================================================== */}
-      <div className="hidden lg:block w-full px-4 pt-2">
-        <div
-          className={`w-full ${
-            activeMethod === 'worksheet' ? 'max-w-[1040px]' : 'max-w-[928px]'
-          } mx-auto rounded-lg bg-white border ${hTheme.desktopCardBorder} transition-colors duration-200`}
-        >
-          {/* ROW 1: Dynamic Track Signature Color Top Bar (height h-[56px] preserved) */}
-          <div className={`w-full px-4 h-[56px] flex items-center justify-between gap-2.5 ${hTheme.row1Bg} ${hTheme.row1Text} rounded-t-lg transition-colors duration-200`}>
+    <>
+      <header className={`sticky top-0 z-40 w-full ${hTheme.mobileHeaderBg} border-b ${hTheme.headerBottomBorder} lg:border-b-0 shadow-2xs lg:shadow-none no-print select-none font-korean-gothic transition-colors duration-200`}>
+        {/* ===================================================================== */}
+        {/* DESKTOP (lg+): Sticky ROW 1 Top Bar with Dynamic Width                */}
+        {/* Flashcard/Game: 928px | Worksheet: 1040px                             */}
+        {/* ===================================================================== */}
+        <div className={isFocusMode ? 'hidden' : 'hidden lg:block w-full bg-[#F4F5F7]/95 backdrop-blur-sm px-4 pt-2'}>
+          <div
+            className={`w-full ${
+              activeMethod === 'worksheet' ? 'max-w-[1040px]' : 'max-w-[928px]'
+            } mx-auto rounded-t-lg border ${hTheme.desktopCardBorder} ${hTheme.row1Bg} ${hTheme.row1Text} h-[56px] px-4 flex items-center justify-between gap-2.5 transition-colors duration-200`}
+          >
             {/* Left: Mandu Logo + '해볼 한국어' + 4 Main Tracks (한글, 교실한국어, 용언, 조사) */}
             <div className="flex items-center gap-2 min-w-0">
               <button
@@ -644,216 +644,143 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
               </div>
             </div>
           </div>
+        </div>
 
-          {/* ROW 2: Single-Row Track-Tint Pill Bar — Evenly Distributed Left-to-Right (No Wrapping) */}
-          <div className="w-full px-2.5 py-2 bg-white rounded-b-lg">
-            <nav
-              aria-label="세부 학습 메뉴"
-              className={`w-full h-[40px] px-4 rounded-full border flex items-center justify-between flex-nowrap whitespace-nowrap gap-1.5 transition-colors duration-200 ${hTheme.row2Nav}`}
+        {/* ===================================================================== */}
+        {/* MOBILE / TABLET (< lg): Sticky Compact Single-Row Header              */}
+        {/* ===================================================================== */}
+        <div className="flex lg:hidden w-full px-2 sm:px-6 py-1 sm:py-1.5 items-center justify-between gap-1.5 sm:gap-2.5">
+          <div className="flex items-center gap-1 sm:gap-1.5 min-w-0">
+            <HaebolFamilyMenuMobile
+              currentSiteId="ko"
+              lang={uiLang}
+              tone={hTheme.isLightHeader ? 'light' : 'dark'}
+              onClickSound={playCutePop}
+            />
+            <button
+              type="button"
+              onClick={handleBrandClick}
+              onDoubleClick={handleBrandDoubleClick}
+              onPointerDown={handleBrandPointerDown}
+              onPointerUp={clearBrandLongPress}
+              onPointerLeave={clearBrandLongPress}
+              onPointerCancel={clearBrandLongPress}
+              className="flex items-center gap-1 sm:gap-2 select-none cursor-pointer group text-left border-0 bg-transparent p-0 transition-transform active:scale-95 min-w-0"
+              title={ui.brandTitle}
             >
-              {(() => {
-                const primaryTabs = desktopRow2Tabs.filter((item) => item.group !== 'worksheet');
-                const worksheetTabs = desktopRow2Tabs.filter((item) => item.group === 'worksheet');
+              <ManduMascot size="xs" interactive={false} />
+              <h1 className={`text-[13.5px] sm:text-lg font-black ${hTheme.brandText} font-korean-gothic tracking-tight leading-none whitespace-nowrap truncate ${hTheme.brandHoverText} transition-colors`}>
+                {ui.brandTitle}
+              </h1>
+            </button>
+          </div>
 
-                const renderWorksheetButton = (item: DesktopRow2TabItem) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    disabled={item.locked}
-                    onClick={() => {
-                      if (item.locked) return;
-                      playCutePop();
-                      item.onClick();
-                    }}
-                    title={item.locked ? '준비 중입니다 (곧 공개 예정)' : item.label}
-                    className={`h-[30px] px-3 rounded-full text-[13.5px] tracking-tight whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1 transition-all ${
-                      item.locked
-                        ? 'text-slate-400 font-semibold cursor-not-allowed opacity-75'
-                        : item.isActive
-                        ? hTheme.row2ActiveBtn
-                        : hTheme.row2IdleBtn
-                    }`}
-                  >
-                    {item.locked && <Lock className="w-3 h-3 shrink-0" />}
-                    <span>{item.label}</span>
-                  </button>
-                );
+          {/* Right: 4 Emergency Icons + Mic + Print (Far Right End) */}
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0" aria-label="긴급 알림 · 음성 · 인쇄">
+            {renderEmergencyButtons('mobile')}
 
-                return (
-                  <>
-                    {primaryTabs.map((item, idx) => (
-                      <React.Fragment key={item.id}>
-                        {idx > 0 && (
-                          <span
-                            className={`w-px h-3.5 ${hTheme.row2Divider} shrink-0`}
-                            aria-hidden="true"
-                          />
-                        )}
-                        <button
-                          type="button"
-                          disabled={item.locked}
-                          onClick={() => {
-                            if (item.locked) return;
-                            playCutePop();
-                            item.onClick();
-                          }}
-                          title={item.locked ? '준비 중입니다 (곧 공개 예정)' : item.label}
-                          className={`h-[30px] px-3.5 rounded-full text-[13.5px] tracking-tight whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1 transition-all ${
-                            item.locked
-                              ? 'text-slate-400 font-semibold cursor-not-allowed opacity-75'
-                              : item.isActive
-                              ? hTheme.row2ActiveBtn
-                              : hTheme.row2IdleBtn
-                          }`}
-                        >
-                          {item.locked && <Lock className="w-3 h-3 shrink-0" />}
-                          <span>{item.label}</span>
-                        </button>
-                      </React.Fragment>
-                    ))}
+            <button
+              type="button"
+              onClick={handleMicClick}
+              className="w-7 h-7 sm:w-9 sm:h-9 rounded-md bg-gradient-to-tr from-pink-500 to-rose-500 hover:from-pink-400 hover:to-rose-400 active:scale-95 text-white border border-white/25 shadow-2xs flex items-center justify-center transition-all cursor-pointer shrink-0"
+              title={ui.aiTeacherTitle}
+              aria-label={ui.aiTeacherTitle}
+            >
+              <Mic className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            </button>
 
-                    {worksheetTabs.length > 0 && (
-                      <>
-                        <span
-                          className={`w-px h-3.5 ${hTheme.row2Divider} shrink-0`}
-                          aria-hidden="true"
-                        />
-                        <span className="inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap">
-                          <span
-                            className="text-xs text-slate-500 font-bold tracking-tight whitespace-nowrap select-none pointer-events-none shrink-0"
-                            aria-hidden="true"
-                          >
-                            3. 학습지 :
-                          </span>
-                          {renderWorksheetButton(worksheetTabs[0])}
-                        </span>
-                        {worksheetTabs.slice(1).map((item) => (
-                          <React.Fragment key={item.id}>
-                            <span
-                              className={`w-px h-3.5 ${hTheme.row2Divider} shrink-0`}
-                              aria-hidden="true"
-                            />
-                            {renderWorksheetButton(item)}
-                          </React.Fragment>
-                        ))}
-                      </>
+            <div className="relative shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  playCutePop();
+                  setIsLangOpen(false);
+                  setIsPrintMenuOpen((prev) => !prev);
+                }}
+                className={`w-7 h-7 sm:w-9 sm:h-9 rounded-md active:scale-95 border shadow-2xs flex items-center justify-center transition-all cursor-pointer shrink-0 ${hTheme.printBtn}`}
+                title="학습지 인쇄 메뉴 (1장 · 묶음)"
+                aria-label="인쇄 메뉴 열기"
+                aria-expanded={isPrintMenuOpen}
+              >
+                <Printer className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${hTheme.printIcon}`} />
+              </button>
+
+              {renderPrintMenuPopover()}
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* ===================================================================== */}
+      {/* DESKTOP (lg+) ROW 2: Single-Row Track-Tint Pill Bar (scrolls away)    */}
+      {/* ===================================================================== */}
+      {!isFocusMode && (
+        <div className="hidden lg:block w-full px-4 no-print select-none font-korean-gothic">
+          <div
+            className={`w-full ${
+              activeMethod === 'worksheet' ? 'max-w-[1040px]' : 'max-w-[928px]'
+            } mx-auto rounded-b-lg bg-white border border-t-0 ${hTheme.desktopCardBorder} px-2.5 py-2 transition-colors duration-200`}
+          >
+            <nav
+              aria-label="학습 방식 선택"
+              className={`w-full h-[40px] px-3 rounded-full border flex items-center justify-between flex-nowrap whitespace-nowrap gap-2 transition-colors duration-200 ${hTheme.row2Nav}`}
+            >
+              <div className="flex-1 flex items-center justify-evenly gap-2 min-w-0">
+                {desktopRow2Tabs.map((item, idx) => (
+                  <React.Fragment key={item.id}>
+                    {idx > 0 && (
+                      <span
+                        className={`w-px h-3.5 ${hTheme.row2Divider} shrink-0`}
+                        aria-hidden="true"
+                      />
                     )}
+                    <button
+                      type="button"
+                      disabled={item.locked}
+                      onClick={() => {
+                        if (item.locked) return;
+                        playCutePop();
+                        item.onClick();
+                      }}
+                      title={item.locked ? '준비 중입니다 (곧 공개 예정)' : item.label}
+                      className={`h-[30px] px-6 lg:px-8 rounded-full text-[13.5px] tracking-tight whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1 transition-all ${
+                        item.locked
+                          ? 'text-slate-400 font-semibold cursor-not-allowed opacity-75'
+                          : item.isActive
+                          ? hTheme.row2ActiveBtn
+                          : hTheme.row2IdleBtn
+                      }`}
+                    >
+                      {item.locked && <Lock className="w-3 h-3 shrink-0" />}
+                      <span>{item.label}</span>
+                    </button>
+                  </React.Fragment>
+                ))}
+              </div>
 
-                    {onOpenStickmanBonus && (
-                      <>
-                        <span
-                          className={`w-px h-3.5 ${hTheme.row2Divider} shrink-0`}
-                          aria-hidden="true"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => {
-                            playCutePop();
-                            onOpenStickmanBonus();
-                          }}
-                          className={`w-8 h-8 rounded-full ${hTheme.stickmanHover} border-0 bg-transparent cursor-pointer focus:outline-none transition-transform hover:scale-110 active:scale-95 shrink-0 flex items-center justify-center`}
-                          title={stickmanTitle}
-                          aria-label={stickmanTitle}
-                        >
-                          <svg
-                            viewBox="-26 -60 52 114"
-                            className="w-[17px] h-[28px] block"
-                            aria-hidden="true"
-                          >
-                            <circle cx="0" cy="-38" r="18" fill="#FFFFFF" stroke={hTheme.stickmanStroke} strokeWidth="4" />
-                            <circle cx="-6" cy="-41" r="2.6" fill={hTheme.stickmanStroke} />
-                            <circle cx="6" cy="-41" r="2.6" fill={hTheme.stickmanStroke} />
-                            <path
-                              d="M-6 -32 Q0 -26 6 -32"
-                              fill="none"
-                              stroke={hTheme.stickmanStroke}
-                              strokeWidth="2.6"
-                              strokeLinecap="round"
-                            />
-                            <line x1="0" y1="-20" x2="0" y2="16" stroke={hTheme.stickmanStroke} strokeWidth="5.5" strokeLinecap="round" />
-                            <line x1="0" y1="-10" x2="-16" y2="6" stroke={hTheme.stickmanStroke} strokeWidth="4.5" strokeLinecap="round" />
-                            <g transform="translate(0, -10)">
-                              <g className="stickman-arm-wave">
-                                <line x1="0" y1="0" x2="0" y2="23" stroke={hTheme.stickmanStroke} strokeWidth="4.5" strokeLinecap="round" />
-                              </g>
-                            </g>
-                            <line x1="0" y1="16" x2="-11" y2="48" stroke={hTheme.stickmanStroke} strokeWidth="5.5" strokeLinecap="round" />
-                            <line x1="0" y1="16" x2="11" y2="48" stroke={hTheme.stickmanStroke} strokeWidth="5.5" strokeLinecap="round" />
-                          </svg>
-                        </button>
-                      </>
-                    )}
-                  </>
-                );
-              })()}
+              <span
+                className={`w-px h-3.5 ${hTheme.row2Divider} shrink-0`}
+                aria-hidden="true"
+              />
+              <a
+                href={jmanHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => playCutePop()}
+                className={`w-8 h-8 rounded-full ${hTheme.stickmanHover} border-0 bg-transparent cursor-pointer focus:outline-none transition-transform hover:scale-110 active:scale-95 shrink-0 flex items-center justify-center`}
+                title={jmanTitle}
+                aria-label={jmanTitle}
+              >
+                <img
+                  src="/assets/jman-icon.png"
+                  alt="J-man한글"
+                  className="w-[21px] h-[29px] object-contain block select-none pointer-events-none"
+                />
+              </a>
             </nav>
           </div>
         </div>
-      </div>
-
-      {/* ===================================================================== */}
-      {/* MOBILE / TABLET (< lg): Compact Single-Row Header (Emergency + Mic + Print) */}
-      {/* ===================================================================== */}
-      <div className="flex lg:hidden w-full px-2 sm:px-6 py-1 sm:py-1.5 items-center justify-between gap-1.5 sm:gap-2.5">
-        <div className="flex items-center gap-1 sm:gap-1.5 min-w-0">
-          <HaebolFamilyMenuMobile
-            currentSiteId="ko"
-            lang={uiLang}
-            tone={hTheme.isLightHeader ? 'light' : 'dark'}
-            onClickSound={playCutePop}
-          />
-          <button
-            type="button"
-            onClick={handleBrandClick}
-            onDoubleClick={handleBrandDoubleClick}
-            onPointerDown={handleBrandPointerDown}
-            onPointerUp={clearBrandLongPress}
-            onPointerLeave={clearBrandLongPress}
-            onPointerCancel={clearBrandLongPress}
-            className="flex items-center gap-1 sm:gap-2 select-none cursor-pointer group text-left border-0 bg-transparent p-0 transition-transform active:scale-95 min-w-0"
-            title={ui.brandTitle}
-          >
-            <ManduMascot size="xs" interactive={false} />
-            <h1 className={`text-[13.5px] sm:text-lg font-black ${hTheme.brandText} font-korean-gothic tracking-tight leading-none whitespace-nowrap truncate ${hTheme.brandHoverText} transition-colors`}>
-              {ui.brandTitle}
-            </h1>
-          </button>
-        </div>
-
-        {/* Right: 4 Emergency Icons + Mic + Print (Far Right End) */}
-        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0" aria-label="긴급 알림 · 음성 · 인쇄">
-          {renderEmergencyButtons('mobile')}
-
-          <button
-            type="button"
-            onClick={handleMicClick}
-            className="w-7 h-7 sm:w-9 sm:h-9 rounded-md bg-gradient-to-tr from-pink-500 to-rose-500 hover:from-pink-400 hover:to-rose-400 active:scale-95 text-white border border-white/25 shadow-2xs flex items-center justify-center transition-all cursor-pointer shrink-0"
-            title={ui.aiTeacherTitle}
-            aria-label={ui.aiTeacherTitle}
-          >
-            <Mic className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-          </button>
-
-          <div className="relative shrink-0">
-            <button
-              type="button"
-              onClick={() => {
-                playCutePop();
-                setIsLangOpen(false);
-                setIsPrintMenuOpen((prev) => !prev);
-              }}
-              className={`w-7 h-7 sm:w-9 sm:h-9 rounded-md active:scale-95 border shadow-2xs flex items-center justify-center transition-all cursor-pointer shrink-0 ${hTheme.printBtn}`}
-              title="학습지 인쇄 메뉴 (1장 · 묶음)"
-              aria-label="인쇄 메뉴 열기"
-              aria-expanded={isPrintMenuOpen}
-            >
-              <Printer className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${hTheme.printIcon}`} />
-            </button>
-
-            {renderPrintMenuPopover()}
-          </div>
-        </div>
-      </div>
-    </header>
+      )}
+    </>
   );
 };
