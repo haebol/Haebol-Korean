@@ -110,13 +110,7 @@ export default function App() {
   const [activeEmergencyCard, setActiveEmergencyCard] = useState<EmergencyCardData | null>(null);
   const [isVoiceModalOpen, setIsVoiceModalOpen] = useState(false);
   const [isTeacherAdminOpen, setIsTeacherAdminOpen] = useState(false);
-  const [isTeacherAuthed, setIsTeacherAuthed] = useState<boolean>(() => {
-    try {
-      return sessionStorage.getItem('haebol_teacher_authed') === '1';
-    } catch {
-      return false;
-    }
-  });
+  const [isTeacherAuthed, setIsTeacherAuthed] = useState<boolean>(false);
   const [headerPrintTrigger, setHeaderPrintTrigger] = useState(0);
   const [webPrintRequest, setWebPrintRequest] = useState<WebPrintRequest | null>(null);
   const [worksheetFocusTrigger, setWorksheetFocusTrigger] = useState(0);
@@ -674,6 +668,7 @@ export default function App() {
           <TeacherAdminStudioModal
             isOpen={isTeacherAdminOpen}
             onClose={() => setIsTeacherAdminOpen(false)}
+            isAuthenticated={isTeacherAuthed}
             onAuthChange={setIsTeacherAuthed}
           />
         </Suspense>

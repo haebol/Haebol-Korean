@@ -69,12 +69,11 @@ import {
 interface TeacherAdminStudioModalProps {
   isOpen: boolean;
   onClose: () => void;
+  isAuthenticated?: boolean;
   onAuthChange?: (authed: boolean) => void;
 }
 
 type StudioTab = 'curriculum' | 'print' | 'reference' | 'blog' | 'youtube' | 'backup' | 'covers';
-
-const TEACHER_AUTH_SESSION_KEY = 'haebol_teacher_authed';
 
 const VARIABLE_TOKENS = [
   '{{시리즈명}}',
@@ -90,15 +89,15 @@ const VARIABLE_TOKENS = [
 export const TeacherAdminStudioModal: React.FC<TeacherAdminStudioModalProps> = ({
   isOpen,
   onClose,
+  isAuthenticated: controlledAuthed,
   onAuthChange,
 }) => {
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
-    try {
-      return sessionStorage.getItem(TEACHER_AUTH_SESSION_KEY) === '1';
-    } catch {
-      return false;
-    }
-  });
+  const [localAuthed, setLocalAuthed] = useState<boolean>(false);
+  const isAuthenticated = controlledAuthed ?? localAuthed;
+  const setAuthedState = (next: boolean) => {
+    setLocalAuthed(next);
+    onAuthChange?.(next);
+  };
   const [passwordInput, setPasswordInput] = useState('');
   const [authError, setAuthError] = useState<string | null>(null);
   const [isVerifying, setIsVerifying] = useState(false);
@@ -164,37 +163,29 @@ export const TeacherAdminStudioModal: React.FC<TeacherAdminStudioModalProps> = (
     return () => window.removeEventListener('keydown', handleKey);
   }, [isOpen, onClose]);
 
-  const verifyPassword = async (rawPassword: string, isAutoSubmit = false) => {
+  const verifyPassword = async (rawPassword: string) => {
     const candidate = rawPassword.trim();
     if (!candidate || isVerifying) return;
     setIsVerifying(true);
     setAuthError(null);
 
     try {
-      const res = await fetch('/api/teacher/verify', {
+      const res = await fetch('/api/verify-admin', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password: candidate }),
+        body: JSON.stringify({ passcode: candidate }),
       });
       const data = await res.json().catch(() => ({ ok: false }));
       if (res.ok && data?.ok) {
-        try {
-          sessionStorage.setItem(TEACHER_AUTH_SESSION_KEY, '1');
-        } catch {
-          // ignore
-        }
-        setIsAuthenticated(true);
-        onAuthChange?.(true);
+        setAuthedState(true);
         setPasswordInput('');
       } else {
-        setAuthError(data?.error || '비밀번호가 일치하지 않습니다.');
-        if (isAutoSubmit) {
-          setPasswordInput('');
-          requestAnimationFrame(() => pwInputRef.current?.focus());
-        }
+        setAuthError(data?.error || '비밀번호가 올바르지 않습니다.');
+        setPasswordInput('');
+        requestAnimationFrame(() => pwInputRef.current?.focus());
       }
     } catch {
-      setAuthError('서버 인증에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.');
+      setAuthError('인증 서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.');
     } finally {
       setIsVerifying(false);
     }
@@ -202,17 +193,11 @@ export const TeacherAdminStudioModal: React.FC<TeacherAdminStudioModalProps> = (
 
   const handleVerifyPassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    await verifyPassword(passwordInput, false);
+    await verifyPassword(passwordInput);
   };
 
   const handleLockStudio = () => {
-    try {
-      sessionStorage.removeItem(TEACHER_AUTH_SESSION_KEY);
-    } catch {
-      // ignore
-    }
-    setIsAuthenticated(false);
-    onAuthChange?.(false);
+    setAuthedState(false);
     setPasswordInput('');
     setAuthError(null);
   };
@@ -915,20 +900,15 @@ export const TeacherAdminStudioModal: React.FC<TeacherAdminStudioModalProps> = (
                   ref={pwInputRef}
                   id="teacher-pw"
                   type="password"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
+                  autoComplete="current-password"
                   value={passwordInput}
                   onChange={(e) => {
-                    const nextVal = e.target.value;
-                    setPasswordInput(nextVal);
+                    setPasswordInput(e.target.value);
                     if (authError) setAuthError(null);
-                    if (/^\d{4}$/.test(nextVal)) {
-                      void verifyPassword(nextVal, true);
-                    }
                   }}
-                  placeholder="4자리 숫자 입력 시 바로 열립니다"
+                  placeholder="관리자 비밀번호를 입력하세요"
                   autoFocus
-                  className="w-full px-3.5 py-2.5 rounded-md border border-slate-300 focus:border-slate-900 focus:outline-none text-sm font-bold text-slate-900 bg-white tracking-widest"
+                  className="w-full px-3.5 py-2.5 rounded-md border border-slate-300 focus:border-slate-900 focus:outline-none text-sm font-bold text-slate-900 bg-white"
                 />
               </div>
 
