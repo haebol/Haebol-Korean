@@ -11,7 +11,7 @@ export type AdminTrackId = 'hangeul' | 'classroom' | 'verb' | 'particle';
  * 모든 방문자에게 영구 표시하려면 여기에 블로그 주소를 넣거나,
  * 관리자 스튜디오 > [인쇄 · PDF 센터] 상단에서 먼저 테스트·설정할 수 있습니다.
  */
-export const DEFAULT_BLOG_BUNDLE_URL = '';
+export const DEFAULT_BLOG_BUNDLE_URL = 'https://blog.naver.com/do_mandu/224486415658';
 
 export interface AdminCurriculumConfig {
   version: 1;

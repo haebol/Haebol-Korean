@@ -1,26 +1,15 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
-  Volume2,
-  RotateCw,
-  Star,
   Globe,
   ChevronLeft,
   ChevronRight,
-  ChevronsLeft,
-  ChevronsRight,
-  Search,
-  BookOpen,
-  Shuffle,
-  VolumeX,
-  ChevronDown,
   Check,
   X,
-  LayoutGrid
 } from 'lucide-react';
 import { VocabularyItem, SupportedLanguage, getLanguageMeta } from '../types';
 import { UiLanguage, UI_LANGUAGES, FLASHCARD_COMMON_UI, HEADER_UI, NAV_UI, SUBTAB_UI } from '../i18n/uiTranslations';
-import { VOCABULARY_DATA, CHAPTER_LIST, getChapterCircledTitle } from '../data/vocabulary';
+import { VOCABULARY_DATA, getChapterCircledTitle } from '../data/vocabulary';
 import { speakKorean, playCutePop, playSuccessChime } from '../utils/audio';
 import { VocabVisual } from './VocabVisual';
 import { CompactUnitSelectButton } from './CompactUnitSelectButton';
@@ -29,6 +18,8 @@ import {
   getOrderedChapterMeta,
   isUnitLocked,
 } from '../utils/adminCurriculumConfig';
+
+const MAX_AUTOPLAY_CHAPTERS = 5;
 
 interface FlashcardSectionProps {
   vocabulary?: VocabularyItem[];
@@ -45,8 +36,8 @@ interface FlashcardSectionProps {
   hideMobileUnitBar?: boolean;
   hideCardTopControls?: boolean;
   externalMeaningTrigger?: number;
-  externalLangTrigger?: number;
-  onActionStateChange?: (state: { isExpanded: boolean }) => void;
+  externalAutoPlayTrigger?: number;
+  onActionStateChange?: (state: { isExpanded: boolean; isAutoPlaying: boolean }) => void;
   isMenuCollapsed?: boolean;
 }
 
@@ -65,7 +56,7 @@ export const FlashcardSection: React.FC<FlashcardSectionProps> = ({
   hideMobileUnitBar = false,
   hideCardTopControls = false,
   externalMeaningTrigger = 0,
-  externalLangTrigger = 0,
+  externalAutoPlayTrigger = 0,
   onActionStateChange,
   isMenuCollapsed = false,
 }) => {
@@ -74,21 +65,97 @@ export const FlashcardSection: React.FC<FlashcardSectionProps> = ({
   const [internalChapter, setInternalChapter] = useState<number>(initialChapter);
   const selectedChapter = propSelectedChapter !== undefined ? propSelectedChapter : internalChapter;
 
+  const [searchQuery, setSearchQuery] = useState('');
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [isAutoPlaying, setIsAutoPlaying] = useState(false);
+  const [isLangModalOpen, setIsLangModalOpen] = useState(false);
+  const prevMeaningTriggerRef = useRef<number>(externalMeaningTrigger);
+  const prevAutoPlayTriggerRef = useRef<number>(externalAutoPlayTrigger);
+
+  // Continuous auto-play session refs
+  const isAutoPlayingRef = useRef(false);
+  const autoPlaySessionRef = useRef(0);
+  const autoPlayTimersRef = useRef<number[]>([]);
+  const isAutoAdvancingChapterRef = useRef(false);
+
+  // Mobile horizontal swipe tracking
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const swipeHandledRef = useRef(false);
+
+  const stopSpeechSafely = () => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+  };
+
+  const stopAutoPlay = () => {
+    autoPlaySessionRef.current += 1;
+    isAutoPlayingRef.current = false;
+    setIsAutoPlaying(false);
+    autoPlayTimersRef.current.forEach((id) => window.clearTimeout(id));
+    autoPlayTimersRef.current = [];
+    stopSpeechSafely();
+  };
+
+  useEffect(() => {
+    return () => {
+      autoPlaySessionRef.current += 1;
+      isAutoPlayingRef.current = false;
+      autoPlayTimersRef.current.forEach((id) => window.clearTimeout(id));
+      autoPlayTimersRef.current = [];
+      stopSpeechSafely();
+    };
+  }, []);
+
+  const waitWithSession = (ms: number, sessionId: number): Promise<boolean> =>
+    new Promise((resolve) => {
+      if (autoPlaySessionRef.current !== sessionId) {
+        resolve(false);
+        return;
+      }
+      const id = window.setTimeout(() => {
+        autoPlayTimersRef.current = autoPlayTimersRef.current.filter((t) => t !== id);
+        resolve(autoPlaySessionRef.current === sessionId);
+      }, ms);
+      autoPlayTimersRef.current.push(id);
+    });
+
+  const speakWithSession = (text: string, sessionId: number): Promise<boolean> =>
+    new Promise((resolve) => {
+      if (autoPlaySessionRef.current !== sessionId) {
+        resolve(false);
+        return;
+      }
+      let settled = false;
+      let fallbackTimer: number | null = null;
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        if (fallbackTimer !== null) {
+          window.clearTimeout(fallbackTimer);
+          autoPlayTimersRef.current = autoPlayTimersRef.current.filter((t) => t !== fallbackTimer);
+        }
+        resolve(autoPlaySessionRef.current === sessionId);
+      };
+      const estimatedMs = Math.max(1150, Math.min(3400, 750 + text.length * 240));
+      fallbackTimer = window.setTimeout(done, estimatedMs);
+      autoPlayTimersRef.current.push(fallbackTimer);
+
+      const started = speakKorean(text, 0.85, 1.0, done);
+      if (!started) {
+        // Let fallback timer pace silently if speechSynthesis is unavailable
+      }
+    });
+
   const handleSelectChapter = (ch: number) => {
+    stopAutoPlay();
     setInternalChapter(ch);
     onSelectChapter?.(ch);
     setSearchQuery('');
     setCurrentIndex(0);
     setIsExpanded(false);
   };
-
-  const [searchQuery, setSearchQuery] = useState('');
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [isExpanded, setIsExpanded] = useState(false);
-  const [autoPronounce, setAutoPronounce] = useState(true);
-  const [isLangModalOpen, setIsLangModalOpen] = useState(false);
-  const prevMeaningTriggerRef = React.useRef<number>(externalMeaningTrigger);
-  const prevLangTriggerRef = React.useRef<number>(externalLangTrigger);
 
   // Filter items based on selected chapter or search
   const filteredList = useMemo(() => {
@@ -111,8 +178,15 @@ export const FlashcardSection: React.FC<FlashcardSectionProps> = ({
 
   const currentItem = filteredList[currentIndex] || filteredList[0];
 
-  // Immediately play current word sound when entering '공부하기' or switching chapters (풍선게임처럼)
+  // Immediately play current word sound when entering '공부하기' or switching chapters
   useEffect(() => {
+    if (isAutoAdvancingChapterRef.current) {
+      isAutoAdvancingChapterRef.current = false;
+      return;
+    }
+    if (isAutoPlayingRef.current) {
+      stopAutoPlay();
+    }
     setCurrentIndex(0);
     setIsExpanded(false);
     setSearchQuery('');
@@ -125,7 +199,89 @@ export const FlashcardSection: React.FC<FlashcardSectionProps> = ({
     }
   }, [selectedChapter]);
 
+  const startAutoPlay = async () => {
+    stopAutoPlay();
+    const sessionId = autoPlaySessionRef.current;
+    isAutoPlayingRef.current = true;
+    setIsAutoPlaying(true);
+
+    // Build queue of up to MAX_AUTOPLAY_CHAPTERS (5) consecutive unlocked chapters
+    const unlockedChapters = orderedChapters.filter(
+      (c) => !isUnitLocked(adminConfig, 'classroom', c.ch)
+    );
+    const startChIdx = Math.max(
+      0,
+      unlockedChapters.findIndex((c) => c.ch === selectedChapter)
+    );
+    const targetChapters = unlockedChapters.slice(
+      startChIdx,
+      startChIdx + MAX_AUTOPLAY_CHAPTERS
+    );
+
+    if (targetChapters.length === 0) {
+      stopAutoPlay();
+      return;
+    }
+
+    for (let chOffset = 0; chOffset < targetChapters.length; chOffset++) {
+      if (autoPlaySessionRef.current !== sessionId) return;
+      const chNum = targetChapters[chOffset].ch;
+      const chapterCards = vocabulary.filter((item) => item.ch === chNum);
+      if (chapterCards.length === 0) continue;
+
+      if (chOffset > 0) {
+        isAutoAdvancingChapterRef.current = true;
+        setInternalChapter(chNum);
+        onSelectChapter?.(chNum);
+        setSearchQuery('');
+        setCurrentIndex(0);
+        setIsExpanded(false);
+        const okGap = await waitWithSession(380, sessionId);
+        if (!okGap) return;
+      }
+
+      const startCardIdx = chOffset === 0 ? Math.min(currentIndex, chapterCards.length - 1) : 0;
+
+      for (let i = startCardIdx; i < chapterCards.length; i++) {
+        if (autoPlaySessionRef.current !== sessionId) return;
+        const card = chapterCards[i];
+        setCurrentIndex(i);
+        setIsExpanded(false);
+
+        const okBeforeSpeak = await waitWithSession(220, sessionId);
+        if (!okBeforeSpeak) return;
+
+        const okSpoke = await speakWithSession(card.ko, sessionId);
+        if (!okSpoke) return;
+
+        const okBeforeMeaning = await waitWithSession(520, sessionId);
+        if (!okBeforeMeaning) return;
+
+        setIsExpanded(true);
+
+        const okReadingMeaning = await waitWithSession(1450, sessionId);
+        if (!okReadingMeaning) return;
+      }
+    }
+
+    if (autoPlaySessionRef.current === sessionId) {
+      setIsExpanded(false);
+      isAutoPlayingRef.current = false;
+      setIsAutoPlaying(false);
+      playSuccessChime();
+    }
+  };
+
+  const handleToggleAutoPlay = () => {
+    if (isAutoPlayingRef.current) {
+      stopAutoPlay();
+    } else {
+      void startAutoPlay();
+    }
+  };
+
   const handleNext = () => {
+    stopAutoPlay();
     playCutePop();
     setIsExpanded(false);
     const nextIdx = currentIndex < filteredList.length - 1 ? currentIndex + 1 : 0;
@@ -138,6 +294,7 @@ export const FlashcardSection: React.FC<FlashcardSectionProps> = ({
   };
 
   const handlePrev = () => {
+    stopAutoPlay();
     playCutePop();
     setIsExpanded(false);
     const prevIdx = currentIndex > 0 ? currentIndex - 1 : filteredList.length - 1;
@@ -149,34 +306,45 @@ export const FlashcardSection: React.FC<FlashcardSectionProps> = ({
     }
   };
 
-  const handlePrevUnit = (e?: React.MouseEvent) => {
-    if (e) e.stopPropagation();
-    playCutePop();
-    const curIdx = CHAPTER_LIST.findIndex((c) => c.ch === selectedChapter);
-    const prevIdx = curIdx > 0 ? curIdx - 1 : CHAPTER_LIST.length - 1;
-    handleSelectChapter(CHAPTER_LIST[prevIdx].ch);
-  };
-
-  const handleNextUnit = (e?: React.MouseEvent) => {
-    if (e) e.stopPropagation();
-    playCutePop();
-    const curIdx = CHAPTER_LIST.findIndex((c) => c.ch === selectedChapter);
-    const nextIdx = curIdx < CHAPTER_LIST.length - 1 ? curIdx + 1 : 0;
-    handleSelectChapter(CHAPTER_LIST[nextIdx].ch);
-  };
-
-  const handleSpeak = (text: string, rate: number = 0.85) => {
-    playCutePop();
-    speakKorean(text, rate);
-  };
-
   const handleToggleExpand = () => {
+    if (swipeHandledRef.current) {
+      swipeHandledRef.current = false;
+      return;
+    }
+    if (isAutoPlayingRef.current) {
+      stopAutoPlay();
+    }
     playCutePop();
     if (isExpanded) {
       speakKorean(currentItem.ko, 0.85);
       setIsExpanded(false);
     } else {
       setIsExpanded(true);
+    }
+  };
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    const touch = e.touches[0];
+    if (!touch) return;
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+    swipeHandledRef.current = false;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    if (!start) return;
+    const touch = e.changedTouches[0];
+    if (!touch) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      swipeHandledRef.current = true;
+      if (dx < 0) {
+        handleNext();
+      } else {
+        handlePrev();
+      }
     }
   };
 
@@ -188,15 +356,15 @@ export const FlashcardSection: React.FC<FlashcardSectionProps> = ({
   }, [externalMeaningTrigger]);
 
   useEffect(() => {
-    if (externalLangTrigger !== prevLangTriggerRef.current) {
-      prevLangTriggerRef.current = externalLangTrigger;
-      setIsLangModalOpen(true);
+    if (externalAutoPlayTrigger !== prevAutoPlayTriggerRef.current) {
+      prevAutoPlayTriggerRef.current = externalAutoPlayTrigger;
+      handleToggleAutoPlay();
     }
-  }, [externalLangTrigger]);
+  }, [externalAutoPlayTrigger]);
 
   useEffect(() => {
-    onActionStateChange?.({ isExpanded });
-  }, [isExpanded, onActionStateChange]);
+    onActionStateChange?.({ isExpanded, isAutoPlaying });
+  }, [isExpanded, isAutoPlaying, onActionStateChange]);
 
   const isCurrentSaved = currentItem ? savedWords.includes(currentItem.ko) : false;
 
@@ -369,7 +537,9 @@ export const FlashcardSection: React.FC<FlashcardSectionProps> = ({
           <div className="w-full">
             <div
               onClick={handleToggleExpand}
-              className="relative min-h-[400px] sm:min-h-[460px] lg:min-h-[520px] w-full rounded-lg pt-3 sm:pt-5 px-3 sm:px-6 pb-2 sm:pb-5 shadow-lg border-2 sm:border-4 border-[#F2AEC4] flex flex-col justify-between transition-shadow hover:shadow-xl bg-[#FFF6F9] select-none cursor-pointer overflow-hidden"
+              onTouchStart={handleTouchStart}
+              onTouchEnd={handleTouchEnd}
+              className="relative min-h-[400px] sm:min-h-[460px] lg:min-h-[682px] w-full rounded-lg pt-3 sm:pt-5 px-3 sm:px-6 lg:px-20 pb-2 sm:pb-5 shadow-lg border-2 sm:border-4 border-[#F2AEC4] flex flex-col justify-between transition-shadow hover:shadow-xl bg-[#FFF6F9] select-none cursor-pointer overflow-hidden touch-pan-y"
             >
               {/* Top-Left Meaning Badge */}
               <div className="absolute top-4 sm:top-5 left-4 sm:left-5 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-white/90 border border-[#F2AEC4]/70 text-[#7A2949] text-[11px] sm:text-xs font-black pointer-events-none shadow-xs">
@@ -396,7 +566,7 @@ export const FlashcardSection: React.FC<FlashcardSectionProps> = ({
               )}
 
               {/* Card Center Content: 일러스트 · 단어 · 로마자 · 예문 크기·상하위치 조사 플카와 일치 */}
-              <div className="flex flex-col items-center justify-start sm:justify-center flex-1 text-center pt-14 sm:pt-4 sm:my-auto w-full relative z-10">
+              <div className="flex flex-col items-center justify-start sm:justify-center flex-1 text-center pt-14 sm:pt-4 sm:my-auto w-full relative z-10 lg:scale-[1.2] lg:origin-center">
                 {/* 1. Illustration */}
                 <div className="mb-3 sm:mb-4 flex items-center justify-center">
                   <div className="w-22 h-22 sm:w-26 sm:h-26 flex items-center justify-center drop-shadow-xs">
@@ -476,55 +646,33 @@ export const FlashcardSection: React.FC<FlashcardSectionProps> = ({
                 </div>
               </div>
 
-              {/* 왼쪽 이전 (<) + 이전단원 (<<) 버튼 */}
-              <div className="absolute left-1.5 sm:left-3 top-18 sm:top-24 z-[15] flex flex-col gap-1.5">
-                <button
-                  type="button"
-                  onClick={e => {
-                    e.stopPropagation();
-                    handlePrev();
-                  }}
-                  className="h-20 sm:h-24 w-12 sm:w-15 rounded-md bg-transparent hover:bg-[#F2AEC4]/20 active:scale-95 border-2 border-[#F2AEC4] shadow-none flex items-center justify-center text-slate-800 cursor-pointer transition-all hover:border-[#D97A9A]"
-                  title={commonUi.prevCard}
-                  aria-label={commonUi.prevCard}
-                >
-                  <ChevronLeft className="w-6 h-6 sm:w-7 sm:h-7 text-[#B84A70]" />
-                </button>
-                <button
-                  type="button"
-                  onClick={handlePrevUnit}
-                  className="h-10 sm:h-12 w-12 sm:w-15 rounded-md bg-transparent hover:bg-[#F2AEC4]/20 active:scale-95 border-2 border-[#F2AEC4] shadow-none flex items-center justify-center text-slate-800 cursor-pointer transition-all hover:border-[#D97A9A]"
-                  title={commonUi.prevUnit}
-                  aria-label={commonUi.prevUnit}
-                >
-                  <ChevronsLeft className="w-5 h-5 sm:w-6 sm:h-6 text-[#B84A70]" />
-                </button>
-              </div>
+              {/* 왼쪽 이전 (<) 버튼 (모바일 컴팩트 · PC 대형) */}
+              <button
+                type="button"
+                onClick={e => {
+                  e.stopPropagation();
+                  handlePrev();
+                }}
+                className="flex absolute left-1.5 sm:left-3 lg:left-5 top-1/2 -translate-y-1/2 z-[25] w-9 h-12 sm:w-10 sm:h-14 lg:w-14 lg:h-28 rounded-xl lg:rounded-2xl bg-white/80 hover:bg-white active:scale-95 border lg:border-2 border-[#F2AEC4] hover:border-[#D97A9A] shadow-sm hover:shadow-md items-center justify-center cursor-pointer transition-all hover:scale-105"
+                title={commonUi.prevCard}
+                aria-label={commonUi.prevCard}
+              >
+                <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6 lg:w-8 lg:h-8 stroke-[2.5] text-[#B84A70]" />
+              </button>
 
-              {/* 오른쪽 다음 (>) + 다음단원 (>>) 버튼 */}
-              <div className="absolute right-1.5 sm:right-3 top-18 sm:top-24 z-[15] flex flex-col gap-1.5">
-                <button
-                  type="button"
-                  onClick={e => {
-                    e.stopPropagation();
-                    handleNext();
-                  }}
-                  className="h-20 sm:h-24 w-12 sm:w-15 rounded-md bg-transparent hover:bg-[#F2AEC4]/20 active:scale-95 border-2 border-[#F2AEC4] shadow-none flex items-center justify-center text-slate-800 cursor-pointer transition-all hover:border-[#D97A9A]"
-                  title={commonUi.nextCard}
-                  aria-label={commonUi.nextCard}
-                >
-                  <ChevronRight className="w-6 h-6 sm:w-7 sm:h-7 text-[#B84A70]" />
-                </button>
-                <button
-                  type="button"
-                  onClick={handleNextUnit}
-                  className="h-10 sm:h-12 w-12 sm:w-15 rounded-md bg-transparent hover:bg-[#F2AEC4]/20 active:scale-95 border-2 border-[#F2AEC4] shadow-none flex items-center justify-center text-slate-800 cursor-pointer transition-all hover:border-[#D97A9A]"
-                  title={commonUi.nextUnit}
-                  aria-label={commonUi.nextUnit}
-                >
-                  <ChevronsRight className="w-5 h-5 sm:w-6 sm:h-6 text-[#B84A70]" />
-                </button>
-              </div>
+              {/* 오른쪽 다음 (>) 버튼 (모바일 컴팩트 · PC 대형) */}
+              <button
+                type="button"
+                onClick={e => {
+                  e.stopPropagation();
+                  handleNext();
+                }}
+                className="flex absolute right-1.5 sm:right-3 lg:right-5 top-1/2 -translate-y-1/2 z-[25] w-9 h-12 sm:w-10 sm:h-14 lg:w-14 lg:h-28 rounded-xl lg:rounded-2xl bg-white/80 hover:bg-white active:scale-95 border lg:border-2 border-[#F2AEC4] hover:border-[#D97A9A] shadow-sm hover:shadow-md items-center justify-center cursor-pointer transition-all hover:scale-105"
+                title={commonUi.nextCard}
+                aria-label={commonUi.nextCard}
+              >
+                <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 lg:w-8 lg:h-8 stroke-[2.5] text-[#B84A70]" />
+              </button>
             </div>
           </div>
         </div>

@@ -832,8 +832,8 @@ export const MenuIntroCoverSheet: React.FC<MenuIntroCoverSheetProps> = ({
           color: palette.mutedHex,
         }}
       >
-        <span>해볼한국어 haebol.com | 다국어로 배우는 쉬운 한국어</span>
         <span>플래시카드 · A4 학습지 인쇄 · 인터랙티브 게임</span>
+        <span className="font-medium text-slate-500 text-right">© 해볼한국어 (haebol.com) | 다국어로 배우는 쉬운 한국어</span>
       </div>
     </div>
   );

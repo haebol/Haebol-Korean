@@ -235,6 +235,15 @@
   font-feature-settings: "kern" 1, "liga" 1, "clig" 1;
 }
 
+/* PC 화면 전용: 학습지 상하좌우폭 1.1배 통일 (1040x620 -> 1144x682, 인쇄/모바일 미영향) */
+@media screen and (min-width: 1024px) {
+  .printable-a4-page,
+  .printable-word-sheet {
+    max-width: 1144px !important;
+    min-height: 682px !important;
+  }
+}
+
 .font-school-hand,
 .font-badasseugi,
 .font-kyobo,

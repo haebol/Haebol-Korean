@@ -457,16 +457,16 @@ export const HangeulExamSheet: React.FC<HangeulExamSheetProps> = ({ lesson }) =>
       </div>
 
       {/* Bottom Footer & Teacher Answer Key */}
-      <div className="mt-2.5 pt-2 border-t border-slate-200 flex items-center justify-between text-[11px] font-bold text-slate-500">
-        <span>
-          해볼한국어 haebol.com | 다국어로 배우는 쉬운 한국어 · {part.fullTitle} {lesson.lessonNo}강
-        </span>
-        <span className="text-[10px] font-extrabold text-slate-400">
+      <div className="mt-2.5 pt-2 border-t border-slate-200 flex items-center justify-between gap-2 text-[9.5px] sm:text-[10px] text-slate-500 font-korean-gothic">
+        <span className="font-bold text-slate-500 truncate">
           {showAnswerKey
             ? `정답: ${lesson.questions
                 .map((q) => `${q.id}.${q.answer === 'A' ? q.optionA : q.optionB}`)
                 .join(' / ')}`
             : '참 잘했어요! ★ ★ ★'}
+        </span>
+        <span className="font-medium text-slate-500 text-right shrink-0">
+          © 해볼한국어 (haebol.com) | 다국어로 배우는 쉬운 한국어
         </span>
       </div>
     </div>

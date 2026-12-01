@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Layers, FileText, Gamepad2 } from 'lucide-react';
 import {
   LearningTrack,
@@ -6,12 +6,10 @@ import {
 } from '../types';
 import {
   UiLanguage,
-  getUiLanguageMeta,
-  HEADER_UI,
   NAV_UI,
 } from '../i18n/uiTranslations';
 import { playCutePop } from '../utils/audio';
-import { CircularFlagIcon, LanguageDropdownMenu } from './LanguageDropdownMenu';
+import { SlimJollamanIcon } from './SlimJollamanIcon';
 
 interface MainLearningNavProps {
   activeTrack: LearningTrack;
@@ -28,13 +26,9 @@ export const MainLearningNav: React.FC<MainLearningNavProps> = ({
   activeMethod,
   onSelectMethod,
   currentLang,
-  onLanguageChange,
 }) => {
-  const [isLangOpen, setIsLangOpen] = useState(false);
   const isKo = currentLang === 'ko';
   const activeUi = NAV_UI[currentLang] || NAV_UI.ko;
-  const headerUi = HEADER_UI[currentLang] || HEADER_UI.ko;
-  const selectedLangObj = getUiLanguageMeta(currentLang);
   const jmanLang = ['ko', 'en', 'vi', 'bn'].includes(currentLang) ? currentLang : 'en';
   const jmanHref = `https://jk.haebol.com?lang=${encodeURIComponent(jmanLang)}`;
   const jmanTitle = isKo ? 'J-man한글 (새 창)' : 'J-man Hangul (New Tab)';
@@ -148,8 +142,8 @@ export const MainLearningNav: React.FC<MainLearningNavProps> = ({
   ];
 
   return (
-    <div className={`lg:hidden relative ${isLangOpen ? 'z-50' : 'z-30'} w-full bg-[#F4F5F7]/95 backdrop-blur-md no-print select-none font-korean-gothic`}>
-      {/* Mobile Row 2 (Top-Level Mode Switcher): [플래시카드 | 학습지 | 게임] + [🌐 Flag] */}
+    <div className="lg:hidden relative z-30 w-full bg-[#F4F5F7]/95 backdrop-blur-md no-print select-none font-korean-gothic">
+      {/* Mobile Row 2 (Top-Level Mode Switcher): [플래시카드 | 학습지 | 게임] */}
       <nav aria-label="학습 방법 선택" className={`${row2Theme.nav} transition-colors duration-200`}>
         <div className="flex items-center w-full h-[32px] sm:h-[36px] gap-1 sm:gap-2 px-1.5 sm:px-3 py-1">
           <div className="flex-1 grid grid-cols-3 h-full gap-1 sm:gap-1.5 min-w-0">
@@ -176,35 +170,6 @@ export const MainLearningNav: React.FC<MainLearningNavProps> = ({
               );
             })}
           </div>
-
-          {/* Ultra-Compact Language Selector (Globe + Flag only) right of Game tab */}
-          {onLanguageChange && (
-            <div className={`relative h-full shrink-0 pl-1 border-l ${row2Theme.divider}`}>
-              <button
-                type="button"
-                onClick={() => {
-                  playCutePop();
-                  setIsLangOpen((prev) => !prev);
-                }}
-                className={`h-full px-1.5 sm:px-2 rounded-sm active:scale-[0.98] border flex items-center justify-center gap-1 transition-all focus:outline-none cursor-pointer whitespace-nowrap ${row2Theme.langBtn}`}
-                aria-label={`${headerUi.myLangTitle} (${selectedLangObj.nativeName})`}
-                aria-expanded={isLangOpen}
-                title={`${headerUi.myLangTitle} · ${selectedLangObj.nativeName}`}
-              >
-                <span className="text-[12px] sm:text-[13px] leading-none shrink-0" role="img" aria-label="Globe">🌐</span>
-                <CircularFlagIcon code={currentLang} size={15} />
-              </button>
-
-              {isLangOpen && (
-                <LanguageDropdownMenu
-                  selectedLang={currentLang}
-                  onSelect={onLanguageChange}
-                  onClose={() => setIsLangOpen(false)}
-                  backdropZClass="z-40"
-                />
-              )}
-            </div>
-          )}
         </div>
       </nav>
 
@@ -252,11 +217,7 @@ export const MainLearningNav: React.FC<MainLearningNavProps> = ({
           title={jmanTitle}
           aria-label={jmanTitle}
         >
-          <img
-            src="/assets/jman-icon.png"
-            alt="J-man한글"
-            className="w-[19px] h-[27px] sm:w-[22px] sm:h-[31px] object-contain block select-none pointer-events-none"
-          />
+          <SlimJollamanIcon className="w-[18px] h-[26px] sm:w-[21px] sm:h-[29px]" />
         </a>
       </nav>
     </div>

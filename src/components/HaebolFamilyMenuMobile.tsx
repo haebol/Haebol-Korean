@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { HAEBOL_FAMILY_SITES, HaebolSiteId } from './HaebolFamilyFooter';
+import { HAEBOL_FAMILY_SITES, HAEBOL_OFFICIAL_CHANNELS, HaebolSiteId } from './HaebolFamilyFooter';
+import type { UiLanguage } from '../i18n/uiTranslations';
+import { FAMILY_AND_FOOTER_UI } from '../i18n/extraUiTranslations';
 
 interface HaebolFamilyMenuMobileProps {
   currentSiteId: HaebolSiteId;
@@ -13,11 +15,14 @@ interface HaebolFamilyMenuMobileProps {
 export const HaebolFamilyMenuMobile: React.FC<HaebolFamilyMenuMobileProps> = ({
   currentSiteId,
   lang,
-  menuLabel = 'HAEBOL 패밀리 앱',
-  homeLabel = '홈',
+  menuLabel,
+  homeLabel,
   tone = 'light',
   onClickSound,
 }) => {
+  const familyUi = FAMILY_AND_FOOTER_UI[(lang as UiLanguage) || 'ko'] || FAMILY_AND_FOOTER_UI.en;
+  const resolvedMenuLabel = menuLabel || familyUi.menuLabel;
+  const resolvedHomeLabel = homeLabel || familyUi.homeLabel;
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement | null>(null);
 
@@ -68,8 +73,8 @@ export const HaebolFamilyMenuMobile: React.FC<HaebolFamilyMenuMobileProps> = ({
         }}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={menuLabel}
-        title={menuLabel}
+        aria-label={resolvedMenuLabel}
+        title={resolvedMenuLabel}
         className={`w-7 h-7 sm:w-8 sm:h-8 inline-flex items-center justify-center transition-colors cursor-pointer touch-manipulation ${buttonToneClass}`}
       >
         <svg
@@ -90,7 +95,7 @@ export const HaebolFamilyMenuMobile: React.FC<HaebolFamilyMenuMobileProps> = ({
       {open && (
         <div
           role="menu"
-          aria-label={menuLabel}
+          aria-label={resolvedMenuLabel}
           className="absolute left-0 top-full mt-2 z-50 min-w-[200px] bg-white border border-slate-300 rounded-lg shadow-lg p-1.5 flex flex-col gap-0.5 text-slate-900"
         >
           {homeSite && homeSite.id !== currentSiteId && (
@@ -109,7 +114,7 @@ export const HaebolFamilyMenuMobile: React.FC<HaebolFamilyMenuMobileProps> = ({
                   />
                   <span>{homeSite.name}</span>
                 </span>
-                <span className="text-[10px] font-bold text-slate-400">{homeLabel}</span>
+                <span className="text-[10px] font-bold text-slate-400">{resolvedHomeLabel}</span>
               </a>
               <div className="my-0.5 border-t border-slate-200" aria-hidden="true" />
             </>
@@ -136,6 +141,32 @@ export const HaebolFamilyMenuMobile: React.FC<HaebolFamilyMenuMobileProps> = ({
               </span>
             </a>
           ))}
+
+          <div className="my-1 border-t border-slate-200" aria-hidden="true" />
+
+          {HAEBOL_OFFICIAL_CHANNELS.map((channel) => {
+            const chName = channel.id === 'youtube' ? familyUi.youtubeFull : familyUi.blogFull;
+            const chSub = channel.id === 'youtube' ? familyUi.youtubeSub : familyUi.blogSub;
+            return (
+              <a
+                key={channel.id}
+                role="menuitem"
+                href={channel.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => {
+                  onClickSound?.();
+                  setOpen(false);
+                }}
+                className="w-full px-2.5 py-2 rounded-md text-xs font-medium flex items-center justify-between gap-3 text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors"
+              >
+                <span className="whitespace-nowrap">{chName}</span>
+                <span className="text-[10px] font-normal text-slate-400 whitespace-nowrap">
+                  {chSub}
+                </span>
+              </a>
+            );
+          })}
         </div>
       )}
     </div>

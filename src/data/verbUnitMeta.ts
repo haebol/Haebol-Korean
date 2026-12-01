@@ -41,7 +41,6 @@ export interface VerbCardItem {
   conjugatedStemColor?: string;
   baseWord: string; // '받다'
   conjugatedWord: string; // '받아요'
-  vowelHint: string; // 'ㅏ 발견' or 'ㅗ 발견!'
   meanings: Record<SupportedLanguage, string> & { ko?: string };
   sampleSentence: string;
   illustrationSvg?: string;

@@ -10,6 +10,7 @@ interface ManduMascotProps {
   onClick?: () => void;
   interactive?: boolean;
   isHappy?: boolean;
+  animateFloat?: boolean;
 }
 
 const CHEER_PHRASES = [
@@ -26,7 +27,8 @@ export const ManduMascot: React.FC<ManduMascotProps> = ({
   showBubble = false,
   bubbleText,
   onClick,
-  interactive = true
+  interactive = true,
+  animateFloat = true
 }) => {
   const uid = useId().replace(/:/g, '');
   const bodyGradId = `dumplingBodyGrad-${uid}`;
@@ -67,12 +69,16 @@ export const ManduMascot: React.FC<ManduMascotProps> = ({
         animate={
           isWiggling
             ? { rotate: [-6, 6, -4, 4, 0], scale: [1, 1.15, 1] }
-            : { y: [0, -3, 0] }
+            : animateFloat
+            ? { y: [0, -3, 0] }
+            : { y: 0 }
         }
         transition={
           isWiggling
             ? { duration: 0.6 }
-            : { duration: 2.8, repeat: Infinity, ease: 'easeInOut' }
+            : animateFloat
+            ? { duration: 2.8, repeat: Infinity, ease: 'easeInOut' }
+            : { duration: 0 }
         }
         whileHover={{ scale: 1.08 }}
         whileTap={{ scale: 0.92 }}

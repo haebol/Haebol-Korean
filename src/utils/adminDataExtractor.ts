@@ -30,10 +30,6 @@ import {
   PARTICLE_ROWS_BY_UNIT,
   ParticleUnitId,
 } from '../data/particleWorksheetData';
-import {
-  COLS_HINTS,
-  ROW_HINTS,
-} from '../components/ParticleFlashcardSection';
 import { getVerbConjugatedMeaning } from '../data/verbConjugatedMeanings';
 import {
   getParticleBaseMeaning,
@@ -1001,7 +997,7 @@ export function extractAllCurriculumRows(scope: BackupScope = 'all'): Curriculum
           indexNo: `${uMeta.num}-${idx + 1}`,
           korean: card.baseWord,
           formOrRomaja: `${card.stem} + ${card.ending} → ${card.conjugatedWord}`,
-          ruleOrHint: card.vowelHint,
+          ruleOrHint: '',
           exampleOrSituation: card.sampleSentence,
           tipOrDetective: idx === 0 ? detectiveAndTip : '',
           en: formatVerbLang('en'),
@@ -1039,7 +1035,7 @@ export function extractAllCurriculumRows(scope: BackupScope = 'all'): Curriculum
             indexNo: `${uIdx + 1}-${idx + 1}`,
             korean: item.baseNoun,
             formOrRomaja: `${item.baseNoun} → ${item.combinedWord}`,
-            ruleOrHint: COLS_HINTS[item.id] || '',
+            ruleOrHint: '',
             exampleOrSituation: `${item.sentencePrefix}${item.sentenceHighlight}${item.sentenceSuffix}`,
             tipOrDetective: idx === 0 ? detectiveAndTip : '',
             en: formatParticleLang('en'),
@@ -1054,7 +1050,6 @@ export function extractAllCurriculumRows(scope: BackupScope = 'all'): Curriculum
       } else {
         const rowItems = PARTICLE_ROWS_BY_UNIT[uMeta.id] || [];
         rowItems.forEach((rItem, idx) => {
-          const hintPair = ROW_HINTS[rItem.id];
           rows.push({
             area: '조사 결합',
             unit: `${uMeta.circled} ${uMeta.title}`,
@@ -1062,7 +1057,7 @@ export function extractAllCurriculumRows(scope: BackupScope = 'all'): Curriculum
             indexNo: `${uIdx + 1}-${idx + 1}`,
             korean: rItem.fullSentence,
             formOrRomaja: getParticleRowSummary(rItem),
-            ruleOrHint: hintPair ? `${hintPair[0]} / ${hintPair[1]}` : '',
+            ruleOrHint: '',
             exampleOrSituation: rItem.fullSentence,
             tipOrDetective: idx === 0 ? detectiveAndTip : '',
             en: rItem.meanings.en || '',
@@ -1208,7 +1203,7 @@ export function buildBackupPlainText(scope: BackupScope = 'all'): string {
           const conjM = getVerbConjugatedMeaning(c.id, l.code) || baseM;
           return `${l.code}:${conjM && conjM !== baseM ? `${baseM} → ${conjM}` : baseM}`;
         }).join(' / ');
-        lines.push(`• ${idx + 1}. ${c.baseWord} → ${c.conjugatedWord} (${c.vowelHint})`);
+        lines.push(`• ${idx + 1}. ${c.baseWord} → ${c.conjugatedWord}`);
         lines.push(`  예문: ${c.sampleSentence}`);
         lines.push(`  다국어: ${meaningsAll}`);
       });
@@ -1237,16 +1232,15 @@ export function buildBackupPlainText(scope: BackupScope = 'all'): string {
             const combM = getParticleCombinedMeaning(item, l.code);
             return `${l.code}:${combM && combM !== baseM ? `${baseM} → ${combM}` : baseM}`;
           }).join(' / ');
-          lines.push(`• ${idx + 1}. ${item.baseNoun} → ${item.combinedWord} (${COLS_HINTS[item.id] || ''})`);
+          lines.push(`• ${idx + 1}. ${item.baseNoun} → ${item.combinedWord}`);
           lines.push(`  예문: ${item.sentencePrefix}${item.sentenceHighlight}${item.sentenceSuffix}`);
           lines.push(`  다국어: ${meaningsAll}`);
         });
       } else {
         const rowItems = PARTICLE_ROWS_BY_UNIT[uMeta.id] || [];
         rowItems.forEach((row, idx) => {
-          const hintPair = ROW_HINTS[row.id];
           const meaningsAll = SUPPORTED_LANGUAGES.map((l) => `${l.code}:${row.meanings[l.code] || ''}`).join(' / ');
-          lines.push(`• ${idx + 1}. ${row.fullSentence} (${getParticleRowSummary(row)}${hintPair ? ` | ${hintPair[0]}, ${hintPair[1]}` : ''})`);
+          lines.push(`• ${idx + 1}. ${row.fullSentence} (${getParticleRowSummary(row)})`);
           lines.push(`  다국어: ${meaningsAll}`);
         });
       }
@@ -1446,7 +1440,7 @@ export function buildBlogContextForSelection(
         const baseM = c.meanings[targetLang] || c.meanings.en;
         const conjM = getVerbConjugatedMeaning(c.id, targetLang) || baseM;
         const meaningLabel = conjM !== baseM ? `${baseM} → ${conjM}` : baseM;
-        return `• ${idx + 1}. ${c.baseWord} → ${c.conjugatedWord} (${meaningLabel}) [${c.vowelHint}]`;
+        return `• ${idx + 1}. ${c.baseWord} → ${c.conjugatedWord} (${meaningLabel})`;
       })
       .join('\n');
 
@@ -1494,7 +1488,7 @@ export function buildBlogContextForSelection(
         const baseM = getParticleBaseMeaning(item, targetLang);
         const combM = getParticleCombinedMeaning(item, targetLang);
         const meaningLabel = combM !== baseM ? `${baseM} → ${combM}` : baseM;
-        return `• ${idx + 1}. ${item.baseNoun} → ${item.combinedWord} (${meaningLabel}) [${COLS_HINTS[item.id] || ''}]`;
+        return `• ${idx + 1}. ${item.baseNoun} → ${item.combinedWord} (${meaningLabel})`;
       })
       .join('\n');
     examplesText = items

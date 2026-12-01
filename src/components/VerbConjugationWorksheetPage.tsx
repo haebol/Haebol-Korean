@@ -2242,9 +2242,9 @@ export const VerbConjugationWorksheetPage: React.FC<VerbConjugationWorksheetPage
 
       {/* 4. SHEET FOOTER */}
       {!renderOnly && (
-        <div className="mt-0.5 pt-0.5 border-t border-slate-300 flex items-center justify-start text-[9px] sm:text-[9.5px] text-slate-500 font-korean-gothic font-bold">
+        <div className="mt-0.5 pt-0.5 border-t border-slate-300 flex items-center justify-end text-right text-[9px] sm:text-[9.5px] text-slate-500 font-korean-gothic font-bold">
           <span>
-            해볼한국어 haebol.com | 다국어로 배우는 쉬운 한국어
+            © 해볼한국어 (haebol.com) | 다국어로 배우는 쉬운 한국어
           </span>
         </div>
       )}

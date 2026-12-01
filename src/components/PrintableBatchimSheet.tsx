@@ -2179,9 +2179,9 @@ export const BatchimWorksheetPage: React.FC<BatchimWorksheetPageProps> = ({
       </div>
 
       {/* 3. Sheet Footer */}
-      <div className="mt-1 pt-0.5 border-t border-slate-300 flex items-center justify-between text-[9px] sm:text-[9.5px] text-slate-500 font-badasseugi">
+      <div className="mt-1 pt-0.5 border-t border-slate-300 flex items-center justify-end text-right text-[9px] sm:text-[9.5px] text-slate-500 font-badasseugi">
         <span className="font-medium">
-          해볼한국어 haebol.com | 다국어로 배우는 쉬운 한국어
+          © 해볼한국어 (haebol.com) | 다국어로 배우는 쉬운 한국어
         </span>
       </div>
     </div>
@@ -2253,7 +2253,7 @@ export const DEFAULT_BATCHIM_SUMMARY_COPY: BatchimSummaryCopy = {
     '• 첫소리 ㅇ은 소리 없음[-], 받침 ㅇ은 콧소리[ng]로 구별해 읽어요.',
     '• 받침 뒤에 모음이 오면 받침이 뒤로 이어져 발음돼요 (음악[으막], 꽃이[꼬치])',
   ],
-  footerLeft: '해볼한국어 haebol.com | 다국어로 배우는 쉬운 한국어',
+  footerLeft: '© 해볼한국어 (haebol.com) | 다국어로 배우는 쉬운 한국어',
   footerRight: '카드 표기: 순번 · 대표 소리 · 로마자 · 받침 가족 · 겹받침 11자',
 };
 
@@ -2624,8 +2624,8 @@ export const BatchimSummaryWorksheetPage: React.FC<{
 
       {/* 4. Sheet Footer */}
       <div className="mt-1.5 pt-1 border-t border-slate-300 flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-[9px] sm:text-[9.5px] text-slate-500 font-korean-gothic shrink-0">
-        <span className="font-medium break-words">{copy.footerLeft}</span>
         <span className="font-bold text-slate-400 break-words">{copy.footerRight}</span>
+        <span className="font-medium text-slate-500 text-right ml-auto break-words">{copy.footerLeft}</span>
       </div>
     </div>
   );

@@ -9,7 +9,6 @@ import {
   Layers,
   ArrowUp,
   BookOpen,
-  BookMarked,
   Rows3,
   FileText
 } from 'lucide-react';
@@ -22,6 +21,17 @@ import {
   SUB_MENU_LABELS
 } from '../types';
 import { UiLanguage, SUBTAB_UI, NAV_UI, MENU_EXTRAS_UI } from '../i18n/uiTranslations';
+import { CONTROL_BAR_UI } from '../i18n/extraUiTranslations';
+import {
+  getJamoSheetTitle,
+  getBasicLetterLabel,
+  getBatchimSheetLabel,
+  getVerbUnitLabel,
+  getVerbUnitShortLabel,
+  getParticleUnitLabel,
+  getParticleUnitShortLabel,
+  getClassroomChapterShort,
+} from '../i18n/unitTitleTranslations';
 import { VOCABULARY_DATA, CHAPTER_LIST, CHAPTER_THEME_TRANSLATIONS, getChapterCircledTitle } from '../data/vocabulary';
 import {
   StudyMode,
@@ -65,7 +75,7 @@ import { ParticleWorksheetPage } from './ParticleWorksheetPage';
 import { PARTICLE_UNIT_META } from '../data/particleWorksheetData';
 import { OverviewGridModal, OverviewCardItem, OverviewThemeColor } from './OverviewGridModal';
 import { CompactUnitSelectButton } from './CompactUnitSelectButton';
-import { DesktopControlBar, WORDBOOK_BLOG_URLS, resolveBaseTrack } from './DesktopControlBar';
+import { DesktopControlBar } from './DesktopControlBar';
 import { MobileScaledWorksheetWrapper } from './MobileScaledWorksheetWrapper';
 import {
   JollaHiddenLettersSheet,
@@ -678,36 +688,44 @@ export const StudySection: React.FC<StudySectionProps> = ({
     return activeClassroomIdx;
   };
 
+  const ctrlUi = CONTROL_BAR_UI[uiLang || 'ko'] || CONTROL_BAR_UI.ko;
+
   const jamoGridOptions = useMemo(() => {
-    const shortLabels = [
+    const shortLabelsKo = [
       '01 자음쓰기', '02 모음쓰기', '03 표따라', '04 표쓰기', '05 ㄱ~ㄹ',
       '06 ㅁ~ㅇ', '07 ㅈ~ㅋ', '08 ㅌ~ㅎ', '09 ㄲ~ㅉ', '10 ㅏㅑㅓㅕ',
       '11 ㅗㅛㅜㅠ', '12 ㅡㅣㅢ', '13 ㅐㅒㅔㅖ', '14 ㅘㅝㅟ', '15 ㅚㅙㅞ',
     ];
-    return JAMO_SHEET_ITEMS.map((item, idx) => ({
-      value: idx,
-      label: item.title,
-      shortLabel: shortLabels[idx] || `${String(idx + 1).padStart(2, '0')} ${item.title.slice(2, 6)}`,
-      searchText: `${String(idx + 1).padStart(2, '0')} ${idx + 1} ${item.title} ${item.subtitle} ${item.previewMain}`,
-    }));
-  }, []);
+    return JAMO_SHEET_ITEMS.map((item, idx) => {
+      const numStr = String(idx + 1).padStart(2, '0');
+      const localized = getJamoSheetTitle(idx, uiLang || 'ko', item.title);
+      const shortNonKo = `${numStr} ${localized.replace(/^[^\s]+\s*/, '')}`;
+      return {
+        value: idx,
+        label: localized,
+        shortLabel: (uiLang || 'ko') === 'ko' ? shortLabelsKo[idx] || shortNonKo : shortNonKo,
+        searchText: `${numStr} ${idx + 1} ${localized} ${item.title} ${item.subtitle} ${item.previewMain}`,
+      };
+    });
+  }, [uiLang]);
 
   const basicGridOptions = useMemo(
     () =>
       BASIC_LETTERS_DATA.map((p, idx) => {
         const numStr = String(idx + 1).padStart(2, '0');
+        const localized = getBasicLetterLabel(p.circledNumber, p.vowel, uiLang || 'ko');
         return {
           value: idx,
-          label: `${p.circledNumber} ${p.vowel}와 만나요`,
-          shortLabel: `${numStr} ${p.vowel} 만나요`,
-          searchText: `${numStr} ${idx + 1} ${p.vowel} ${p.wordCard.word}`,
+          label: localized,
+          shortLabel: (uiLang || 'ko') === 'ko' ? `${numStr} ${p.vowel} 만나요` : `${numStr} ${p.vowel}`,
+          searchText: `${numStr} ${idx + 1} ${p.vowel} ${localized} ${p.wordCard.word}`,
         };
       }),
-    []
+    [uiLang]
   );
 
   const batchimGridOptions = useMemo(() => {
-    const shortLabels = [
+    const shortLabelsKo = [
       '01 ㅁ 받침', '02 ㅂ 받침', '03 ㅇ 받침', '04 ㄱ 받침', '05 ㄴ 받침',
       '06 ㄹ 받침', '07 ㄷ 받침', '08 ㅂ가족', '09 ㄱ가족', '10 ㄷ가족①',
       '11 ㄷ가족②', '12 겹ㄳㄵㄼ', '13 겹ㄽㄾㅄ', '14 겹ㄺㄻㄿ', '15 겹ㄶㅀ',
@@ -715,14 +733,16 @@ export const StudySection: React.FC<StudySectionProps> = ({
     return BATCHIM_PAGES_DATA.map((p, idx) => {
       const cleanTitle = p.title.replace('✏️ ', '');
       const numStr = String(idx + 1).padStart(2, '0');
+      const localized = getBatchimSheetLabel(idx, uiLang || 'ko', cleanTitle);
+      const shortNonKo = `${numStr} ${localized.replace(/^[^\s]+\s*/, '')}`;
       return {
         value: idx,
-        label: cleanTitle,
-        shortLabel: shortLabels[idx] || `${numStr} 받침`,
-        searchText: `${numStr} ${idx + 1} ${cleanTitle}`,
+        label: localized,
+        shortLabel: (uiLang || 'ko') === 'ko' ? shortLabelsKo[idx] || shortNonKo : shortNonKo,
+        searchText: `${numStr} ${idx + 1} ${localized} ${cleanTitle}`,
       };
     });
-  }, []);
+  }, [uiLang]);
 
   const hangeulExamGridOptions = useMemo(
     () =>
@@ -749,29 +769,17 @@ export const StudySection: React.FC<StudySectionProps> = ({
   }, []);
 
   const wordsGridOptions = useMemo(() => {
-    const customShort: Record<number, string> = {
-      0: '01 현재아요',
-      1: '02 현재어요',
-      2: '03 현재해요',
-      3: '04 현재아★',
-      4: '05 현재어★',
-      5: '06 과거았',
-      6: '07 과거었',
-      7: '08 과거했',
-      8: '09 과거았★',
-      9: '10 과거었★',
-    };
     return WORDS_SECTION_OPTIONS.map((opt, idx) => {
       const numStr = String(idx + 1).padStart(2, '0');
-      const baseKo = opt.label.replace(/^[^\s]+\s*/, '').split(' (')[0].trim();
+      const localized = getVerbUnitLabel(opt.id, uiLang || 'ko', opt.label);
       return {
         value: opt.id,
-        label: opt.label,
-        shortLabel: customShort[idx] || `${numStr} ${baseKo}`,
-        searchText: `${numStr} ${idx + 1} ${opt.label}`,
+        label: localized,
+        shortLabel: getVerbUnitShortLabel(idx, uiLang || 'ko'),
+        searchText: `${numStr} ${idx + 1} ${localized} ${opt.label}`,
       };
     });
-  }, []);
+  }, [uiLang]);
 
   const verbExamGridOptions = useMemo(
     () =>
@@ -799,30 +807,30 @@ export const StudySection: React.FC<StudySectionProps> = ({
     () =>
       PARTICLE_COMBINATION_UNITS.map((u, idx) => {
         const numStr = String(idx + 1).padStart(2, '0');
-        const shortKo = u.title.split(' (')[0].replace('문장 만들기 ', '문장').trim();
+        const localized = getParticleUnitLabel(u.id, uiLang || 'ko', `${u.circled} ${u.title}`);
         return {
           value: `particle_${u.id}`,
-          label: `${u.circled} ${u.title}`,
-          shortLabel: `${numStr} ${shortKo}`,
-          searchText: `${numStr} ${idx + 1} ${u.title} ${u.grammar} ${u.keywords.join(' ')}`,
+          label: localized,
+          shortLabel: getParticleUnitShortLabel(u.id, idx, uiLang || 'ko'),
+          searchText: `${numStr} ${idx + 1} ${localized} ${u.title} ${u.grammar} ${u.keywords.join(' ')}`,
         };
       }),
-    []
+    [uiLang]
   );
 
   const particleSentenceGridOptions = useMemo(
     () =>
       PARTICLE_SENTENCE_UNITS.map((u, idx) => {
         const numStr = String(idx + 1).padStart(2, '0');
-        const shortKo = u.title.split(' (')[0].replace('문장 만들기 ', '문장').trim();
+        const localized = getParticleUnitLabel(u.id, uiLang || 'ko', `${u.circled} ${u.title}`);
         return {
           value: `particle_${u.id}`,
-          label: `${u.circled} ${u.title}`,
-          shortLabel: `${numStr} ${shortKo}`,
-          searchText: `${numStr} ${idx + 1} ${u.title} ${u.grammar} ${u.keywords.join(' ')}`,
+          label: localized,
+          shortLabel: getParticleUnitShortLabel(u.id, idx, uiLang || 'ko'),
+          searchText: `${numStr} ${idx + 1} ${localized} ${u.title} ${u.grammar} ${u.keywords.join(' ')}`,
         };
       }),
-    []
+    [uiLang]
   );
 
   const particleExamGridOptions = useMemo(
@@ -857,11 +865,11 @@ export const StudySection: React.FC<StudySectionProps> = ({
         return {
           value: ch.ch,
           label: fullTitle,
-          shortLabel: `${numStr} ${shortKo}`,
+          shortLabel: getClassroomChapterShort(ch.ch, uiLang || 'ko'),
           searchText: `${numStr} ${ch.ch} ${shortKo} ${ch.theme} ${fullTitle}`,
         };
       }),
-    [lang]
+    [lang, uiLang]
   );
 
   const classroomExamOptions = useMemo(
@@ -1157,7 +1165,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
           id: `jamo-${item.id}`,
           targetIdx: idx,
           pageLabel: `${idx + 1} / ${JAMO_SHEET_ITEMS.length}`,
-          title: item.title,
+          title: getJamoSheetTitle(idx, uiLang || 'ko', item.title),
           subtitle: item.subtitle,
           previewMain: item.previewMain,
           previewChips: item.previewChips,
@@ -1176,8 +1184,8 @@ export const StudySection: React.FC<StudySectionProps> = ({
           id: `basic-${pageData.pageNumber}`,
           targetIdx: idx,
           pageLabel: `${idx + 1} / ${BASIC_LETTERS_DATA.length}`,
-          title: `${pageData.circledNumber} ${pageData.vowel}와 만나요`,
-          subtitle: pageData.wordCard?.word ? `대표 낱말: ${pageData.wordCard.word}` : undefined,
+          title: getBasicLetterLabel(pageData.circledNumber, pageData.vowel, uiLang || 'ko'),
+          subtitle: pageData.wordCard?.word ? `${pageData.wordCard.word}` : undefined,
           previewMain: pageData.vowel,
           previewSecondary: pageData.wordCard?.word,
           previewChips: pageData.cards.map(c => c.syllable),
@@ -1197,7 +1205,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
           id: `batchim-${pageData.pageNumber}`,
           targetIdx: idx,
           pageLabel: `${idx + 1} / ${totalBatchimSheets}`,
-          title: pageData.title.replace('✏️ ', ''),
+          title: getBatchimSheetLabel(idx, uiLang || 'ko', pageData.title.replace('✏️ ', '')),
           subtitle: pageData.subTitle,
           previewMain: pageData.cards[0]?.syllable || pageData.circledNumber,
           previewSecondary: pageData.wordCard?.wordLabel || pageData.wordCard?.audioWord,
@@ -1336,7 +1344,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
           id: u.id,
           targetIdx: idx,
           pageLabel: `${idx + 1} / ${totalVerbSheets}`,
-          title: `${u.circled} ${u.grammar}`,
+          title: getVerbUnitLabel(u.id, uiLang || 'ko', `${u.circled} ${u.grammar}`),
           subtitle: u.verbs.join(', '),
           previewMain: u.verbs[0] || u.grammar,
           previewSecondary: u.grammar,
@@ -1393,7 +1401,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
         id: u.id,
         targetIdx: idx,
         pageLabel: `${idx + 1} / ${totalParticleSheets}`,
-        title: `${u.circled} ${u.title}`,
+        title: getParticleUnitLabel(u.id, uiLang || 'ko', `${u.circled} ${u.title}`),
         subtitle: u.keywords.join(', '),
         previewMain: u.keywords[0] || u.grammar,
         previewSecondary: u.grammar,
@@ -1438,7 +1446,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
         };
       }),
     };
-  }, [studyMode, particleSubMode, selectedJumpCh, vocabulary, lang, menuExtras]);
+  }, [studyMode, particleSubMode, selectedJumpCh, vocabulary, lang, uiLang, menuExtras]);
 
   const tabUi = SUBTAB_UI[uiLang || 'ko'] || SUBTAB_UI.ko;
 
@@ -1456,13 +1464,13 @@ export const StudySection: React.FC<StudySectionProps> = ({
   const desktopMajorChapterControl = (() => {
     if (sectionType === 'hangeul') {
       const options = [
-        { value: 'jamo', label: '자음모음' },
-        { value: 'basic', label: '기본글자' },
-        { value: 'batchim', label: '받침글자' },
+        { value: 'jamo', label: tabUi.studyTabs.jamo },
+        { value: 'basic', label: tabUi.studyTabs.basic },
+        { value: 'batchim', label: tabUi.studyTabs.batchim },
         ...(!isExamPlayLocked
           ? [
-              { value: 'hangeulExam', label: '시험 20강' },
-              { value: 'jollaPlay', label: '놀이 10종' },
+              { value: 'hangeulExam', label: ctrlUi.exam20Tab },
+              { value: 'jollaPlay', label: ctrlUi.play10Tab },
             ]
           : []),
       ];
@@ -1478,23 +1486,24 @@ export const StudySection: React.FC<StudySectionProps> = ({
           variant="twin"
           hideArrows={true}
           hideCountBadge={true}
-          title="큰 챕터 선택"
-          ariaLabel="큰 챕터 선택"
+          title={ctrlUi.majorChapterTitle}
+          ariaLabel={ctrlUi.majorChapterTitle}
           align="left"
-          className="w-[114px]"
+          uiLang={uiLang}
+          className="w-[126px]"
         />
       );
     }
 
     if (sectionType === 'classroom') {
       const options = [
-        { value: 'cards', label: '그림카드' },
-        { value: 'writing', label: '따라쓰기' },
-        { value: 'quiz', label: '받아쓰기' },
+        { value: 'cards', label: tabUi.studyTabs.flashcards },
+        { value: 'writing', label: tabUi.studyTabs.writing },
+        { value: 'quiz', label: tabUi.studyTabs.quiz },
         ...(!isExamPlayLocked
           ? [
-              { value: 'classroomExam', label: '종합 시험' },
-              { value: 'classroomPlay', label: '놀이 초안' },
+              { value: 'classroomExam', label: ctrlUi.examTab },
+              { value: 'classroomPlay', label: ctrlUi.playTab },
             ]
           : []),
       ];
@@ -1509,10 +1518,11 @@ export const StudySection: React.FC<StudySectionProps> = ({
           variant="twin"
           hideArrows={true}
           hideCountBadge={true}
-          title="큰 챕터 선택"
-          ariaLabel="큰 챕터 선택"
+          title={ctrlUi.majorChapterTitle}
+          ariaLabel={ctrlUi.majorChapterTitle}
           align="left"
-          className="w-[114px]"
+          uiLang={uiLang}
+          className="w-[126px]"
         />
       );
     }
@@ -1527,12 +1537,12 @@ export const StudySection: React.FC<StudySectionProps> = ({
           ? 'sentence'
           : 'combination';
       const options = [
-        { value: 'combination', label: '조사 결합' },
-        { value: 'sentence', label: '문장 만들기' },
+        { value: 'combination', label: ctrlUi.particleCombo },
+        { value: 'sentence', label: ctrlUi.particleSentence },
         ...(!isExamPlayLocked
           ? [
-              { value: 'particleExam', label: '종합 시험' },
-              { value: 'particlePlay', label: '놀이 초안' },
+              { value: 'particleExam', label: ctrlUi.examTab },
+              { value: 'particlePlay', label: ctrlUi.playTab },
             ]
           : []),
       ];
@@ -1559,9 +1569,10 @@ export const StudySection: React.FC<StudySectionProps> = ({
           variant="twin"
           hideArrows={true}
           hideCountBadge={true}
-          title="큰 챕터 선택"
-          ariaLabel="큰 챕터 선택"
+          title={ctrlUi.majorChapterTitle}
+          ariaLabel={ctrlUi.majorChapterTitle}
           align="left"
+          uiLang={uiLang}
           className="w-[126px]"
         />
       );
@@ -1569,11 +1580,11 @@ export const StudySection: React.FC<StudySectionProps> = ({
 
     // verb
     const options = [
-      { value: 'words', label: '용언 활용' },
+      { value: 'words', label: tabUi.studyTabs.verb },
       ...(!isExamPlayLocked
         ? [
-            { value: 'verbExam', label: '종합 시험' },
-            { value: 'verbPlay', label: '놀이 초안' },
+            { value: 'verbExam', label: ctrlUi.examTab },
+            { value: 'verbPlay', label: ctrlUi.playTab },
           ]
         : []),
     ];
@@ -1589,10 +1600,11 @@ export const StudySection: React.FC<StudySectionProps> = ({
         variant="twin"
         hideArrows={true}
         hideCountBadge={true}
-        title="큰 챕터 선택"
-        ariaLabel="큰 챕터 선택"
+        title={ctrlUi.majorChapterTitle}
+        ariaLabel={ctrlUi.majorChapterTitle}
         align="left"
-        className="w-[116px]"
+        uiLang={uiLang}
+        className="w-[126px]"
       />
     );
   })();
@@ -1606,12 +1618,13 @@ export const StudySection: React.FC<StudySectionProps> = ({
           onChange={(val) => handleJumpToSheet(Number(val))}
           options={JAMO_SHEET_ITEMS.map((item, idx) => ({
             value: idx,
-            label: item.title,
+            label: getJamoSheetTitle(idx, uiLang || 'ko', item.title),
           }))}
           theme="amber"
           variant="twin"
-          title="자음모음 페이지 선택"
+          title={tabUi.studyControls.unitSelectTitle}
           align="left"
+          uiLang={uiLang}
           className="w-full"
         />
       )}
@@ -1621,12 +1634,13 @@ export const StudySection: React.FC<StudySectionProps> = ({
           onChange={(val) => handleJumpToSheet(Number(val))}
           options={BASIC_LETTERS_DATA.map((p, idx) => ({
             value: idx,
-            label: `${p.circledNumber} ${p.vowel}와 만나요`,
+            label: getBasicLetterLabel(p.circledNumber, p.vowel, uiLang || 'ko'),
           }))}
           theme="amber"
           variant="twin"
-          title="기본글자 페이지 선택"
+          title={tabUi.studyControls.unitSelectTitle}
           align="left"
+          uiLang={uiLang}
           className="w-full"
         />
       )}
@@ -1636,12 +1650,13 @@ export const StudySection: React.FC<StudySectionProps> = ({
           onChange={(val) => handleJumpToSheet(Number(val))}
           options={BATCHIM_PAGES_DATA.map((p, idx) => ({
             value: idx,
-            label: p.title.replace('✏️ ', ''),
+            label: getBatchimSheetLabel(idx, uiLang || 'ko', p.title.replace('✏️ ', '')),
           }))}
           theme="amber"
           variant="twin"
-          title="받침글자 페이지 선택"
+          title={tabUi.studyControls.unitSelectTitle}
           align="left"
+          uiLang={uiLang}
           className="w-full"
         />
       )}
@@ -1656,8 +1671,9 @@ export const StudySection: React.FC<StudySectionProps> = ({
           options={HANGEUL_EXAM_OPTIONS.map((opt) => ({ value: opt.id, label: opt.label }))}
           theme="amber"
           variant="twin"
-          title="한글 시험 20강 선택"
+          title={ctrlUi.exam20Tab}
           align="left"
+          uiLang={uiLang}
           className="w-full"
         />
       )}
@@ -1672,8 +1688,9 @@ export const StudySection: React.FC<StudySectionProps> = ({
           options={JOLLA_PLAY_OPTIONS.map((opt) => ({ value: opt.id, label: opt.label }))}
           theme="amber"
           variant="twin"
-          title="J-man 놀이 학습지 선택"
+          title={ctrlUi.play10Tab}
           align="left"
+          uiLang={uiLang}
           className="w-full"
         />
       )}
@@ -1690,11 +1707,15 @@ export const StudySection: React.FC<StudySectionProps> = ({
               const opt = targetOpts.find((o) => o.id === val);
               if (opt) handleJumpToSheet(opt.targetSheet);
             }}
-            options={targetOpts.map((opt) => ({ value: opt.id, label: opt.label }))}
+            options={targetOpts.map((opt) => ({
+              value: opt.id,
+              label: getParticleUnitLabel(opt.id, uiLang || 'ko', opt.label),
+            }))}
             theme="emerald"
             variant="twin"
-            title={particleSubMode === 'sentence' ? '문장 만들기 단원 선택' : '조사 결합 단원 선택'}
+            title={tabUi.studyControls.unitSelectTitle}
             align="left"
+            uiLang={uiLang}
             className="w-full"
           />
         );
@@ -1707,11 +1728,15 @@ export const StudySection: React.FC<StudySectionProps> = ({
             const opt = WORDS_SECTION_OPTIONS.find((o) => o.id === val);
             if (opt) handleJumpToSheet(opt.targetSheet);
           }}
-          options={WORDS_SECTION_OPTIONS.map((opt) => ({ value: opt.id, label: opt.label }))}
+          options={WORDS_SECTION_OPTIONS.map((opt) => ({
+            value: opt.id,
+            label: getVerbUnitLabel(opt.id, uiLang || 'ko', opt.label),
+          }))}
           theme="purple"
           variant="twin"
-          title="용언 활용 단원 선택"
+          title={tabUi.studyControls.unitSelectTitle}
           align="left"
+          uiLang={uiLang}
           className="w-full"
         />
       )}
@@ -1726,8 +1751,9 @@ export const StudySection: React.FC<StudySectionProps> = ({
           options={VERB_EXAM_OPTIONS.map((opt) => ({ value: opt.id, label: opt.label }))}
           theme="purple"
           variant="twin"
-          title="용언 종합 시험 6강 선택"
+          title={ctrlUi.examTab}
           align="left"
+          uiLang={uiLang}
           className="w-full"
         />
       )}
@@ -1742,8 +1768,9 @@ export const StudySection: React.FC<StudySectionProps> = ({
           options={VERB_PLAY_OPTIONS.map((opt) => ({ value: opt.id, label: opt.label }))}
           theme="purple"
           variant="twin"
-          title="용언 놀이 초안 5종 선택"
+          title={ctrlUi.playTab}
           align="left"
+          uiLang={uiLang}
           className="w-full"
         />
       )}
@@ -1758,8 +1785,9 @@ export const StudySection: React.FC<StudySectionProps> = ({
           options={PARTICLE_EXAM_OPTIONS.map((opt) => ({ value: opt.id, label: opt.label }))}
           theme="emerald"
           variant="twin"
-          title="조사 종합 시험 6강 선택"
+          title={ctrlUi.examTab}
           align="left"
+          uiLang={uiLang}
           className="w-full"
         />
       )}
@@ -1774,8 +1802,9 @@ export const StudySection: React.FC<StudySectionProps> = ({
           options={PARTICLE_PLAY_OPTIONS.map((opt) => ({ value: opt.id, label: opt.label }))}
           theme="emerald"
           variant="twin"
-          title="조사 놀이 초안 5종 선택"
+          title={ctrlUi.playTab}
           align="left"
+          uiLang={uiLang}
           className="w-full"
         />
       )}
@@ -1786,10 +1815,11 @@ export const StudySection: React.FC<StudySectionProps> = ({
           options={classroomChapterOptions}
           theme="rose"
           variant="twin"
-          title="교실 한국어 단원 선택"
+          title={tabUi.studyControls.unitSelectTitle}
           align="left"
           popoverLayout="grid"
-          searchPlaceholder="단원 검색..."
+          searchPlaceholder={ctrlUi.searchPlaceholder}
+          uiLang={uiLang}
           className="w-full"
         />
       )}
@@ -1804,10 +1834,11 @@ export const StudySection: React.FC<StudySectionProps> = ({
           options={classroomExamOptions}
           theme="rose"
           variant="twin"
-          title="교실 한국어 종합 시험 6강 선택"
+          title={ctrlUi.examTab}
           align="left"
           popoverLayout="grid"
-          searchPlaceholder="시험 검색..."
+          searchPlaceholder={ctrlUi.examSearchPlaceholder}
+          uiLang={uiLang}
           className="w-full"
         />
       )}
@@ -1822,10 +1853,11 @@ export const StudySection: React.FC<StudySectionProps> = ({
           options={classroomPlayOptions}
           theme="rose"
           variant="twin"
-          title="교실 한국어 놀이 초안 5종 선택"
+          title={ctrlUi.playTab}
           align="left"
           popoverLayout="grid"
-          searchPlaceholder="놀이 검색..."
+          searchPlaceholder={ctrlUi.playSearchPlaceholder}
+          uiLang={uiLang}
           className="w-full"
         />
       )}
@@ -3376,12 +3408,13 @@ export const StudySection: React.FC<StudySectionProps> = ({
                     onChange={(val) => handleJumpToSheet(Number(val))}
                     options={jamoGridOptions}
                     theme="amber"
-                    title="자음모음 페이지 선택"
+                    title={tabUi.studyControls.unitSelectTitle}
                     align="right"
                     popoverLayout="grid"
-                    searchPlaceholder="자음모음 검색..."
+                    searchPlaceholder={ctrlUi.searchPlaceholder}
                     compactIcon={true}
-                    footerAction={{ label: '표지 · 차례 바로가기', onClick: scrollToChapterExtras }}
+                    uiLang={uiLang}
+                    footerAction={{ label: ctrlUi.coverTocJump, onClick: scrollToChapterExtras }}
                   />
                 </div>
                 <div className="hidden sm:block">
@@ -3390,12 +3423,13 @@ export const StudySection: React.FC<StudySectionProps> = ({
                     onChange={(val) => handleJumpToSheet(Number(val))}
                     options={jamoGridOptions}
                     theme="amber"
-                    title="자음모음 페이지 선택"
+                    title={tabUi.studyControls.unitSelectTitle}
                     align="right"
                     popoverLayout="grid"
-                    searchPlaceholder="자음모음 검색..."
+                    searchPlaceholder={ctrlUi.searchPlaceholder}
+                    uiLang={uiLang}
                     className="w-[180px] md:w-[215px]"
-                    footerAction={{ label: '표지 · 차례 바로가기', onClick: scrollToChapterExtras }}
+                    footerAction={{ label: ctrlUi.coverTocJump, onClick: scrollToChapterExtras }}
                   />
                 </div>
               </>
@@ -3408,12 +3442,13 @@ export const StudySection: React.FC<StudySectionProps> = ({
                     onChange={(val) => handleJumpToSheet(Number(val))}
                     options={basicGridOptions}
                     theme="amber"
-                    title="기본글자 페이지 선택"
+                    title={tabUi.studyControls.unitSelectTitle}
                     align="right"
                     popoverLayout="grid"
-                    searchPlaceholder="기본글자 검색..."
+                    searchPlaceholder={ctrlUi.searchPlaceholder}
                     compactIcon={true}
-                    footerAction={{ label: '표지 · 차례 바로가기', onClick: scrollToChapterExtras }}
+                    uiLang={uiLang}
+                    footerAction={{ label: ctrlUi.coverTocJump, onClick: scrollToChapterExtras }}
                   />
                 </div>
                 <div className="hidden sm:block">
@@ -3422,12 +3457,13 @@ export const StudySection: React.FC<StudySectionProps> = ({
                     onChange={(val) => handleJumpToSheet(Number(val))}
                     options={basicGridOptions}
                     theme="amber"
-                    title="기본글자 페이지 선택"
+                    title={tabUi.studyControls.unitSelectTitle}
                     align="right"
                     popoverLayout="grid"
-                    searchPlaceholder="기본글자 검색..."
+                    searchPlaceholder={ctrlUi.searchPlaceholder}
+                    uiLang={uiLang}
                     className="w-[180px] md:w-[215px]"
-                    footerAction={{ label: '표지 · 차례 바로가기', onClick: scrollToChapterExtras }}
+                    footerAction={{ label: ctrlUi.coverTocJump, onClick: scrollToChapterExtras }}
                   />
                 </div>
               </>
@@ -3440,12 +3476,13 @@ export const StudySection: React.FC<StudySectionProps> = ({
                     onChange={(val) => handleJumpToSheet(Number(val))}
                     options={batchimGridOptions}
                     theme="amber"
-                    title="받침글자 페이지 선택"
+                    title={tabUi.studyControls.unitSelectTitle}
                     align="right"
                     popoverLayout="grid"
-                    searchPlaceholder="받침 검색..."
+                    searchPlaceholder={ctrlUi.searchPlaceholder}
                     compactIcon={true}
-                    footerAction={{ label: '표지 · 차례 바로가기', onClick: scrollToChapterExtras }}
+                    uiLang={uiLang}
+                    footerAction={{ label: ctrlUi.coverTocJump, onClick: scrollToChapterExtras }}
                   />
                 </div>
                 <div className="hidden sm:block">
@@ -3454,12 +3491,13 @@ export const StudySection: React.FC<StudySectionProps> = ({
                     onChange={(val) => handleJumpToSheet(Number(val))}
                     options={batchimGridOptions}
                     theme="amber"
-                    title="받침글자 페이지 선택"
+                    title={tabUi.studyControls.unitSelectTitle}
                     align="right"
                     popoverLayout="grid"
-                    searchPlaceholder="받침 검색..."
+                    searchPlaceholder={ctrlUi.searchPlaceholder}
+                    uiLang={uiLang}
                     className="w-[180px] md:w-[215px]"
-                    footerAction={{ label: '표지 · 차례 바로가기', onClick: scrollToChapterExtras }}
+                    footerAction={{ label: ctrlUi.coverTocJump, onClick: scrollToChapterExtras }}
                   />
                 </div>
               </>
@@ -3474,11 +3512,12 @@ export const StudySection: React.FC<StudySectionProps> = ({
                 }}
                 options={hangeulExamGridOptions}
                 theme="amber"
-                title="한글 시험 20강 선택"
+                title={ctrlUi.exam20Tab}
                 align="right"
                 popoverLayout="grid"
-                searchPlaceholder="시험 검색..."
+                searchPlaceholder={ctrlUi.examSearchPlaceholder}
                 compactIcon={true}
+                uiLang={uiLang}
               />
             )}
             {sectionType === 'hangeul' && studyMode === 'jollaPlay' && (
@@ -3491,11 +3530,12 @@ export const StudySection: React.FC<StudySectionProps> = ({
                 }}
                 options={jollaPlayGridOptions}
                 theme="amber"
-                title="J-man 놀이 학습지 선택"
+                title={ctrlUi.play10Tab}
                 align="right"
                 popoverLayout="grid"
-                searchPlaceholder="놀이 검색..."
+                searchPlaceholder={ctrlUi.playSearchPlaceholder}
                 compactIcon={true}
+                uiLang={uiLang}
               />
             )}
             {sectionType === 'particle' && studyMode === 'particle' && (() => {
@@ -3507,8 +3547,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
                 particleSubMode === 'sentence'
                   ? particleSentenceGridOptions
                   : particleComboGridOptions;
-              const selectTitle =
-                particleSubMode === 'sentence' ? '문장 만들기 단원 선택' : '조사 결합 단원 선택';
+              const selectTitle = tabUi.studyControls.unitSelectTitle;
               const handleParticleSelect = (val: string) => {
                 setSelectedParticleSection(val);
                 const opt = targetOpts.find(o => o.id === val);
@@ -3525,9 +3564,10 @@ export const StudySection: React.FC<StudySectionProps> = ({
                       title={selectTitle}
                       align="right"
                       popoverLayout="grid"
-                      searchPlaceholder="단원 검색..."
+                      searchPlaceholder={ctrlUi.searchPlaceholder}
                       compactIcon={true}
-                      footerAction={{ label: '표지 · 차례 바로가기', onClick: scrollToChapterExtras }}
+                      uiLang={uiLang}
+                      footerAction={{ label: ctrlUi.coverTocJump, onClick: scrollToChapterExtras }}
                     />
                   </div>
                   <div className="hidden sm:block">
@@ -3539,9 +3579,10 @@ export const StudySection: React.FC<StudySectionProps> = ({
                       title={selectTitle}
                       align="right"
                       popoverLayout="grid"
-                      searchPlaceholder="단원 검색..."
+                      searchPlaceholder={ctrlUi.searchPlaceholder}
+                      uiLang={uiLang}
                       className="w-[180px] md:w-[215px]"
-                      footerAction={{ label: '표지 · 차례 바로가기', onClick: scrollToChapterExtras }}
+                      footerAction={{ label: ctrlUi.coverTocJump, onClick: scrollToChapterExtras }}
                     />
                   </div>
                 </>
@@ -3559,12 +3600,13 @@ export const StudySection: React.FC<StudySectionProps> = ({
                     }}
                     options={wordsGridOptions}
                     theme="purple"
-                    title="용언 활용 단원 선택"
+                    title={tabUi.studyControls.unitSelectTitle}
                     align="right"
                     popoverLayout="grid"
-                    searchPlaceholder="단원 검색..."
+                    searchPlaceholder={ctrlUi.searchPlaceholder}
                     compactIcon={true}
-                    footerAction={{ label: '표지 · 차례 바로가기', onClick: scrollToChapterExtras }}
+                    uiLang={uiLang}
+                    footerAction={{ label: ctrlUi.coverTocJump, onClick: scrollToChapterExtras }}
                   />
                 </div>
                 <div className="hidden sm:block">
@@ -3577,12 +3619,13 @@ export const StudySection: React.FC<StudySectionProps> = ({
                     }}
                     options={wordsGridOptions}
                     theme="purple"
-                    title="용언 활용 단원 선택"
+                    title={tabUi.studyControls.unitSelectTitle}
                     align="right"
                     popoverLayout="grid"
-                    searchPlaceholder="단원 검색..."
+                    searchPlaceholder={ctrlUi.searchPlaceholder}
+                    uiLang={uiLang}
                     className="w-[180px] md:w-[215px]"
-                    footerAction={{ label: '표지 · 차례 바로가기', onClick: scrollToChapterExtras }}
+                    footerAction={{ label: ctrlUi.coverTocJump, onClick: scrollToChapterExtras }}
                   />
                 </div>
               </>
@@ -3597,11 +3640,12 @@ export const StudySection: React.FC<StudySectionProps> = ({
                 }}
                 options={verbExamGridOptions}
                 theme="purple"
-                title="용언 종합 시험 6강 선택"
+                title={ctrlUi.examTab}
                 align="right"
                 popoverLayout="grid"
-                searchPlaceholder="시험 검색..."
+                searchPlaceholder={ctrlUi.examSearchPlaceholder}
                 compactIcon={true}
+                uiLang={uiLang}
               />
             )}
             {sectionType === 'verb' && studyMode === 'verbPlay' && (
@@ -3614,11 +3658,12 @@ export const StudySection: React.FC<StudySectionProps> = ({
                 }}
                 options={verbPlayGridOptions}
                 theme="purple"
-                title="용언 놀이 초안 5종 선택"
+                title={ctrlUi.playTab}
                 align="right"
                 popoverLayout="grid"
-                searchPlaceholder="놀이 검색..."
+                searchPlaceholder={ctrlUi.playSearchPlaceholder}
                 compactIcon={true}
+                uiLang={uiLang}
               />
             )}
             {sectionType === 'particle' && studyMode === 'particleExam' && (
@@ -3631,11 +3676,12 @@ export const StudySection: React.FC<StudySectionProps> = ({
                 }}
                 options={particleExamGridOptions}
                 theme="emerald"
-                title="조사 종합 시험 6강 선택"
+                title={ctrlUi.examTab}
                 align="right"
                 popoverLayout="grid"
-                searchPlaceholder="시험 검색..."
+                searchPlaceholder={ctrlUi.examSearchPlaceholder}
                 compactIcon={true}
+                uiLang={uiLang}
               />
             )}
             {sectionType === 'particle' && studyMode === 'particlePlay' && (
@@ -3648,11 +3694,12 @@ export const StudySection: React.FC<StudySectionProps> = ({
                 }}
                 options={particlePlayGridOptions}
                 theme="emerald"
-                title="조사 놀이 초안 5종 선택"
+                title={ctrlUi.playTab}
                 align="right"
                 popoverLayout="grid"
-                searchPlaceholder="놀이 검색..."
+                searchPlaceholder={ctrlUi.playSearchPlaceholder}
                 compactIcon={true}
+                uiLang={uiLang}
               />
             )}
             {sectionType === 'classroom' && studyMode !== 'classroomExam' && studyMode !== 'classroomPlay' && (
@@ -3663,12 +3710,13 @@ export const StudySection: React.FC<StudySectionProps> = ({
                     onChange={(val) => handleJumpToSheet(Number(val))}
                     options={classroomChapterOptions}
                     theme="rose"
-                    title="교실 한국어 단원 선택"
+                    title={tabUi.studyControls.unitSelectTitle}
                     align="right"
                     popoverLayout="grid"
-                    searchPlaceholder="단원 검색..."
+                    searchPlaceholder={ctrlUi.searchPlaceholder}
                     compactIcon={true}
-                    footerAction={{ label: '표지 · 차례 바로가기', onClick: scrollToChapterExtras }}
+                    uiLang={uiLang}
+                    footerAction={{ label: ctrlUi.coverTocJump, onClick: scrollToChapterExtras }}
                   />
                 </div>
                 <div className="hidden sm:block">
@@ -3677,12 +3725,13 @@ export const StudySection: React.FC<StudySectionProps> = ({
                     onChange={(val) => handleJumpToSheet(Number(val))}
                     options={classroomChapterOptions}
                     theme="rose"
-                    title="교실 한국어 단원 선택"
+                    title={tabUi.studyControls.unitSelectTitle}
                     align="right"
                     popoverLayout="grid"
-                    searchPlaceholder="단원 검색..."
+                    searchPlaceholder={ctrlUi.searchPlaceholder}
+                    uiLang={uiLang}
                     className="w-[180px] md:w-[215px]"
-                    footerAction={{ label: '표지 · 차례 바로가기', onClick: scrollToChapterExtras }}
+                    footerAction={{ label: ctrlUi.coverTocJump, onClick: scrollToChapterExtras }}
                   />
                 </div>
               </>
@@ -3697,11 +3746,12 @@ export const StudySection: React.FC<StudySectionProps> = ({
                 }}
                 options={classroomExamOptions}
                 theme="rose"
-                title="교실 한국어 종합 시험 6강 선택"
+                title={ctrlUi.examTab}
                 align="right"
                 popoverLayout="grid"
-                searchPlaceholder="시험 검색..."
+                searchPlaceholder={ctrlUi.examSearchPlaceholder}
                 compactIcon={true}
+                uiLang={uiLang}
               />
             )}
             {sectionType === 'classroom' && studyMode === 'classroomPlay' && (
@@ -3714,11 +3764,12 @@ export const StudySection: React.FC<StudySectionProps> = ({
                 }}
                 options={classroomPlayOptions}
                 theme="rose"
-                title="교실 한국어 놀이 초안 5종 선택"
+                title={ctrlUi.playTab}
                 align="right"
                 popoverLayout="grid"
-                searchPlaceholder="놀이 검색..."
+                searchPlaceholder={ctrlUi.playSearchPlaceholder}
                 compactIcon={true}
+                uiLang={uiLang}
               />
             )}
 
@@ -3752,52 +3803,14 @@ export const StudySection: React.FC<StudySectionProps> = ({
                     }
                   }}
                   className={`h-8 sm:h-8.5 w-8 sm:w-8.5 rounded-none shadow-none active:scale-95 flex items-center justify-center transition-all cursor-pointer border shrink-0 ${toggleThemeClass}`}
-                  title={effectiveViewMode === 'single' ? '모든 학습지 연속 보기로 전환' : '1장씩 보기로 전환'}
-                  aria-label={effectiveViewMode === 'single' ? '연속 보기' : '1장 보기'}
+                  title={effectiveViewMode === 'single' ? ctrlUi.continuousViewTitle : ctrlUi.singleViewTitle}
+                  aria-label={effectiveViewMode === 'single' ? ctrlUi.continuousView : ctrlUi.singleView}
                 >
                   {effectiveViewMode === 'single' ? (
                     <Rows3 className="w-4 h-4 shrink-0" />
                   ) : (
                     <FileText className="w-4 h-4 shrink-0" />
                   )}
-                </button>
-              );
-            })()}
-
-            {/* Mobile 1x1 [블로그 자료실] Icon Link/Button (단어장 · 총정리표) */}
-            {(() => {
-              const resolvedTrack = resolveBaseTrack(sectionType);
-              const mobileBlogUrl =
-                WORDBOOK_BLOG_URLS[resolvedTrack]?.trim() || blogBundleUrl?.trim() || '';
-              const blogBtnTheme =
-                sectionType === 'hangeul'
-                  ? 'bg-white hover:bg-[#FFFBEB] text-[#78350F] border-[#FCD34D]'
-                  : sectionType === 'verb'
-                  ? 'bg-white hover:bg-[#F5F3FA] text-[#463B74] border-[#B3ABD4]'
-                  : sectionType === 'particle'
-                  ? 'bg-white hover:bg-[#EFF8F6] text-[#1E5449] border-[#8BC7BB]'
-                  : 'bg-white hover:bg-[#FFF5F8] text-[#7A2949] border-[#F2AEC4]';
-              return mobileBlogUrl ? (
-                <a
-                  href={mobileBlogUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => playCutePop()}
-                  className={`h-8 sm:h-8.5 w-8 sm:w-8.5 rounded-md shadow-none active:scale-95 flex items-center justify-center transition-all cursor-pointer border shrink-0 ${blogBtnTheme}`}
-                  title="블로그 자료실 (단어장 · 총정리표 새 창 열기)"
-                  aria-label="블로그 자료실"
-                >
-                  <BookMarked className="w-4 h-4 shrink-0" />
-                </a>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => playCutePop()}
-                  className={`h-8 sm:h-8.5 w-8 sm:w-8.5 rounded-md shadow-none opacity-65 flex items-center justify-center border shrink-0 cursor-not-allowed ${blogBtnTheme}`}
-                  title="블로그 자료실 (단어장 · 총정리표 주소 준비 중)"
-                  aria-label="블로그 자료실"
-                >
-                  <BookMarked className="w-4 h-4 shrink-0" />
                 </button>
               );
             })()}
@@ -3810,7 +3823,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
       <div className="w-full px-1 sm:px-4">
       <div
         className={`study-worksheets-container w-full mx-auto flex flex-col items-center space-y-3 sm:space-y-8 ${
-          isFocusMode ? 'max-w-[1600px]' : 'lg:max-w-[1040px] max-w-[1600px]'
+          isFocusMode ? 'max-w-[1600px]' : 'lg:max-w-[1144px] max-w-[1600px]'
         }`}
       >
         {(() => {

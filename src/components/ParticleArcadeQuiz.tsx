@@ -1,6 +1,8 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Hand, Zap } from 'lucide-react';
 import { UiLanguage, GAMES_UI, MENU_EXTRAS_UI } from '../i18n/uiTranslations';
+import { CONTROL_BAR_UI, GAME_EXTRAS_UI } from '../i18n/extraUiTranslations';
+import { getParticleGameShortLabel } from '../i18n/unitTitleTranslations';
 import { speakKorean, playApplauseFanfare, playCutePop } from '../utils/audio';
 import {
   ArcadeBadgeTier,
@@ -273,20 +275,22 @@ function getWrongRuleHighlight(
   noun: string,
   wrongChoice: ParticleChoice,
   predicate: string,
-  correctChoiceHint?: string
+  correctChoiceHint: string | undefined,
+  uiLang: UiLanguage = 'ko'
 ): WrongRuleHighlight | null {
   const { hasBatchim, batchimChar } = getLastBatchimInfo(noun);
+  const r = (GAME_EXTRAS_UI[uiLang] || GAME_EXTRAS_UI.ko).slingshot.wrongRules;
 
   if (unit === 'unit1' || unit === 'unit3' || unit === 'unit4') {
     if (wrongChoice === '을') {
       return {
-        badge: `'을' 불가 → 서술어와 호응하는 주격·주제 자리`,
+        badge: r.needSubjectSlot,
         highlightLastSyllable: false,
         highlightPredicate: true,
       };
     }
     return {
-      badge: hasBatchim ? `받침 있음 (${batchimChar}) 확인!` : '받침 없음 확인!',
+      badge: hasBatchim ? r.hasBatchim(batchimChar) : r.noBatchim,
       highlightLastSyllable: true,
       highlightPredicate: false,
     };
@@ -295,13 +299,13 @@ function getWrongRuleHighlight(
   if (unit === 'unit2') {
     if (wrongChoice === '고') {
       return {
-        badge: hasBatchim ? `끝말 자리! 받침 있음 (${batchimChar}) → 이에요` : '끝말 자리! 받침 없음 → 예요',
+        badge: hasBatchim ? r.endWordHasBatchim(batchimChar) : r.endWordNoBatchim,
         highlightLastSyllable: true,
         highlightPredicate: false,
       };
     }
     return {
-      badge: hasBatchim ? `받침 있음 (${batchimChar}) → 이에요` : '받침 없음 → 예요',
+      badge: hasBatchim ? r.hasBatchimArrow(batchimChar, '이에요') : r.noBatchimArrow('예요'),
       highlightLastSyllable: true,
       highlightPredicate: false,
     };
@@ -309,7 +313,7 @@ function getWrongRuleHighlight(
 
   if (unit === 'unit5') {
     return {
-      badge: hasBatchim ? `받침 있음 (${batchimChar}) 확인!` : '받침 없음 확인!',
+      badge: hasBatchim ? r.hasBatchim(batchimChar) : r.noBatchim,
       highlightLastSyllable: true,
       highlightPredicate: false,
     };
@@ -317,7 +321,7 @@ function getWrongRuleHighlight(
 
   if (unit === 'unit8') {
     return {
-      badge: hasBatchim ? `받침 있음 (${batchimChar}) → 과 / 이랑 (만능: 하고)` : '받침 없음 → 와 / 랑 (만능: 하고)',
+      badge: hasBatchim ? r.hasBatchimArrow(batchimChar, '과 / 이랑 (하고)') : r.noBatchimArrow('와 / 랑 (하고)'),
       highlightLastSyllable: true,
       highlightPredicate: false,
     };
@@ -326,20 +330,20 @@ function getWrongRuleHighlight(
   if (unit === 'unit9') {
     if (wrongChoice === '에게') {
       return {
-        badge: '장소·도구 명사 → 사람 대상 \'에게\' 불가!',
+        badge: r.notPersonPlaceTool,
         highlightLastSyllable: true,
         highlightPredicate: false,
       };
     }
     if (batchimChar === 'ㄹ') {
       return {
-        badge: '★ ㄹ 받침 예외 → 무조건 \'로\'!',
+        badge: r.rieulException,
         highlightLastSyllable: true,
         highlightPredicate: false,
       };
     }
     return {
-      badge: hasBatchim ? `받침 있음 (${batchimChar}) → 으로` : '받침 없음 → 로',
+      badge: hasBatchim ? r.hasBatchimArrow(batchimChar, '으로') : r.noBatchimArrow('로'),
       highlightLastSyllable: true,
       highlightPredicate: false,
     };
@@ -348,13 +352,13 @@ function getWrongRuleHighlight(
   if (unit === 'unit6' || unit === 'unit6_2') {
     if (wrongChoice === '께서') {
       return {
-        badge: '장소·시간 명사 → 높임 \'께서\' 불가!',
+        badge: r.notHonorificPlaceTime,
         highlightLastSyllable: true,
         highlightPredicate: false,
       };
     }
     return {
-      badge: correctChoiceHint === '에' ? '목적지·존재·시간 → \'에\'' : '행동·출발 장소 → \'에서\'',
+      badge: correctChoiceHint === '에' ? r.destExistTimeE : r.actionStartEseo,
       highlightLastSyllable: false,
       highlightPredicate: true,
     };
@@ -362,7 +366,7 @@ function getWrongRuleHighlight(
 
   if (unit === 'unit7') {
     return {
-      badge: '더할 때 → 추가 조사 \'도\'',
+      badge: r.addAlsoDo,
       highlightLastSyllable: false,
       highlightPredicate: true,
     };
@@ -370,7 +374,7 @@ function getWrongRuleHighlight(
 
   if (unit === 'unit10') {
     return {
-      badge: '사람·동물 대상 → \'에게 / 한테\'',
+      badge: r.personAnimalEge,
       highlightLastSyllable: false,
       highlightPredicate: true,
     };
@@ -378,7 +382,7 @@ function getWrongRuleHighlight(
 
   if (unit === 'unit11') {
     return {
-      badge: correctChoiceHint === '부터' ? "시작 시점 → '부터'" : "끝·도착 지점 → '까지'",
+      badge: correctChoiceHint === '부터' ? r.startTimeButeo : r.endPointKkaji,
       highlightLastSyllable: false,
       highlightPredicate: true,
     };
@@ -387,13 +391,13 @@ function getWrongRuleHighlight(
   if (unit === 'unit12') {
     if (wrongChoice === '까지') {
       return {
-        badge: "여러 개 중 하나 선택 → '이나 / 나'",
+        badge: r.choiceInaNa,
         highlightLastSyllable: false,
         highlightPredicate: true,
       };
     }
     return {
-      badge: hasBatchim ? `받침 있음 (${batchimChar}) → 이나` : '받침 없음 → 나',
+      badge: hasBatchim ? r.hasBatchimArrow(batchimChar, '이나') : r.noBatchimArrow('나'),
       highlightLastSyllable: true,
       highlightPredicate: false,
     };
@@ -401,7 +405,7 @@ function getWrongRuleHighlight(
 
   if (unit === 'unit13') {
     return {
-      badge: '매번 반복·각각 모두 → \'마다\'',
+      badge: r.everyRepeatMada,
       highlightLastSyllable: false,
       highlightPredicate: true,
     };
@@ -409,7 +413,7 @@ function getWrongRuleHighlight(
 
   if (unit === 'unit14') {
     return {
-      badge: '긍정 서술어 호응 → \'만\' (\'밖에\'는 부정어와!)',
+      badge: r.positiveOnlyMan,
       highlightLastSyllable: false,
       highlightPredicate: true,
     };
@@ -417,7 +421,7 @@ function getWrongRuleHighlight(
 
   if (unit === 'unit15') {
     return {
-      badge: `부정어('${predicate}') 호응 → '밖에'`,
+      badge: r.negativeOnlyBakke(predicate),
       highlightLastSyllable: false,
       highlightPredicate: true,
     };
@@ -425,7 +429,7 @@ function getWrongRuleHighlight(
 
   if (unit === 'unit16') {
     return {
-      badge: '두 대상 비교 기준 → \'보다\'',
+      badge: r.compareBoda,
       highlightLastSyllable: false,
       highlightPredicate: true,
     };
@@ -433,7 +437,7 @@ function getWrongRuleHighlight(
 
   if (unit === 'unit17') {
     return {
-      badge: "비슷한 모습 비유 → '처럼 · 같이'",
+      badge: r.simileCheoreom,
       highlightLastSyllable: false,
       highlightPredicate: true,
     };
@@ -441,7 +445,7 @@ function getWrongRuleHighlight(
 
   if (unit === 'unit18') {
     return {
-      badge: '주인·소유 → \'의\' (나+의→내, 저+의→제)',
+      badge: r.possessiveUi,
       highlightLastSyllable: true,
       highlightPredicate: false,
     };
@@ -449,7 +453,7 @@ function getWrongRuleHighlight(
 
   if (unit === 'unit19') {
     return {
-      badge: "여럿이 함께 어울릴 때 → '끼리'",
+      badge: r.groupKkiri,
       highlightLastSyllable: false,
       highlightPredicate: true,
     };
@@ -457,7 +461,7 @@ function getWrongRuleHighlight(
 
   if (unit === 'unit20') {
     return {
-      badge: correctChoiceHint === '께서' ? '어른 주어 높임 → \'께서\'' : `서술어('${predicate}') 높임 대상 → '께'`,
+      badge: correctChoiceHint === '께서' ? r.honorificSubjKkeseo : r.honorificTargetKke(predicate),
       highlightLastSyllable: false,
       highlightPredicate: true,
     };
@@ -466,13 +470,13 @@ function getWrongRuleHighlight(
   if (unit === 'unit21') {
     if (wrongChoice === '께서') {
       return {
-        badge: '친근한 부름 자리 → 높임 \'께서\' 불가!',
+        badge: r.notHonorificCalling,
         highlightLastSyllable: true,
         highlightPredicate: false,
       };
     }
     return {
-      badge: hasBatchim ? `받침 있음 (${batchimChar}) → 아` : '받침 없음 → 야',
+      badge: hasBatchim ? r.hasBatchimArrow(batchimChar, '아') : r.noBatchimArrow('야'),
       highlightLastSyllable: true,
       highlightPredicate: false,
     };
@@ -491,59 +495,59 @@ function getWrongRuleHighlight(
     const c = correctChoiceHint || '';
     if (c === '은' || c === '는') {
       return {
-        badge: hasBatchim ? `받침 있음 (${batchimChar}) → 은` : '받침 없음 → 는',
+        badge: hasBatchim ? r.hasBatchimArrow(batchimChar, '은') : r.noBatchimArrow('는'),
         highlightLastSyllable: true,
         highlightPredicate: false,
       };
     }
     if (c === '이에요' || c === '예요') {
       return {
-        badge: hasBatchim ? `받침 있음 (${batchimChar}) → 이에요` : '받침 없음 → 예요',
+        badge: hasBatchim ? r.hasBatchimArrow(batchimChar, '이에요') : r.noBatchimArrow('예요'),
         highlightLastSyllable: true,
         highlightPredicate: false,
       };
     }
     if (c === '이' || c === '가') {
       return {
-        badge: hasBatchim ? `주어 자리 · 받침 (${batchimChar}) → 이` : '주어 자리 · 받침 없음 → 가',
+        badge: hasBatchim ? r.hasBatchimArrow(batchimChar, '이') : r.noBatchimArrow('가'),
         highlightLastSyllable: true,
         highlightPredicate: false,
       };
     }
     if (c === '을' || c === '를') {
       return {
-        badge: hasBatchim ? `목적어 자리 · 받침 (${batchimChar}) → 을` : '목적어 자리 · 받침 없음 → 를',
+        badge: hasBatchim ? r.hasBatchimArrow(batchimChar, '을') : r.noBatchimArrow('를'),
         highlightLastSyllable: true,
         highlightPredicate: false,
       };
     }
-    if (c === '에') return { badge: "목적지·시간 → '에'", highlightLastSyllable: false, highlightPredicate: true };
-    if (c === '에서') return { badge: "행동 장소 → '에서'", highlightLastSyllable: false, highlightPredicate: true };
-    if (c === '도') return { badge: "이미 있는 것에 더할 때 → '도'", highlightLastSyllable: false, highlightPredicate: true };
-    if (c === '랑') return { badge: '함께 · 받침 없음 → 랑', highlightLastSyllable: true, highlightPredicate: false };
+    if (c === '에') return { badge: r.destExistTimeE, highlightLastSyllable: false, highlightPredicate: true };
+    if (c === '에서') return { badge: r.actionStartEseo, highlightLastSyllable: false, highlightPredicate: true };
+    if (c === '도') return { badge: r.addAlsoDo, highlightLastSyllable: false, highlightPredicate: true };
+    if (c === '랑') return { badge: r.noBatchimArrow('랑'), highlightLastSyllable: true, highlightPredicate: false };
     if (c === '으로' || c === '로') {
       return {
-        badge: hasBatchim && batchimChar !== 'ㄹ' ? `수단 · 받침 (${batchimChar}) → 으로` : '수단 · 받침 없음/ㄹ → 로',
+        badge: hasBatchim && batchimChar !== 'ㄹ' ? r.hasBatchimArrow(batchimChar, '으로') : r.noBatchimArrow('로'),
         highlightLastSyllable: true,
         highlightPredicate: false,
       };
     }
-    if (c === '한테') return { badge: "사람 대상 → '한테'", highlightLastSyllable: false, highlightPredicate: true };
-    if (c === '부터') return { badge: "시작 시점 → '부터'", highlightLastSyllable: false, highlightPredicate: true };
-    if (c === '까지') return { badge: "끝 지점 → '까지'", highlightLastSyllable: false, highlightPredicate: true };
-    if (c === '이나') return { badge: `선택 · 받침 (${batchimChar}) → 이나`, highlightLastSyllable: true, highlightPredicate: false };
-    if (c === '마다') return { badge: "매번 반복 → '마다'", highlightLastSyllable: false, highlightPredicate: true };
-    if (c === '만') return { badge: "긍정 서술어 호응 → '만'", highlightLastSyllable: false, highlightPredicate: true };
-    if (c === '밖에') return { badge: `부정어('${predicate}') 호응 → '밖에'`, highlightLastSyllable: false, highlightPredicate: true };
-    if (c === '보다') return { badge: "비교 기준 → '보다'", highlightLastSyllable: false, highlightPredicate: true };
-    if (c === '의') return { badge: "주인·소유 → '의'", highlightLastSyllable: false, highlightPredicate: true };
-    if (c === '끼리') return { badge: "함께 어울림 → '끼리'", highlightLastSyllable: false, highlightPredicate: true };
-    if (c === '처럼') return { badge: "비슷한 모습 비유 → '처럼'", highlightLastSyllable: false, highlightPredicate: true };
-    if (c === '께서') return { badge: "어른 주어 높임 → '께서'", highlightLastSyllable: false, highlightPredicate: true };
-    if (c === '께') return { badge: "어른 대상 높임 → '께'", highlightLastSyllable: false, highlightPredicate: true };
+    if (c === '한테') return { badge: r.personAnimalEge, highlightLastSyllable: false, highlightPredicate: true };
+    if (c === '부터') return { badge: r.startTimeButeo, highlightLastSyllable: false, highlightPredicate: true };
+    if (c === '까지') return { badge: r.endPointKkaji, highlightLastSyllable: false, highlightPredicate: true };
+    if (c === '이나') return { badge: r.hasBatchimArrow(batchimChar, '이나'), highlightLastSyllable: true, highlightPredicate: false };
+    if (c === '마다') return { badge: r.everyRepeatMada, highlightLastSyllable: false, highlightPredicate: true };
+    if (c === '만') return { badge: r.positiveOnlyMan, highlightLastSyllable: false, highlightPredicate: true };
+    if (c === '밖에') return { badge: r.negativeOnlyBakke(predicate), highlightLastSyllable: false, highlightPredicate: true };
+    if (c === '보다') return { badge: r.compareBoda, highlightLastSyllable: false, highlightPredicate: true };
+    if (c === '의') return { badge: r.possessiveUi, highlightLastSyllable: false, highlightPredicate: true };
+    if (c === '끼리') return { badge: r.groupKkiri, highlightLastSyllable: false, highlightPredicate: true };
+    if (c === '처럼') return { badge: r.simileCheoreom, highlightLastSyllable: false, highlightPredicate: true };
+    if (c === '께서') return { badge: r.honorificSubjKkeseo, highlightLastSyllable: false, highlightPredicate: true };
+    if (c === '께') return { badge: r.honorificTargetKke(predicate), highlightLastSyllable: false, highlightPredicate: true };
     if (c === '아' || c === '야') {
       return {
-        badge: hasBatchim ? `부름 · 받침 (${batchimChar}) → 아` : '부름 · 받침 없음 → 야',
+        badge: hasBatchim ? r.hasBatchimArrow(batchimChar, '아') : r.noBatchimArrow('야'),
         highlightLastSyllable: true,
         highlightPredicate: false,
       };
@@ -1645,6 +1649,9 @@ interface ParticleArcadeQuizProps {
   uiLang?: UiLanguage;
   onSelectUnit?: (unit: ParticleGameUnitId) => void;
   hideInlineBadgeButton?: boolean;
+  hideInlineHud?: boolean;
+  externalRestartTrigger?: number;
+  onHudChange?: (hud: { current: number; total: number; score: number }) => void;
 }
 
 export const ParticleArcadeQuiz = ({
@@ -1652,6 +1659,8 @@ export const ParticleArcadeQuiz = ({
   uiLang = 'ko',
   onSelectUnit,
   hideInlineBadgeButton = false,
+  externalRestartTrigger = 0,
+  onHudChange,
 }: ParticleArcadeQuizProps) => {
   const gameUi = (GAMES_UI[uiLang] || GAMES_UI.ko).slingshot;
   const [controlMode, setControlMode] = useState<ControlMode>('arcade');
@@ -1963,6 +1972,7 @@ export const ParticleArcadeQuiz = ({
   const stageContainerRef = useRef<HTMLDivElement | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
   const [stageViewHeight, setStageViewHeight] = useState<number>(390);
+  const [isDesktopStage, setIsDesktopStage] = useState<boolean>(false);
 
   useEffect(() => {
     const el = stageContainerRef.current;
@@ -1970,7 +1980,10 @@ export const ParticleArcadeQuiz = ({
     const updateViewHeight = () => {
       const rect = el.getBoundingClientRect();
       if (rect.width > 0 && rect.height > 0) {
-        const desired = Math.round(VIEW_WIDTH * (rect.height / rect.width));
+        const desktopWide = rect.width >= 924;
+        setIsDesktopStage(desktopWide);
+        const effectiveWidth = Math.min(rect.width, 924);
+        const desired = Math.round(VIEW_WIDTH * (rect.height / effectiveWidth));
         const clamped = Math.max(MIN_VIEW_HEIGHT, Math.min(MAX_VIEW_HEIGHT, desired));
         setStageViewHeight((prev) => (Math.abs(prev - clamped) >= 2 ? clamped : prev));
       }
@@ -1987,7 +2000,7 @@ export const ParticleArcadeQuiz = ({
 
   const viewMinY = VIEW_BOTTOM - stageViewHeight;
   const boardDropOffset = Math.round(Math.max(0, stageViewHeight - 280) * 0.27);
-  const boardY = Math.min(134, viewMinY + 74 + boardDropOffset);
+  const boardY = isDesktopStage ? 111 : Math.min(134, viewMinY + 74 + boardDropOffset);
   const targetY = boardY - 14;
   const viewMinYRef = useRef(viewMinY);
   viewMinYRef.current = viewMinY;
@@ -2166,6 +2179,28 @@ export const ParticleArcadeQuiz = ({
     setPhase('ready');
     phaseRef.current = 'ready';
   }, [clearAutoAdvanceTimer, clearSpeechQueue]);
+
+  const prevRestartTriggerRef = useRef(externalRestartTrigger);
+
+  useEffect(() => {
+    if (externalRestartTrigger !== prevRestartTriggerRef.current) {
+      prevRestartTriggerRef.current = externalRestartTrigger;
+      handleReplayUnit();
+    }
+  }, [externalRestartTrigger, handleReplayUnit]);
+
+  useEffect(() => {
+    const solvedCount = phase === 'cleared' ? totalQuestions : questionIdx;
+    const computedScore = Math.max(
+      0,
+      solvedCount * 100 + bestComboInUnit * 20 - totalMissesInUnit * 10
+    );
+    onHudChange?.({
+      current: Math.min(questionIdx + 1, totalQuestions),
+      total: totalQuestions,
+      score: computedScore,
+    });
+  }, [questionIdx, totalQuestions, phase, bestComboInUnit, totalMissesInUnit, onHudChange]);
 
   const advanceToNext = useCallback(() => {
     const curIdx = questionIdxRef.current;
@@ -3003,6 +3038,9 @@ export const ParticleArcadeQuiz = ({
       ? currentU5Item.correct
       : currentMultiItem.correctList[0];
 
+  const ctrlUi = CONTROL_BAR_UI[uiLang] || CONTROL_BAR_UI.ko;
+  const slingshotUi = (GAME_EXTRAS_UI[uiLang] || GAME_EXTRAS_UI.ko).slingshot;
+
   const wrongRuleCue =
     phase === 'impact' && outcome && !isAnyCorrect
       ? getWrongRuleHighlight(
@@ -3010,7 +3048,8 @@ export const ParticleArcadeQuiz = ({
           currentNounLabel,
           outcome,
           activeUnit === 'unit2' ? '' : stdItem.predicate,
-          correctHintForUnit
+          correctHintForUnit,
+          uiLang
         )
       : null;
 
@@ -3025,108 +3064,27 @@ export const ParticleArcadeQuiz = ({
   const flightUy = flightVelY / flightSpeed;
 
   const nextUnitTarget = nextUnitForUnit(activeUnit);
-  const nextUnitLabelMap: Record<ParticleGameUnitId, string> = {
-    unit1: '① 주제',
-    unit2: '② 소개',
-    sentence1: '③ 문장 만들기 1',
-    unit3: '④ 주격',
-    unit4: '⑤ 주격 ★',
-    unit5: '⑥ 목적어',
-    sentence2: '⑦ 문장 만들기 2',
-    unit6: '⑧ 에·에서',
-    unit6_2: '⑨ 에·에서2',
-    unit7: '⑩ 도',
-    sentence3: '⑪ 문장 만들기 3',
-    unit8: '⑫ 와·과·하고·이랑·랑',
-    unit9: '⑬ 으로·로',
-    unit10: '⑭ 에게·한테',
-    sentence4: '⑮ 문장 만들기 4',
-    unit11: '⑯ 부터·까지',
-    unit12: '⑰ 이나·나',
-    unit13: '⑱ 마다·-씩',
-    sentence5: '⑲ 문장 만들기 5',
-    unit14: '⑳ 만',
-    unit15: '㉑ 밖에 ★',
-    unit16: '㉒ 보다',
-    sentence6: '㉓ 문장 만들기 6',
-    unit17: '㉔ 처럼·같이',
-    unit18: '㉕ 의 ★',
-    unit19: '㉖ 끼리',
-    sentence7: '㉗ 문장 만들기 7',
-    unit20: '㉘ 께서·께 ★',
-    unit21: '㉙ 아·야',
-    sentence8: '㉚ 문장 만들기 8',
-  };
   const nextUnitBtnLabel = nextUnitTarget
-    ? `${gameUi.nextUnitPrefix} ${nextUnitLabelMap[nextUnitTarget]}${gameUi.nextUnitSuffix ? ` ${gameUi.nextUnitSuffix}` : ''}`
+    ? `${gameUi.nextUnitPrefix} ${getParticleGameShortLabel(nextUnitTarget, uiLang)}${gameUi.nextUnitSuffix ? ` ${gameUi.nextUnitSuffix}` : ''}`
     : '';
 
-  const unitNumberLabel =
-    activeUnit === 'unit1'
-      ? '1단원'
-      : activeUnit === 'unit2'
-      ? '2단원'
-      : activeUnit === 'sentence1'
-      ? '3단원'
-      : activeUnit === 'unit3'
-      ? '4단원'
-      : activeUnit === 'unit4'
-      ? '5단원'
-      : activeUnit === 'unit5'
-      ? '6단원'
-      : activeUnit === 'sentence2'
-      ? '7단원'
-      : activeUnit === 'unit6'
-      ? '8단원'
-      : activeUnit === 'unit6_2'
-      ? '9단원'
-      : activeUnit === 'unit7'
-      ? '10단원'
-      : activeUnit === 'sentence3'
-      ? '11단원'
-      : activeUnit === 'unit8'
-      ? '12단원'
-      : activeUnit === 'unit9'
-      ? '13단원'
-      : activeUnit === 'unit10'
-      ? '14단원'
-      : activeUnit === 'sentence4'
-      ? '15단원'
-      : activeUnit === 'unit11'
-      ? '16단원'
-      : activeUnit === 'unit12'
-      ? '17단원'
-      : activeUnit === 'unit13'
-      ? '18단원'
-      : activeUnit === 'sentence5'
-      ? '19단원'
-      : activeUnit === 'unit14'
-      ? '20단원'
-      : activeUnit === 'unit15'
-      ? '21단원'
-      : activeUnit === 'unit16'
-      ? '22단원'
-      : activeUnit === 'sentence6'
-      ? '23단원'
-      : activeUnit === 'unit17'
-      ? '24단원'
-      : activeUnit === 'unit18'
-      ? '25단원'
-      : activeUnit === 'unit19'
-      ? '26단원'
-      : activeUnit === 'sentence7'
-      ? '27단원'
-      : activeUnit === 'unit20'
-      ? '28단원'
-      : activeUnit === 'unit21'
-      ? '29단원'
-      : '30단원';
+  const UNIT_ORDER: ParticleGameUnitId[] = [
+    'unit1', 'unit2', 'sentence1', 'unit3', 'unit4', 'unit5', 'sentence2',
+    'unit6', 'unit6_2', 'unit7', 'sentence3', 'unit8', 'unit9', 'unit10',
+    'sentence4', 'unit11', 'unit12', 'unit13', 'sentence5', 'unit14', 'unit15',
+    'unit16', 'sentence6', 'unit17', 'unit18', 'unit19', 'sentence7', 'unit20',
+    'unit21', 'sentence8',
+  ];
+  const unitIdx = Math.max(1, UNIT_ORDER.indexOf(activeUnit) + 1);
+  const unitNumberLabel = slingshotUi.unitFmt(unitIdx);
 
   return (
     <div className="w-full max-w-4xl lg:max-w-full mx-auto font-korean-gothic select-none">
       <div
-        className={`relative h-[400px] sm:h-[500px] rounded-lg border-2 border-[#8BC7BB] shadow-md ${
-          isAnyCorrect ? 'bg-[#DFF1ED]' : 'bg-[#EFF8F6]'
+        className={`relative h-[352px] sm:h-[500px] lg:h-[682px] rounded-lg border-2 border-[#8BC7BB] shadow-md ${
+          isAnyCorrect
+            ? 'bg-gradient-to-b from-[#DCF3EB] via-[#EFF9F6] to-[#E2F5EE]'
+            : 'bg-gradient-to-b from-[#E8F7F2] via-[#F4FBF9] to-[#E4F4EE]'
         } overflow-hidden flex flex-col justify-between`}
         style={{
           transform:
@@ -3135,27 +3093,68 @@ export const ParticleArcadeQuiz = ({
               : undefined,
         }}
       >
+        {/* Top Scalloped Mint & Cream Storybook Garden Pavilion Awning */}
+        <svg
+          viewBox="0 0 960 40"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute top-0 inset-x-0 w-full h-5 sm:h-8 z-10"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id="slingAwningMint" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#9ED5C8" />
+              <stop offset="100%" stopColor="#BCE4DA" />
+            </linearGradient>
+            <linearGradient id="slingAwningCream" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#FFFDF8" />
+              <stop offset="100%" stopColor="#EFF9F6" />
+            </linearGradient>
+          </defs>
+          {Array.from({ length: 16 }).map((_, i) => {
+            const x = i * 60;
+            return (
+              <path
+                key={i}
+                d={`M ${x} 0 L ${x + 60} 0 L ${x + 60} 20 Q ${x + 30} 38 ${x} 20 Z`}
+                fill={i % 2 === 0 ? 'url(#slingAwningMint)' : 'url(#slingAwningCream)'}
+                stroke="#8BC7BB"
+                strokeWidth="1.2"
+              />
+            );
+          })}
+          <path
+            d="M 0 20 Q 30 35 60 20 T 120 20 T 180 20 T 240 20 T 300 20 T 360 20 T 420 20 T 480 20 T 540 20 T 600 20 T 660 20 T 720 20 T 780 20 T 840 20 T 900 20 T 960 20"
+            fill="none"
+            stroke="#F9A8D4"
+            strokeWidth="1.5"
+            strokeDasharray="3 5"
+            opacity="0.7"
+          />
+        </svg>
+
+        {/* PC 확장 시 내부 요소 크기·위치 고정 및 상하좌우 여백 확보 래퍼 */}
+        <div className="relative z-10 w-full flex-1 lg:flex-none lg:w-[928px] lg:h-[500px] lg:my-auto lg:mx-auto flex flex-col justify-between overflow-hidden lg:rounded-xl lg:border lg:border-[#BCE4DA]/80 lg:shadow-[0_6px_22px_rgba(62,142,126,0.1)]">
         {/* 상단 좌/우 안내 문구 + 정중앙 메모리게임 동일 뱃지 앨범 버튼 */}
-        <div className="relative z-20 w-full shrink-0 px-2 sm:px-4 pt-1.5 sm:pt-2.5 pb-0.5">
+        <div className="relative z-20 w-full shrink-0 px-2.5 sm:px-4 pt-4 sm:pt-5 lg:pt-2.5 pb-0">
           <div className="w-full grid grid-cols-[1fr_auto_1fr] items-start gap-1.5 sm:gap-4 px-1 pt-0 sm:pt-0.5">
             <div className="flex justify-start pt-0.5 sm:pt-1 pointer-events-none">
-              <p className="font-badasseugi text-xs sm:text-sm font-bold text-[#1E5449] leading-snug text-left break-keep -rotate-3 origin-center select-none">
-                알맞은 조사를 골라요
+              <p className="font-badasseugi text-[11px] sm:text-sm font-bold text-[#1E5449] leading-snug text-left break-keep -rotate-3 origin-center select-none">
+                {slingshotUi.guideLeft}
               </p>
             </div>
 
             {!hideInlineBadgeButton ? (
               <GameBadgeAlbumButton
                 onClick={() => setIsBadgeModalOpen(true)}
-                title="내 앨범"
+                title={ctrlUi.myAlbum}
               />
             ) : (
               <div />
             )}
 
             <div className="flex justify-end pt-0.5 sm:pt-1 pointer-events-none">
-              <p className="font-badasseugi text-xs sm:text-sm font-bold text-[#1E5449] leading-snug text-right break-keep rotate-3 origin-center select-none">
-                버튼을 꾹 눌렀다 떼요
+              <p className="font-badasseugi text-[11px] sm:text-sm font-bold text-[#1E5449] leading-snug text-right break-keep rotate-3 origin-center select-none">
+                {slingshotUi.guideRight}
               </p>
             </div>
           </div>
@@ -3167,8 +3166,8 @@ export const ParticleArcadeQuiz = ({
           className="relative w-full flex-1 min-h-0 overflow-hidden"
           style={{
             background: isAnyCorrect
-              ? 'linear-gradient(to bottom, #DFF1ED 0%, #EFF8F6 68%, #8BC7BB 100%)'
-              : 'linear-gradient(to bottom, #EFF8F6 0%, #EFF8F6 68%, #8BC7BB 100%)',
+              ? 'linear-gradient(to bottom, #DCF3EB 0%, #F4FBF9 66%, #8BC7BB 100%)'
+              : 'linear-gradient(to bottom, #EBF9F5 0%, #F7FDFB 66%, #8BC7BB 100%)',
           }}
         >
           <svg
@@ -3183,22 +3182,27 @@ export const ParticleArcadeQuiz = ({
           >
             <defs>
               <linearGradient id="abSkyDefault" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#EFF8F6" />
-                <stop offset="55%" stopColor="#EFF8F6" />
-                <stop offset="100%" stopColor="#EFF8F6" />
+                <stop offset="0%" stopColor="#E6F7F1" />
+                <stop offset="52%" stopColor="#F5FCFA" />
+                <stop offset="100%" stopColor="#E8F6F1" />
               </linearGradient>
               <linearGradient id="abSkyWin" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#DFF1ED" />
-                <stop offset="58%" stopColor="#EFF8F6" />
+                <stop offset="0%" stopColor="#D6F2E8" />
+                <stop offset="55%" stopColor="#F4FBF9" />
                 <stop offset="100%" stopColor="#FEF9C3" />
               </linearGradient>
+              <radialGradient id="pastelSunGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="#FEF3C7" stopOpacity="0.95" />
+                <stop offset="55%" stopColor="#FDE68A" stopOpacity="0.4" />
+                <stop offset="100%" stopColor="#FEF3C7" stopOpacity="0" />
+              </radialGradient>
               <linearGradient id="mintHillFront" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#A9D6CD" stopOpacity="0.78" />
-                <stop offset="35%" stopColor="#8BC7BB" />
+                <stop offset="0%" stopColor="#A9D6CD" stopOpacity="0.88" />
+                <stop offset="38%" stopColor="#8BC7BB" />
                 <stop offset="100%" stopColor="#6FB5A7" />
               </linearGradient>
               <filter id="boardShadow" x="-8%" y="-12%" width="116%" height="132%">
-                <feDropShadow dx="0" dy="6" stdDeviation="6" floodColor="#3E8E7E" floodOpacity="0.14" />
+                <feDropShadow dx="0" dy="6" stdDeviation="6" floodColor="#3E8E7E" floodOpacity="0.16" />
               </filter>
             </defs>
 
@@ -3211,48 +3215,112 @@ export const ParticleArcadeQuiz = ({
               fill={isAnyCorrect ? 'url(#abSkyWin)' : 'url(#abSkyDefault)'}
             />
 
-            {/* 하늘 반짝임 별빛 포인트 */}
-            <g fill="#8BC7BB" opacity="0.55">
-              <path d={`M120 ${viewMinY + 38} L123 ${viewMinY + 46} L131 ${viewMinY + 49} L123 ${viewMinY + 52} L120 ${viewMinY + 60} L117 ${viewMinY + 52} L109 ${viewMinY + 49} L117 ${viewMinY + 46} Z`} />
-              <path d={`M895 ${viewMinY + 34} L897.5 ${viewMinY + 40} L903.5 ${viewMinY + 42.5} L897.5 ${viewMinY + 45} L895 ${viewMinY + 51} L892.5 ${viewMinY + 45} L886.5 ${viewMinY + 42.5} L892.5 ${viewMinY + 40} Z`} />
-              <circle cx="290" cy={viewMinY + 36} r="3" fill="#A9D6CD" />
-              <circle cx="780" cy={Math.round(boardY + (240 - boardY) * 0.48)} r="3.5" fill="#A9D6CD" />
+            {/* 포근한 파스텔 햇살 글로우 + 부드러운 파스텔 무지개 아치 */}
+            <circle cx="195" cy={viewMinY + 56} r="72" fill="url(#pastelSunGlow)" />
+            <circle cx="195" cy={viewMinY + 56} r="22" fill="#FFFBEB" stroke="#FDE68A" strokeWidth="3" opacity="0.9" />
+            <path
+              d={`M 260 ${Math.round(boardY + 110)} Q 520 ${viewMinY + 8} 820 ${Math.round(boardY + 110)}`}
+              fill="none"
+              stroke="#FBCFE8"
+              strokeWidth="12"
+              opacity="0.24"
+              strokeLinecap="round"
+            />
+            <path
+              d={`M 274 ${Math.round(boardY + 114)} Q 520 ${viewMinY + 22} 806 ${Math.round(boardY + 114)}`}
+              fill="none"
+              stroke="#FDE68A"
+              strokeWidth="10"
+              opacity="0.24"
+              strokeLinecap="round"
+            />
+            <path
+              d={`M 288 ${Math.round(boardY + 118)} Q 520 ${viewMinY + 34} 792 ${Math.round(boardY + 118)}`}
+              fill="none"
+              stroke="#A7F3D0"
+              strokeWidth="9"
+              opacity="0.26"
+              strokeLinecap="round"
+            />
+
+            {/* 하늘 반짝임 별빛 & 작은 파스텔 나비 포인트 */}
+            <g opacity="0.72">
+              <path d={`M120 ${viewMinY + 42} L123 ${viewMinY + 50} L131 ${viewMinY + 53} L123 ${viewMinY + 56} L120 ${viewMinY + 64} L117 ${viewMinY + 56} L109 ${viewMinY + 53} L117 ${viewMinY + 50} Z`} fill="#F472B6" opacity="0.65" />
+              <path d={`M895 ${viewMinY + 36} L898 ${viewMinY + 43} L905 ${viewMinY + 46} L898 ${viewMinY + 49} L895 ${viewMinY + 56} L892 ${viewMinY + 49} L885 ${viewMinY + 46} L892 ${viewMinY + 43} Z`} fill="#6BB8A8" />
+              <path d={`M325 ${viewMinY + 36} L327 ${viewMinY + 42} L333 ${viewMinY + 44} L327 ${viewMinY + 46} L325 ${viewMinY + 52} L323 ${viewMinY + 46} L317 ${viewMinY + 44} L323 ${viewMinY + 42} Z`} fill="#FBBF24" opacity="0.75" />
+              <circle cx="780" cy={Math.round(boardY + (240 - boardY) * 0.45)} r="3.5" fill="#F9A8D4" />
+              {/* Cute tiny pastel butterfly */}
+              <g transform={`translate(275, ${Math.round(boardY + 55)}) rotate(-10)`}>
+                <ellipse cx="-6" cy="-2" rx="6.5" ry="4.5" fill="#FBCFE8" stroke="#F472B6" strokeWidth="1.2" />
+                <ellipse cx="6" cy="-2" rx="6.5" ry="4.5" fill="#FBCFE8" stroke="#F472B6" strokeWidth="1.2" />
+                <ellipse cx="-4.5" cy="4" rx="4.5" ry="3.2" fill="#FDE68A" stroke="#F59E0B" strokeWidth="1" />
+                <ellipse cx="4.5" cy="4" rx="4.5" ry="3.2" fill="#FDE68A" stroke="#F59E0B" strokeWidth="1" />
+                <rect x="-1.2" y="-5" width="2.4" height="11" rx="1.2" fill="#7C69A8" />
+              </g>
             </g>
 
-            {/* 2. 몽글몽글 파스텔 구름 (확장된 하늘 전체에 고르게 배치) */}
-            <g fill="#FFFFFF" opacity="0.86">
-              <g transform={`translate(115, ${Math.round(boardY + 18)})`}>
-                <circle cx="-26" cy="8" r="22" />
-                <circle cx="0" cy="0" r="28" />
-                <circle cx="28" cy="10" r="20" />
-                <rect x="-28" y="8" width="58" height="20" rx="10" />
+            {/* 2. 몽글몽글 파스텔 구름 (부드러운 크림 그림자 포함) */}
+            <g opacity="0.92">
+              <g transform={`translate(115, ${Math.round(boardY + 14)})`}>
+                <ellipse cx="2" cy="24" rx="46" ry="8" fill="#D5EFE7" opacity="0.65" />
+                <circle cx="-26" cy="8" r="22" fill="#FFFFFF" />
+                <circle cx="0" cy="0" r="28" fill="#FFFFFF" />
+                <circle cx="28" cy="10" r="20" fill="#FFFFFF" />
+                <rect x="-28" y="8" width="58" height="20" rx="10" fill="#FFFFFF" />
               </g>
-              <g transform={`translate(360, ${Math.round(boardY + (240 - boardY) * 0.52)})`}>
-                <circle cx="-22" cy="8" r="18" />
-                <circle cx="2" cy="0" r="24" />
-                <circle cx="26" cy="8" r="17" />
-                <rect x="-24" y="6" width="52" height="19" rx="9.5" />
+              <g transform={`translate(375, ${Math.round(boardY + (240 - boardY) * 0.52)})`}>
+                <ellipse cx="2" cy="22" rx="40" ry="7" fill="#D5EFE7" opacity="0.55" />
+                <circle cx="-22" cy="8" r="18" fill="#FFFFFF" />
+                <circle cx="2" cy="0" r="24" fill="#FFFFFF" />
+                <circle cx="26" cy="8" r="17" fill="#FFFFFF" />
+                <rect x="-24" y="6" width="52" height="19" rx="9.5" fill="#FFFFFF" />
               </g>
-              <g transform={`translate(885, ${Math.round(boardY + (240 - boardY) * 0.56)})`}>
-                <circle cx="-26" cy="8" r="20" />
-                <circle cx="0" cy="0" r="26" />
-                <circle cx="28" cy="8" r="19" />
-                <rect x="-28" y="8" width="58" height="19" rx="9.5" />
+              <g transform={`translate(878, ${Math.round(boardY + (240 - boardY) * 0.54)})`}>
+                <ellipse cx="2" cy="23" rx="46" ry="7" fill="#D5EFE7" opacity="0.6" />
+                <circle cx="-26" cy="8" r="20" fill="#FFFFFF" />
+                <circle cx="0" cy="0" r="26" fill="#FFFFFF" />
+                <circle cx="28" cy="8" r="19" fill="#FFFFFF" />
+                <rect x="-28" y="8" width="58" height="19" rx="9.5" fill="#FFFFFF" />
               </g>
             </g>
 
             {/* 3. 먼 파스텔 연두 언덕 (레이어 1) */}
             <path
-              d="M-220 296 Q155 242 320 284 Q490 238 670 282 Q845 240 1220 278 L1220 440 L-220 440 Z"
-              fill="#E2F3EC"
-              opacity="0.86"
+              d="M-220 296 Q155 240 320 284 Q490 236 670 282 Q845 238 1220 278 L1220 440 L-220 440 Z"
+              fill="#DDF3EB"
+              opacity="0.92"
             />
+
+            {/* 아기자기한 파스텔 정원 울타리 & 몽글 덤불 (중간 언덕 위) */}
+            <g opacity="0.82">
+              {[245, 272, 299, 326, 353, 550, 577, 604, 631].map((fx) => (
+                <g key={fx}>
+                  <path
+                    d={`M ${fx} 308 L ${fx + 5} 298 L ${fx + 10} 308 L ${fx + 10} 336 L ${fx} 336 Z`}
+                    fill="#FFFDF9"
+                    stroke="#A9D6CD"
+                    strokeWidth="1.6"
+                  />
+                </g>
+              ))}
+              <rect x="242" y="314" width="124" height="5" rx="2.5" fill="#FFFDF9" stroke="#A9D6CD" strokeWidth="1.4" />
+              <rect x="547" y="314" width="97" height="5" rx="2.5" fill="#FFFDF9" stroke="#A9D6CD" strokeWidth="1.4" />
+              {/* Soft flowering bushes */}
+              <g transform="translate(465, 316)">
+                <circle cx="-18" cy="4" r="15" fill="#9BD8C6" />
+                <circle cx="0" cy="-2" r="19" fill="#B2E4D4" />
+                <circle cx="19" cy="5" r="14" fill="#9BD8C6" />
+                <circle cx="-10" cy="-2" r="3" fill="#FBCFE8" />
+                <circle cx="8" cy="-5" r="3.2" fill="#FEF08A" />
+                <circle cx="15" cy="4" r="2.8" fill="#FBCFE8" />
+              </g>
+            </g>
 
             {/* 4. 중간 부드러운 곡선 연두 언덕 (레이어 2) */}
             <path
               d="M-220 322 Q190 276 380 316 Q585 274 785 316 Q905 292 1220 308 L1220 440 L-220 440 Z"
               fill="#A6DEC4"
-              opacity="0.78"
+              opacity="0.82"
             />
 
             {/* 5. 포근한 앞쪽 연초록 잔디 언덕 바닥 */}
@@ -3267,23 +3335,31 @@ export const ParticleArcadeQuiz = ({
               strokeWidth="3.5"
               strokeLinecap="round"
             />
-            {/* 언덕 위 아기자기한 파스텔 꽃·풀잎 장식 */}
-            <g opacity="0.85">
-              <circle cx="72" cy="376" r="4" fill="#FFFFFF" />
-              <circle cx="72" cy="376" r="1.6" fill="#4BB485" />
-              <circle cx="295" cy="382" r="4.2" fill="#FFFFFF" />
-              <circle cx="295" cy="382" r="1.7" fill="#4BB485" />
-              <circle cx="640" cy="378" r="4" fill="#FFFFFF" />
-              <circle cx="640" cy="378" r="1.6" fill="#237A57" />
-              <circle cx="912" cy="370" r="4.2" fill="#FFFFFF" />
-              <circle cx="912" cy="370" r="1.7" fill="#4BB485" />
-              <path d="M442 370 Q445 359 450 368 Q455 358 458 370" fill="none" stroke="#4BB485" strokeWidth="2.4" strokeLinecap="round" />
-              <path d="M775 376 Q778 365 783 374 Q788 364 791 376" fill="none" stroke="#4BB485" strokeWidth="2.4" strokeLinecap="round" />
+            {/* 언덕 위 아기자기한 파스텔 꽃(데이지·분홍꽃)·풀잎 장식 */}
+            <g opacity="0.92">
+              {[
+                { x: 74, y: 376, petal: '#FFFFFF', center: '#FBBF24' },
+                { x: 295, y: 382, petal: '#FCE7F3', center: '#F472B6' },
+                { x: 520, y: 374, petal: '#FEF3C7', center: '#F59E0B' },
+                { x: 642, y: 380, petal: '#FFFFFF', center: '#4BB485' },
+                { x: 912, y: 370, petal: '#FCE7F3', center: '#EC4899' },
+              ].map((fl, fIdx) => (
+                <g key={fIdx} transform={`translate(${fl.x}, ${fl.y})`}>
+                  <circle cx="0" cy="-4.5" r="3" fill={fl.petal} />
+                  <circle cx="4.3" cy="-1.4" r="3" fill={fl.petal} />
+                  <circle cx="2.7" cy="3.6" r="3" fill={fl.petal} />
+                  <circle cx="-2.7" cy="3.6" r="3" fill={fl.petal} />
+                  <circle cx="-4.3" cy="-1.4" r="3" fill={fl.petal} />
+                  <circle cx="0" cy="0" r="2.4" fill={fl.center} />
+                </g>
+              ))}
+              <path d="M442 372 Q445 360 450 370 Q455 359 458 372" fill="none" stroke="#3E8E7E" strokeWidth="2.4" strokeLinecap="round" />
+              <path d="M775 376 Q778 364 783 374 Q788 363 791 376" fill="none" stroke="#3E8E7E" strokeWidth="2.4" strokeLinecap="round" />
             </g>
 
-            {/* 목표 문장 보드 (하늘 배경 내 동적 최상단 배치) */}
+            {/* 목표 문장 보드 (1/2 축소: 테두리·박스·글자 균일 축소, ? 타겟 중심 좌표 유지) */}
             {isEndSlotLayout ? (
-              <g transform={`translate(610, ${boardY})`} filter="url(#boardShadow)">
+              <g transform={`translate(676, ${boardY - 7}) scale(0.5)`} filter="url(#boardShadow)">
                 {(() => {
                   const endPrefix = activeUnit === 'unit2' ? currentU2Item.prefix : stdItem.prefix || '';
                   const endNoun = activeUnit === 'unit2' ? currentU2Item.noun : stdItem.noun;
@@ -3356,7 +3432,7 @@ export const ParticleArcadeQuiz = ({
                 })()}
               </g>
             ) : (
-              <g transform={`translate(615, ${boardY})`} filter="url(#boardShadow)">
+              <g transform={`translate(592.5, ${boardY - 7}) scale(0.5)`} filter="url(#boardShadow)">
                 <rect
                   x={stdItem.prefix ? -382 : -290}
                   y="-66"
@@ -3479,7 +3555,7 @@ export const ParticleArcadeQuiz = ({
             )}
 
             {wrongRuleCue && (
-              <g transform={`translate(520, ${boardY + 72})`}>
+              <g transform={`translate(520, ${boardY + 42})`}>
                 <text
                   x="0"
                   y="6"
@@ -3788,9 +3864,9 @@ export const ParticleArcadeQuiz = ({
           </svg>
         </div>
 
-        {/* 동일 통합 박스 하단 조작부: 아이콘 간소화된 발사 모드 토글 + 분홍 게이지 바 + 후추통 선택지 */}
-        <div className="shrink-0 relative z-20 bg-gradient-to-b from-[#EFF8F6] to-[#EFF8F6] border-t-2 border-[#A9D6CD] px-2 sm:px-5 pt-1.5 sm:pt-2 pb-2 sm:pb-2.5 flex flex-col gap-1.5">
-          {/* 간소화 모드 토글 + 파워 게이지 바 한 줄 배치 (플레이박스 확장 없음) */}
+        {/* 동일 통합 박스 하단 조작부: 상하 여백을 넉넉히 갖춘 파스텔 정원 트레이 + 보석 마카롱 조사 버튼 */}
+        <div className="shrink-0 relative z-20 bg-gradient-to-b from-[#F4FBF8] via-[#FFFFFF] to-[#EAF7F2] border-t-2 border-[#A9D6CD] px-2.5 sm:px-6 pt-2.5 sm:pt-3.5 pb-3.5 sm:pb-4.5 flex flex-col gap-2 sm:gap-3 shadow-[0_-4px_12px_rgba(62,142,126,0.08)]">
+          {/* 간소화 모드 토글 + 파스텔 리본 파워 게이지 바 */}
           <div
             className={`${
               activeButtons.length >= 5
@@ -3803,9 +3879,9 @@ export const ParticleArcadeQuiz = ({
             } w-full mx-auto flex items-center gap-2`}
           >
             <div
-              className="inline-flex items-center rounded-md border border-[#8BC7BB] bg-white overflow-hidden shrink-0 shadow-2xs"
+              className="inline-flex items-center rounded-xl border-2 border-[#A9D6CD] bg-white overflow-hidden shrink-0 shadow-[0_2px_6px_rgba(62,142,126,0.1)]"
               role="group"
-              aria-label="발사 방식 선택"
+              aria-label={slingshotUi.holdModeTitle}
             >
               <button
                 type="button"
@@ -3813,15 +3889,15 @@ export const ParticleArcadeQuiz = ({
                   playCutePop();
                   setControlMode('arcade');
                 }}
-                className={`px-2 py-0.5 text-[11px] sm:text-xs font-black flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap ${
+                className={`px-2 sm:px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs font-black flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap ${
                   controlMode === 'arcade'
-                    ? 'bg-[#3E8E7E] text-white'
+                    ? 'bg-gradient-to-r from-[#3E8E7E] to-[#4CA694] text-white'
                     : 'bg-transparent text-slate-700 hover:bg-[#EFF8F6]'
                 }`}
-                title="꾹 누르기"
+                title={slingshotUi.holdModeTitle}
               >
-                <Hand className="w-3.5 h-3.5 shrink-0" />
-                <span>꾹</span>
+                <Hand className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+                <span>{slingshotUi.holdMode}</span>
               </button>
               <button
                 type="button"
@@ -3832,44 +3908,55 @@ export const ParticleArcadeQuiz = ({
                   setChargePower(0);
                   setControlMode('easy');
                 }}
-                className={`px-2 py-0.5 text-[11px] sm:text-xs font-black border-l border-[#A9D6CD] flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap ${
+                className={`px-2 sm:px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs font-black border-l border-[#BCE4DA] flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap ${
                   controlMode === 'easy'
-                    ? 'bg-[#3E8E7E] text-white'
+                    ? 'bg-gradient-to-r from-[#3E8E7E] to-[#4CA694] text-white'
                     : 'bg-transparent text-slate-700 hover:bg-[#EFF8F6]'
                 }`}
-                title="원터치 발사"
+                title={slingshotUi.oneTouchModeTitle}
               >
-                <Zap className="w-3.5 h-3.5 shrink-0" />
-                <span>원터치</span>
+                <Zap className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+                <span>{slingshotUi.oneTouchMode}</span>
               </button>
             </div>
 
             {controlMode === 'arcade' ? (
-              <div className="relative flex-1 h-3.5 sm:h-4 rounded-full bg-white/95 border-2 border-[#8BC7BB] overflow-hidden shadow-inner">
+              <div className="relative flex-1 h-4 sm:h-4.5 rounded-full bg-white border-2 border-[#9AD1C5] overflow-hidden shadow-inner">
                 <div
-                  className="absolute top-0 bottom-0 bg-pink-300/85 border-x-2 border-pink-500"
+                  className="absolute top-0 bottom-0 bg-gradient-to-r from-pink-200 via-pink-300 to-pink-200 border-x-2 border-pink-400"
                   style={{ left: `${SWEET_MIN * 100}%`, width: `${(SWEET_MAX - SWEET_MIN) * 100}%` }}
                 />
-                <div className="absolute top-0 bottom-0 w-0.5 bg-pink-600/60" style={{ left: '66.7%' }} />
+                <span
+                  className="pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 text-[9px] text-pink-600 leading-none z-10"
+                  style={{ left: '66.7%' }}
+                  aria-hidden="true"
+                >
+                  ♥
+                </span>
                 <div
-                  className="h-full rounded-l-full"
+                  className="h-full rounded-l-full transition-[background-color] duration-100"
                   style={{
                     width: `${chargePower * 100}%`,
-                    backgroundColor: chargePower < SWEET_MIN ? '#8BC7BB' : chargePower <= SWEET_MAX ? '#EC4899' : '#FB7185',
+                    background:
+                      chargePower < SWEET_MIN
+                        ? 'linear-gradient(90deg, #A9D6CD, #5EB5A4)'
+                        : chargePower <= SWEET_MAX
+                        ? 'linear-gradient(90deg, #F472B6, #EC4899)'
+                        : 'linear-gradient(90deg, #FB7185, #E11D48)',
                   }}
                 />
               </div>
             ) : (
               <span className="text-[11px] sm:text-xs font-bold text-[#1E5449] truncate">
-                조사를 한 번 누르면 바로 명중 구간으로 날아가요!
+                {slingshotUi.oneTouchHint}
               </span>
             )}
           </div>
 
-          {/* 후추통 몸통 스타일 파스텔 선택지 (1~2글자: 동그란 원, 3글자+: 타원, 흰 바탕에 작은 글씨) */}
+          {/* 파스텔 마카롱 캔디 참 스타일 조사 버튼 (상하 여백 균형 확보) */}
           <div
-            className={`flex items-center justify-center flex-wrap w-full mx-auto ${
-              activeButtons.length === 5 ? 'gap-1.5 sm:gap-3.5 max-w-[840px]' : 'gap-2 sm:gap-5 max-w-[780px]'
+            className={`flex items-center justify-center flex-wrap w-full mx-auto py-0.5 sm:py-1 ${
+              activeButtons.length === 5 ? 'gap-2 sm:gap-4 max-w-[840px]' : 'gap-3 sm:gap-6 max-w-[780px]'
             }`}
           >
             {activeButtons.map((btn) => {
@@ -3877,10 +3964,10 @@ export const ParticleArcadeQuiz = ({
               const isOval = btn.label.length >= 3;
               const isFiveMode = activeButtons.length === 5;
               const shapeClass = isOval
-                ? 'rounded-[1.4rem] min-w-[78px] sm:min-w-[116px] h-[44px] sm:h-[60px] px-2 sm:px-3.5'
+                ? 'rounded-[1.45rem] min-w-[78px] sm:min-w-[116px] h-[44px] sm:h-[60px] px-2.5 sm:px-4'
                 : isFiveMode
-                ? 'rounded-full w-[42px] h-[42px] sm:w-[58px] sm:h-[58px] p-1'
-                : 'rounded-full w-[46px] h-[46px] sm:w-[64px] sm:h-[64px] p-1 sm:p-1.5';
+                ? 'rounded-full w-[44px] h-[44px] sm:w-[60px] sm:h-[60px] p-1'
+                : 'rounded-full w-[48px] h-[48px] sm:w-[66px] sm:h-[66px] p-1 sm:p-1.5';
 
               return (
                 <button
@@ -3892,39 +3979,38 @@ export const ParticleArcadeQuiz = ({
                   }}
                   onPointerUp={() => releaseChargingButton(btn.particle)}
                   onPointerCancel={() => releaseChargingButton(btn.particle)}
-                  className={`relative ${shapeClass} flex items-center justify-center overflow-hidden transition-transform cursor-pointer touch-none select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8BC7BB]`}
+                  className={`relative ${shapeClass} flex items-center justify-center overflow-hidden transition-transform cursor-pointer touch-none select-none hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8BC7BB]`}
                   style={{
-                    backgroundColor: btn.bgHex,
-                    border: '2.5px solid #1E293B',
-                    boxShadow: isPressed ? '0 1px 0 #1E293B' : '0 3px 0 #1E293B',
-                    transform: isPressed ? 'translateY(2px)' : 'translateY(0)',
+                    background: `linear-gradient(155deg, #FFFFFF 0%, ${btn.bgHex} 45%, ${btn.bgHex} 100%)`,
+                    border: `2.5px solid ${btn.accentHex}`,
+                    boxShadow: isPressed
+                      ? `0 1px 0 ${btn.accentHex}, 0 2px 6px rgba(62,142,126,0.16)`
+                      : `0 4px 0 ${btn.accentHex}, 0 6px 12px rgba(62,142,126,0.18)`,
+                    transform: isPressed ? 'translateY(3px)' : 'translateY(0)',
                   }}
                 >
-                  {/* 후추통 왼쪽 광택 라인 */}
+                  {/* 마카롱 글로시 상단 광택 크레센트 */}
                   <span
-                    className={`pointer-events-none absolute top-1.5 bottom-2 w-1 sm:w-1.5 rounded-full bg-white/80 ${
-                      isOval ? 'left-2' : 'left-1.5 sm:left-2'
-                    }`}
+                    className={`pointer-events-none absolute top-1 left-2 right-2 h-2 rounded-full bg-white/85`}
                   />
 
-                  {/* 후추통 하단 미세 도트 4개 */}
-                  <span className="pointer-events-none absolute bottom-1 inset-x-2 flex justify-center gap-0.5 sm:gap-1 opacity-35">
-                    <span className="w-0.5 h-0.5 sm:w-1 sm:h-1 rounded-full bg-slate-500" />
-                    <span className="w-0.5 h-0.5 sm:w-1 sm:h-1 rounded-full bg-slate-400" />
-                    <span className="w-0.5 h-0.5 sm:w-1 sm:h-1 rounded-full bg-slate-500" />
-                    <span className="w-0.5 h-0.5 sm:w-1 sm:h-1 rounded-full bg-slate-400" />
+                  {/* 하단 아기자기한 파스텔 진주 도트 */}
+                  <span className="pointer-events-none absolute bottom-1 inset-x-2 flex justify-center items-center gap-1 opacity-55">
+                    <span className="w-1 h-1 rounded-full bg-white" />
+                    <span className="w-1 h-1 rounded-full" style={{ backgroundColor: btn.accentHex }} />
+                    <span className="w-1 h-1 rounded-full bg-white" />
                   </span>
 
-                  {/* 흰 바탕에 작은 글씨 라벨 */}
+                  {/* 크림 화이트 메달리온 조사 라벨 */}
                   <span
-                    className={`relative z-10 bg-white border border-slate-300/85 shadow-xs font-black whitespace-nowrap leading-none flex items-center justify-center ${
+                    className={`relative z-10 bg-white/95 border shadow-[0_1px_3px_rgba(30,84,73,0.12)] font-black whitespace-nowrap leading-none flex items-center justify-center ${
                       isOval
-                        ? 'px-1.5 py-0.5 sm:px-3 sm:py-1 rounded-xl text-[11px] sm:text-sm'
+                        ? 'px-2 py-0.5 sm:px-3 sm:py-1 rounded-xl text-[11px] sm:text-sm'
                         : isFiveMode
-                        ? 'px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-full text-[10px] sm:text-xs'
-                        : 'px-1.5 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[11px] sm:text-sm'
+                        ? 'px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-full text-[10.5px] sm:text-xs'
+                        : 'px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[12px] sm:text-sm'
                     }`}
-                    style={{ color: btn.accentHex }}
+                    style={{ color: btn.accentHex, borderColor: `${btn.accentHex}44` }}
                   >
                     {btn.label}
                   </span>
@@ -3932,6 +4018,7 @@ export const ParticleArcadeQuiz = ({
               );
             })}
           </div>
+        </div>
         </div>
       </div>
 
@@ -3961,21 +4048,22 @@ export const ParticleArcadeQuiz = ({
             )}
 
             <div>
-              <h3 className="text-xl sm:text-2xl font-black text-slate-900 break-keep">{unitNumberLabel} 완료!</h3>
+              <h3 className="text-xl sm:text-2xl font-black text-slate-900 break-keep">{slingshotUi.clearTitleFmt(unitNumberLabel)}</h3>
               <p className="text-sm sm:text-base font-semibold text-slate-500 mt-1 break-keep">
                 {clearBadgeOutcome
-                  ? `${
+                  ? slingshotUi.badgeEarnedFmt(
                       clearBadgeOutcome.tier === 'gold'
-                        ? '👑 금색 총알'
+                        ? slingshotUi.goldBullet
                         : clearBadgeOutcome.tier === 'silver'
-                        ? '🥈 은색 총알'
-                        : '🌿 민트 총알'
-                    } 뱃지 획득! (실수 ${totalMissesInUnit}회)`
+                        ? slingshotUi.silverBullet
+                        : slingshotUi.mintBullet,
+                      totalMissesInUnit
+                    )
                   : earnedStars === 3
-                  ? '한 번에 모든 조사를 정확히 맞혔어요!'
+                  ? slingshotUi.star3Msg
                   : earnedStars === 2
-                  ? '보스 문제까지 멋지게 해냈어요!'
-                  : '끝까지 포기하지 않고 완주했어요!'}
+                  ? slingshotUi.star2Msg
+                  : slingshotUi.star1Msg}
               </p>
               {clearBadgeOutcome?.newlyUnlockedTrophyMilestone && (() => {
                 const hallUi = (MENU_EXTRAS_UI[uiLang] || MENU_EXTRAS_UI.ko).hallOfFame;
@@ -3989,21 +4077,21 @@ export const ParticleArcadeQuiz = ({
 
             <div className="grid grid-cols-3 gap-2 bg-[#EFF8F6] border border-[#A9D6CD] rounded-2xl p-3.5 sm:p-4">
               <div className="min-w-0 px-0.5">
-                <div className="text-xs font-bold text-slate-500 break-keep">첫 시도 명중</div>
+                <div className="text-xs font-bold text-slate-500 break-keep">{slingshotUi.firstTryHits}</div>
                 <div className="text-lg sm:text-xl font-black text-[#1E5449] tabular-nums mt-0.5">
                   {firstTryCount}/{totalQuestions}
                 </div>
               </div>
               <div className="min-w-0 px-0.5 border-x border-[#A9D6CD]">
-                <div className="text-xs font-bold text-slate-500 break-keep">실수</div>
+                <div className="text-xs font-bold text-slate-500 break-keep">{slingshotUi.mistakes}</div>
                 <div className="text-lg sm:text-xl font-black text-rose-600 tabular-nums mt-0.5">
-                  {totalMissesInUnit}회
+                  {slingshotUi.timesFmt(totalMissesInUnit)}
                 </div>
               </div>
               <div className="min-w-0 px-0.5">
-                <div className="text-xs font-bold text-slate-500 break-keep">최고 연속</div>
+                <div className="text-xs font-bold text-slate-500 break-keep">{slingshotUi.bestStreak}</div>
                 <div className="text-lg sm:text-xl font-black text-amber-600 tabular-nums mt-0.5">
-                  {bestComboInUnit}연속
+                  {slingshotUi.streakFmt(bestComboInUnit)}
                 </div>
               </div>
             </div>
@@ -4014,7 +4102,7 @@ export const ParticleArcadeQuiz = ({
                 onClick={handleReplayUnit}
                 className="sm:w-auto sm:min-w-[124px] shrink-0 min-h-[46px] px-4 py-2.5 rounded-xl border-2 border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm sm:text-base font-black cursor-pointer whitespace-nowrap"
               >
-                🔄 다시 하기
+                {slingshotUi.replayBtn}
               </button>
               {nextUnitTarget && onSelectUnit ? (
                 <button

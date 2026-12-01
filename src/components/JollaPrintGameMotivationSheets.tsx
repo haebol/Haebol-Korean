@@ -381,8 +381,8 @@ export const JollaJamoTerritoryBoardSheet: React.FC = () => {
           </div>
         </div>
       </div>
-      <div className="mt-1 pt-0.5 border-t border-slate-300 flex items-center justify-between text-[9px] sm:text-[9.5px] text-slate-500 font-korean-gothic shrink-0">
-        <span className="font-medium">해볼한국어 haebol.com | 다국어로 배우는 쉬운 한국어</span>
+      <div className="mt-1 pt-0.5 border-t border-slate-300 flex items-center justify-end text-right text-[9px] sm:text-[9.5px] text-slate-500 font-korean-gothic shrink-0">
+        <span className="font-medium">© 해볼한국어 (haebol.com) | 다국어로 배우는 쉬운 한국어</span>
       </div>
     </div>
   );
@@ -706,12 +706,12 @@ export const JollaConsonantBingoSheet: React.FC = () => {
         />
       </div>
 
-      <div className="mt-2 pt-1.5 border-t border-slate-200 flex items-center justify-between text-[11px] font-bold text-slate-600 shrink-0">
-        <span className="text-[9.5px] font-medium text-slate-500 font-korean-gothic shrink-0">
-          해볼한국어 haebol.com | 다국어로 배우는 쉬운 한국어
-        </span>
-        <span className="text-right">
+      <div className="mt-2 pt-1.5 border-t border-slate-200 flex items-center justify-between gap-2 text-[11px] font-bold text-slate-600 shrink-0">
+        <span className="text-left">
           <strong>규칙:</strong> ① 자음 14자 중 8개를 빈칸에 써요 → ② 부르는 자음을 찾아 큰 소리로 읽고 ○ 표! → ③ 2줄 완성 시 &quot;빙고!&quot;
+        </span>
+        <span className="text-[9.5px] font-medium text-slate-500 font-korean-gothic text-right shrink-0">
+          © 해볼한국어 (haebol.com) | 다국어로 배우는 쉬운 한국어
         </span>
       </div>
     </div>
@@ -799,12 +799,12 @@ export const JollaVowelBingoSheet: React.FC = () => {
         />
       </div>
 
-      <div className="mt-2 pt-1.5 border-t border-slate-200 flex items-center justify-between text-[11px] font-bold text-slate-600 shrink-0">
-        <span className="text-[9.5px] font-medium text-slate-500 font-korean-gothic shrink-0">
-          해볼한국어 haebol.com | 다국어로 배우는 쉬운 한국어
-        </span>
-        <span className="text-right">
+      <div className="mt-2 pt-1.5 border-t border-slate-200 flex items-center justify-between gap-2 text-[11px] font-bold text-slate-600 shrink-0">
+        <span className="text-left">
           <strong>규칙:</strong> ① 모음 10자(+ㅐ, ㅔ) 중 8개를 빈칸에 써요 → ② 부르는 모음 소리를 따라 읽고 ○ 표! → ③ 2줄 완성 시 &quot;빙고!&quot;
+        </span>
+        <span className="text-[9.5px] font-medium text-slate-500 font-korean-gothic text-right shrink-0">
+          © 해볼한국어 (haebol.com) | 다국어로 배우는 쉬운 한국어
         </span>
       </div>
     </div>
@@ -1007,8 +1007,8 @@ export const JollaMountainStampSheet: React.FC = () => {
           </div>
         ))}
       </div>
-      <div className="mt-1 pt-0.5 border-t border-slate-300 flex items-center justify-between text-[9px] sm:text-[9.5px] text-slate-500 font-korean-gothic shrink-0">
-        <span className="font-medium">해볼한국어 haebol.com | 다국어로 배우는 쉬운 한국어</span>
+      <div className="mt-1 pt-0.5 border-t border-slate-300 flex items-center justify-end text-right text-[9px] sm:text-[9.5px] text-slate-500 font-korean-gothic shrink-0">
+        <span className="font-medium">© 해볼한국어 (haebol.com) | 다국어로 배우는 쉬운 한국어</span>
       </div>
     </div>
   );
@@ -1149,8 +1149,8 @@ export const JollaDiceFactorySheet: React.FC = () => {
           <span>③ __________</span>
         </div>
       </div>
-      <div className="mt-1 pt-0.5 border-t border-slate-300 flex items-center justify-between text-[9px] sm:text-[9.5px] text-slate-500 font-korean-gothic shrink-0">
-        <span className="font-medium">해볼한국어 haebol.com | 다국어로 배우는 쉬운 한국어</span>
+      <div className="mt-1 pt-0.5 border-t border-slate-300 flex items-center justify-end text-right text-[9px] sm:text-[9.5px] text-slate-500 font-korean-gothic shrink-0">
+        <span className="font-medium">© 해볼한국어 (haebol.com) | 다국어로 배우는 쉬운 한국어</span>
       </div>
     </div>
   );
@@ -1323,8 +1323,8 @@ export const JollaHeroAwardCouponSheet: React.FC = () => {
           </div>
         </div>
       </div>
-      <div className="mt-1 pt-0.5 border-t border-slate-300 flex items-center justify-between text-[9px] sm:text-[9.5px] text-slate-500 font-korean-gothic shrink-0">
-        <span className="font-medium">해볼한국어 haebol.com | 다국어로 배우는 쉬운 한국어</span>
+      <div className="mt-1 pt-0.5 border-t border-slate-300 flex items-center justify-end text-right text-[9px] sm:text-[9.5px] text-slate-500 font-korean-gothic shrink-0">
+        <span className="font-medium">© 해볼한국어 (haebol.com) | 다국어로 배우는 쉬운 한국어</span>
       </div>
     </div>
   );

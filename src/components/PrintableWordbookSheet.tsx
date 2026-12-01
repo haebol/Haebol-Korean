@@ -223,9 +223,9 @@ export const PrintableWordbookSheet: React.FC<PrintableWordbookSheetProps> = ({
       </div>
 
       {/* 3. Sheet Footer */}
-      <div className="mt-1 pt-0.5 border-t border-slate-300 flex items-center justify-between text-[9px] text-slate-500 font-korean-gothic shrink-0">
+      <div className="mt-1 pt-0.5 border-t border-slate-300 flex items-center justify-end text-right text-[9px] text-slate-500 font-korean-gothic shrink-0">
         <span className="font-medium">
-          해볼한국어 haebol.com | 다국어로 배우는 쉬운 한국어
+          © 해볼한국어 (haebol.com) | 다국어로 배우는 쉬운 한국어
         </span>
         <span className="font-bold text-slate-400">
           A4 가로 {colCount}열 압축 단어장 ({pageIndex + 1}/{totalPages}쪽 · {totalItems}단어)

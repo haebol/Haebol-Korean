@@ -471,8 +471,8 @@ export const JollaHiddenLettersSheet: React.FC = () => {
           );
         })}
       </div>
-      <div className="mt-1 pt-0.5 border-t border-slate-300 flex items-center justify-between text-[9px] sm:text-[9.5px] text-slate-500 font-korean-gothic shrink-0">
-        <span className="font-medium">해볼한국어 haebol.com | 다국어로 배우는 쉬운 한국어</span>
+      <div className="mt-1 pt-0.5 border-t border-slate-300 flex items-center justify-end text-right text-[9px] sm:text-[9.5px] text-slate-500 font-korean-gothic shrink-0">
+        <span className="font-medium">© 해볼한국어 (haebol.com) | 다국어로 배우는 쉬운 한국어</span>
       </div>
     </div>
   );
@@ -716,8 +716,8 @@ export const JollaTerritoryGameSheet: React.FC = () => {
           </span>
         </div>
       </div>
-      <div className="mt-1 pt-0.5 border-t border-slate-300 flex items-center justify-between text-[9px] sm:text-[9.5px] text-slate-500 font-korean-gothic shrink-0">
-        <span className="font-medium">해볼한국어 haebol.com | 다국어로 배우는 쉬운 한국어</span>
+      <div className="mt-1 pt-0.5 border-t border-slate-300 flex items-center justify-end text-right text-[9px] sm:text-[9.5px] text-slate-500 font-korean-gothic shrink-0">
+        <span className="font-medium">© 해볼한국어 (haebol.com) | 다국어로 배우는 쉬운 한국어</span>
       </div>
     </div>
   );
@@ -934,8 +934,8 @@ export const JollaMazeGameSheet: React.FC = () => {
         <span>✏️ 종이에서는 색연필로 길을 쭉 이어보세요! (어질어질 J-man 칸은 함정!)</span>
         <span className="font-black text-emerald-800">사자 → 버터 → 포도 → 구두 → 우유 → 가지 → 사과</span>
       </div>
-      <div className="mt-1 pt-0.5 border-t border-slate-300 flex items-center justify-between text-[9px] sm:text-[9.5px] text-slate-500 font-korean-gothic shrink-0">
-        <span className="font-medium">해볼한국어 haebol.com | 다국어로 배우는 쉬운 한국어</span>
+      <div className="mt-1 pt-0.5 border-t border-slate-300 flex items-center justify-end text-right text-[9px] sm:text-[9.5px] text-slate-500 font-korean-gothic shrink-0">
+        <span className="font-medium">© 해볼한국어 (haebol.com) | 다국어로 배우는 쉬운 한국어</span>
       </div>
     </div>
   );
@@ -1179,8 +1179,8 @@ export const JollaBingoGameSheet: React.FC = () => {
           seed={seed + 100}
         />
       </div>
-      <div className="mt-1 pt-0.5 border-t border-slate-300 flex items-center justify-between text-[9px] sm:text-[9.5px] text-slate-500 font-korean-gothic shrink-0">
-        <span className="font-medium">해볼한국어 haebol.com | 다국어로 배우는 쉬운 한국어</span>
+      <div className="mt-1 pt-0.5 border-t border-slate-300 flex items-center justify-end text-right text-[9px] sm:text-[9.5px] text-slate-500 font-korean-gothic shrink-0">
+        <span className="font-medium">© 해볼한국어 (haebol.com) | 다국어로 배우는 쉬운 한국어</span>
       </div>
     </div>
   );

@@ -1,7 +1,14 @@
-import React, { useState, useMemo } from 'react';
-import { LayoutGrid, Trophy } from 'lucide-react';
+import React, { useState, useMemo, useCallback, useEffect } from 'react';
+import { Trophy, Flag, Star } from 'lucide-react';
 import { VocabularyItem, SupportedLanguage, LearningTrack, LearningMethod, SUB_MENU_LABELS } from '../types';
 import { UiLanguage, SUBTAB_UI, NAV_UI, MENU_EXTRAS_UI } from '../i18n/uiTranslations';
+import { CONTROL_BAR_UI } from '../i18n/extraUiTranslations';
+import {
+  getHangeulGroupTitle,
+  formatHangeulCardCount,
+  getVerbUnitLabel,
+  getParticleGameUnitLabel,
+} from '../i18n/unitTitleTranslations';
 import { VOCABULARY_DATA, CHAPTER_LIST, getChapterCircledTitle } from '../data/vocabulary';
 import { MemoryCardGameSection } from './MemoryCardGameSection';
 import { HangeulBalloonGameSection } from './HangeulBalloonGameSection';
@@ -11,12 +18,16 @@ import { HANGEUL_GROUPS } from '../data/hangeulGroupsData';
 import { VERB_UNIT_META, VerbUnitType } from '../data/verbUnitMeta';
 import { VERB_CARDS_BY_UNIT } from '../data/verbCardsData';
 import { CompactUnitSelectButton } from './CompactUnitSelectButton';
-import { DesktopControlBar } from './DesktopControlBar';
+import {
+  DesktopControlBar,
+  DESKTOP_CONTROL_BASE_BTN,
+  DESKTOP_CONTROL_TRACK_THEMES,
+  resolveBaseTrack,
+} from './DesktopControlBar';
 import { OverviewGridModal, OverviewCardItem } from './OverviewGridModal';
 import { playCutePop } from '../utils/audio';
 import {
   BadgeGameId,
-  HallOfFameHeaderButton,
   GameBadgeAndHallOfFameModal,
 } from '../utils/gameBadges';
 import {
@@ -82,6 +93,42 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
   const [isOverviewOpen, setIsOverviewOpen] = useState(false);
   const [isHallOfFameOpen, setIsHallOfFameOpen] = useState(false);
   const [localParticleUnit, setLocalParticleUnit] = useState<ParticleGameUnitId>('unit1');
+  const ctrlUi = CONTROL_BAR_UI[uiLang] || CONTROL_BAR_UI.ko;
+  const [gameHud, setGameHud] = useState<{
+    current: number;
+    total: number;
+    score: number;
+    progressText?: string;
+  }>({
+    current: track === 'classroom' || track === 'verb' ? 0 : 1,
+    total: track === 'hangeul' ? 9 : track === 'classroom' ? 4 : 5,
+    score: 0,
+    progressText: track === 'classroom' ? ctrlUi.turnsFmt(0) : undefined,
+  });
+  const [gameRestartTrigger, setGameRestartTrigger] = useState(0);
+
+  useEffect(() => {
+    setGameHud({
+      current: track === 'classroom' || track === 'verb' ? 0 : 1,
+      total: track === 'hangeul' ? 9 : track === 'classroom' ? 4 : 5,
+      score: 0,
+      progressText: track === 'classroom' ? ctrlUi.turnsFmt(0) : undefined,
+    });
+  }, [track, ctrlUi]);
+
+  const handleHudChange = useCallback(
+    (hud: { current: number; total: number; score: number; progressText?: string }) => {
+      setGameHud((prev) =>
+        prev.current === hud.current &&
+        prev.total === hud.total &&
+        prev.score === hud.score &&
+        prev.progressText === hud.progressText
+          ? prev
+          : hud
+      );
+    },
+    []
+  );
 
   const activeBadgeGame: BadgeGameId =
     track === 'hangeul'
@@ -109,15 +156,15 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
       id: g.id,
       targetIdx: idx,
       pageLabel: `${idx + 1} / ${HANGEUL_GROUPS.length}`,
-      title: g.titleKo,
-      subtitle: `${g.cards.length}글자`,
+      title: getHangeulGroupTitle(g.id, uiLang, g.titleKo),
+      subtitle: formatHangeulCardCount(g.cards.length, uiLang),
       previewMain: g.cards[0]?.char || 'ㄱ',
       previewSecondary: g.cards[1]?.char,
       previewChips: g.cards.slice(0, 4).map(c => c.char),
       themeColor: 'amber',
       isActive: selectedHangeulGroupId === g.id,
     }));
-  }, [selectedHangeulGroupId]);
+  }, [selectedHangeulGroupId, uiLang]);
 
   const classroomOverviewItems = useMemo<OverviewCardItem[]>(() => {
     return CHAPTER_LIST.map((chObj, idx) => {
@@ -127,7 +174,7 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
         targetIdx: chObj.ch,
         pageLabel: `${idx + 1} / ${CHAPTER_LIST.length}`,
         title: getChapterCircledTitle(chObj.ch, lang),
-        subtitle: `${chWords.length}단어`,
+        subtitle: `${chWords.length}`,
         previewMain: chWords[0]?.ko || chObj.icon,
         previewSecondary: chWords[1]?.ko,
         previewChips: chWords.slice(0, 3).map(w => w.ko),
@@ -144,7 +191,7 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
         id: u.id,
         targetIdx: idx,
         pageLabel: `${idx + 1} / ${VERB_UNIT_META.length}`,
-        title: `${u.circled} ${u.grammar}`,
+        title: getVerbUnitLabel(u.id, uiLang, `${u.circled} ${u.grammar}`),
         subtitle: u.verbs.join(', '),
         previewMain: cards[0]?.baseWord || '가다',
         previewSecondary: cards[0]?.conjugatedWord,
@@ -153,7 +200,7 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
         isActive: selectedVerbUnit === u.id,
       };
     });
-  }, [selectedVerbUnit]);
+  }, [selectedVerbUnit, uiLang]);
 
   const particleGameUnits = useMemo(
     () => [
@@ -429,8 +476,15 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
         previewSecondary: '5문제',
         previewChips: ['할머니께서', '부모님께', '수진아', '친구야'],
       },
-    ],
-    [menuExtras]
+    ].map((u) => {
+      const localized = getParticleGameUnitLabel(u.id, uiLang, u.label);
+      return {
+        ...u,
+        label: localized,
+        title: localized,
+      };
+    }),
+    [menuExtras, uiLang]
   );
 
   const particleOverviewItems = useMemo<OverviewCardItem[]>(() => {
@@ -467,15 +521,16 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
           onChange={(val) => onSelectHangeulGroupId?.(String(val))}
           options={orderedHangeulMeta.map(g => ({
             value: g.id,
-            label: `${g.titleKo} (${g.cardCount}자)`,
+            label: `${getHangeulGroupTitle(g.id, uiLang, g.titleKo)} (${formatHangeulCardCount(g.cardCount, uiLang)})`,
             disabled: isUnitLocked(adminConfig, 'hangeul', g.id),
-            lockedLabel: '준비중',
+            lockedLabel: ctrlUi.comingSoon,
           }))}
           theme="amber"
           variant="twin"
-          title="한글 게임 단원 선택"
-          ariaLabel="한글 게임 단원 선택"
+          title={tabUi.studyControls.unitSelectTitle}
+          ariaLabel={tabUi.studyControls.unitSelectTitle}
           align="left"
+          uiLang={uiLang}
           className="w-full"
         />
       )}
@@ -488,13 +543,14 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
             value: ch.ch,
             label: getChapterCircledTitle(ch.ch, lang),
             disabled: isUnitLocked(adminConfig, 'classroom', ch.ch),
-            lockedLabel: '준비중',
+            lockedLabel: ctrlUi.comingSoon,
           }))}
           theme="rose"
           variant="twin"
           title={tabUi.studyControls.unitSelectTitle}
           ariaLabel={tabUi.studyControls.unitSelectTitle}
           align="left"
+          uiLang={uiLang}
           className="w-full"
         />
       )}
@@ -505,15 +561,16 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
           onChange={(val) => onSelectVerbUnit?.(val as VerbUnitType)}
           options={orderedVerbMeta.map((u) => ({
             value: u.id,
-            label: u.label,
+            label: getVerbUnitLabel(u.id, uiLang, u.label),
             disabled: isUnitLocked(adminConfig, 'verb', u.id),
-            lockedLabel: '준비중',
+            lockedLabel: ctrlUi.comingSoon,
           }))}
           theme="purple"
           variant="twin"
           title={tabUi.studyControls.unitSelectTitle}
           ariaLabel={tabUi.studyControls.unitSelectTitle}
           align="left"
+          uiLang={uiLang}
           className="w-full"
         />
       )}
@@ -532,9 +589,49 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
           title={tabUi.studyControls.unitSelectTitle}
           ariaLabel={tabUi.studyControls.unitSelectTitle}
           align="left"
+          uiLang={uiLang}
           className="w-full"
         />
       )}
+    </>
+  );
+
+  const baseTrack = resolveBaseTrack(track);
+  const row3Theme = DESKTOP_CONTROL_TRACK_THEMES[baseTrack];
+
+  const desktopGameExtraLeftControls = (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          playCutePop();
+          setGameRestartTrigger((n) => n + 1);
+        }}
+        className={`${DESKTOP_CONTROL_BASE_BTN} px-3 ${row3Theme.idle}`}
+        title={`${ctrlUi.progress} (${gameHud.progressText ?? `${gameHud.current} / ${gameHud.total}`})`}
+        aria-label={`${ctrlUi.progress} ${gameHud.progressText ?? `${gameHud.current} / ${gameHud.total}`}`}
+      >
+        <Flag className={`w-3.5 h-3.5 shrink-0 ${row3Theme.icon}`} />
+        <span>{ctrlUi.progress}</span>
+        <span className="tabular-nums font-black">
+          {gameHud.progressText ?? `${gameHud.current}/${gameHud.total}`}
+        </span>
+      </button>
+
+      <button
+        type="button"
+        onClick={() => {
+          playCutePop();
+          setIsHallOfFameOpen(true);
+        }}
+        className={`${DESKTOP_CONTROL_BASE_BTN} px-3 ${row3Theme.idle}`}
+        title={`${ctrlUi.score} ${ctrlUi.ptsFmt(gameHud.score)} · ${ctrlUi.trophyTitle}`}
+        aria-label={`${ctrlUi.score} ${ctrlUi.ptsFmt(gameHud.score)}`}
+      >
+        <Star className={`w-3.5 h-3.5 shrink-0 ${row3Theme.icon}`} />
+        <span>{ctrlUi.score}</span>
+        <span className="tabular-nums font-black">{ctrlUi.ptsFmt(gameHud.score)}</span>
+      </button>
     </>
   );
 
@@ -548,6 +645,7 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
           onSelectMethod={onSelectMethod}
           uiLang={uiLang}
           onOpenTrophy={() => setIsHallOfFameOpen(true)}
+          gameExtraLeftControls={desktopGameExtraLeftControls}
           centerUnitControl={desktopCenterUnitControl}
           onToggleFocusMode={onToggleFocusMode}
         />
@@ -634,11 +732,11 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
                   ? 'bg-white hover:bg-[#F5F3FA] text-[#463B74] border-[#B3ABD4]'
                   : 'bg-white hover:bg-[#EFF8F6] text-[#1E5449] border-[#8BC7BB]'
               }`}
-              title="단원별 금·은·동메달 및 통합 트로피 수집 현황 보기"
-              aria-label="트로피"
+              title={ctrlUi.trophyTitle}
+              aria-label={ctrlUi.trophy}
             >
               <Trophy className="w-3.5 h-3.5 shrink-0" />
-              <span>트로피</span>
+              <span>{ctrlUi.trophy}</span>
             </button>
             {track === 'hangeul' && (
               <CompactUnitSelectButton
@@ -646,14 +744,15 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
                 onChange={(val) => onSelectHangeulGroupId?.(String(val))}
                 options={orderedHangeulMeta.map(g => ({
                   value: g.id,
-                  label: `${g.titleKo} (${g.cardCount}자)`,
+                  label: `${getHangeulGroupTitle(g.id, uiLang, g.titleKo)} (${formatHangeulCardCount(g.cardCount, uiLang)})`,
                   disabled: isUnitLocked(adminConfig, 'hangeul', g.id),
-                  lockedLabel: '준비중',
+                  lockedLabel: ctrlUi.comingSoon,
                 }))}
                 theme="amber"
-                title="한글 게임 단원 선택"
-                ariaLabel="한글 게임 단원 선택"
+                title={tabUi.studyControls.unitSelectTitle}
+                ariaLabel={tabUi.studyControls.unitSelectTitle}
                 align="right"
+                uiLang={uiLang}
                 className="w-[155px] xs:w-[175px] sm:w-[225px]"
               />
             )}
@@ -666,12 +765,13 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
                   value: ch.ch,
                   label: getChapterCircledTitle(ch.ch, lang),
                   disabled: isUnitLocked(adminConfig, 'classroom', ch.ch),
-                  lockedLabel: '준비중',
+                  lockedLabel: ctrlUi.comingSoon,
                 }))}
                 theme="rose"
                 title={tabUi.studyControls.unitSelectTitle}
                 ariaLabel={tabUi.studyControls.unitSelectTitle}
                 align="right"
+                uiLang={uiLang}
                 className="w-[155px] xs:w-[175px] sm:w-[225px]"
               />
             )}
@@ -682,14 +782,15 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
                 onChange={(val) => onSelectVerbUnit?.(val as VerbUnitType)}
                 options={orderedVerbMeta.map((u) => ({
                   value: u.id,
-                  label: u.label,
+                  label: getVerbUnitLabel(u.id, uiLang, u.label),
                   disabled: isUnitLocked(adminConfig, 'verb', u.id),
-                  lockedLabel: '준비중',
+                  lockedLabel: ctrlUi.comingSoon,
                 }))}
                 theme="purple"
                 title={tabUi.studyControls.unitSelectTitle}
                 ariaLabel={tabUi.studyControls.unitSelectTitle}
                 align="right"
+                uiLang={uiLang}
                 className="w-[155px] xs:w-[175px] sm:w-[225px]"
               />
             )}
@@ -707,6 +808,7 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
                 title={tabUi.studyControls.unitSelectTitle}
                 ariaLabel={tabUi.studyControls.unitSelectTitle}
                 align="right"
+                uiLang={uiLang}
                 className="w-[155px] xs:w-[175px] sm:w-[225px]"
               />
             )}
@@ -719,7 +821,7 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
       <div className="w-full px-1 sm:px-4">
         <div
           className={`w-full mx-auto ${
-            isFocusMode ? 'max-w-[1312px]' : 'lg:max-w-[928px] max-w-[1312px]'
+            isFocusMode ? 'max-w-[1312px]' : 'lg:max-w-[1144px] max-w-[1312px]'
           }`}
         >
         {track === 'hangeul' && (
@@ -730,6 +832,9 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
             onSelectGroupId={onSelectHangeulGroupId}
             hideGroupBar={true}
             hideInlineBadgeButton={true}
+            hideInlineHud={true}
+            externalRestartTrigger={gameRestartTrigger}
+            onHudChange={handleHudChange}
           />
         )}
 
@@ -742,6 +847,9 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
             onSelectChapter={onSelectChapter}
             hideChapterBar={true}
             hideInlineBadgeButton={true}
+            hideInlineHud={true}
+            externalRestartTrigger={gameRestartTrigger}
+            onHudChange={handleHudChange}
           />
         )}
 
@@ -753,6 +861,9 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
             onSelectUnit={onSelectVerbUnit}
             hideUnitBar={true}
             hideInlineBadgeButton={true}
+            hideInlineHud={true}
+            externalRestartTrigger={gameRestartTrigger}
+            onHudChange={handleHudChange}
           />
         )}
 
@@ -762,6 +873,9 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
             activeUnit={selectedParticleUnit}
             onSelectUnit={(u) => setSelectedParticleUnit(u)}
             hideInlineBadgeButton={true}
+            hideInlineHud={true}
+            externalRestartTrigger={gameRestartTrigger}
+            onHudChange={handleHudChange}
           />
         )}
         </div>

@@ -319,9 +319,9 @@ export const PrintableWordWorksheetPage: React.FC<PrintableWordWorksheetPageProp
       </table>
 
       {/* 3. Sheet Footer */}
-      <div className="mt-1 pt-0.5 border-t border-slate-300 flex items-center justify-between text-[9px] sm:text-[9.5px] text-slate-500 font-korean-gothic">
+      <div className="mt-1 pt-0.5 border-t border-slate-300 flex items-center justify-end text-right text-[9px] sm:text-[9.5px] text-slate-500 font-korean-gothic">
         <span className="font-medium">
-          해볼한국어 haebol.com | 다국어로 배우는 쉬운 한국어
+          © 해볼한국어 (haebol.com) | 다국어로 배우는 쉬운 한국어
         </span>
       </div>
     </div>

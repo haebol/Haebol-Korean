@@ -5,8 +5,6 @@ import {
   Square,
   ChevronLeft,
   ChevronRight,
-  ChevronsLeft,
-  ChevronsRight,
   RotateCcw,
   Sparkles,
   Lightbulb,
@@ -186,7 +184,12 @@ interface HangeulStrokeFlashcardSectionProps {
   hideCardTopControls?: boolean;
   externalStrokeTrigger?: number;
   externalListenTrigger?: number;
-  onActionStateChange?: (state: { isContinuousPlaying: boolean; isCombination: boolean }) => void;
+  externalAutoPlayTrigger?: number;
+  onActionStateChange?: (state: {
+    isContinuousPlaying: boolean;
+    isAutoPlaying: boolean;
+    isCombination: boolean;
+  }) => void;
   isMenuCollapsed?: boolean;
 }
 
@@ -203,9 +206,11 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
   hideCardTopControls = false,
   externalStrokeTrigger = 0,
   externalListenTrigger = 0,
+  externalAutoPlayTrigger = 0,
   onActionStateChange,
   isMenuCollapsed = false,
 }) => {
+  const MAX_AUTOPLAY_UNITS = 5;
   const [adminConfig] = useAdminCurriculumConfig();
   const orderedHangeulMeta = React.useMemo(() => getOrderedHangeulMeta(adminConfig), [adminConfig]);
   const [internalGroupId, setInternalGroupId] = useState<string>('basic_consonants');
@@ -213,13 +218,17 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
   const [cardIndex, setCardIndex] = useState<number>(0);
   const [drawnStrokesCount, setDrawnStrokesCount] = useState<number>(0);
   const [isContinuousPlaying, setIsContinuousPlaying] = useState<boolean>(false);
+  const [isAutoPlaying, setIsAutoPlaying] = useState<boolean>(false);
 
   // Continuous playback session token & active timer refs for clean cancellation
   const continuousSessionRef = useRef<number>(0);
   const isContinuousPlayingRef = useRef<boolean>(false);
+  const isAutoPlayingRef = useRef<boolean>(false);
+  const isAutoAdvancingGroupRef = useRef<boolean>(false);
   const activeTimersRef = useRef<number[]>([]);
   const prevStrokeTriggerRef = useRef<number>(externalStrokeTrigger);
   const prevListenTriggerRef = useRef<number>(externalListenTrigger);
+  const prevAutoPlayTriggerRef = useRef<number>(externalAutoPlayTrigger);
 
   const clearActiveTimers = () => {
     activeTimersRef.current.forEach((id) => window.clearTimeout(id));
@@ -229,7 +238,10 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
   const stopContinuousPlay = () => {
     continuousSessionRef.current += 1;
     isContinuousPlayingRef.current = false;
+    isAutoPlayingRef.current = false;
     setIsContinuousPlaying(false);
+    setIsAutoPlaying(false);
+    setWiggle([false, false, false]);
     clearActiveTimers();
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
@@ -251,6 +263,10 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
   };
 
   useEffect(() => {
+    if (isAutoAdvancingGroupRef.current) {
+      isAutoAdvancingGroupRef.current = false;
+      return;
+    }
     stopContinuousPlay();
     setCardIndex(0);
     setDrawnStrokesCount(0);
@@ -405,6 +421,150 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
     }
   };
 
+  // 연속 듣기: 현재 글자부터 최대 5개 공개 단원까지 1~4단원(획순+발음) 및 5~20단원(결합음/낱말 발음) 자동 순차 재생
+  const handleToggleAutoPlay = async (e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
+
+    if (isAutoPlayingRef.current) {
+      stopContinuousPlay();
+      return;
+    }
+
+    stopContinuousPlay();
+    const sessionId = continuousSessionRef.current + 1;
+    continuousSessionRef.current = sessionId;
+    isAutoPlayingRef.current = true;
+    setIsAutoPlaying(true);
+
+    const unlockedMeta = orderedHangeulMeta.filter(
+      (g) => !isUnitLocked(adminConfig, 'hangeul', g.id)
+    );
+    const startMetaIdx = Math.max(
+      0,
+      unlockedMeta.findIndex((g) => g.id === selectedGroupId)
+    );
+    const targetGroups = unlockedMeta
+      .slice(startMetaIdx, startMetaIdx + MAX_AUTOPLAY_UNITS)
+      .map((meta) => HANGEUL_GROUPS.find((g) => g.id === meta.id))
+      .filter((g): g is HangeulUnitGroup => Boolean(g && g.cards.length > 0));
+
+    if (targetGroups.length === 0) {
+      stopContinuousPlay();
+      return;
+    }
+
+    for (let gOffset = 0; gOffset < targetGroups.length; gOffset++) {
+      if (continuousSessionRef.current !== sessionId) return;
+      const groupObj = targetGroups[gOffset];
+
+      if (gOffset > 0) {
+        isAutoAdvancingGroupRef.current = true;
+        setInternalGroupId(groupObj.id);
+        onSelectGroupId?.(groupObj.id);
+        setCardIndex(0);
+        setDrawnStrokesCount(0);
+        setWiggle([false, false, false]);
+        const okGap = await waitWithSession(380, sessionId);
+        if (!okGap) return;
+      }
+
+      const startIdx =
+        gOffset === 0 ? Math.min(Math.max(0, cardIndex), groupObj.cards.length - 1) : 0;
+
+      for (let idx = startIdx; idx < groupObj.cards.length; idx++) {
+        if (continuousSessionRef.current !== sessionId) return;
+        const targetCard = groupObj.cards[idx];
+        setCardIndex(idx);
+        setWiggle([false, false, false]);
+
+        if (!targetCard.combination) {
+          // 1~4단원: 획순 그리기 + 발음
+          const totalStrokes = targetCard.strokes?.length || 0;
+          setDrawnStrokesCount(0);
+          const okInit = await waitWithSession(160, sessionId);
+          if (!okInit) return;
+
+          if (totalStrokes > 0) {
+            for (let strokeNum = 1; strokeNum <= totalStrokes; strokeNum++) {
+              if (continuousSessionRef.current !== sessionId) return;
+              setDrawnStrokesCount(strokeNum);
+              const audioText = getStrokeAudioText(strokeNum, targetCard, groupObj.badge);
+              await Promise.all([
+                audioText ? speakWithSession(audioText, sessionId) : Promise.resolve(true),
+                waitWithSession(1050, sessionId),
+              ]);
+              if (continuousSessionRef.current !== sessionId) return;
+              if (strokeNum < totalStrokes) {
+                const okBetween = await waitWithSession(160, sessionId);
+                if (!okBetween) return;
+              }
+            }
+          } else {
+            await speakWithSession(targetCard.name, sessionId);
+          }
+
+          if (continuousSessionRef.current !== sessionId) return;
+          const okAfter = await waitWithSession(480, sessionId);
+          if (!okAfter) return;
+        } else if (targetCard.combination.isWordCard) {
+          // 낱말 복습 카드
+          const okInit = await waitWithSession(220, sessionId);
+          if (!okInit) return;
+          const okSpoke = await speakWithSession(targetCard.sampleWord, sessionId);
+          if (!okSpoke) return;
+          const okAfter = await waitWithSession(1050, sessionId);
+          if (!okAfter) return;
+        } else {
+          // 5~20단원: 자음 + 모음/받침 = 완성 글자 3단계 결합 재생
+          const okInit = await waitWithSession(220, sessionId);
+          if (!okInit) return;
+
+          const step2Sound = targetCard.combination.isDoubleBatchim
+            ? !targetCard.combination.firstBatchim?.isSilent
+              ? targetCard.combination.firstBatchim?.sound || targetCard.combination.vowelSound
+              : targetCard.combination.secondBatchim?.sound || targetCard.combination.vowelSound
+            : targetCard.combination.vowelSound;
+
+          setWiggle([true, false, false]);
+          await Promise.all([
+            speakWithSession(targetCard.combination.consonantSound, sessionId),
+            waitWithSession(620, sessionId),
+          ]);
+          if (continuousSessionRef.current !== sessionId) return;
+          setWiggle([false, false, false]);
+          if (!(await waitWithSession(140, sessionId))) return;
+
+          setWiggle([false, true, false]);
+          await Promise.all([
+            speakWithSession(step2Sound, sessionId),
+            waitWithSession(620, sessionId),
+          ]);
+          if (continuousSessionRef.current !== sessionId) return;
+          setWiggle([false, false, false]);
+          if (!(await waitWithSession(140, sessionId))) return;
+
+          setWiggle([false, false, true]);
+          await Promise.all([
+            speakWithSession(targetCard.combination.syllableSound, sessionId),
+            waitWithSession(720, sessionId),
+          ]);
+          if (continuousSessionRef.current !== sessionId) return;
+          setWiggle([false, false, false]);
+
+          const okAfter = await waitWithSession(680, sessionId);
+          if (!okAfter) return;
+        }
+      }
+    }
+
+    if (continuousSessionRef.current === sessionId) {
+      isAutoPlayingRef.current = false;
+      setIsAutoPlaying(false);
+      setWiggle([false, false, false]);
+      playSuccessChime();
+    }
+  };
+
   const [wiggle, setWiggle] = useState([false, false, false]);
 
   const playSequence = async () => {
@@ -441,14 +601,14 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
   };
 
   // 1~4단원(자음, 쌍자음, 모음, 복합모음)에 한해, 화면이 켜지자마자 1획이 그려지며 그에 맞는 소리가 나게 설정
-  // (연속감상 중에는 연속감상 컨트롤러가 획순·음성을 직접 제어하므로 중복 실행 방지)
+  // (연속감상/연속듣기 중에는 컨트롤러가 획순·음성을 직접 제어하므로 중복 실행 방지)
   useEffect(() => {
     setWiggle([false, false, false]);
-    if (isContinuousPlayingRef.current) return;
+    if (isContinuousPlayingRef.current || isAutoPlayingRef.current) return;
     if (!card.combination && card.strokes && card.strokes.length > 0) {
       setDrawnStrokesCount(1);
       const timer = setTimeout(() => {
-        if (!isContinuousPlayingRef.current) {
+        if (!isContinuousPlayingRef.current && !isAutoPlayingRef.current) {
           playStrokeAudio(1, card, currentGroup.badge);
         }
       }, 150);
@@ -458,6 +618,10 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
     }
   }, [selectedGroupId, cardIndex]);
 
+
+  // Mobile horizontal swipe tracking
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const swipeHandledRef = useRef(false);
 
   const handleNext = (e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
@@ -471,7 +635,11 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
   };
 
   const handleCardClick = () => {
-    if (isContinuousPlayingRef.current) {
+    if (swipeHandledRef.current) {
+      swipeHandledRef.current = false;
+      return;
+    }
+    if (isContinuousPlayingRef.current || isAutoPlayingRef.current) {
       stopContinuousPlay();
       playCutePop();
       return;
@@ -507,22 +675,29 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
     }
   };
 
-  const handlePrevUnit = (e?: React.MouseEvent) => {
-    if (e) e.stopPropagation();
-    stopContinuousPlay();
-    playCutePop();
-    const curIdx = HANGEUL_GROUPS.findIndex((g) => g.id === selectedGroupId);
-    const prevIdx = curIdx > 0 ? curIdx - 1 : HANGEUL_GROUPS.length - 1;
-    handleGroupChange(HANGEUL_GROUPS[prevIdx].id);
+  const handleTouchStart = (e: React.TouchEvent) => {
+    const touch = e.touches[0];
+    if (!touch) return;
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+    swipeHandledRef.current = false;
   };
 
-  const handleNextUnit = (e?: React.MouseEvent) => {
-    if (e) e.stopPropagation();
-    stopContinuousPlay();
-    playCutePop();
-    const curIdx = HANGEUL_GROUPS.findIndex((g) => g.id === selectedGroupId);
-    const nextIdx = curIdx < HANGEUL_GROUPS.length - 1 ? curIdx + 1 : 0;
-    handleGroupChange(HANGEUL_GROUPS[nextIdx].id);
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    if (!start) return;
+    const touch = e.changedTouches[0];
+    if (!touch) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      swipeHandledRef.current = true;
+      if (dx < 0) {
+        handleNext();
+      } else {
+        handlePrev();
+      }
+    }
   };
 
   const handleListen = (e?: React.MouseEvent) => {
@@ -559,6 +734,7 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
     if (externalStrokeTrigger !== prevStrokeTriggerRef.current) {
       prevStrokeTriggerRef.current = externalStrokeTrigger;
       if (!card.combination) {
+        if (isAutoPlayingRef.current) stopContinuousPlay();
         handleToggleContinuousPlay();
       }
     }
@@ -572,11 +748,19 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
   }, [externalListenTrigger]);
 
   useEffect(() => {
+    if (externalAutoPlayTrigger !== prevAutoPlayTriggerRef.current) {
+      prevAutoPlayTriggerRef.current = externalAutoPlayTrigger;
+      void handleToggleAutoPlay();
+    }
+  }, [externalAutoPlayTrigger]);
+
+  useEffect(() => {
     onActionStateChange?.({
       isContinuousPlaying,
+      isAutoPlaying,
       isCombination: Boolean(card.combination),
     });
-  }, [isContinuousPlaying, card.combination, onActionStateChange]);
+  }, [isContinuousPlaying, isAutoPlaying, card.combination, onActionStateChange]);
 
   return (
     <div className="w-full flex flex-col items-center select-none font-korean-gothic pb-0 sm:pb-1">
@@ -621,7 +805,9 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
         <div className="w-full">
           <div
             onClick={handleCardClick}
-            className="w-full min-h-[400px] sm:min-h-[460px] lg:min-h-[520px] bg-[#FFFBEB] rounded-lg border-2 sm:border-4 border-[#FCD34D] shadow-lg pt-3 sm:pt-5 px-3 sm:px-6 pb-3 sm:pb-5 flex flex-col items-center justify-between transition-shadow hover:shadow-xl cursor-pointer relative overflow-hidden"
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+            className="w-full min-h-[400px] sm:min-h-[460px] lg:min-h-[682px] bg-[#FFFBEB] rounded-lg border-2 sm:border-4 border-[#FCD34D] shadow-lg pt-3 sm:pt-5 px-3 sm:px-6 lg:px-20 pb-3 sm:pb-5 flex flex-col items-center justify-between transition-shadow hover:shadow-xl cursor-pointer relative overflow-hidden touch-pan-y"
           >
             {/* Top-Left Guide Text */}
             <div className="absolute top-4 sm:top-5 left-4 sm:left-5 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-white/90 border border-[#FCD34D]/50 text-[#78350F] text-[11px] sm:text-xs font-black pointer-events-none shadow-xs">
@@ -661,6 +847,8 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
               </div>
             )}
 
+            {/* PC 확장 시 내부 요소 그룹 일괄 스케일 래퍼 */}
+            <div className="w-full flex-1 flex flex-col items-center justify-center lg:scale-[1.2] lg:origin-center">
             {/* 5단원 이상(글자 결합 카드): 모바일에서 좌우 내비게이션 버튼(<</<<, >/>>) 터치를 가리지 않도록 래퍼는 pointer-events-none, 버튼만 pointer-events-auto */}
             {card.combination && (
               <div className="pointer-events-none relative w-full pt-12 sm:pt-10 pb-1 flex items-center justify-center z-20">
@@ -1488,56 +1676,35 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
                 </div>
               </div>
             )}
-
-            {/* 왼쪽 이전 (<) + 이전단원 (<<) 버튼 */}
-            <div className="absolute left-1.5 sm:left-3 top-18 sm:top-24 z-[30] flex flex-col gap-1.5">
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handlePrev();
-                }}
-                className="h-20 sm:h-24 w-11 sm:w-15 rounded-md bg-transparent hover:bg-[#FCD34D]/15 active:scale-95 border-2 border-[#FCD34D] shadow-none flex items-center justify-center text-slate-800 cursor-pointer transition-all hover:border-[#B45309]"
-                title={commonUi.prevCard}
-                aria-label={commonUi.prevCard}
-              >
-                <ChevronLeft className="w-6 h-6 sm:w-7 sm:h-7 text-[#B45309]" />
-              </button>
-              <button
-                type="button"
-                onClick={handlePrevUnit}
-                className="h-10 sm:h-12 w-11 sm:w-15 rounded-md bg-transparent hover:bg-[#FCD34D]/15 active:scale-95 border-2 border-[#FCD34D] shadow-none flex items-center justify-center text-slate-800 cursor-pointer transition-all hover:border-[#B45309]"
-                title={commonUi.prevUnit}
-                aria-label={commonUi.prevUnit}
-              >
-                <ChevronsLeft className="w-5 h-5 sm:w-6 sm:h-6 text-[#B45309]" />
-              </button>
             </div>
 
-            {/* 오른쪽 다음 (>) + 다음단원 (>>) 버튼 */}
-            <div className="absolute right-1.5 sm:right-3 top-18 sm:top-24 z-[30] flex flex-col gap-1.5">
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleNext();
-                }}
-                className="h-20 sm:h-24 w-11 sm:w-15 rounded-md bg-transparent hover:bg-[#FCD34D]/15 active:scale-95 border-2 border-[#FCD34D] shadow-none flex items-center justify-center text-slate-800 cursor-pointer transition-all hover:border-[#B45309]"
-                title={commonUi.nextCard}
-                aria-label={commonUi.nextCard}
-              >
-                <ChevronRight className="w-6 h-6 sm:w-7 sm:h-7 text-[#B45309]" />
-              </button>
-              <button
-                type="button"
-                onClick={handleNextUnit}
-                className="h-10 sm:h-12 w-11 sm:w-15 rounded-md bg-transparent hover:bg-[#FCD34D]/15 active:scale-95 border-2 border-[#FCD34D] shadow-none flex items-center justify-center text-slate-800 cursor-pointer transition-all hover:border-[#B45309]"
-                title={commonUi.nextUnit}
-                aria-label={commonUi.nextUnit}
-              >
-                <ChevronsRight className="w-5 h-5 sm:w-6 sm:h-6 text-[#B45309]" />
-              </button>
-            </div>
+            {/* 왼쪽 이전 (<) 버튼 (모바일 컴팩트 · PC 대형) */}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                handlePrev();
+              }}
+              className="flex absolute left-1.5 sm:left-3 lg:left-5 top-1/2 -translate-y-1/2 z-[30] w-9 h-12 sm:w-10 sm:h-14 lg:w-14 lg:h-28 rounded-xl lg:rounded-2xl bg-white/80 hover:bg-white active:scale-95 border lg:border-2 border-[#FCD34D] hover:border-[#B45309] shadow-sm hover:shadow-md items-center justify-center cursor-pointer transition-all hover:scale-105"
+              title={commonUi.prevCard}
+              aria-label={commonUi.prevCard}
+            >
+              <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6 lg:w-8 lg:h-8 stroke-[2.5] text-[#B45309]" />
+            </button>
+
+            {/* 오른쪽 다음 (>) 버튼 (모바일 컴팩트 · PC 대형) */}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleNext();
+              }}
+              className="flex absolute right-1.5 sm:right-3 lg:right-5 top-1/2 -translate-y-1/2 z-[30] w-9 h-12 sm:w-10 sm:h-14 lg:w-14 lg:h-28 rounded-xl lg:rounded-2xl bg-white/80 hover:bg-white active:scale-95 border lg:border-2 border-[#FCD34D] hover:border-[#B45309] shadow-sm hover:shadow-md items-center justify-center cursor-pointer transition-all hover:scale-105"
+              title={commonUi.nextCard}
+              aria-label={commonUi.nextCard}
+            >
+              <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 lg:w-8 lg:h-8 stroke-[2.5] text-[#B45309]" />
+            </button>
           </div>
         </div>
       </div>

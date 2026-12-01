@@ -16,6 +16,7 @@ import {
   Globe
 } from 'lucide-react';
 import { SupportedLanguage, getLanguageMeta } from '../types';
+import { CONTROL_BAR_UI } from '../i18n/extraUiTranslations';
 import { speakKorean, playCutePop, playSuccessChime, playGentleBoop } from '../utils/audio';
 import { ManduMascot } from './ManduMascot';
 
@@ -969,7 +970,7 @@ export const RealtimeVoiceModal: React.FC<RealtimeVoiceModalProps> = ({
                     className="min-h-[40px] px-3 bg-emerald-500 hover:bg-emerald-600 text-white rounded-md text-xs font-bold flex items-center gap-1 flex-shrink-0 shadow-xs"
                   >
                     <Volume2 className="w-4 h-4" />
-                    <span>다시 듣기</span>
+                    <span>{(CONTROL_BAR_UI[lang] || CONTROL_BAR_UI.ko).replayAudio}</span>
                   </button>
                 </motion.div>
               )}

@@ -4,14 +4,12 @@ import {
   Volume2,
   ChevronLeft,
   ChevronRight,
-  ChevronsLeft,
-  ChevronsRight,
   ChevronDown,
   Star,
-  Search,
   Printer,
   X,
-  LayoutGrid
+  LayoutGrid,
+  BookOpen,
 } from 'lucide-react';
 import { ManduMascot } from './ManduMascot';
 import { SupportedLanguage } from '../types';
@@ -21,6 +19,11 @@ import { getBaseWordParts, getOptionBCharMapping, getFallingCardText, getFlashca
 import { getVerbConjugatedMeaning } from '../data/verbConjugatedMeanings';
 import { VERB_UNIT_META, VerbUnitType, VerbCardItem } from '../data/verbUnitMeta';
 import { VERB_CARDS_BY_UNIT } from '../data/verbCardsData';
+import {
+  useAdminCurriculumConfig,
+  getOrderedVerbMeta,
+  isUnitLocked,
+} from '../utils/adminCurriculumConfig';
 
 export { VERB_UNIT_META, VERB_CARDS_BY_UNIT };
 export type { VerbUnitType, VerbCardItem };
@@ -34,8 +37,8 @@ interface VerbConjugationSectionProps {
   hideStickyUnitBar?: boolean;
   hideCardTopControls?: boolean;
   externalTipTrigger?: number;
-  externalHintTrigger?: number;
-  onActionStateChange?: (state: { showHint: boolean; showTip: boolean }) => void;
+  externalAutoPlayTrigger?: number;
+  onActionStateChange?: (state: { showTip: boolean; isAutoPlaying: boolean }) => void;
 }
 
 
@@ -48,37 +51,128 @@ export const VerbConjugationSection: React.FC<VerbConjugationSectionProps> = ({
   hideStickyUnitBar = false,
   hideCardTopControls = false,
   externalTipTrigger = 0,
-  externalHintTrigger = 0,
+  externalAutoPlayTrigger = 0,
   onActionStateChange,
 }) => {
+  const MAX_AUTOPLAY_UNITS = 5;
+  const MAGIC_TRANSFORM_UNITS = new Set<VerbUnitType>([
+    'unit4', 'unit5', 'unit9', 'unit10', 'unit11', 'unit15',
+    'unit17', 'unit18', 'unit19', 'unit20', 'unit21', 'unit22',
+    'unit25', 'unit26', 'unit27', 'unit29', 'unit30',
+  ]);
+  const [adminConfig] = useAdminCurriculumConfig();
+  const orderedVerbMeta = React.useMemo(() => getOrderedVerbMeta(adminConfig), [adminConfig]);
   const [viewMode, setViewMode] = useState<'flashcard' | 'worksheet'>('flashcard');
   const [internalUnit, setInternalUnit] = useState<VerbUnitType>('unit1');
   const selectedUnit = propSelectedUnit ?? internalUnit;
   const [cardIndex, setCardIndex] = useState(0);
   const [isCovered, setIsCovered] = useState(false);
   const [isMagicTransformed, setIsMagicTransformed] = useState(false);
-  const [showHint, setShowHint] = useState(false);
   const [showTipModal, setShowTipModal] = useState(false);
   const [savedVerbs, setSavedVerbs] = useState<string[]>([]);
+  const [isAutoPlaying, setIsAutoPlaying] = useState(false);
   const magicTimerRef = useRef<NodeJS.Timeout | null>(null);
   const prevTipTriggerRef = useRef<number>(externalTipTrigger);
-  const prevHintTriggerRef = useRef<number>(externalHintTrigger);
+  const prevAutoPlayTriggerRef = useRef<number>(externalAutoPlayTrigger);
+  const autoPlaySessionRef = useRef<number>(0);
+  const isAutoPlayingRef = useRef<boolean>(false);
+  const isAutoAdvancingUnitRef = useRef<boolean>(false);
+  const autoPlayTimersRef = useRef<number[]>([]);
 
   const cardList = VERB_CARDS_BY_UNIT[selectedUnit] || VERB_CARDS_BY_UNIT.unit1;
   const currentCard = cardList[cardIndex] || cardList[0];
   const isSaved = savedVerbs.includes(currentCard.baseWord);
 
+  const stopSpeechSafely = () => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+  };
+
+  const stopAutoPlay = () => {
+    autoPlaySessionRef.current += 1;
+    isAutoPlayingRef.current = false;
+    setIsAutoPlaying(false);
+    autoPlayTimersRef.current.forEach((id) => window.clearTimeout(id));
+    autoPlayTimersRef.current = [];
+    if (magicTimerRef.current) {
+      clearTimeout(magicTimerRef.current);
+      magicTimerRef.current = null;
+    }
+    stopSpeechSafely();
+  };
+
+  useEffect(() => {
+    return () => {
+      stopAutoPlay();
+    };
+  }, []);
+
+  const waitWithSession = (ms: number, sessionId: number): Promise<boolean> =>
+    new Promise((resolve) => {
+      if (autoPlaySessionRef.current !== sessionId) {
+        resolve(false);
+        return;
+      }
+      const id = window.setTimeout(() => {
+        autoPlayTimersRef.current = autoPlayTimersRef.current.filter((t) => t !== id);
+        resolve(autoPlaySessionRef.current === sessionId);
+      }, ms);
+      autoPlayTimersRef.current.push(id);
+    });
+
+  const speakWithSession = (text: string, sessionId: number): Promise<boolean> =>
+    new Promise((resolve) => {
+      if (autoPlaySessionRef.current !== sessionId) {
+        resolve(false);
+        return;
+      }
+      let settled = false;
+      let fallbackTimer: number | null = null;
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        if (fallbackTimer !== null) {
+          window.clearTimeout(fallbackTimer);
+          autoPlayTimersRef.current = autoPlayTimersRef.current.filter((t) => t !== fallbackTimer);
+        }
+        resolve(autoPlaySessionRef.current === sessionId);
+      };
+      const estimatedMs = Math.max(1150, Math.min(3400, 750 + text.length * 240));
+      fallbackTimer = window.setTimeout(done, estimatedMs);
+      autoPlayTimersRef.current.push(fallbackTimer);
+
+      const started = speakKorean(text, 0.85, 1.0, done);
+      if (!started) {
+        // fallbackTimer paces silently if SpeechSynthesis is unavailable
+      }
+    });
+
+  // 단원 외부 변경 시 자동 재생 중단 및 인덱스 초기화
+  useEffect(() => {
+    if (isAutoAdvancingUnitRef.current) {
+      isAutoAdvancingUnitRef.current = false;
+      return;
+    }
+    if (isAutoPlayingRef.current) {
+      stopAutoPlay();
+    }
+    setCardIndex(0);
+  }, [selectedUnit]);
+
   // 1. 단어 바뀌거나 첫 로드 시 '기본형' 자동 발음 (0.2s 지연) 및 상태 초기화
   useEffect(() => {
+    if (isAutoPlayingRef.current) return;
     setIsCovered(false);
     setIsMagicTransformed(false);
     if (magicTimerRef.current) {
       clearTimeout(magicTimerRef.current);
       magicTimerRef.current = null;
     }
-    setShowHint(false);
     const timer = setTimeout(() => {
-      speakKorean(currentCard.baseWord, 0.85);
+      if (!isAutoPlayingRef.current) {
+        speakKorean(currentCard.baseWord, 0.85);
+      }
     }, 200);
     return () => {
       clearTimeout(timer);
@@ -89,37 +183,139 @@ export const VerbConjugationSection: React.FC<VerbConjugationSectionProps> = ({
     };
   }, [selectedUnit, cardIndex]);
 
+  const startAutoPlay = async () => {
+    stopAutoPlay();
+    const sessionId = autoPlaySessionRef.current;
+    isAutoPlayingRef.current = true;
+    setIsAutoPlaying(true);
+
+    const unlockedUnits = orderedVerbMeta.filter(
+      (u) => !isUnitLocked(adminConfig, 'verb', u.id)
+    );
+    const startUnitIdx = Math.max(
+      0,
+      unlockedUnits.findIndex((u) => u.id === selectedUnit)
+    );
+    const targetUnits = unlockedUnits.slice(startUnitIdx, startUnitIdx + MAX_AUTOPLAY_UNITS);
+
+    if (targetUnits.length === 0) {
+      stopAutoPlay();
+      return;
+    }
+
+    for (let uOffset = 0; uOffset < targetUnits.length; uOffset++) {
+      if (autoPlaySessionRef.current !== sessionId) return;
+      const unitId = targetUnits[uOffset].id;
+      const unitCards = VERB_CARDS_BY_UNIT[unitId] || [];
+      if (unitCards.length === 0) continue;
+
+      if (uOffset > 0) {
+        isAutoAdvancingUnitRef.current = true;
+        setInternalUnit(unitId);
+        onSelectUnit?.(unitId);
+        setCardIndex(0);
+        setIsCovered(false);
+        setIsMagicTransformed(false);
+        const okGap = await waitWithSession(380, sessionId);
+        if (!okGap) return;
+      }
+
+      const startCardIdx =
+        uOffset === 0 ? Math.min(Math.max(0, cardIndex), unitCards.length - 1) : 0;
+      const hasMagic = MAGIC_TRANSFORM_UNITS.has(unitId);
+
+      for (let i = startCardIdx; i < unitCards.length; i++) {
+        if (autoPlaySessionRef.current !== sessionId) return;
+        const c = unitCards[i];
+        setCardIndex(i);
+        setIsCovered(false);
+        setIsMagicTransformed(false);
+
+        if (!(await waitWithSession(220, sessionId))) return;
+        if (!(await speakWithSession(c.baseWord, sessionId))) return;
+        if (!(await waitWithSession(420, sessionId))) return;
+
+        playPaperFlipSound();
+        setIsCovered(true);
+        if (hasMagic) {
+          const mId = window.setTimeout(() => {
+            autoPlayTimersRef.current = autoPlayTimersRef.current.filter((t) => t !== mId);
+            if (autoPlaySessionRef.current === sessionId) {
+              setIsMagicTransformed(true);
+            }
+          }, 760);
+          autoPlayTimersRef.current.push(mId);
+        }
+
+        if (!(await speakWithSession(c.conjugatedWord, sessionId))) return;
+        if (!(await waitWithSession(hasMagic ? 1350 : 1150, sessionId))) return;
+      }
+    }
+
+    if (autoPlaySessionRef.current === sessionId) {
+      isAutoPlayingRef.current = false;
+      setIsAutoPlaying(false);
+      playSuccessChime();
+    }
+  };
+
+  const handleToggleAutoPlay = () => {
+    if (isAutoPlayingRef.current) {
+      stopAutoPlay();
+    } else {
+      void startAutoPlay();
+    }
+  };
+
   // 2. 단원 변경 핸들러
   const handleUnitChange = (unit: VerbUnitType) => {
+    stopAutoPlay();
     playCutePop();
     setInternalUnit(unit);
     onSelectUnit?.(unit);
     setCardIndex(0);
   };
 
+  // Mobile horizontal swipe tracking
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const swipeHandledRef = useRef(false);
+
   // 3. 이전 / 다음 카드 핸들러
   const handlePrev = () => {
+    stopAutoPlay();
     playCutePop();
     setCardIndex(prev => (prev > 0 ? prev - 1 : cardList.length - 1));
   };
 
   const handleNext = () => {
+    stopAutoPlay();
     playCutePop();
     setCardIndex(prev => (prev < cardList.length - 1 ? prev + 1 : 0));
   };
 
-  const handlePrevUnit = (e?: React.MouseEvent) => {
-    if (e) e.stopPropagation();
-    const curIdx = VERB_UNIT_META.findIndex((u) => u.id === selectedUnit);
-    const prevIdx = curIdx > 0 ? curIdx - 1 : VERB_UNIT_META.length - 1;
-    handleUnitChange(VERB_UNIT_META[prevIdx].id);
+  const handleTouchStart = (e: React.TouchEvent) => {
+    const touch = e.touches[0];
+    if (!touch) return;
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+    swipeHandledRef.current = false;
   };
 
-  const handleNextUnit = (e?: React.MouseEvent) => {
-    if (e) e.stopPropagation();
-    const curIdx = VERB_UNIT_META.findIndex((u) => u.id === selectedUnit);
-    const nextIdx = curIdx < VERB_UNIT_META.length - 1 ? curIdx + 1 : 0;
-    handleUnitChange(VERB_UNIT_META[nextIdx].id);
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    if (!start) return;
+    const touch = e.changedTouches[0];
+    if (!touch) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      swipeHandledRef.current = true;
+      if (dx < 0) {
+        handleNext();
+      } else {
+        handlePrev();
+      }
+    }
   };
 
   // 4. 플래시카드 클릭 시 토글 반복 학습
@@ -127,6 +323,15 @@ export const VerbConjugationSection: React.FC<VerbConjugationSectionProps> = ({
   // 4·5단원 및 9·10단원: 카드가 내려온 후 (~700ms) 보라색(#9333EA) 매직 전환
   // 적용 상태 -> 올라가서 기본형 복귀 및 기본형 발음
   const handleCardClick = () => {
+    if (swipeHandledRef.current) {
+      swipeHandledRef.current = false;
+      return;
+    }
+    if (isAutoPlayingRef.current) {
+      stopAutoPlay();
+      playCutePop();
+      return;
+    }
     playPaperFlipSound();
     if (magicTimerRef.current) {
       clearTimeout(magicTimerRef.current);
@@ -166,14 +371,7 @@ export const VerbConjugationSection: React.FC<VerbConjugationSectionProps> = ({
     }
   };
 
-  // 5. 돋보기 힌트 버튼 클릭 (순수 힌트 팝업 토글)
-  const handleMagnifierClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    playCutePop();
-    setShowHint(prev => !prev);
-  };
-
-  // 5-2. 해볼쌤 팁 버튼 클릭 (단원별 팁 모달 팝업 열기)
+  // 5. 해볼쌤 팁 버튼 클릭 (단원별 팁 모달 팝업 열기)
   const handleTipClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     playCutePop();
@@ -188,15 +386,15 @@ export const VerbConjugationSection: React.FC<VerbConjugationSectionProps> = ({
   }, [externalTipTrigger]);
 
   useEffect(() => {
-    if (externalHintTrigger !== prevHintTriggerRef.current) {
-      prevHintTriggerRef.current = externalHintTrigger;
-      setShowHint((prev) => !prev);
+    if (externalAutoPlayTrigger !== prevAutoPlayTriggerRef.current) {
+      prevAutoPlayTriggerRef.current = externalAutoPlayTrigger;
+      handleToggleAutoPlay();
     }
-  }, [externalHintTrigger]);
+  }, [externalAutoPlayTrigger]);
 
   useEffect(() => {
-    onActionStateChange?.({ showHint, showTip: showTipModal });
-  }, [showHint, showTipModal, onActionStateChange]);
+    onActionStateChange?.({ showTip: showTipModal, isAutoPlaying });
+  }, [showTipModal, isAutoPlaying, onActionStateChange]);
 
   // 6. 음성 듣기 버튼 클릭
   const handleSpeak = (e: React.MouseEvent) => {
@@ -227,94 +425,63 @@ export const VerbConjugationSection: React.FC<VerbConjugationSectionProps> = ({
     );
   };
 
-  // 8. "Click the magnifying glass to get a hint" 언어별 번역 문구
-  const hintLabels: Record<SupportedLanguage | 'ko', string> = {
-    ko: '돋보기를 클릭하면 힌트를 볼 수 있어요 🔍',
-    en: 'Click the magnifying glass to get a hint 🔍',
-    vi: 'Nhấn vào kính lúp để xem gợi ý 🔍',
-    bn: 'ইঙ্গিত পেতে ম্যাগনিফাইং গ্লাসে ক্লিক করুন 🔍',
-    zh: '点击放大镜查看提示 🔍',
-    ru: 'Нажмите на лупу, чтобы увидеть подсказку 🔍',
-    ja: '虫眼鏡をクリックするとヒントが表示されます 🔍',
-    mn: 'Томруулагч дээр дарж зөвлөмж авна уу 🔍',
-  };
-
-  // 플래시카드 상단 안내, 힌트, 팁 버튼 다국어 번역 문구 (웹앱 [내언어로 이용하기] 연동)
+  // 플래시카드 상단 안내, 팁 버튼 다국어 번역 문구 (웹앱 [내언어로 이용하기] 연동)
   const flashcardUiLabels: Record<SupportedLanguage | 'ko', {
     clickWordGuide: string;
-    hint: string;
     tip: string;
-    hintTitle: string;
     tipTitle: string;
     listenSentence: string;
   }> = {
     en: {
       clickWordGuide: 'Click to see conjugation',
-      hint: 'Hint',
       tip: 'Tip',
-      hintTitle: 'View vowel hint',
       tipTitle: "View Teacher's Tip",
       listenSentence: 'Click to listen',
     },
     ko: {
       clickWordGuide: '클릭하여 활용 확인',
-      hint: '힌트',
       tip: '팁',
-      hintTitle: '어간 모음 힌트 보기',
       tipTitle: '해볼쌤 팁 보기',
       listenSentence: '클릭해서 예문 듣기',
     },
     vi: {
       clickWordGuide: 'Nhấn để xem chia động từ',
-      hint: 'Gợi ý',
       tip: 'Mẹo',
-      hintTitle: 'Xem gợi ý nguyên âm',
       tipTitle: 'Xem mẹo học',
       listenSentence: 'Nhấn để nghe câu mẫu',
     },
     bn: {
       clickWordGuide: 'রূপান্তর দেখতে ক্লিক করুন',
-      hint: 'ইঙ্গিত',
       tip: 'টিপস',
-      hintTitle: 'ইঙ্গিত দেখুন',
       tipTitle: 'শিক্ষকের পরামর্শ দেখুন',
       listenSentence: 'বাক্য শুনতে ক্লিক করুন',
     },
     zh: {
       clickWordGuide: '点击查看活用',
-      hint: '提示',
       tip: '秘诀',
-      hintTitle: '查看元音提示',
       tipTitle: '查看教师小贴士',
       listenSentence: '点击听例句',
     },
     ru: {
       clickWordGuide: 'Нажмите, чтобы увидеть форму',
-      hint: 'Подсказка',
       tip: 'Совет',
-      hintTitle: 'Посмотреть подсказку',
       tipTitle: 'Совет учителя',
       listenSentence: 'Нажмите, чтобы послушать',
     },
     ja: {
       clickWordGuide: 'クリックして活用を確認',
-      hint: 'ヒント',
       tip: 'コツ',
-      hintTitle: '語幹母音のヒントを見る',
       tipTitle: '先生のコツを見る',
       listenSentence: 'クリックして例文を聞く',
     },
     mn: {
       clickWordGuide: 'Хувирлыг харахын тулд дарна уу',
-      hint: 'Зөвлөгөө',
       tip: 'Санамж',
-      hintTitle: 'Зөвлөмж харах',
       tipTitle: 'Багшийн санамж',
       listenSentence: 'Жишээ өгүүлбэр сонсох',
     },
   };
 
-  const hintText = hintLabels[uiLang] || hintLabels.ko;
   const fcUiLabels = flashcardUiLabels[uiLang] || flashcardUiLabels.ko;
   const commonUi = FLASHCARD_COMMON_UI[uiLang] || FLASHCARD_COMMON_UI.ko;
   const navUi = NAV_UI[uiLang] || NAV_UI.ko;
@@ -322,27 +489,6 @@ export const VerbConjugationSection: React.FC<VerbConjugationSectionProps> = ({
   const baseMeaning = currentCard.meanings[lang] || currentCard.meanings.en;
   const conjugatedMeaning = getVerbConjugatedMeaning(currentCard.id, lang) || baseMeaning;
   const currentMeaning = isCovered ? conjugatedMeaning : baseMeaning;
-
-  const renderSpeechBubble = () => (
-    <AnimatePresence>
-      {showHint && (
-        <motion.div
-          initial={{ opacity: 0, scale: 0.6, y: 4 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.6, y: 4 }}
-          transition={{ type: 'spring', stiffness: 500, damping: 25 }}
-          className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 flex flex-col items-center pointer-events-none z-40"
-        >
-          <div className="px-2.5 py-1 bg-red-500 text-white font-black text-xs sm:text-sm rounded-lg shadow-md border border-white flex items-center gap-1 whitespace-nowrap">
-            <span>🔍</span>
-            <span>{currentCard.vowelHint}</span>
-          </div>
-          {/* 말풍선 뾰족한 꼭짓점 (부모 음절 수평 50% 중심에 일치) */}
-          <div className="w-0 h-0 border-x-[6px] border-x-transparent border-t-[7px] border-t-red-500" />
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
 
   return (
     <div className="w-full max-w-[1312px] lg:max-w-full mx-auto px-1 sm:px-4 lg:px-0 space-y-1 sm:space-y-1.5 font-korean-gothic">
@@ -386,50 +532,33 @@ export const VerbConjugationSection: React.FC<VerbConjugationSectionProps> = ({
         <div className="w-full">
           <div
             onClick={handleCardClick}
-            className="relative min-h-[400px] sm:min-h-[460px] lg:min-h-[520px] w-full rounded-lg pt-3 sm:pt-5 px-3 sm:px-6 pb-2 sm:pb-5 shadow-lg border-2 sm:border-4 border-[#B3ABD4] flex flex-col justify-between transition-shadow hover:shadow-xl bg-[#F5F3FA] cursor-pointer select-none overflow-hidden"
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+            className="relative min-h-[400px] sm:min-h-[460px] lg:min-h-[682px] w-full rounded-lg pt-3 sm:pt-5 px-3 sm:px-6 lg:px-20 pb-2 sm:pb-5 shadow-lg border-2 sm:border-4 border-[#B3ABD4] flex flex-col justify-between transition-shadow hover:shadow-xl bg-[#F5F3FA] cursor-pointer select-none overflow-hidden touch-pan-y"
           >
               {/* Top-Left Guide Text: Click the word (다국어 연동) */}
               <div className="absolute top-4 sm:top-5 left-4 sm:left-5 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-white/90 border border-[#C5BFE0] text-[#463B74] text-[11px] sm:text-xs font-black pointer-events-none shadow-xs">
                 <span>{fcUiLabels.clickWordGuide}</span>
               </div>
 
-              {/* Top Row on Card: 해볼쌤 팁(왼쪽) + 힌트(오른쪽) 가로 배치 (3행 승격 시 중복 숨김) */}
+              {/* Top Row on Card: 해볼쌤 팁 버튼 (3행 승격 시 중복 숨김) */}
               {!hideCardTopControls && (
               <div className="absolute top-4 sm:top-5 right-4 sm:right-5 flex items-center gap-2 z-20">
-                {/* 1) 해볼쌤 팁 버튼 (돋보기 왼쪽으로 이동) */}
                 <button
                   type="button"
                   onClick={handleTipClick}
-                  className="w-9 h-9 sm:w-10 sm:h-10 rounded-md flex flex-col items-center justify-center transition-all cursor-pointer shadow-2xs border bg-white/90 hover:bg-amber-50 active:scale-95 border-amber-300 text-amber-950 group"
+                  className="w-9 h-9 sm:w-10 sm:h-10 rounded-md flex flex-col items-center justify-center transition-all cursor-pointer shadow-2xs border bg-white/90 hover:bg-[#EAE5F5] active:scale-95 border-[#B3ABD4] text-[#463B74] group"
                   title={fcUiLabels.tipTitle}
                   aria-label={fcUiLabels.tip}
                 >
-                  <div className="w-4.5 h-4.5 sm:w-5 sm:h-5 flex items-center justify-center pointer-events-none">
-                    <ManduMascot size="xs" interactive={false} />
-                  </div>
-                  <span className="text-[8.5px] sm:text-[9.5px] font-black leading-none mt-0.5 text-amber-900">{fcUiLabels.tip}</span>
-                </button>
-
-                {/* 2) 힌트 버튼 (돋보기) */}
-                <button
-                  type="button"
-                  onClick={handleMagnifierClick}
-                  className={`w-9 h-9 sm:w-10 sm:h-10 rounded-md flex flex-col items-center justify-center transition-all cursor-pointer shadow-2xs border ${
-                    showHint
-                      ? 'bg-amber-300 text-amber-950 border-amber-400 ring-2 ring-amber-300'
-                      : 'bg-white/90 hover:bg-[#EAE5F5] text-[#463B74] border-[#C5BFE0]'
-                  } active:scale-95`}
-                  title={fcUiLabels.hintTitle}
-                  aria-label={fcUiLabels.hint}
-                >
-                  <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#7669A8]" />
-                  <span className="text-[9px] sm:text-[10px] font-black leading-none mt-0.5">{fcUiLabels.hint}</span>
+                  <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#7669A8] pointer-events-none" />
+                  <span className="text-[8.5px] sm:text-[9.5px] font-black leading-none mt-0.5 text-[#463B74]">{fcUiLabels.tip}</span>
                 </button>
               </div>
               )}
 
               {/* Card Center Content with streamlined vertical gaps */}
-              <div className="flex flex-col items-center justify-start sm:justify-center flex-1 text-center pt-14 sm:pt-0 sm:my-auto">
+              <div className="flex flex-col items-center justify-start sm:justify-center flex-1 text-center pt-14 sm:pt-0 sm:my-auto lg:scale-[1.2] lg:origin-center">
                 
                 {/* 1. Visual Illustration */}
                 <div className="mb-3 sm:mb-4 flex items-center justify-center">
@@ -549,28 +678,20 @@ export const VerbConjugationSection: React.FC<VerbConjugationSectionProps> = ({
                               }}
                               className={`${cardTextSizeClass} font-black tracking-normal leading-tight font-badasseugi text-right inline-flex items-center`}
                             >
-                              {activeStemChars.map((item, idx, arr) => {
-                                const isStemLast = idx === arr.length - 1;
-                                const isBubbleTarget = isStemLast && !isHadaUnit;
-                                return (
-                                  <span
-                                    key={idx}
-                                    className={isBubbleTarget ? 'relative inline-block' : 'inline-block'}
+                              {activeStemChars.map((item, idx) => (
+                                <span key={idx} className="inline-block">
+                                  <motion.span
+                                    key={`${currentCard.id}-${idx}-${shouldAnimateStemMorph ? 'magic' : 'base'}`}
+                                    initial={shouldAnimateStemMorph ? { opacity: 0.25, scale: 0.96 } : false}
+                                    animate={{ opacity: 1, scale: 1 }}
+                                    transition={{ duration: 0.45, ease: 'easeInOut' }}
+                                    style={{ color: item.color }}
+                                    className="inline-block"
                                   >
-                                    <motion.span
-                                      key={`${currentCard.id}-${idx}-${shouldAnimateStemMorph ? 'magic' : 'base'}`}
-                                      initial={shouldAnimateStemMorph ? { opacity: 0.25, scale: 0.96 } : false}
-                                      animate={{ opacity: 1, scale: 1 }}
-                                      transition={{ duration: 0.45, ease: 'easeInOut' }}
-                                      style={{ color: item.color }}
-                                      className="inline-block"
-                                    >
-                                      {item.char}
-                                    </motion.span>
-                                    {isBubbleTarget && renderSpeechBubble()}
-                                  </span>
-                                );
-                              })}
+                                    {item.char}
+                                  </motion.span>
+                                </span>
+                              ))}
                             </div>
                           </div>
                         </div>
@@ -590,19 +711,11 @@ export const VerbConjugationSection: React.FC<VerbConjugationSectionProps> = ({
                                 }}
                                 className={`${cardTextSizeClass} font-black tracking-normal leading-tight font-badasseugi text-left inline-flex items-center`}
                               >
-                                {magicData.baseEnding.split('').map((char, idx) => {
-                                  const isEndingFirst = idx === 0;
-                                  const isBubbleTarget = isEndingFirst && isHadaUnit && !isCovered;
-                                  return (
-                                    <span
-                                      key={idx}
-                                      className={isBubbleTarget ? 'relative inline-block' : 'inline-block'}
-                                    >
-                                      {char}
-                                      {isBubbleTarget && renderSpeechBubble()}
-                                    </span>
-                                  );
-                                })}
+                                {magicData.baseEnding.split('').map((char, idx) => (
+                                  <span key={idx} className="inline-block">
+                                    {char}
+                                  </span>
+                                ))}
                               </div>
                             </div>
 
@@ -689,10 +802,9 @@ export const VerbConjugationSection: React.FC<VerbConjugationSectionProps> = ({
                                       >
                                         <span
                                           style={{ color: magicData.midAdverbColor || '#16A34A' }}
-                                          className="mr-1.5 sm:mr-2 relative inline-block"
+                                          className="mr-1.5 sm:mr-2 inline-block"
                                         >
                                           {magicData.midAdverb}
-                                          {isHadaUnit && isCovered && renderSpeechBubble()}
                                         </span>
                                         <span style={{ color: '#EF4444' }}>
                                           {magicData.fallingRedEnding}
@@ -735,19 +847,11 @@ export const VerbConjugationSection: React.FC<VerbConjugationSectionProps> = ({
                                         }}
                                         className={`${cardTextSizeClass} font-black tracking-normal leading-tight font-badasseugi text-left inline-flex items-center`}
                                       >
-                                        {magicData.fallingRedEnding.split('').map((char, idx) => {
-                                          const isEndingFirst = idx === 0;
-                                          const isBubbleTarget = isEndingFirst && isHadaUnit && isCovered;
-                                          return (
-                                            <span
-                                              key={idx}
-                                              className={isBubbleTarget ? 'relative inline-block' : 'inline-block'}
-                                            >
-                                              {char === ' ' ? '\u00A0' : char}
-                                              {isBubbleTarget && renderSpeechBubble()}
-                                            </span>
-                                          );
-                                        })}
+                                        {magicData.fallingRedEnding.split('').map((char, idx) => (
+                                          <span key={idx} className="inline-block">
+                                            {char === ' ' ? '\u00A0' : char}
+                                          </span>
+                                        ))}
                                       </div>
                                     )}
                                   </div>
@@ -795,55 +899,33 @@ export const VerbConjugationSection: React.FC<VerbConjugationSectionProps> = ({
 
               </div>
 
-              {/* 왼쪽 이전 (<) + 이전단원 (<<) 버튼 */}
-              <div className="absolute left-1.5 sm:left-3 top-18 sm:top-24 z-[15] flex flex-col gap-1.5">
-                <button
-                  type="button"
-                  onClick={e => {
-                    e.stopPropagation();
-                    handlePrev();
-                  }}
-                  className="h-20 sm:h-24 w-12 sm:w-15 rounded-md bg-transparent hover:bg-[#7669A8]/12 active:scale-95 border-2 border-[#B3ABD4] shadow-none flex items-center justify-center text-slate-800 cursor-pointer transition-all hover:border-[#9B91C2]"
-                  title={commonUi.prevCard}
-                  aria-label={commonUi.prevCard}
-                >
-                  <ChevronLeft className="w-6 h-6 sm:w-7 sm:h-7 text-[#7669A8]" />
-                </button>
-                <button
-                  type="button"
-                  onClick={handlePrevUnit}
-                  className="h-10 sm:h-12 w-12 sm:w-15 rounded-md bg-transparent hover:bg-[#7669A8]/12 active:scale-95 border-2 border-[#B3ABD4] shadow-none flex items-center justify-center text-slate-800 cursor-pointer transition-all hover:border-[#9B91C2]"
-                  title={commonUi.prevUnit}
-                  aria-label={commonUi.prevUnit}
-                >
-                  <ChevronsLeft className="w-5 h-5 sm:w-6 sm:h-6 text-[#7669A8]" />
-                </button>
-              </div>
+              {/* 왼쪽 이전 (<) 버튼 (모바일 컴팩트 · PC 대형) */}
+              <button
+                type="button"
+                onClick={e => {
+                  e.stopPropagation();
+                  handlePrev();
+                }}
+                className="flex absolute left-1.5 sm:left-3 lg:left-5 top-1/2 -translate-y-1/2 z-[25] w-9 h-12 sm:w-10 sm:h-14 lg:w-14 lg:h-28 rounded-xl lg:rounded-2xl bg-white/80 hover:bg-white active:scale-95 border lg:border-2 border-[#B3ABD4] hover:border-[#7669A8] shadow-sm hover:shadow-md items-center justify-center cursor-pointer transition-all hover:scale-105"
+                title={commonUi.prevCard}
+                aria-label={commonUi.prevCard}
+              >
+                <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6 lg:w-8 lg:h-8 stroke-[2.5] text-[#7669A8]" />
+              </button>
 
-              {/* 오른쪽 다음 (>) + 다음단원 (>>) 버튼 */}
-              <div className="absolute right-1.5 sm:right-3 top-18 sm:top-24 z-[15] flex flex-col gap-1.5">
-                <button
-                  type="button"
-                  onClick={e => {
-                    e.stopPropagation();
-                    handleNext();
-                  }}
-                  className="h-20 sm:h-24 w-12 sm:w-15 rounded-md bg-transparent hover:bg-[#7669A8]/12 active:scale-95 border-2 border-[#B3ABD4] shadow-none flex items-center justify-center text-slate-800 cursor-pointer transition-all hover:border-[#9B91C2]"
-                  title={commonUi.nextCard}
-                  aria-label={commonUi.nextCard}
-                >
-                  <ChevronRight className="w-6 h-6 sm:w-7 sm:h-7 text-[#7669A8]" />
-                </button>
-                <button
-                  type="button"
-                  onClick={handleNextUnit}
-                  className="h-10 sm:h-12 w-12 sm:w-15 rounded-md bg-transparent hover:bg-[#7669A8]/12 active:scale-95 border-2 border-[#B3ABD4] shadow-none flex items-center justify-center text-slate-800 cursor-pointer transition-all hover:border-[#9B91C2]"
-                  title={commonUi.nextUnit}
-                  aria-label={commonUi.nextUnit}
-                >
-                  <ChevronsRight className="w-5 h-5 sm:w-6 sm:h-6 text-[#7669A8]" />
-                </button>
-              </div>
+              {/* 오른쪽 다음 (>) 버튼 (모바일 컴팩트 · PC 대형) */}
+              <button
+                type="button"
+                onClick={e => {
+                  e.stopPropagation();
+                  handleNext();
+                }}
+                className="flex absolute right-1.5 sm:right-3 lg:right-5 top-1/2 -translate-y-1/2 z-[25] w-9 h-12 sm:w-10 sm:h-14 lg:w-14 lg:h-28 rounded-xl lg:rounded-2xl bg-white/80 hover:bg-white active:scale-95 border lg:border-2 border-[#B3ABD4] hover:border-[#7669A8] shadow-sm hover:shadow-md items-center justify-center cursor-pointer transition-all hover:scale-105"
+                title={commonUi.nextCard}
+                aria-label={commonUi.nextCard}
+              >
+                <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 lg:w-8 lg:h-8 stroke-[2.5] text-[#7669A8]" />
+              </button>
 
             </div>
           </div>

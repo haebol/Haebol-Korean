@@ -2,6 +2,8 @@ import React, { useState, useRef, useEffect, useLayoutEffect, useCallback, useMe
 import { createPortal } from 'react-dom';
 import { List, LayoutGrid, Search, X, ChevronDown, ChevronLeft, ChevronRight, Check, BookOpen, Lock } from 'lucide-react';
 import { playCutePop } from '../utils/audio';
+import type { UiLanguage } from '../i18n/uiTranslations';
+import { CONTROL_BAR_UI } from '../i18n/extraUiTranslations';
 
 export interface UnitSelectOption {
   value: string | number;
@@ -17,6 +19,7 @@ interface CompactUnitSelectButtonProps {
   value: string | number;
   onChange: (value: string) => void;
   options: UnitSelectOption[];
+  uiLang?: UiLanguage;
   theme?: 'amber' | 'rose' | 'purple' | 'emerald';
   title?: string;
   ariaLabel?: string;
@@ -40,14 +43,15 @@ export const CompactUnitSelectButton: React.FC<CompactUnitSelectButtonProps> = (
   value,
   onChange,
   options,
+  uiLang,
   theme = 'rose',
-  title = '단원 선택',
-  ariaLabel = '단원 선택 드롭다운',
+  title,
+  ariaLabel,
   align = 'left',
   className = '',
   compactIcon = false,
   popoverLayout = 'list',
-  searchPlaceholder = '단원 검색...',
+  searchPlaceholder,
   variant = 'default',
   hideArrows = false,
   hideCountBadge = false,
@@ -55,14 +59,30 @@ export const CompactUnitSelectButton: React.FC<CompactUnitSelectButtonProps> = (
   enableHorizontalSwipe = false,
   footerAction,
 }) => {
+  const resolvedLang: UiLanguage =
+    uiLang ||
+    (typeof document !== 'undefined' && (document.documentElement.lang as UiLanguage) in CONTROL_BAR_UI
+      ? (document.documentElement.lang as UiLanguage)
+      : 'ko');
+  const ctrlUi = CONTROL_BAR_UI[resolvedLang] || CONTROL_BAR_UI.ko;
+  const resolvedTitle = title || ctrlUi.selectUnitTitle;
+  const resolvedAriaLabel = ariaLabel || resolvedTitle;
+  const resolvedSearchPlaceholder = searchPlaceholder || ctrlUi.searchPlaceholder;
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const containerRef = useRef<HTMLDivElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const activeOptionRef = useRef<HTMLButtonElement | null>(null);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const swipeHandledRef = useRef(false);
-  const [panelStyle, setPanelStyle] = useState<React.CSSProperties>({});
+  const [panelStyle, setPanelStyle] = useState<React.CSSProperties>({
+    position: 'fixed',
+    top: '-9999px',
+    left: '-9999px',
+    visibility: 'hidden',
+    zIndex: 90,
+  });
 
   const isGridPopover = popoverLayout === 'grid';
   const isTwin = variant === 'twin';
@@ -85,7 +105,7 @@ export const CompactUnitSelectButton: React.FC<CompactUnitSelectButtonProps> = (
   })();
   const hasPrev = prevEnabledIndex >= 0;
   const hasNext = nextEnabledIndex >= 0;
-  const fullTooltip = currentOption ? `${title}: ${currentOption.label}` : title;
+  const fullTooltip = currentOption ? `${resolvedTitle}: ${currentOption.label}` : resolvedTitle;
 
   const filteredOptions = useMemo(() => {
     if (!isGridPopover) return options;
@@ -147,6 +167,7 @@ export const CompactUnitSelectButton: React.FC<CompactUnitSelectButtonProps> = (
       minWidth: isGridPopover ? undefined : `${Math.max(Math.round(rect.width), 180)}px`,
       maxWidth: `${maxW}px`,
       maxHeight: `${Math.round(maxH)}px`,
+      visibility: 'visible',
       zIndex: 90,
     });
   }, [align, isGridPopover, isTwin]);
@@ -155,12 +176,18 @@ export const CompactUnitSelectButton: React.FC<CompactUnitSelectButtonProps> = (
     if (!isOpen) return;
     updatePanelPosition();
     const rafId = requestAnimationFrame(updatePanelPosition);
+    const handleScroll = (e: Event) => {
+      if (panelRef.current && e.target instanceof Node && panelRef.current.contains(e.target)) {
+        return;
+      }
+      updatePanelPosition();
+    };
     window.addEventListener('resize', updatePanelPosition);
-    window.addEventListener('scroll', updatePanelPosition, true);
+    window.addEventListener('scroll', handleScroll, true);
     return () => {
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', updatePanelPosition);
-      window.removeEventListener('scroll', updatePanelPosition, true);
+      window.removeEventListener('scroll', handleScroll, true);
     };
   }, [isOpen, updatePanelPosition, options.length]);
 
@@ -186,11 +213,23 @@ export const CompactUnitSelectButton: React.FC<CompactUnitSelectButtonProps> = (
     document.addEventListener('touchstart', handleOutside, { passive: true });
     document.addEventListener('keydown', handleKey);
 
-    if (activeOptionRef.current) {
-      activeOptionRef.current.scrollIntoView({ block: 'nearest' });
-    }
+    // Scroll ONLY the internal dropdown list container (never window/document scroll!)
+    const rafScrollId = requestAnimationFrame(() => {
+      const scrollEl = scrollContainerRef.current;
+      const activeEl = activeOptionRef.current;
+      if (scrollEl && activeEl) {
+        const containerRect = scrollEl.getBoundingClientRect();
+        const activeRect = activeEl.getBoundingClientRect();
+        if (activeRect.top < containerRect.top) {
+          scrollEl.scrollTop += activeRect.top - containerRect.top - 8;
+        } else if (activeRect.bottom > containerRect.bottom) {
+          scrollEl.scrollTop += activeRect.bottom - containerRect.bottom + 8;
+        }
+      }
+    });
 
     return () => {
+      cancelAnimationFrame(rafScrollId);
       document.removeEventListener('mousedown', handleOutside);
       document.removeEventListener('touchstart', handleOutside);
       document.removeEventListener('keydown', handleKey);
@@ -347,7 +386,7 @@ export const CompactUnitSelectButton: React.FC<CompactUnitSelectButtonProps> = (
             <div
               ref={panelRef}
               role="listbox"
-              aria-label={ariaLabel}
+              aria-label={resolvedAriaLabel}
               style={panelStyle}
               className={`flex flex-col bg-white border ${gridOuterBorder} shadow-[0_14px_38px_rgba(15,23,42,0.14)] rounded-2xl overflow-hidden font-korean-gothic`}
             >
@@ -359,16 +398,16 @@ export const CompactUnitSelectButton: React.FC<CompactUnitSelectButtonProps> = (
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder={searchPlaceholder}
+                    placeholder={resolvedSearchPlaceholder}
                     className="w-full bg-transparent text-[13px] font-semibold text-slate-800 placeholder:text-slate-400 focus:outline-none"
-                    aria-label={searchPlaceholder}
+                    aria-label={resolvedSearchPlaceholder}
                   />
                   {searchQuery && (
                     <button
                       type="button"
                       onClick={() => setSearchQuery('')}
                       className="p-0.5 text-slate-400 hover:text-slate-600 cursor-pointer"
-                      aria-label="검색어 지우기"
+                      aria-label={ctrlUi.close}
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -377,7 +416,7 @@ export const CompactUnitSelectButton: React.FC<CompactUnitSelectButtonProps> = (
               </div>
 
               {/* 3-Column Grid of Unit Tiles */}
-              <div className="overflow-y-auto p-2.5 pt-2">
+              <div ref={scrollContainerRef} className="overflow-y-auto p-2.5 pt-2">
                 {filteredOptions.length > 0 ? (
                   <div className="grid grid-cols-3 gap-2">
                     {filteredOptions.map((opt) => {
@@ -392,7 +431,7 @@ export const CompactUnitSelectButton: React.FC<CompactUnitSelectButtonProps> = (
                           aria-selected={isSelected}
                           aria-disabled={isDisabled}
                           disabled={isDisabled}
-                          title={isDisabled ? `${opt.label} (${opt.lockedLabel || '준비중'})` : opt.label}
+                          title={isDisabled ? `${opt.label} (${opt.lockedLabel || ctrlUi.comingSoon})` : opt.label}
                           onClick={() => {
                             if (isDisabled) return;
                             playCutePop();
@@ -415,7 +454,7 @@ export const CompactUnitSelectButton: React.FC<CompactUnitSelectButtonProps> = (
                   </div>
                 ) : (
                   <div className="py-8 text-center text-xs font-bold text-slate-400">
-                    검색 결과가 없습니다
+                    {ctrlUi.noSearchResult}
                   </div>
                 )}
 
@@ -439,7 +478,10 @@ export const CompactUnitSelectButton: React.FC<CompactUnitSelectButtonProps> = (
             </div>
           ) : (
             <div
-              ref={panelRef}
+              ref={(el) => {
+                panelRef.current = el;
+                scrollContainerRef.current = el;
+              }}
               role="listbox"
               aria-label={ariaLabel}
               style={panelStyle}
@@ -486,7 +528,7 @@ export const CompactUnitSelectButton: React.FC<CompactUnitSelectButtonProps> = (
                       </span>
                       {isDisabled ? (
                         <span className="text-[10.5px] font-bold text-slate-400 shrink-0">
-                          {opt.lockedLabel || '준비중'}
+                          {opt.lockedLabel || ctrlUi.comingSoon}
                         </span>
                       ) : (
                         isSelected && <Check className={`w-3.5 h-3.5 shrink-0 ${chevronColor}`} />
@@ -594,8 +636,8 @@ export const CompactUnitSelectButton: React.FC<CompactUnitSelectButtonProps> = (
               type="button"
               disabled={!hasPrev}
               onClick={handlePrev}
-              aria-label="이전 단원"
-              title={hasPrev ? `이전: ${options[prevEnabledIndex].label}` : '첫 번째 단원'}
+              aria-label={ctrlUi.prevUnit}
+              title={hasPrev ? `${ctrlUi.prevUnit}: ${options[prevEnabledIndex].label}` : ctrlUi.firstUnit}
               className={`${
                 isTwin ? 'w-[34px]' : 'w-6 sm:w-7'
               } h-full shrink-0 flex items-center justify-center border-r transition-colors focus:outline-none ${dividerThemeClasses} ${
@@ -619,7 +661,7 @@ export const CompactUnitSelectButton: React.FC<CompactUnitSelectButtonProps> = (
               playCutePop();
               setIsOpen((prev) => !prev);
             }}
-            aria-label={ariaLabel}
+            aria-label={resolvedAriaLabel}
             aria-expanded={isOpen}
             aria-haspopup="listbox"
             title={fullTooltip}
@@ -632,7 +674,7 @@ export const CompactUnitSelectButton: React.FC<CompactUnitSelectButtonProps> = (
                 isTwin ? 'text-[13.5px]' : 'text-[11.5px] sm:text-[13px]'
               } leading-none whitespace-nowrap min-w-0 text-left`}
             >
-              {currentOption ? currentOption.label : title}
+              {currentOption ? currentOption.label : resolvedTitle}
             </span>
             <span className="flex items-center gap-1.5 shrink-0">
               {!hideCountBadge && (isTwin || showMobileCountBadge) && totalCount > 0 && (
@@ -660,8 +702,8 @@ export const CompactUnitSelectButton: React.FC<CompactUnitSelectButtonProps> = (
               type="button"
               disabled={!hasNext}
               onClick={handleNext}
-              aria-label="다음 단원"
-              title={hasNext ? `다음: ${options[nextEnabledIndex].label}` : '마지막 단원'}
+              aria-label={ctrlUi.nextUnit}
+              title={hasNext ? `${ctrlUi.nextUnit}: ${options[nextEnabledIndex].label}` : ctrlUi.lastUnit}
               className={`${
                 isTwin ? 'w-[34px]' : 'w-6 sm:w-7'
               } h-full shrink-0 flex items-center justify-center border-l transition-colors focus:outline-none ${dividerThemeClasses} ${

@@ -13,7 +13,6 @@ import {
   PARTICLE_ROWS_BY_UNIT,
   ParticleUnitId,
 } from '../data/particleWorksheetData';
-import { COLS_HINTS, ROW_HINTS } from './ParticleFlashcardSection';
 import { BlogSeriesType, VERB_UNIT_TEXT_GUIDES, PARTICLE_UNIT_TEXT_GUIDES } from '../utils/adminDataExtractor';
 import { getVerbConjugatedMeaning } from '../data/verbConjugatedMeanings';
 import { getParticleBaseMeaning, getParticleCombinedMeaning } from '../data/particleCombinedMeanings';
@@ -671,10 +670,6 @@ export const SeriesFirstFlashcardCaptureCard: React.FC<SeriesFirstFlashcardCaptu
             </div>
           </div>
 
-          <div className="mt-2 px-3.5 py-0.5 rounded-sm bg-amber-100 border border-amber-300 text-amber-950 text-xs font-black">
-            💡 힌트: {card.vowelHint}
-          </div>
-
           {/* Multilingual Meaning */}
           <div className="mt-3.5 px-5 py-1.5 bg-purple-100/95 text-purple-950 text-lg font-black rounded-sm border border-purple-200 flex items-center gap-2">
             <span>{langMeta.flag}</span>
@@ -773,11 +768,6 @@ export const SeriesFirstFlashcardCaptureCard: React.FC<SeriesFirstFlashcardCaptu
                 <Volume2 className="w-5 h-5 text-emerald-700 shrink-0" />
               </div>
             </div>
-            {COLS_HINTS[colItem.id] && (
-              <div className="mt-2 px-3.5 py-0.5 rounded-sm bg-amber-100 border border-amber-300 text-amber-950 text-xs font-black">
-                💡 {COLS_HINTS[colItem.id]}
-              </div>
-            )}
           </>
         ) : rowItem ? (
           <>
@@ -799,11 +789,6 @@ export const SeriesFirstFlashcardCaptureCard: React.FC<SeriesFirstFlashcardCaptu
                 </React.Fragment>
               ))}
             </div>
-            {ROW_HINTS[rowItem.id] && (
-              <div className="mt-2 px-3.5 py-0.5 rounded-sm bg-amber-100 border border-amber-300 text-amber-950 text-xs font-black">
-                💡 {ROW_HINTS[rowItem.id].join(' / ')}
-              </div>
-            )}
           </>
         ) : null}
 

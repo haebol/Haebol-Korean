@@ -89,7 +89,7 @@ export const DEFAULT_VERB_SUMMARY_COPY: VerbSummaryCopy = {
   ],
   irregularRefNote:
     "※ 참고: 학교 문법의 '우(푸다→퍼)·여(하다→하여)·러(이르다→이르러)·거라/너라' 불규칙은 외국인 초·중급 교육에서는 개별 단어 암기나 기본 문형(-해요)으로 처리하며, 위 7대 불규칙을 표준 체계로 학습합니다.",
-  footerLeft: '해볼한국어 haebol.com | 다국어로 배우는 쉬운 한국어',
+  footerLeft: '© 해볼한국어 (haebol.com) | 다국어로 배우는 쉬운 한국어',
   footerRight: '카드를 누르면 대표 활용형 소리가 재생됩니다 · ★ 불규칙 주의 단원',
 };
 
@@ -389,10 +389,10 @@ export const VerbSummaryWorksheetPage: React.FC<{
 
       {/* 4. Sheet Footer */}
       <div className="mt-2 pt-1.5 border-t border-[#C5BFE0] flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-[9.5px] text-slate-500 shrink-0">
-        <span className="font-bold break-words">{copy.footerLeft}</span>
         <span className="font-bold text-slate-400 break-words">
           {copy.footerRight} ({pageBadge})
         </span>
+        <span className="font-medium text-slate-500 text-right ml-auto break-words">{copy.footerLeft}</span>
       </div>
     </div>
   );
@@ -462,7 +462,7 @@ export const DEFAULT_PARTICLE_SUMMARY_COPY: ParticleSummaryCopy = {
       audio: '하나밖에 없어요, 할머니께서 주셨어요',
     },
   ],
-  footerLeft: '해볼한국어 haebol.com | 다국어로 배우는 쉬운 한국어',
+  footerLeft: '© 해볼한국어 (haebol.com) | 다국어로 배우는 쉬운 한국어',
   footerRight: '카드를 누르면 조사 결합 예시 소리가 재생됩니다 · ★ 변신·예외 주의 단원',
 };
 
@@ -764,10 +764,10 @@ export const ParticleSummaryWorksheetPage: React.FC<{
 
       {/* 4. Sheet Footer */}
       <div className="mt-2 pt-1.5 border-t border-[#A6DEC4] flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-[9.5px] text-slate-500 shrink-0">
-        <span className="font-bold break-words">{copy.footerLeft}</span>
         <span className="font-bold text-slate-400 break-words">
           {copy.footerRight} ({pageBadge})
         </span>
+        <span className="font-medium text-slate-500 text-right ml-auto break-words">{copy.footerLeft}</span>
       </div>
     </div>
   );
@@ -852,7 +852,7 @@ const CLASSROOM_SUMMARY_UI_COPY: Record<ClassroomUiLang, ClassroomSummaryUiCopy>
     wordsCountText: '50단어',
     gradeLabel: '학년',
     nameLabel: '이름',
-    footerLeft: '해볼한국어 haebol.com | 다국어로 배우는 쉬운 한국어',
+    footerLeft: '© 해볼한국어 (haebol.com) | 다국어로 배우는 쉬운 한국어',
     footerRight: (p, t) => `단어를 누르면 한국어 발음이 재생됩니다 · 30단원 300어휘 총정리 (${p}/${t}쪽)`,
   },
   en: {
@@ -861,7 +861,7 @@ const CLASSROOM_SUMMARY_UI_COPY: Record<ClassroomUiLang, ClassroomSummaryUiCopy>
     wordsCountText: '50 Words',
     gradeLabel: 'Grade',
     nameLabel: 'Name',
-    footerLeft: '해볼한국어 haebol.com | 다국어로 배우는 쉬운 한국어',
+    footerLeft: '© 해볼한국어 (haebol.com) | 다국어로 배우는 쉬운 한국어',
     footerRight: (p, t) => `Tap any word for Korean audio · 30 Units 300 Words (${p}/${t})`,
   },
   vi: {
@@ -870,7 +870,7 @@ const CLASSROOM_SUMMARY_UI_COPY: Record<ClassroomUiLang, ClassroomSummaryUiCopy>
     wordsCountText: '50 từ',
     gradeLabel: 'Lớp',
     nameLabel: 'Tên',
-    footerLeft: '해볼한국어 haebol.com | 다국어로 배우는 쉬운 한국어',
+    footerLeft: '© 해볼한국어 (haebol.com) | 다국어로 배우는 쉬운 한국어',
     footerRight: (p, t) => `Chạm từ để nghe phát âm · Tổng hợp 300 từ vựng (${p}/${t})`,
   },
   bn: {
@@ -879,7 +879,7 @@ const CLASSROOM_SUMMARY_UI_COPY: Record<ClassroomUiLang, ClassroomSummaryUiCopy>
     wordsCountText: '৫০ শব্দ',
     gradeLabel: 'শ্রেণি',
     nameLabel: 'নাম',
-    footerLeft: '해볼한국어 haebol.com | 다국어로 배우는 쉬운 한국어',
+    footerLeft: '© 해볼한국어 (haebol.com) | 다국어로 배우는 쉬운 한국어',
     footerRight: (p, t) => `উচ্চারণ শুনতে শব্দে ট্যাপ করুন · ৩০০ শব্দ চার্ট (${p}/${t})`,
   },
   zh: {
@@ -888,7 +888,7 @@ const CLASSROOM_SUMMARY_UI_COPY: Record<ClassroomUiLang, ClassroomSummaryUiCopy>
     wordsCountText: '50词',
     gradeLabel: '年级',
     nameLabel: '姓名',
-    footerLeft: '해볼한국어 haebol.com | 다국어로 배우는 쉬운 한국어',
+    footerLeft: '© 해볼한국어 (haebol.com) | 다국어로 배우는 쉬운 한국어',
     footerRight: (p, t) => `点击单词可听韩语发音 · 30单元300词总整理 (${p}/${t}页)`,
   },
   ru: {
@@ -897,7 +897,7 @@ const CLASSROOM_SUMMARY_UI_COPY: Record<ClassroomUiLang, ClassroomSummaryUiCopy>
     wordsCountText: '50 слов',
     gradeLabel: 'Класс',
     nameLabel: 'Имя',
-    footerLeft: '해볼한국어 haebol.com | 다국어로 배우는 쉬운 한국어',
+    footerLeft: '© 해볼한국어 (haebol.com) | 다국어로 배우는 쉬운 한국어',
     footerRight: (p, t) => `Нажмите на слово для звука · 30 тем 300 слов (${p}/${t})`,
   },
   ja: {
@@ -906,7 +906,7 @@ const CLASSROOM_SUMMARY_UI_COPY: Record<ClassroomUiLang, ClassroomSummaryUiCopy>
     wordsCountText: '50語',
     gradeLabel: '学年',
     nameLabel: '名前',
-    footerLeft: '해볼한국어 haebol.com | 다국어로 배우는 쉬운 한국어',
+    footerLeft: '© 해볼한국어 (haebol.com) | 다국어로 배우는 쉬운 한국어',
     footerRight: (p, t) => `単語をタップして発音再生 · 全30課300語まとめ (${p}/${t})`,
   },
   mn: {
@@ -915,7 +915,7 @@ const CLASSROOM_SUMMARY_UI_COPY: Record<ClassroomUiLang, ClassroomSummaryUiCopy>
     wordsCountText: '50 үг',
     gradeLabel: 'Анги',
     nameLabel: 'Нэр',
-    footerLeft: '해볼한국어 haebol.com | 다국어로 배우는 쉬운 한국어',
+    footerLeft: '© 해볼한국어 (haebol.com) | 다국어로 배우는 쉬운 한국어',
     footerRight: (p, t) => `Үг дээр дарж сонсоно уу · 30 хичээл 300 үг (${p}/${t})`,
   },
 };
@@ -1063,10 +1063,10 @@ export const ClassroomSummaryWorksheetPage: React.FC<{
 
       {/* 3. Sheet Footer */}
       <div className="mt-2 pt-1.5 border-t border-rose-200 flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-[9px] sm:text-[9.5px] text-slate-500 shrink-0">
-        <span className="font-bold break-words">{uiCopy.footerLeft}</span>
         <span className="font-bold text-slate-400 break-words">
           {uiCopy.footerRight(pageIndex + 1, totalPages)}
         </span>
+        <span className="font-medium text-slate-500 text-right ml-auto break-words">{uiCopy.footerLeft}</span>
       </div>
     </div>
   );
@@ -1266,8 +1266,8 @@ export const VerbSummaryCompactWorksheetPage: React.FC<{
 
       {/* Footer */}
       <div className="mt-1 pt-1 border-t border-[#C5BFE0] flex items-center justify-between text-[8.5px] text-slate-500 shrink-0">
-        <span className="font-bold">{copy.footerLeft}</span>
         <span className="font-bold text-slate-400">{copy.footerRight} (압축 1쪽)</span>
+        <span className="font-medium text-slate-500 text-right ml-auto">{copy.footerLeft}</span>
       </div>
     </div>
   );
@@ -1447,8 +1447,8 @@ export const ParticleSummaryCompactWorksheetPage: React.FC<{
 
       {/* Footer */}
       <div className="mt-1 pt-1 border-t border-[#A9D6CD] flex items-center justify-between text-[8.5px] text-slate-500 shrink-0">
-        <span className="font-bold">{copy.footerLeft}</span>
         <span className="font-bold text-slate-400">{copy.footerRight} (압축 1쪽)</span>
+        <span className="font-medium text-slate-500 text-right ml-auto">{copy.footerLeft}</span>
       </div>
     </div>
   );
@@ -1594,10 +1594,10 @@ export const ClassroomSummaryCompactWorksheetPage: React.FC<{
 
       {/* Footer */}
       <div className="mt-1 pt-1 border-t border-rose-200 flex items-center justify-between text-[8.5px] text-slate-500 shrink-0">
-        <span className="font-bold">{uiCopy.footerLeft}</span>
         <span className="font-bold text-slate-400">
           {uiCopy.footerRight(pageIndex + 1, 3)}
         </span>
+        <span className="font-medium text-slate-500 text-right ml-auto">{uiCopy.footerLeft}</span>
       </div>
     </div>
   );

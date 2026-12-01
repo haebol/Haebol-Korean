@@ -1,6 +1,13 @@
 import React, { useState, useMemo, useRef, useEffect, lazy, Suspense } from 'react';
 import { VocabularyItem, SupportedLanguage, LearningTrack, LearningMethod, SUB_MENU_LABELS } from '../types';
 import { UiLanguage, SUBTAB_UI, MENU_EXTRAS_UI } from '../i18n/uiTranslations';
+import { CONTROL_BAR_UI } from '../i18n/extraUiTranslations';
+import {
+  getHangeulGroupTitle,
+  formatHangeulCardCount,
+  getVerbUnitLabel,
+  getParticleUnitLabel,
+} from '../i18n/unitTitleTranslations';
 import { CHAPTER_META_LIST, getChapterCircledTitle } from '../data/chapterMeta';
 import { VerbConjugationSection } from './VerbConjugationSection';
 import { VERB_UNIT_META, VerbUnitType } from '../data/verbUnitMeta';
@@ -18,9 +25,8 @@ import {
   DESKTOP_CONTROL_TRACK_THEMES,
   resolveBaseTrack,
 } from './DesktopControlBar';
-import { ManduMascot } from './ManduMascot';
 import { playCutePop } from '../utils/audio';
-import { Lock, Search, Play, Square, Volume2, Eye, Globe } from 'lucide-react';
+import { Lock, Play, Square, BookOpen, PenLine, Languages } from 'lucide-react';
 import {
   useAdminCurriculumConfig,
   getOrderedHangeulMeta,
@@ -42,10 +48,10 @@ const HangeulStrokeFlashcardSection = lazy(() =>
   }))
 );
 
-const FlashcardTrackFallback = () => (
+const FlashcardTrackFallback: React.FC<{ label?: string }> = ({ label = 'Loading...' }) => (
   <div className="w-full py-16 flex flex-col items-center justify-center gap-2.5 text-slate-500">
     <div className="w-7 h-7 rounded-full border-2 border-slate-300 border-t-[#3E8E7E] animate-spin" />
-    <span className="text-xs font-bold font-korean-gothic">불러오는 중...</span>
+    <span className="text-xs font-bold font-korean-gothic">{label}</span>
   </div>
 );
 
@@ -133,20 +139,34 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
 
   // External triggers & synced states for Row 3 Flashcard Action Buttons (PC + Mobile)
   const [verbTipTrigger, setVerbTipTrigger] = useState(0);
-  const [verbHintTrigger, setVerbHintTrigger] = useState(0);
-  const [verbActionState, setVerbActionState] = useState({ showHint: false, showTip: false });
+  const [verbAutoPlayTrigger, setVerbAutoPlayTrigger] = useState(0);
+  const [verbActionState, setVerbActionState] = useState({
+    showTip: false,
+    isAutoPlaying: false,
+  });
 
   const [particleTipTrigger, setParticleTipTrigger] = useState(0);
-  const [particleHintTrigger, setParticleHintTrigger] = useState(0);
-  const [particleActionState, setParticleActionState] = useState({ showHint: false, showTip: false, hasTip: true });
+  const [particleAutoPlayTrigger, setParticleAutoPlayTrigger] = useState(0);
+  const [particleActionState, setParticleActionState] = useState({
+    showTip: false,
+    hasTip: true,
+    isAutoPlaying: false,
+  });
 
   const [hangeulStrokeTrigger, setHangeulStrokeTrigger] = useState(0);
-  const [hangeulListenTrigger, setHangeulListenTrigger] = useState(0);
-  const [hangeulActionState, setHangeulActionState] = useState({ isContinuousPlaying: false, isCombination: false });
+  const [hangeulAutoPlayTrigger, setHangeulAutoPlayTrigger] = useState(0);
+  const [hangeulActionState, setHangeulActionState] = useState({
+    isContinuousPlaying: false,
+    isAutoPlaying: false,
+    isCombination: false,
+  });
 
   const [classroomMeaningTrigger, setClassroomMeaningTrigger] = useState(0);
-  const [classroomLangTrigger, setClassroomLangTrigger] = useState(0);
-  const [classroomActionState, setClassroomActionState] = useState({ isExpanded: false });
+  const [classroomAutoPlayTrigger, setClassroomAutoPlayTrigger] = useState(0);
+  const [classroomActionState, setClassroomActionState] = useState({
+    isExpanded: false,
+    isAutoPlaying: false,
+  });
 
   const particleCombinationUnits = orderedParticleMeta;
   const particleSentenceUnits = useMemo(
@@ -206,6 +226,7 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
   const subLabels = SUB_MENU_LABELS[lang] || SUB_MENU_LABELS.en;
   const tabUi = SUBTAB_UI[uiLang] || SUBTAB_UI.ko;
   const menuExtras = MENU_EXTRAS_UI[uiLang] || MENU_EXTRAS_UI.ko;
+  const ctrlUi = CONTROL_BAR_UI[uiLang] || CONTROL_BAR_UI.ko;
   const isKoUi = uiLang === 'ko';
 
   const overviewConfig = useMemo<{
@@ -223,8 +244,8 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
           id: group.id,
           targetIdx: idx,
           pageLabel: `${idx + 1} / ${HANGEUL_GROUP_META.length}`,
-          title: group.titleKo,
-          subtitle: `${group.cardCount}장 · ${group.badge}`,
+          title: getHangeulGroupTitle(group.id, uiLang, group.titleKo),
+          subtitle: `${formatHangeulCardCount(group.cardCount, uiLang)} · ${group.badge}`,
           previewMain: group.previewChars.join(' '),
           previewSecondary: group.previewSampleWord,
           previewChips: group.previewChars,
@@ -244,7 +265,7 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
           targetIdx: chObj.ch,
           pageLabel: `${idx + 1} / ${CHAPTER_META_LIST.length}`,
           title: getChapterCircledTitle(chObj.ch, lang),
-          subtitle: `${chObj.itemCount}단어`,
+          subtitle: `${chObj.itemCount}`,
           previewMain: chObj.previewWords[0] || chObj.icon,
           previewSecondary: chObj.previewWords[1],
           previewChips: chObj.previewWords,
@@ -266,7 +287,7 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
           id: u.id,
           targetIdx: idx,
           pageLabel: `${idx + 1} / ${targetUnits.length}`,
-          title: `${u.circled} ${u.title}`,
+          title: getParticleUnitLabel(u.id, uiLang, `${u.circled} ${u.title}`),
           subtitle: u.keywords.join(', '),
           previewMain: u.keywords[0] || u.grammar,
           previewSecondary: u.grammar,
@@ -285,7 +306,7 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
         id: u.id,
         targetIdx: idx,
         pageLabel: `${idx + 1} / ${VERB_UNIT_META.length}`,
-        title: `${u.circled} ${u.grammar}`,
+        title: getVerbUnitLabel(u.id, uiLang, `${u.circled} ${u.grammar}`),
         subtitle: u.verbs.join(', '),
         previewMain: u.verbs[0] || u.grammar,
         previewSecondary: u.grammar,
@@ -294,7 +315,7 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
         isActive: selectedVerbUnit === u.id,
       })),
     };
-  }, [activeTrack, selectedHangeulGroupId, selectedChapter, selectedVerbUnit, selectedParticleUnit, isParticleSentenceMode, particleSentenceUnits, particleCombinationUnits, vocabulary, lang, menuExtras]);
+  }, [activeTrack, selectedHangeulGroupId, selectedChapter, selectedVerbUnit, selectedParticleUnit, isParticleSentenceMode, particleSentenceUnits, particleCombinationUnits, vocabulary, lang, uiLang, menuExtras]);
 
   const handleSelectOverviewItem = (item: OverviewCardItem) => {
     if (activeTrack === 'hangeul') {
@@ -317,15 +338,16 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
           onChange={(val) => setSelectedHangeulGroupId(String(val))}
           options={orderedHangeulMeta.map((g) => ({
             value: g.id,
-            label: `${g.titleKo} (${g.cardCount}자)`,
+            label: `${getHangeulGroupTitle(g.id, uiLang, g.titleKo)} (${formatHangeulCardCount(g.cardCount, uiLang)})`,
             disabled: isUnitLocked(adminConfig, 'hangeul', g.id),
-            lockedLabel: '준비중',
+            lockedLabel: ctrlUi.comingSoon,
           }))}
           theme="amber"
           variant="twin"
           title={tabUi.studyControls.unitSelectTitle}
           ariaLabel={tabUi.studyControls.unitSelectTitle}
           align="left"
+          uiLang={uiLang}
           className="w-full"
         />
       )}
@@ -338,13 +360,14 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
             value: ch.ch,
             label: getChapterCircledTitle(ch.ch, lang),
             disabled: isUnitLocked(adminConfig, 'classroom', ch.ch),
-            lockedLabel: '준비중',
+            lockedLabel: ctrlUi.comingSoon,
           }))}
           theme="rose"
           variant="twin"
           title={tabUi.studyControls.unitSelectTitle}
           ariaLabel={tabUi.studyControls.unitSelectTitle}
           align="left"
+          uiLang={uiLang}
           className="w-full"
         />
       )}
@@ -355,15 +378,16 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
           onChange={(val) => setSelectedVerbUnit(val as VerbUnitType)}
           options={orderedVerbMeta.map((u) => ({
             value: u.id,
-            label: u.label,
+            label: getVerbUnitLabel(u.id, uiLang, u.label),
             disabled: isUnitLocked(adminConfig, 'verb', u.id),
-            lockedLabel: '준비중',
+            lockedLabel: ctrlUi.comingSoon,
           }))}
           theme="purple"
           variant="twin"
-          title="용언 활용 단원 선택"
-          ariaLabel="용언 활용 단원 선택"
+          title={tabUi.studyControls.unitSelectTitle}
+          ariaLabel={tabUi.studyControls.unitSelectTitle}
           align="left"
+          uiLang={uiLang}
           className="w-full"
         />
       )}
@@ -374,15 +398,16 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
           onChange={(val) => setSelectedParticleUnit(val as ParticleFlashcardUnitId)}
           options={(isParticleSentenceMode ? particleSentenceUnits : particleCombinationUnits).map((u) => ({
             value: u.id,
-            label: `${u.circled} ${u.title}`,
+            label: getParticleUnitLabel(u.id, uiLang, `${u.circled} ${u.title}`),
             disabled: isUnitLocked(adminConfig, 'particle', u.id),
-            lockedLabel: '준비중',
+            lockedLabel: ctrlUi.comingSoon,
           }))}
           theme="emerald"
           variant="twin"
-          title={isParticleSentenceMode ? '문장 만들기 단원 선택' : '조사 결합 단원 선택'}
-          ariaLabel={isParticleSentenceMode ? '문장 만들기 단원 선택' : '조사 결합 단원 선택'}
+          title={tabUi.studyControls.unitSelectTitle}
+          ariaLabel={tabUi.studyControls.unitSelectTitle}
           align="left"
+          uiLang={uiLang}
           className="w-full"
         />
       )}
@@ -408,27 +433,33 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
               setVerbTipTrigger((n) => n + 1);
             }}
             className={`${btnSize} ${verbActionState.showTip ? row3Theme.active : row3Theme.idle}`}
-            title="현재 학습 중인 문법 규칙 설명 보기"
-            aria-label="문법 규칙"
+            title={ctrlUi.grammarRule}
+            aria-label={ctrlUi.grammarRule}
           >
-            <span className="w-4 h-4 flex items-center justify-center shrink-0 pointer-events-none">
-              <ManduMascot size="xs" interactive={false} />
-            </span>
-            <span>문법 규칙</span>
+            <BookOpen
+              className={`w-3.5 h-3.5 shrink-0 ${
+                verbActionState.showTip ? row3Theme.activeIcon : row3Theme.icon
+              }`}
+            />
+            <span>{ctrlUi.grammarRule}</span>
           </button>
           <button
             type="button"
             onClick={() => {
               playCutePop();
-              setVerbHintTrigger((n) => n + 1);
+              setVerbAutoPlayTrigger((n) => n + 1);
             }}
-            className={`${btnSize} ${verbActionState.showHint ? row3Theme.active : row3Theme.idle}`}
-            title="어미 선택의 이유가 되는 핵심 어간(빨간색 강조) 힌트 보기"
-            aria-label="어간 힌트"
-            aria-pressed={verbActionState.showHint}
+            className={`${btnSize} ${verbActionState.isAutoPlaying ? row3Theme.active : row3Theme.idle}`}
+            title={verbActionState.isAutoPlaying ? ctrlUi.autoStop : ctrlUi.autoPlay}
+            aria-label={verbActionState.isAutoPlaying ? ctrlUi.autoStop : ctrlUi.autoPlay}
+            aria-pressed={verbActionState.isAutoPlaying}
           >
-            <Search className={`w-3.5 h-3.5 shrink-0 ${verbActionState.showHint ? row3Theme.activeIcon : row3Theme.icon}`} />
-            <span>어간 힌트</span>
+            {verbActionState.isAutoPlaying ? (
+              <Square className={`w-3.5 h-3.5 fill-current shrink-0 ${row3Theme.activeIcon}`} />
+            ) : (
+              <Play className={`w-3.5 h-3.5 fill-current shrink-0 ${row3Theme.icon}`} />
+            )}
+            <span>{verbActionState.isAutoPlaying ? ctrlUi.autoStop : ctrlUi.autoPlay}</span>
           </button>
         </>
       );
@@ -453,31 +484,37 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
                 ? row3Theme.active
                 : row3Theme.idle
             }`}
-            title={
-              tipDisabled
-                ? '조사 결합 단원에서 문법 규칙 설명을 볼 수 있어요'
-                : '현재 학습 중인 조사 문법 규칙 설명 보기'
-            }
-            aria-label="문법 규칙"
+            title={ctrlUi.grammarRule}
+            aria-label={ctrlUi.grammarRule}
           >
-            <span className="w-4 h-4 flex items-center justify-center shrink-0 pointer-events-none">
-              <ManduMascot size="xs" interactive={false} />
-            </span>
-            <span>문법 규칙</span>
+            <BookOpen
+              className={`w-3.5 h-3.5 shrink-0 ${
+                tipDisabled
+                  ? 'text-slate-400'
+                  : particleActionState.showTip
+                  ? row3Theme.activeIcon
+                  : row3Theme.icon
+              }`}
+            />
+            <span>{ctrlUi.grammarRule}</span>
           </button>
           <button
             type="button"
             onClick={() => {
               playCutePop();
-              setParticleHintTrigger((n) => n + 1);
+              setParticleAutoPlayTrigger((n) => n + 1);
             }}
-            className={`${btnSize} ${particleActionState.showHint ? row3Theme.active : row3Theme.idle}`}
-            title="받침 및 조사 결합 규칙 힌트 보기"
-            aria-label="어간 힌트"
-            aria-pressed={particleActionState.showHint}
+            className={`${btnSize} ${particleActionState.isAutoPlaying ? row3Theme.active : row3Theme.idle}`}
+            title={particleActionState.isAutoPlaying ? ctrlUi.autoStop : ctrlUi.autoPlay}
+            aria-label={particleActionState.isAutoPlaying ? ctrlUi.autoStop : ctrlUi.autoPlay}
+            aria-pressed={particleActionState.isAutoPlaying}
           >
-            <Search className={`w-3.5 h-3.5 shrink-0 ${particleActionState.showHint ? row3Theme.activeIcon : row3Theme.icon}`} />
-            <span>어간 힌트</span>
+            {particleActionState.isAutoPlaying ? (
+              <Square className={`w-3.5 h-3.5 fill-current shrink-0 ${row3Theme.activeIcon}`} />
+            ) : (
+              <Play className={`w-3.5 h-3.5 fill-current shrink-0 ${row3Theme.icon}`} />
+            )}
+            <span>{particleActionState.isAutoPlaying ? ctrlUi.autoStop : ctrlUi.autoPlay}</span>
           </button>
         </>
       );
@@ -502,35 +539,38 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
                 ? row3Theme.active
                 : row3Theme.idle
             }`}
-            title={
-              strokeDisabled
-                ? '자음·모음 단원에서 획순 연속 보기를 사용할 수 있어요'
-                : hangeulActionState.isContinuousPlaying
-                ? '획순 연속 보기 멈춤'
-                : '한 획씩 쓰는 순서 연속 보기'
-            }
-            aria-label="획순 보기"
+            title={hangeulActionState.isContinuousPlaying ? ctrlUi.strokeStop : ctrlUi.strokeOrder}
+            aria-label={ctrlUi.strokeOrder}
             aria-pressed={hangeulActionState.isContinuousPlaying}
           >
             {hangeulActionState.isContinuousPlaying ? (
               <Square className={`w-3.5 h-3.5 fill-current shrink-0 ${row3Theme.activeIcon}`} />
             ) : (
-              <Play className={`w-3.5 h-3.5 fill-current shrink-0 ${strokeDisabled ? 'text-slate-400' : row3Theme.icon}`} />
+              <PenLine
+                className={`w-3.5 h-3.5 shrink-0 ${
+                  strokeDisabled ? 'text-slate-400' : row3Theme.icon
+                }`}
+              />
             )}
-            <span>{hangeulActionState.isContinuousPlaying ? '획순 멈춤' : '획순 보기'}</span>
+            <span>{hangeulActionState.isContinuousPlaying ? ctrlUi.strokeStop : ctrlUi.strokeOrder}</span>
           </button>
           <button
             type="button"
             onClick={() => {
               playCutePop();
-              setHangeulListenTrigger((n) => n + 1);
+              setHangeulAutoPlayTrigger((n) => n + 1);
             }}
-            className={`${btnSize} ${row3Theme.idle}`}
-            title="현재 글자 발음 듣기"
-            aria-label="소리 듣기"
+            className={`${btnSize} ${hangeulActionState.isAutoPlaying ? row3Theme.active : row3Theme.idle}`}
+            title={hangeulActionState.isAutoPlaying ? ctrlUi.autoStop : ctrlUi.autoPlay}
+            aria-label={hangeulActionState.isAutoPlaying ? ctrlUi.autoStop : ctrlUi.autoPlay}
+            aria-pressed={hangeulActionState.isAutoPlaying}
           >
-            <Volume2 className={`w-4 h-4 shrink-0 ${row3Theme.icon}`} />
-            <span>소리 듣기</span>
+            {hangeulActionState.isAutoPlaying ? (
+              <Square className={`w-3.5 h-3.5 fill-current shrink-0 ${row3Theme.activeIcon}`} />
+            ) : (
+              <Play className={`w-3.5 h-3.5 fill-current shrink-0 ${row3Theme.icon}`} />
+            )}
+            <span>{hangeulActionState.isAutoPlaying ? ctrlUi.autoStop : ctrlUi.autoPlay}</span>
           </button>
         </>
       );
@@ -545,25 +585,34 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
             setClassroomMeaningTrigger((n) => n + 1);
           }}
           className={`${btnSize} ${classroomActionState.isExpanded ? row3Theme.active : row3Theme.idle}`}
-          title={classroomActionState.isExpanded ? '뜻 닫기' : '현재 어휘 모국어 뜻 보기'}
-          aria-label="뜻 보기"
+          title={ctrlUi.showMeaning}
+          aria-label={ctrlUi.showMeaning}
           aria-pressed={classroomActionState.isExpanded}
         >
-          <Eye className={`w-4 h-4 shrink-0 ${classroomActionState.isExpanded ? row3Theme.activeIcon : row3Theme.icon}`} />
-          <span>뜻 보기</span>
+          <Languages
+            className={`w-3.5 h-3.5 shrink-0 ${
+              classroomActionState.isExpanded ? row3Theme.activeIcon : row3Theme.icon
+            }`}
+          />
+          <span>{ctrlUi.showMeaning}</span>
         </button>
         <button
           type="button"
           onClick={() => {
             playCutePop();
-            setClassroomLangTrigger((n) => n + 1);
+            setClassroomAutoPlayTrigger((n) => n + 1);
           }}
-          className={`${btnSize} ${row3Theme.idle}`}
-          title="내 언어로 뜻 언어 변경하기"
-          aria-label="내 언어"
+          className={`${btnSize} ${classroomActionState.isAutoPlaying ? row3Theme.active : row3Theme.idle}`}
+          title={classroomActionState.isAutoPlaying ? ctrlUi.autoStop : ctrlUi.autoPlay}
+          aria-label={classroomActionState.isAutoPlaying ? ctrlUi.autoStop : ctrlUi.autoPlay}
+          aria-pressed={classroomActionState.isAutoPlaying}
         >
-          <Globe className={`w-4 h-4 shrink-0 ${row3Theme.icon}`} />
-          <span>내 언어</span>
+          {classroomActionState.isAutoPlaying ? (
+            <Square className={`w-3.5 h-3.5 fill-current shrink-0 ${row3Theme.activeIcon}`} />
+          ) : (
+            <Play className={`w-3.5 h-3.5 fill-current shrink-0 ${row3Theme.icon}`} />
+          )}
+          <span>{classroomActionState.isAutoPlaying ? ctrlUi.autoStop : ctrlUi.autoPlay}</span>
         </button>
       </>
     );
@@ -584,7 +633,7 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
               : 'text-[#1E5449]/75 hover:text-[#1E5449] hover:bg-[#EFF8F6]'
           }`}
         >
-          조사 결합
+          {ctrlUi.particleCombo}
         </button>
         <button
           type="button"
@@ -601,7 +650,7 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
               : 'text-[#1E5449]/75 hover:text-[#1E5449] hover:bg-[#EFF8F6]'
           }`}
         >
-          문장 만들기
+          {ctrlUi.particleSentence}
         </button>
       </div>
     ) : undefined;
@@ -650,7 +699,7 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
                     !isParticleSentenceMode ? 'bg-[#8BC7BB] text-[#143D35]' : 'text-slate-500'
                   }`}
                 >
-                  결합
+                  {ctrlUi.particleComboShort}
                 </button>
                 <button
                   type="button"
@@ -665,7 +714,7 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
                     isParticleSentenceMode ? 'bg-[#8BC7BB] text-[#143D35]' : 'text-slate-500'
                   }`}
                 >
-                  문장
+                  {ctrlUi.particleSentenceShort}
                 </button>
               </div>
             )}
@@ -677,9 +726,9 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
                   onChange={(val) => setSelectedHangeulGroupId(String(val))}
                   options={orderedHangeulMeta.map((g) => ({
                     value: g.id,
-                    label: `${g.titleKo} (${g.cardCount}자)`,
+                    label: `${getHangeulGroupTitle(g.id, uiLang, g.titleKo)} (${formatHangeulCardCount(g.cardCount, uiLang)})`,
                     disabled: isUnitLocked(adminConfig, 'hangeul', g.id),
-                    lockedLabel: '준비중',
+                    lockedLabel: ctrlUi.comingSoon,
                   }))}
                   theme="amber"
                   title={tabUi.studyControls.unitSelectTitle}
@@ -687,6 +736,7 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
                   align="left"
                   showMobileCountBadge={true}
                   enableHorizontalSwipe={true}
+                  uiLang={uiLang}
                   className="w-full"
                 />
               )}
@@ -699,7 +749,7 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
                     value: ch.ch,
                     label: getChapterCircledTitle(ch.ch, lang),
                     disabled: isUnitLocked(adminConfig, 'classroom', ch.ch),
-                    lockedLabel: '준비중',
+                    lockedLabel: ctrlUi.comingSoon,
                   }))}
                   theme="rose"
                   title={tabUi.studyControls.unitSelectTitle}
@@ -707,6 +757,7 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
                   align="left"
                   showMobileCountBadge={true}
                   enableHorizontalSwipe={true}
+                  uiLang={uiLang}
                   className="w-full"
                 />
               )}
@@ -717,16 +768,17 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
                   onChange={(val) => setSelectedVerbUnit(val as VerbUnitType)}
                   options={orderedVerbMeta.map((u) => ({
                     value: u.id,
-                    label: u.label,
+                    label: getVerbUnitLabel(u.id, uiLang, u.label),
                     disabled: isUnitLocked(adminConfig, 'verb', u.id),
-                    lockedLabel: '준비중',
+                    lockedLabel: ctrlUi.comingSoon,
                   }))}
                   theme="purple"
-                  title="용언 활용 단원 선택"
-                  ariaLabel="용언 활용 단원 선택"
+                  title={tabUi.studyControls.unitSelectTitle}
+                  ariaLabel={tabUi.studyControls.unitSelectTitle}
                   align="left"
                   showMobileCountBadge={true}
                   enableHorizontalSwipe={true}
+                  uiLang={uiLang}
                   className="w-full"
                 />
               )}
@@ -737,16 +789,17 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
                   onChange={(val) => setSelectedParticleUnit(val as ParticleFlashcardUnitId)}
                   options={(isParticleSentenceMode ? particleSentenceUnits : particleCombinationUnits).map((u) => ({
                     value: u.id,
-                    label: `${u.circled} ${u.title}`,
+                    label: getParticleUnitLabel(u.id, uiLang, `${u.circled} ${u.title}`),
                     disabled: isUnitLocked(adminConfig, 'particle', u.id),
-                    lockedLabel: '준비중',
+                    lockedLabel: ctrlUi.comingSoon,
                   }))}
                   theme="emerald"
-                  title={isParticleSentenceMode ? '문장 만들기 단원 선택' : '조사 결합 단원 선택'}
-                  ariaLabel={isParticleSentenceMode ? '문장 만들기 단원 선택' : '조사 결합 단원 선택'}
+                  title={tabUi.studyControls.unitSelectTitle}
+                  ariaLabel={tabUi.studyControls.unitSelectTitle}
                   align="left"
                   showMobileCountBadge={true}
                   enableHorizontalSwipe={true}
+                  uiLang={uiLang}
                   className="w-full"
                 />
               )}
@@ -764,7 +817,7 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
       <div className="w-full px-1 sm:px-4">
         <div
           className={`w-full mx-auto ${
-            isFocusMode ? 'max-w-[1600px]' : 'lg:max-w-[928px] max-w-[1600px]'
+            isFocusMode ? 'max-w-[1600px]' : 'lg:max-w-[1144px] max-w-[1600px]'
           }`}
         >
         {isActiveUnitLocked ? (
@@ -772,15 +825,15 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
             <div className="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
               <Lock className="w-6 h-6" />
             </div>
-            <h3 className="text-base font-black text-slate-700">현재 준비중인 단원입니다</h3>
+            <h3 className="text-base font-black text-slate-700">{ctrlUi.unitLockedTitle}</h3>
             <p className="text-xs text-slate-500">
-              공개된 다른 단원을 선택해 학습을 이어가 주세요.
+              {ctrlUi.unitLockedDesc}
             </p>
           </div>
         ) : (
         <>
         {activeTrack === 'hangeul' && (
-          <Suspense fallback={<FlashcardTrackFallback />}>
+          <Suspense fallback={<FlashcardTrackFallback label={ctrlUi.loading} />}>
             <HangeulStrokeFlashcardSection
               lang={lang}
               uiLang={uiLang}
@@ -793,7 +846,7 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
               hideMobileUnitBar={true}
               hideCardTopControls={true}
               externalStrokeTrigger={hangeulStrokeTrigger}
-              externalListenTrigger={hangeulListenTrigger}
+              externalAutoPlayTrigger={hangeulAutoPlayTrigger}
               onActionStateChange={setHangeulActionState}
               isMenuCollapsed={isMenuCollapsed}
             />
@@ -801,7 +854,7 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
         )}
 
         {activeTrack === 'classroom' && (
-          <Suspense fallback={<FlashcardTrackFallback />}>
+          <Suspense fallback={<FlashcardTrackFallback label={ctrlUi.loading} />}>
             <FlashcardSection
               vocabulary={vocabulary}
               lang={lang}
@@ -816,7 +869,7 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
               hideMobileUnitBar={true}
               hideCardTopControls={true}
               externalMeaningTrigger={classroomMeaningTrigger}
-              externalLangTrigger={classroomLangTrigger}
+              externalAutoPlayTrigger={classroomAutoPlayTrigger}
               onActionStateChange={setClassroomActionState}
               isMenuCollapsed={isMenuCollapsed}
             />
@@ -833,13 +886,13 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
             hideStickyUnitBar={true}
             hideCardTopControls={true}
             externalTipTrigger={verbTipTrigger}
-            externalHintTrigger={verbHintTrigger}
+            externalAutoPlayTrigger={verbAutoPlayTrigger}
             onActionStateChange={setVerbActionState}
           />
         )}
 
         {activeTrack === 'particle' && (
-          <Suspense fallback={<FlashcardTrackFallback />}>
+          <Suspense fallback={<FlashcardTrackFallback label={ctrlUi.loading} />}>
             <ParticleFlashcardSection
               lang={lang}
               uiLang={uiLang}
@@ -848,7 +901,7 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
               filterMode={particleSubMode}
               hideCardTopControls={true}
               externalTipTrigger={particleTipTrigger}
-              externalHintTrigger={particleHintTrigger}
+              externalAutoPlayTrigger={particleAutoPlayTrigger}
               onActionStateChange={setParticleActionState}
             />
           </Suspense>

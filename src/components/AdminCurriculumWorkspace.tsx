@@ -357,7 +357,7 @@ export const AdminCurriculumWorkspace: React.FC<AdminCurriculumWorkspaceProps> =
         key: card.id,
         index: idx,
         primaryText: `${card.baseWord} → ${card.conjugatedWord}`,
-        secondaryText: card.vowelHint,
+        secondaryText: undefined,
         meaningText: card.meanings[previewLang] || card.meanings.en,
         sampleText: card.sampleSentence,
         speakText: `${card.baseWord}, ${card.conjugatedWord}`,
@@ -1248,7 +1248,7 @@ export const AdminCurriculumWorkspace: React.FC<AdminCurriculumWorkspaceProps> =
                         <div className="mt-1.5 text-[11.5px] font-bold text-purple-700">
                           {previewFlipped
                             ? '활용형 확인됨 (클릭하여 기본형)'
-                            : `기본형 · 힌트: ${activeItem.verbCard.vowelHint} (클릭하여 활용)`}
+                            : '기본형 (클릭하여 활용)'}
                         </div>
                       </div>
                     ) : activeItem.particleCols ? (

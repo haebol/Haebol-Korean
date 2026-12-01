@@ -21,11 +21,13 @@ import {
   HEADER_UI,
   NAV_UI,
 } from '../i18n/uiTranslations';
+import { PRINT_MENU_UI, CONTROL_BAR_UI } from '../i18n/extraUiTranslations';
 import { CircularFlagIcon, LanguageDropdownMenu } from './LanguageDropdownMenu';
 import { HaebolFamilyMenuMobile } from './HaebolFamilyMenuMobile';
 import { EMERGENCY_CARDS } from '../data/emergency';
 import { ManduMascot } from './ManduMascot';
 import { playCutePop, playEmergencyAlert, speakKorean } from '../utils/audio';
+import { SlimJollamanIcon } from './SlimJollamanIcon';
 import { buildPrintChunks, WebPrintRequest } from '../utils/printReadiness';
 
 export interface DesktopRow2TabItem {
@@ -88,6 +90,7 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
 }) => {
   const [isLangOpen, setIsLangOpen] = useState(false);
   const [isPrintMenuOpen, setIsPrintMenuOpen] = useState(false);
+  const [isEmergencyOpen, setIsEmergencyOpen] = useState(false);
 
   const singleClickTimerRef = useRef<number | null>(null);
   const longPressTimerRef = useRef<number | null>(null);
@@ -103,6 +106,8 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
   const selectedLangObj = getUiLanguageMeta(uiLang);
   const ui = HEADER_UI[uiLang] || HEADER_UI.ko;
   const navUi = NAV_UI[uiLang] || NAV_UI.ko;
+  const printUi = PRINT_MENU_UI[uiLang] || PRINT_MENU_UI.ko;
+  const ctrlUi = CONTROL_BAR_UI[uiLang] || CONTROL_BAR_UI.ko;
   const jmanLang = ['ko', 'en', 'vi', 'bn'].includes(uiLang) ? uiLang : 'en';
   const jmanHref = `https://jk.haebol.com?lang=${encodeURIComponent(jmanLang)}`;
   const jmanTitle = uiLang === 'ko' ? 'J-man한글 (새 창)' : 'J-man Hangul (New Tab)';
@@ -366,6 +371,9 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
   };
 
   const handleMicClick = () => {
+    setIsEmergencyOpen(false);
+    setIsLangOpen(false);
+    setIsPrintMenuOpen(false);
     playCutePop();
     onOpenVoiceModal?.();
   };
@@ -390,6 +398,72 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
         </button>
       );
     });
+
+  const helpEmergencyCard =
+    EMERGENCY_CARDS.find((card) => card.id === 'help') || EMERGENCY_CARDS[EMERGENCY_CARDS.length - 1];
+
+  const renderMobileEmergencyDropdown = () => {
+    const helpTip = emergencyTooltipLabels.help?.[currentLang] || helpEmergencyCard.titleKo;
+    return (
+      <div className="relative shrink-0">
+        <button
+          type="button"
+          onClick={() => {
+            playCutePop();
+            setIsLangOpen(false);
+            setIsPrintMenuOpen(false);
+            setIsEmergencyOpen((prev) => !prev);
+          }}
+          className={`h-7 sm:h-9 px-1.5 sm:px-2 rounded-md active:scale-95 border shadow-2xs flex items-center justify-center gap-0.5 transition-all cursor-pointer shrink-0 ${hTheme.emergencyMobile}`}
+          title={`${helpEmergencyCard.titleKo} (${helpTip})`}
+          aria-label={helpEmergencyCard.titleKo}
+          aria-expanded={isEmergencyOpen}
+        >
+          <span className="text-sm sm:text-lg leading-none">{helpEmergencyCard.icon}</span>
+          <ChevronDown
+            className={`w-2.5 h-2.5 sm:w-3 sm:h-3 ${hTheme.langChevron} transition-transform shrink-0 ${
+              isEmergencyOpen ? 'rotate-180' : ''
+            }`}
+          />
+        </button>
+
+        {isEmergencyOpen && (
+          <>
+            <div
+              className="fixed inset-0 z-30"
+              onClick={() => setIsEmergencyOpen(false)}
+            />
+            <div
+              className={`absolute left-1/2 -translate-x-1/2 mt-1.5 min-w-[144px] sm:min-w-[160px] bg-white rounded-xl shadow-2xl border-2 ${hTheme.popoverBorder} p-1.5 z-50 text-slate-800 space-y-1 animate-in fade-in slide-in-from-top-1`}
+            >
+              {EMERGENCY_CARDS.map((card) => {
+                const tip = emergencyTooltipLabels[card.id]?.[currentLang] || card.titleKo;
+                const shortLabel =
+                  ctrlUi.emergencyShort[card.id as keyof typeof ctrlUi.emergencyShort] || card.titleKo;
+                return (
+                  <button
+                    key={card.id}
+                    type="button"
+                    onClick={() => {
+                      setIsEmergencyOpen(false);
+                      handleCardClick(card);
+                    }}
+                    className={`w-full px-2.5 py-2 rounded-lg active:scale-[0.98] flex items-center gap-2 transition-colors cursor-pointer text-left border border-transparent ${hTheme.popoverChunkBtn}`}
+                    title={`${card.titleKo} (${tip})`}
+                  >
+                    <span className="text-base sm:text-lg leading-none shrink-0">{card.icon}</span>
+                    <span className="text-xs sm:text-[13px] font-black leading-none whitespace-nowrap">
+                      {shortLabel}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        )}
+      </div>
+    );
+  };
 
   const renderLangDropdownPopover = () =>
     isLangOpen && (
@@ -426,10 +500,10 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
           {/* Header */}
           <div className={`flex items-center justify-between gap-2 pb-2 border-b ${hTheme.popoverDivider}`}>
             <div className={`text-xs font-black ${hTheme.popoverTitle} truncate`}>
-              {printMenuMeta ? `${printMenuMeta.sectionLabel} 인쇄` : '학습지 인쇄'}
+              {printMenuMeta ? `${printMenuMeta.sectionLabel} · ${printUi.printSuffix}` : printUi.defaultTitle}
             </div>
             <span className={`px-2 py-0.5 rounded-full ${hTheme.popoverBadge} text-[10px] font-black shrink-0 border`}>
-              A4 가로
+              {printUi.a4Landscape}
             </span>
           </div>
 
@@ -440,7 +514,7 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
             className={`w-full px-3 py-2.5 rounded-lg ${hTheme.popoverPrimaryBtn} active:scale-[0.99] text-left flex items-center gap-2 transition-all cursor-pointer shadow-xs`}
           >
             <FileText className={`w-4 h-4 ${hTheme.popoverPrimaryIcon} shrink-0`} />
-            <span className="text-xs font-black leading-none">현재 페이지 인쇄</span>
+            <span className="text-xs font-black leading-none">{printUi.printCurrent}</span>
           </button>
 
           {/* 1-B. 교실한국어 전용: 현재 단원 3종세트 */}
@@ -451,7 +525,7 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
               className="w-full px-3 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-950 text-left flex items-center gap-2 transition-colors cursor-pointer"
             >
               <Layers className="w-4 h-4 text-rose-600 shrink-0" />
-              <span className="text-xs font-black leading-none">현재 단원 3종세트 인쇄</span>
+              <span className="text-xs font-black leading-none">{printUi.printTriple}</span>
             </button>
           )}
 
@@ -460,7 +534,7 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
             <div className="space-y-1.5 pt-0.5">
               <div className="flex items-center gap-1 px-0.5 text-[11px] font-black text-slate-700">
                 <Layers className={`w-3.5 h-3.5 ${hTheme.printIcon} shrink-0`} />
-                <span>묶음 인쇄</span>
+                <span>{printUi.batchPrint}</span>
               </div>
               <div
                 className={`grid gap-1.5 ${
@@ -493,35 +567,32 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
             </div>
           )}
 
-          {/* 3. 전체 합본 PDF */}
+          {/* 3. PDF 합본 저장 및 인쇄 (블로그) */}
           <div className={`pt-2 border-t ${hTheme.popoverDivider}`}>
-            {blogBundleUrl ? (
-              <a
-                href={blogBundleUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => {
-                  playCutePop();
-                  setIsPrintMenuOpen(false);
-                }}
-                className="w-full px-3 py-2 rounded-lg bg-gradient-to-r from-amber-50 to-orange-50 hover:from-amber-100 hover:to-orange-100 border border-amber-200 text-amber-950 flex items-center justify-between gap-2 transition-colors"
-              >
-                <div className="flex items-center gap-2 min-w-0">
-                  <Gift className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                  <span className="text-[11.5px] font-black leading-none truncate">
-                    전체 합본 PDF (블로그)
+            <a
+              href="https://blog.naver.com/do_mandu/224486415658"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => {
+                playCutePop();
+                setIsPrintMenuOpen(false);
+              }}
+              title={printUi.blogPdfTitle}
+              className="w-full px-3 py-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-800 flex items-center justify-between gap-2 transition-colors"
+            >
+              <div className="flex flex-col items-start gap-0.5 min-w-0">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <Gift className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                  <span className="text-[11.5px] font-black leading-tight text-slate-800">
+                    {printUi.blogPdfTitle}
                   </span>
                 </div>
-                <ExternalLink className="w-3.5 h-3.5 text-amber-700 shrink-0" />
-              </a>
-            ) : (
-              <div className="px-3 py-2 rounded-lg bg-slate-50 border border-slate-200/80 text-slate-600 flex items-center gap-2">
-                <Gift className={`w-3.5 h-3.5 ${hTheme.printIcon} shrink-0`} />
-                <span className="text-[11px] font-bold text-slate-700 leading-none truncate">
-                  전체 합본 PDF · 블로그 무료 배포 예정
+                <span className="text-[10px] font-medium leading-snug text-slate-500 pl-5 break-keep">
+                  {printUi.blogPdfDesc}
                 </span>
               </div>
-            )}
+              <ExternalLink className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+            </a>
           </div>
         </div>
       </>
@@ -532,13 +603,11 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
       <header className={`sticky top-0 z-40 w-full ${hTheme.mobileHeaderBg} border-b ${hTheme.headerBottomBorder} lg:border-b-0 shadow-2xs lg:shadow-none no-print select-none font-korean-gothic transition-colors duration-200`}>
         {/* ===================================================================== */}
         {/* DESKTOP (lg+): Sticky ROW 1 Top Bar with Dynamic Width                */}
-        {/* Flashcard/Game: 928px | Worksheet: 1040px                             */}
+        {/* Flashcard, Game, Worksheet unified 1.1x PC width: 1144px            */}
         {/* ===================================================================== */}
         <div className={isFocusMode ? 'hidden' : 'hidden lg:block w-full bg-[#F4F5F7]/95 backdrop-blur-sm px-4 pt-2'}>
           <div
-            className={`w-full ${
-              activeMethod === 'worksheet' ? 'max-w-[1040px]' : 'max-w-[928px]'
-            } mx-auto rounded-t-lg border ${hTheme.desktopCardBorder} ${hTheme.row1Bg} ${hTheme.row1Text} h-[56px] px-4 flex items-center justify-between gap-2.5 transition-colors duration-200`}
+            className={`w-full max-w-[1144px] mx-auto rounded-t-lg border ${hTheme.desktopCardBorder} ${hTheme.row1Bg} ${hTheme.row1Text} h-[56px] px-4 flex items-center justify-between gap-2.5 transition-colors duration-200`}
           >
             {/* Left: Mandu Logo + '해볼 한국어' + 4 Main Tracks (한글, 교실한국어, 용언, 조사) */}
             <div className="flex items-center gap-2 min-w-0">
@@ -592,31 +661,6 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
 
               <div className={`h-5 w-px ${hTheme.row1Divider} shrink-0`} aria-hidden="true" />
 
-              {/* Compact Language Selector matching 해볼 수학 top-right selector */}
-              <div className="relative shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setIsLangOpen(prev => !prev)}
-                  className={`h-[36px] px-2.5 rounded-md active:scale-[0.98] flex items-center gap-1.5 transition-all focus:outline-none cursor-pointer border whitespace-nowrap ${hTheme.langBtn}`}
-                  aria-label={ui.myLangTitle}
-                  aria-expanded={isLangOpen}
-                  title={`${ui.myLangTitle} · ${ui.dropdownHeader}`}
-                >
-                  <span className="text-[14px] leading-none shrink-0" aria-hidden="true">🌐</span>
-                  <CircularFlagIcon code={uiLang} size={17} />
-                  <span className={`px-1.5 py-[2px] rounded-[4px] border text-[12.5px] font-black leading-tight whitespace-nowrap ${hTheme.langPill}`}>
-                    {selectedLangObj.nativeName}
-                  </span>
-                  <ChevronDown
-                    className={`w-3.5 h-3.5 ${hTheme.langChevron} transition-transform shrink-0 ${
-                      isLangOpen ? 'rotate-180' : ''
-                    }`}
-                  />
-                </button>
-
-                {renderLangDropdownPopover()}
-              </div>
-
               {/* White Rounded-Rect [인쇄 ∨] Popover Trigger */}
               <div className="relative shrink-0">
                 <button
@@ -627,12 +671,12 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
                     setIsPrintMenuOpen((prev) => !prev);
                   }}
                   className={`h-[36px] px-3 rounded-md active:scale-95 text-[13.5px] font-black flex items-center gap-1.5 whitespace-nowrap shrink-0 shadow-xs transition-all cursor-pointer border ${hTheme.printBtn}`}
-                  title="학습지 인쇄 메뉴 (1장 · 10장 묶음)"
-                  aria-label="인쇄 메뉴 열기"
+                  title={printUi.defaultTitle}
+                  aria-label={printUi.defaultTitle}
                   aria-expanded={isPrintMenuOpen}
                 >
                   <Printer className={`w-4 h-4 ${hTheme.printIcon} shrink-0`} />
-                  <span>인쇄</span>
+                  <span>{printUi.printBtn}</span>
                   <ChevronDown
                     className={`w-3.5 h-3.5 ${hTheme.printChevron} transition-transform shrink-0 ${
                       isPrintMenuOpen ? 'rotate-180' : ''
@@ -641,6 +685,31 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
                 </button>
 
                 {renderPrintMenuPopover()}
+              </div>
+
+              {/* Compact Globe + Flag Language Selector (positioned right of Print) */}
+              <div className="relative shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsPrintMenuOpen(false);
+                    setIsLangOpen(prev => !prev);
+                  }}
+                  className={`h-[36px] px-2 rounded-md active:scale-[0.98] flex items-center gap-1 transition-all focus:outline-none cursor-pointer border whitespace-nowrap ${hTheme.langBtn}`}
+                  aria-label={`${ui.myLangTitle} (${selectedLangObj.nativeName})`}
+                  aria-expanded={isLangOpen}
+                  title={`${ui.myLangTitle} · ${selectedLangObj.nativeName}`}
+                >
+                  <span className="text-[14px] leading-none shrink-0" aria-hidden="true">🌐</span>
+                  <CircularFlagIcon code={uiLang} size={17} />
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 ${hTheme.langChevron} transition-transform shrink-0 ${
+                      isLangOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+
+                {renderLangDropdownPopover()}
               </div>
             </div>
           </div>
@@ -675,18 +744,18 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
             </button>
           </div>
 
-          {/* Right: 4 Emergency Icons + Mic + Print (Far Right End) */}
-          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0" aria-label="긴급 알림 · 음성 · 인쇄">
-            {renderEmergencyButtons('mobile')}
+          {/* Right: Emergency Dropdown (🙋) + Mic + Language + Print (Far Right End) */}
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0" aria-label="긴급 알림 · 음성 · 언어 · 인쇄">
+            {renderMobileEmergencyDropdown()}
 
             <button
               type="button"
               onClick={handleMicClick}
-              className="w-7 h-7 sm:w-9 sm:h-9 rounded-md bg-gradient-to-tr from-pink-500 to-rose-500 hover:from-pink-400 hover:to-rose-400 active:scale-95 text-white border border-white/25 shadow-2xs flex items-center justify-center transition-all cursor-pointer shrink-0"
+              className={`w-7 h-7 sm:w-9 sm:h-9 rounded-md active:scale-95 border shadow-2xs flex items-center justify-center transition-all cursor-pointer shrink-0 ${hTheme.langBtn}`}
               title={ui.aiTeacherTitle}
               aria-label={ui.aiTeacherTitle}
             >
-              <Mic className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              <Mic className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${hTheme.printIcon}`} />
             </button>
 
             <div className="relative shrink-0">
@@ -694,12 +763,34 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
                 type="button"
                 onClick={() => {
                   playCutePop();
+                  setIsEmergencyOpen(false);
+                  setIsPrintMenuOpen(false);
+                  setIsLangOpen((prev) => !prev);
+                }}
+                className={`h-7 sm:h-9 px-1.5 sm:px-2 rounded-md active:scale-95 border shadow-2xs flex items-center justify-center gap-1 transition-all focus:outline-none cursor-pointer whitespace-nowrap ${hTheme.langBtn}`}
+                aria-label={`${ui.myLangTitle} (${selectedLangObj.nativeName})`}
+                aria-expanded={isLangOpen}
+                title={`${ui.myLangTitle} · ${selectedLangObj.nativeName}`}
+              >
+                <span className="text-[12px] sm:text-[14px] leading-none shrink-0" role="img" aria-label="Globe">🌐</span>
+                <CircularFlagIcon code={uiLang} size={15} />
+              </button>
+
+              {renderLangDropdownPopover()}
+            </div>
+
+            <div className="relative shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  playCutePop();
+                  setIsEmergencyOpen(false);
                   setIsLangOpen(false);
                   setIsPrintMenuOpen((prev) => !prev);
                 }}
                 className={`w-7 h-7 sm:w-9 sm:h-9 rounded-md active:scale-95 border shadow-2xs flex items-center justify-center transition-all cursor-pointer shrink-0 ${hTheme.printBtn}`}
-                title="학습지 인쇄 메뉴 (1장 · 묶음)"
-                aria-label="인쇄 메뉴 열기"
+                title={printUi.defaultTitle}
+                aria-label={printUi.defaultTitle}
                 aria-expanded={isPrintMenuOpen}
               >
                 <Printer className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${hTheme.printIcon}`} />
@@ -717,9 +808,7 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
       {!isFocusMode && (
         <div className="hidden lg:block w-full px-4 no-print select-none font-korean-gothic">
           <div
-            className={`w-full ${
-              activeMethod === 'worksheet' ? 'max-w-[1040px]' : 'max-w-[928px]'
-            } mx-auto rounded-b-lg bg-white border border-t-0 ${hTheme.desktopCardBorder} px-2.5 py-2 transition-colors duration-200`}
+            className={`w-full max-w-[1144px] mx-auto rounded-b-lg bg-white border border-t-0 ${hTheme.desktopCardBorder} px-2.5 py-2 transition-colors duration-200`}
           >
             <nav
               aria-label="학습 방식 선택"
@@ -742,7 +831,7 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
                         playCutePop();
                         item.onClick();
                       }}
-                      title={item.locked ? '준비 중입니다 (곧 공개 예정)' : item.label}
+                      title={item.locked ? ctrlUi.lockedComingSoon : item.label}
                       className={`h-[30px] px-6 lg:px-8 rounded-full text-[13.5px] tracking-tight whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1 transition-all ${
                         item.locked
                           ? 'text-slate-400 font-semibold cursor-not-allowed opacity-75'
@@ -771,11 +860,7 @@ export const HeaderAndEmergencyBar: React.FC<HeaderAndEmergencyBarProps> = ({
                 title={jmanTitle}
                 aria-label={jmanTitle}
               >
-                <img
-                  src="/assets/jman-icon.png"
-                  alt="J-man한글"
-                  className="w-[21px] h-[29px] object-contain block select-none pointer-events-none"
-                />
+                <SlimJollamanIcon className="w-[20px] h-[28px]" />
               </a>
             </nav>
           </div>

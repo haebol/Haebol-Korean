@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import confetti from 'canvas-confetti';
-import { Volume2, RefreshCw, ChevronDown, ArrowRight, Sparkles, Crown } from 'lucide-react';
+import { RefreshCw, ChevronDown, ArrowRight, Sparkles, Crown } from 'lucide-react';
 import { SupportedLanguage } from '../types';
 import { UiLanguage, GAMES_UI, SUBTAB_UI, MENU_EXTRAS_UI } from '../i18n/uiTranslations';
+import { CONTROL_BAR_UI, GAME_EXTRAS_UI } from '../i18n/extraUiTranslations';
+import { getHangeulGroupTitle } from '../i18n/unitTitleTranslations';
 import {
   HANGEUL_GROUPS,
   CONSONANT_BASE_SOUNDS,
@@ -32,6 +33,9 @@ interface HangeulBalloonGameSectionProps {
   onSelectGroupId?: (groupId: string) => void;
   hideGroupBar?: boolean;
   hideInlineBadgeButton?: boolean;
+  hideInlineHud?: boolean;
+  externalRestartTrigger?: number;
+  onHudChange?: (hud: { current: number; total: number; score: number }) => void;
 }
 
 interface HangeulBalloonItem {
@@ -305,11 +309,16 @@ export const HangeulBalloonGameSection: React.FC<HangeulBalloonGameSectionProps>
   onSelectGroupId,
   hideGroupBar = false,
   hideInlineBadgeButton = false,
+  hideInlineHud = false,
+  externalRestartTrigger = 0,
+  onHudChange,
 }) => {
   const [internalGroupId, setInternalGroupId] = useState<string>(
     propGroupId || HANGEUL_GROUPS[0].id
   );
   const activeGroupId = propGroupId ?? internalGroupId;
+  const ctrlUi = CONTROL_BAR_UI[uiLang] || CONTROL_BAR_UI.ko;
+  const balloonUi = (GAME_EXTRAS_UI[uiLang] || GAME_EXTRAS_UI.ko).balloon;
 
   const currentGroup = useMemo(
     () => HANGEUL_GROUPS.find((g) => g.id === activeGroupId) || HANGEUL_GROUPS[0],
@@ -409,9 +418,9 @@ export const HangeulBalloonGameSection: React.FC<HangeulBalloonGameSectionProps>
   };
 
   const getBalloonBoxDims = (arenaWidth: number, _stage: 1 | 2 | 3) => {
-    const isSmallScreen = arenaWidth < 520;
-    // 모든 라운드에서 1라운드 풍선 크기 그대로 유지
-    return isSmallScreen ? { w: 100, h: 132 } : { w: 130, h: 170 };
+    const isSmallScreen = arenaWidth < 600;
+    // 모바일: 기존 200x260의 2/3 크기 (134x174), PC: 260x336 유지
+    return isSmallScreen ? { w: 134, h: 174 } : { w: 260, h: 336 };
   };
 
   // Free-roaming physics simulation across the entire arena with wall bounce & soft separation
@@ -527,8 +536,8 @@ export const HangeulBalloonGameSection: React.FC<HangeulBalloonGameSectionProps>
       }
 
       // 2. Soft pairwise separation so balloons never stack or obscure each other's letters
-      const minDistX = dims.w * 0.92;
-      const minDistY = dims.h * 0.82;
+      const minDistX = dims.w * 0.68;
+      const minDistY = dims.h * 0.56;
       for (let i = 0; i < bodies.length; i++) {
         if (bodies[i].isPopped) continue;
         for (let j = i + 1; j < bodies.length; j++) {
@@ -772,9 +781,9 @@ export const HangeulBalloonGameSection: React.FC<HangeulBalloonGameSectionProps>
     if (roundNum === 4) {
       showStageAlert(gameUi.speedUp, 'speed');
     } else if (roundNum === 7) {
-      showStageAlert('👂 헷갈림 주의! 비슷한 소리 집중 라운드!', 'pair');
+      showStageAlert(balloonUi.minimalPairAlert, 'pair');
     } else if (spawnKingBalloon) {
-      showStageAlert('👑 느리게 뜨는 왕풍선 등장! (2점)', 'king');
+      showStageAlert(balloonUi.kingBalloonAlert, 'king');
     }
 
     if (audioTimerRef.current) clearTimeout(audioTimerRef.current);
@@ -843,12 +852,25 @@ export const HangeulBalloonGameSection: React.FC<HangeulBalloonGameSectionProps>
     setupRound(1, targets);
   };
 
+  const prevRestartTriggerRef = useRef(externalRestartTrigger);
+
   useEffect(() => {
     initGame();
     return () => {
       clearAllTimers();
     };
   }, [activeGroupId, uniquePool]);
+
+  useEffect(() => {
+    if (externalRestartTrigger !== prevRestartTriggerRef.current) {
+      prevRestartTriggerRef.current = externalRestartTrigger;
+      initGame();
+    }
+  }, [externalRestartTrigger]);
+
+  useEffect(() => {
+    onHudChange?.({ current: round, total: TOTAL_ROUNDS, score });
+  }, [round, score, onHudChange]);
 
   const handleBalloonTap = (balloon: HangeulBalloonItem) => {
     if (!targetCard || balloon.isPopped || isRoundLocked) return;
@@ -882,16 +904,6 @@ export const HangeulBalloonGameSection: React.FC<HangeulBalloonGameSectionProps>
       nextRoundTimerRef.current = setTimeout(() => {
         if (round >= TOTAL_ROUNDS) {
           playApplauseFanfare();
-          try {
-            confetti({
-              particleCount: 120,
-              spread: 90,
-              origin: { y: 0.5 },
-              colors: ['#FDE68A', '#F59E0B', '#38BDF8', '#FB7185', '#34D399'],
-            });
-          } catch {
-            // ignore
-          }
           const runMistakes = totalWrongInRunRef.current;
           const badgeOutcome = recordBalloonBadgeClear(activeGroupId, runMistakes);
           setClearModal({
@@ -943,13 +955,6 @@ export const HangeulBalloonGameSection: React.FC<HangeulBalloonGameSectionProps>
     }
   };
 
-  const handleReplayTargetSound = () => {
-    if (targetCard) {
-      playCutePop();
-      speakCardSound(targetCard);
-    }
-  };
-
   const handlePlayboardClick = () => {
     if (targetCard) {
       speakCardSound(targetCard);
@@ -967,11 +972,11 @@ export const HangeulBalloonGameSection: React.FC<HangeulBalloonGameSectionProps>
       : null;
 
   const renderFloatingBalloon = (balloon: HangeulBalloonItem, idx: number) => {
-    // 1~3단계 모두 1라운드 대형 풍선 크기 그대로 유지
-    const sizeBoxClass = 'w-[100px] h-[130px] sm:w-[130px] sm:h-[168px]';
+    // 모바일: 2/3 축소 (134x174), PC(sm+): 기존 대형(260x336) 유지
+    const sizeBoxClass = 'w-[134px] h-[174px] sm:w-[260px] sm:h-[336px]';
     const isWord = balloon.displayChar.length >= 2;
 
-    const charTextSizeClass = isWord ? 'text-2xl sm:text-4xl' : 'text-4xl sm:text-5xl';
+    const charTextSizeClass = isWord ? 'text-2xl sm:text-6xl' : 'text-[40px] sm:text-8xl';
 
     const isGold = balloon.isGoldenSpecial || balloon.isKingBalloon;
     const gradLight = isGold ? '#FFFDF4' : balloon.color.gradLight;
@@ -1159,11 +1164,24 @@ export const HangeulBalloonGameSection: React.FC<HangeulBalloonGameSectionProps>
                   opacity="0.82"
                 />
 
-                {/* Rubber knot & lip */}
+                {/* Rubber knot & lip + cute satin pastel ribbon bow */}
                 <path
                   d="M 55 118 Q 60 121 65 118 L 68 125.5 Q 60 128 52 125.5 Z"
                   fill={knotHex}
                 />
+                <path
+                  d="M 59 124.5 C 52 120, 46 122.5, 48.5 127 C 50.5 130.5, 56 128, 59 125.5 Z"
+                  fill={knotHex}
+                  stroke="#FFFFFF"
+                  strokeWidth="1.2"
+                />
+                <path
+                  d="M 61 124.5 C 68 120, 74 122.5, 71.5 127 C 69.5 130.5, 64 128, 61 125.5 Z"
+                  fill={knotHex}
+                  stroke="#FFFFFF"
+                  strokeWidth="1.2"
+                />
+                <circle cx="60" cy="125" r="2.6" fill="#FFFFFF" stroke={knotHex} strokeWidth="1.2" />
 
                 {/* Realistic 3D teardrop latex balloon body */}
                 <path
@@ -1210,7 +1228,7 @@ export const HangeulBalloonGameSection: React.FC<HangeulBalloonGameSectionProps>
                   <Sparkles className="pointer-events-none absolute -top-2 -right-1 w-5 h-5 sm:w-6 sm:h-6 text-amber-500 animate-pulse drop-shadow-sm" />
                   <span className="pointer-events-none absolute -top-3 left-1/2 -translate-x-1/2 inline-flex items-center gap-0.5 text-[9px] sm:text-[10px] font-black text-amber-950 bg-yellow-200 border border-amber-400 px-1.5 py-0.5 rounded-full shadow-xs whitespace-nowrap">
                     <Crown className="w-2.5 h-2.5 text-amber-700" />
-                    {balloon.isKingBalloon ? '왕풍선 2점' : 'SPECIAL'}
+                    {balloon.isKingBalloon ? balloonUi.kingBalloonTag : 'SPECIAL'}
                   </span>
                 </>
               )}
@@ -1220,7 +1238,7 @@ export const HangeulBalloonGameSection: React.FC<HangeulBalloonGameSectionProps>
                   fontFamily:
                     "'Hakgyoansim Badasseugi', '학교안심 받아쓰기', '학교알림받아쓰기', 'Hakgyoansim Bareondotum', sans-serif",
                   color: textHex,
-                  WebkitTextStroke: '2.4px rgba(255, 255, 255, 0.96)',
+                  WebkitTextStroke: '3.5px rgba(255, 255, 255, 0.96)',
                   paintOrder: 'stroke fill',
                 }}
                 className={`relative z-10 pb-[24%] ${charTextSizeClass} font-black drop-shadow-[0_1px_2px_rgba(255,255,255,0.75)] text-center leading-none select-none`}
@@ -1251,7 +1269,7 @@ export const HangeulBalloonGameSection: React.FC<HangeulBalloonGameSectionProps>
             >
               {HANGEUL_GROUPS.map((g) => (
                 <option key={g.id} value={g.id}>
-                  {g.titleKo} ({g.titleEn})
+                  {getHangeulGroupTitle(g.id, uiLang, g.titleKo)}
                 </option>
               ))}
             </select>
@@ -1271,15 +1289,120 @@ export const HangeulBalloonGameSection: React.FC<HangeulBalloonGameSectionProps>
         }
         transition={isWindEvent ? { duration: 0.28, ease: 'easeInOut' } : { duration: 0.15 }}
         onClick={handlePlayboardClick}
-        className="relative bg-[#FFFDF5] border-2 border-[#FCD34D] rounded-lg p-2 sm:p-4 shadow-md shadow-amber-200/40 flex flex-col font-korean-gothic h-[400px] sm:h-[500px] justify-between gap-0.5 sm:gap-1 overflow-hidden cursor-pointer"
+        className="relative bg-gradient-to-b from-[#FFF7D8] via-[#FFFDF6] to-[#FEF2C7] border-2 border-[#FCD34D] rounded-lg px-2 py-1.5 sm:p-4 shadow-md shadow-amber-200/40 flex flex-col font-korean-gothic h-[352px] sm:h-[500px] lg:h-[682px] justify-between gap-0.5 sm:gap-1 overflow-hidden cursor-pointer"
       >
+        {/* DREAMY SUNNY PASTEL SKY-CARNIVAL BACKDROP */}
+        <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden select-none" aria-hidden="true">
+          {/* Soft Pastel Rainbow Arc */}
+          <svg
+            viewBox="0 0 960 440"
+            preserveAspectRatio="none"
+            className="absolute inset-0 w-full h-full opacity-45"
+            fill="none"
+          >
+            <path d="M 120 350 Q 480 20 840 350" stroke="#FBCFE8" strokeWidth="16" strokeLinecap="round" opacity="0.6" />
+            <path d="M 142 356 Q 480 42 818 356" stroke="#FDE68A" strokeWidth="14" strokeLinecap="round" opacity="0.65" />
+            <path d="M 164 362 Q 480 64 796 362" stroke="#BAE6FD" strokeWidth="13" strokeLinecap="round" opacity="0.55" />
+          </svg>
 
-        {/* TOP SYMMETRIC CORNER INSTRUCTIONS + TOP-CENTER BADGE ALBUM BUTTON + RELOCATED LISTEN ICON */}
-        <div className="relative z-20 w-full flex flex-col gap-0.5 sm:gap-1 shrink-0">
+          {/* Festive Pastel Carnival Bunting Flags at Top Left & Right Corners */}
+          <svg
+            viewBox="0 0 960 72"
+            preserveAspectRatio="none"
+            className="absolute top-0 inset-x-0 w-full h-9 sm:h-14"
+            fill="none"
+          >
+            {/* Left garland cord & pastel pennants */}
+            <path d="M -8 6 Q 130 46 285 8" stroke="#F59E0B" strokeWidth="2" opacity="0.55" />
+            <polygon points="18,13 54,23 30,46" fill="#FBCFE8" stroke="#FFFFFF" strokeWidth="1.5" />
+            <polygon points="62,24 100,30 78,54" fill="#FDE047" stroke="#FFFFFF" strokeWidth="1.5" />
+            <polygon points="108,30 146,32 127,57" fill="#DDD6FE" stroke="#FFFFFF" strokeWidth="1.5" />
+            <polygon points="154,31 192,28 175,54" fill="#BAE6FD" stroke="#FFFFFF" strokeWidth="1.5" />
+            <polygon points="200,26 236,20 222,45" fill="#FDE68A" stroke="#FFFFFF" strokeWidth="1.5" />
+
+            {/* Right garland cord & pastel pennants */}
+            <path d="M 675 8 Q 830 46 968 6" stroke="#F59E0B" strokeWidth="2" opacity="0.55" />
+            <polygon points="724,20 760,26 738,45" fill="#FDE68A" stroke="#FFFFFF" strokeWidth="1.5" />
+            <polygon points="768,28 806,31 785,54" fill="#BAE6FD" stroke="#FFFFFF" strokeWidth="1.5" />
+            <polygon points="814,32 852,30 833,57" fill="#DDD6FE" stroke="#FFFFFF" strokeWidth="1.5" />
+            <polygon points="860,30 898,24 882,54" fill="#FDE047" stroke="#FFFFFF" strokeWidth="1.5" />
+            <polygon points="906,23 942,13 930,46" fill="#FBCFE8" stroke="#FFFFFF" strokeWidth="1.5" />
+          </svg>
+
+          {/* Fluffy Layered Storybook Clouds */}
+          <svg
+            viewBox="0 0 960 440"
+            preserveAspectRatio="xMidYMid slice"
+            className="absolute inset-0 w-full h-full"
+            fill="none"
+          >
+            {/* Left fluffy cloud */}
+            <g transform="translate(125, 130)" opacity="0.88">
+              <ellipse cx="0" cy="22" rx="48" ry="10" fill="#FDE68A" opacity="0.35" />
+              <circle cx="-26" cy="8" r="22" fill="#FFFFFF" />
+              <circle cx="0" cy="-2" r="28" fill="#FFFFFF" />
+              <circle cx="28" cy="10" r="20" fill="#FFFFFF" />
+              <rect x="-28" y="8" width="58" height="20" rx="10" fill="#FFFFFF" />
+            </g>
+            {/* Right upper fluffy cloud */}
+            <g transform="translate(830, 125)" opacity="0.88">
+              <ellipse cx="0" cy="22" rx="46" ry="9" fill="#FDE68A" opacity="0.35" />
+              <circle cx="-25" cy="8" r="20" fill="#FFFFFF" />
+              <circle cx="2" cy="-2" r="27" fill="#FFFFFF" />
+              <circle cx="28" cy="9" r="19" fill="#FFFFFF" />
+              <rect x="-27" y="8" width="56" height="19" rx="9.5" fill="#FFFFFF" />
+            </g>
+            {/* Center-low airy cloud */}
+            <g transform="translate(495, 255)" opacity="0.72">
+              <circle cx="-22" cy="8" r="18" fill="#FFFFFF" />
+              <circle cx="2" cy="0" r="24" fill="#FFFFFF" />
+              <circle cx="26" cy="8" r="17" fill="#FFFFFF" />
+              <rect x="-24" y="6" width="52" height="18" rx="9" fill="#FFFFFF" />
+            </g>
+
+            {/* Ambient 4-point twinkling butter-gold & pink sparkles */}
+            <path d="M235 88 L238 96 L246 99 L238 102 L235 110 L232 102 L224 99 L232 96 Z" fill="#FBBF24" opacity="0.65" />
+            <path d="M725 84 L728 91 L735 94 L728 97 L725 104 L722 97 L715 94 L722 91 Z" fill="#F472B6" opacity="0.6" />
+            <path d="M160 280 L162.5 286.5 L169 289 L162.5 291.5 L160 298 L157.5 291.5 L151 289 L157.5 286.5 Z" fill="#C084FC" opacity="0.55" />
+            <path d="M815 275 L817.5 281.5 L824 284 L817.5 286.5 L815 293 L812.5 286.5 L806 284 L812.5 281.5 Z" fill="#FBBF24" opacity="0.6" />
+
+            {/* Soft Rolling Buttercream Meadow Hills at Bottom */}
+            <path
+              d="M -40 398 Q 190 342 420 388 Q 660 346 1000 392 L 1000 450 L -40 450 Z"
+              fill="#FEF3C7"
+              opacity="0.9"
+            />
+            <path
+              d="M -40 416 Q 260 374 520 404 Q 760 426 1000 396 L 1000 450 L -40 450 Z"
+              fill="#FDE68A"
+              opacity="0.72"
+            />
+            {/* Tiny pastel cream daisies on bottom hill */}
+            {[
+              { x: 110, y: 414, c: '#F472B6' },
+              { x: 340, y: 408, c: '#F59E0B' },
+              { x: 650, y: 416, c: '#A855F7' },
+              { x: 865, y: 412, c: '#F472B6' },
+            ].map((d, i) => (
+              <g key={i} transform={`translate(${d.x}, ${d.y})`}>
+                <circle cx="0" cy="-4" r="2.8" fill="#FFFFFF" />
+                <circle cx="3.8" cy="-1.2" r="2.8" fill="#FFFFFF" />
+                <circle cx="2.4" cy="3.2" r="2.8" fill="#FFFFFF" />
+                <circle cx="-2.4" cy="3.2" r="2.8" fill="#FFFFFF" />
+                <circle cx="-3.8" cy="-1.2" r="2.8" fill="#FFFFFF" />
+                <circle cx="0" cy="0" r="2.1" fill={d.c} />
+              </g>
+            ))}
+          </svg>
+        </div>
+
+        <div className="relative z-10 w-full flex-1 lg:flex-none lg:max-w-[896px] lg:h-[476px] lg:my-auto lg:mx-auto flex flex-col justify-between gap-0.5 sm:gap-1 pt-1 sm:pt-2 lg:pt-0">
+        {/* TOP SYMMETRIC CORNER INSTRUCTIONS + TOP-CENTER BADGE ALBUM BUTTON */}
+        <div className="relative z-20 w-full max-w-[896px] mx-auto flex flex-col gap-0.5 sm:gap-1 shrink-0">
           <div className="w-full grid grid-cols-[1fr_auto_1fr] items-start gap-1.5 sm:gap-4 px-1 pt-0 sm:pt-0.5">
-            {/* Left Top: Slightly tilted down-left instruction + compact replay icon button */}
+            {/* Left Top: Slightly tilted down-left instruction */}
             <div className="flex flex-col items-start gap-1">
-              <p className="font-badasseugi text-xs sm:text-sm font-bold text-[#451A03] leading-snug text-left break-keep -rotate-3 origin-center select-none">
+              <p className="font-badasseugi text-[11px] sm:text-sm font-bold text-[#451A03] leading-snug text-left break-keep -rotate-3 origin-center select-none">
                 {guideVoiceLine1}
                 {guideVoiceLine2 && (
                   <>
@@ -1288,26 +1411,13 @@ export const HangeulBalloonGameSection: React.FC<HangeulBalloonGameSectionProps>
                   </>
                 )}
               </p>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleReplayTargetSound();
-                }}
-                className="bg-[#FCD34D] hover:bg-[#F5C52F] border border-[#FCD34D] text-[#451A03] px-2 py-0.5 text-[11px] sm:text-xs font-bold rounded-md inline-flex items-center gap-1 cursor-pointer transition-colors select-none shadow-2xs"
-                title={gameUi.listenBtn}
-                aria-label={gameUi.listenBtn}
-              >
-                <Volume2 className="w-3.5 h-3.5 text-[#78350F] shrink-0" />
-                <span>{gameUi.listenBtn}</span>
-              </button>
             </div>
 
             {/* Top Center: Identical Gold Medal Badge Album Button */}
             {!hideInlineBadgeButton ? (
               <GameBadgeAlbumButton
                 onClick={() => setIsBadgeModalOpen(true)}
-                title="내 앨범"
+                title={ctrlUi.myAlbum}
               />
             ) : (
               <div />
@@ -1315,7 +1425,7 @@ export const HangeulBalloonGameSection: React.FC<HangeulBalloonGameSectionProps>
 
             {/* Right Top: Tilted instruction + Round counter */}
             <div className="flex flex-col items-end gap-0.5 pt-0.5 sm:pt-1">
-              <p className="font-badasseugi text-xs sm:text-sm font-bold text-amber-900 leading-snug text-right break-keep rotate-3 origin-center select-none">
+              <p className="font-badasseugi text-[11px] sm:text-sm font-bold text-amber-900 leading-snug text-right break-keep rotate-3 origin-center select-none">
                 {guideSpeedLine1}
                 {guideSpeedLine2 && (
                   <>
@@ -1324,9 +1434,11 @@ export const HangeulBalloonGameSection: React.FC<HangeulBalloonGameSectionProps>
                   </>
                 )}
               </p>
-              <span className="text-[11px] font-black text-amber-700 tabular-nums select-none">
-                {round} / {TOTAL_ROUNDS}
-              </span>
+              {!hideInlineHud && (
+                <span className="text-[11px] font-black text-amber-700 tabular-nums select-none">
+                  {round} / {TOTAL_ROUNDS}
+                </span>
+              )}
             </div>
           </div>
 
@@ -1355,7 +1467,7 @@ export const HangeulBalloonGameSection: React.FC<HangeulBalloonGameSectionProps>
 
             {round >= 7 && !stageNotice && (
               <span className="font-black text-[11px] sm:text-xs text-indigo-700 select-none">
-                👂 헷갈림 주의 라운드
+                {balloonUi.minimalPairBadge}
               </span>
             )}
 
@@ -1385,7 +1497,7 @@ export const HangeulBalloonGameSection: React.FC<HangeulBalloonGameSectionProps>
                 onClick={(e) => e.stopPropagation()}
                 className="mx-auto text-center text-xs sm:text-sm font-black text-amber-700 select-none"
               >
-                💡 힌트: {scaffoldingHint}
+                {balloonUi.hintPrefix}{scaffoldingHint}
               </motion.p>
             )}
           </AnimatePresence>
@@ -1397,6 +1509,7 @@ export const HangeulBalloonGameSection: React.FC<HangeulBalloonGameSectionProps>
           className="relative z-10 w-full flex-1 min-h-0 my-0.5 sm:my-1 overflow-hidden select-none"
         >
           {balloons.map((b, idx) => renderFloatingBalloon(b, idx))}
+        </div>
         </div>
       </motion.div>
 
@@ -1424,7 +1537,15 @@ export const HangeulBalloonGameSection: React.FC<HangeulBalloonGameSectionProps>
                   {gameUi.clearTitle}
                 </p>
                 <p className="text-xs sm:text-sm font-bold text-[#78350F]">
-                  {currentGroup.titleKo} · {clearModal.tier === 'gold' ? '👑 금색 풍선' : clearModal.tier === 'silver' ? '🥈 은색 풍선' : '🌿 민트 풍선'} 뱃지 획득! (실수 {clearModal.mistakes}회)
+                  {balloonUi.badgeEarnedFmt(
+                    getHangeulGroupTitle(currentGroup.id, uiLang, currentGroup.titleKo),
+                    clearModal.tier === 'gold'
+                      ? balloonUi.goldBalloon
+                      : clearModal.tier === 'silver'
+                      ? balloonUi.silverBalloon
+                      : balloonUi.mintBalloon,
+                    clearModal.mistakes
+                  )}
                 </p>
                 {clearModal.newlyUnlockedTrophyMilestone && (() => {
                   const hallUi = (MENU_EXTRAS_UI[uiLang] || MENU_EXTRAS_UI.ko).hallOfFame;

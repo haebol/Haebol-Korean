@@ -12,7 +12,12 @@ import {
   LearningTrack,
   LearningMethod,
 } from './types';
-import { UiLanguage } from './i18n/uiTranslations';
+import { UiLanguage, HEADER_UI, NAV_UI, SUBTAB_UI } from './i18n/uiTranslations';
+import {
+  FAMILY_AND_FOOTER_UI,
+  PRINT_MENU_UI,
+  CONTROL_BAR_UI,
+} from './i18n/extraUiTranslations';
 import {
   detectInitialUiLanguage,
   saveUiLanguagePreference,
@@ -48,10 +53,10 @@ const TeacherAdminStudioModal = lazy(() =>
   }))
 );
 
-const LazySectionFallback = () => (
+const LazySectionFallback: React.FC<{ label?: string }> = ({ label = 'Loading...' }) => (
   <div className="w-full py-16 flex flex-col items-center justify-center gap-2.5 text-slate-500">
     <div className="w-7 h-7 rounded-full border-2 border-slate-300 border-t-[#8BC7BB] animate-spin" />
-    <span className="text-xs font-bold font-korean-gothic">불러오는 중...</span>
+    <span className="text-xs font-bold font-korean-gothic">{label}</span>
   </div>
 );
 
@@ -203,28 +208,35 @@ export default function App() {
   const baseMainTrack: 'hangeul' | 'classroom' | 'verb' | 'particle' =
     activeTrack === 'exam' || activeTrack === 'play' ? lastMainTrack : activeTrack;
 
+  const navUi = NAV_UI[uiLang] || NAV_UI.ko;
+  const headerUi = HEADER_UI[uiLang] || HEADER_UI.ko;
+  const subTabUi = SUBTAB_UI[uiLang] || SUBTAB_UI.ko;
+  const familyUi = FAMILY_AND_FOOTER_UI[uiLang] || FAMILY_AND_FOOTER_UI.ko;
+  const printUi = PRINT_MENU_UI[uiLang] || PRINT_MENU_UI.ko;
+  const ctrlUi = CONTROL_BAR_UI[uiLang] || CONTROL_BAR_UI.ko;
+
   const desktopRow2Tabs = useMemo<DesktopRow2TabItem[]>(() => {
     return [
       {
         id: `${baseMainTrack}-flashcard`,
-        label: '플래시카드',
+        label: navUi.methods.flashcard,
         isActive: activeMethod === 'flashcard',
         onClick: () => handleSelectMethod('flashcard'),
       },
       {
         id: `${baseMainTrack}-game`,
-        label: '게임',
+        label: navUi.methods.game,
         isActive: activeMethod === 'game',
         onClick: () => handleSelectMethod('game'),
       },
       {
         id: `${baseMainTrack}-worksheet`,
-        label: '학습지',
+        label: navUi.methods.worksheet,
         isActive: activeMethod === 'worksheet',
         onClick: () => handleSelectMethod('worksheet'),
       },
     ];
-  }, [baseMainTrack, activeMethod]);
+  }, [baseMainTrack, activeMethod, navUi.methods.flashcard, navUi.methods.game, navUi.methods.worksheet]);
 
   const [savedWords, setSavedWords] = useState<string[]>(() => {
     try {
@@ -267,40 +279,40 @@ export default function App() {
     if (baseMainTrack === 'hangeul') {
       if (activeStudyMode === 'basic') {
         return {
-          sectionLabel: '한글 · 기본글자',
-          currentLabel: '현재 선택 기본글자 1쪽',
-          unitSuffix: '쪽',
+          sectionLabel: `${printUi.sectionHangeul} · ${subTabUi.studyTabs.basic}`,
+          currentLabel: printUi.currentPageFmt(1),
+          unitSuffix: printUi.unitPage,
           totalCount: 21,
         };
       }
       if (activeStudyMode === 'batchim') {
         return {
-          sectionLabel: '한글 · 받침글자',
-          currentLabel: '현재 선택 받침글자 1쪽',
-          unitSuffix: '쪽',
+          sectionLabel: `${printUi.sectionHangeul} · ${subTabUi.studyTabs.batchim}`,
+          currentLabel: printUi.currentPageFmt(1),
+          unitSuffix: printUi.unitPage,
           totalCount: 15,
         };
       }
       if (activeStudyMode === 'hangeulExam') {
         return {
-          sectionLabel: '한글 · 시험',
-          currentLabel: '현재 선택 시험지 1강',
-          unitSuffix: '강',
+          sectionLabel: `${printUi.sectionHangeul} · ${ctrlUi.examTab}`,
+          currentLabel: printUi.currentLectureFmt(1),
+          unitSuffix: printUi.unitLecture,
           totalCount: 20,
         };
       }
       if (activeStudyMode === 'jollaPlay') {
         return {
-          sectionLabel: '한글 · 놀이',
-          currentLabel: '현재 선택 놀이 학습지 1장',
-          unitSuffix: '종',
+          sectionLabel: `${printUi.sectionHangeul} · ${ctrlUi.playTab}`,
+          currentLabel: printUi.currentItemFmt(1),
+          unitSuffix: printUi.unitItem,
           totalCount: 10,
         };
       }
       return {
-        sectionLabel: '한글 · 자음모음',
-        currentLabel: '현재 선택 자음·모음 1쪽',
-        unitSuffix: '쪽',
+        sectionLabel: `${printUi.sectionHangeul} · ${subTabUi.studyTabs.jamo}`,
+        currentLabel: printUi.currentPageFmt(1),
+        unitSuffix: printUi.unitPage,
         totalCount: 15,
       };
     }
@@ -308,30 +320,30 @@ export default function App() {
     if (baseMainTrack === 'classroom') {
       if (activeStudyMode === 'classroomExam') {
         return {
-          sectionLabel: '교실한국어 · 시험',
-          currentLabel: '현재 선택 종합 시험 1강',
-          unitSuffix: '강',
+          sectionLabel: `${printUi.sectionClassroom} · ${ctrlUi.examTab}`,
+          currentLabel: printUi.currentLectureFmt(1),
+          unitSuffix: printUi.unitLecture,
           totalCount: 6,
         };
       }
       if (activeStudyMode === 'classroomPlay') {
         return {
-          sectionLabel: '교실한국어 · 놀이',
-          currentLabel: '현재 선택 놀이 학습지 1장',
-          unitSuffix: '종',
+          sectionLabel: `${printUi.sectionClassroom} · ${ctrlUi.playTab}`,
+          currentLabel: printUi.currentItemFmt(1),
+          unitSuffix: printUi.unitItem,
           totalCount: 5,
         };
       }
       const modeName =
         activeStudyMode === 'writing'
-          ? '따라쓰기'
+          ? subTabUi.studyTabs.writing
           : activeStudyMode === 'quiz'
-          ? '받아쓰기'
-          : '그림카드';
+          ? subTabUi.studyTabs.quiz
+          : subTabUi.studyTabs.flashcards;
       return {
-        sectionLabel: `교실한국어 · ${modeName}`,
-        currentLabel: `${selectedChapter}단원 ${modeName}`,
-        unitSuffix: '단원',
+        sectionLabel: `${printUi.sectionClassroom} · ${modeName}`,
+        currentLabel: `${printUi.currentUnitFmt(selectedChapter)} ${modeName}`,
+        unitSuffix: printUi.unitUnit,
         totalCount: 30,
         supportsTripleSet: true,
       };
@@ -340,32 +352,32 @@ export default function App() {
     if (baseMainTrack === 'particle') {
       if (activeStudyMode === 'particleExam') {
         return {
-          sectionLabel: '조사 · 시험',
-          currentLabel: '현재 선택 종합 시험 1강',
-          unitSuffix: '강',
+          sectionLabel: `${printUi.sectionParticle} · ${ctrlUi.examTab}`,
+          currentLabel: printUi.currentLectureFmt(1),
+          unitSuffix: printUi.unitLecture,
           totalCount: 6,
         };
       }
       if (activeStudyMode === 'particlePlay') {
         return {
-          sectionLabel: '조사 · 놀이',
-          currentLabel: '현재 선택 놀이 학습지 1장',
-          unitSuffix: '종',
+          sectionLabel: `${printUi.sectionParticle} · ${ctrlUi.playTab}`,
+          currentLabel: printUi.currentItemFmt(1),
+          unitSuffix: printUi.unitItem,
           totalCount: 5,
         };
       }
       if (activeParticleSubMode === 'sentence') {
         return {
-          sectionLabel: '조사 · 문장 만들기',
-          currentLabel: '현재 선택 문장 만들기 1장',
-          unitSuffix: '단원',
+          sectionLabel: `${printUi.sectionParticle} · ${ctrlUi.particleSentence}`,
+          currentLabel: printUi.currentUnitFmt(1),
+          unitSuffix: printUi.unitUnit,
           totalCount: 8,
         };
       }
       return {
-        sectionLabel: '조사 · 조사 결합',
-        currentLabel: '현재 선택 조사 단원 1장',
-        unitSuffix: '단원',
+        sectionLabel: `${printUi.sectionParticle} · ${ctrlUi.particleCombo}`,
+        currentLabel: printUi.currentUnitFmt(1),
+        unitSuffix: printUi.unitUnit,
         totalCount: PARTICLE_UNIT_META.length,
       };
     }
@@ -373,27 +385,27 @@ export default function App() {
     // verb
     if (activeStudyMode === 'verbExam') {
       return {
-        sectionLabel: '용언 · 시험',
-        currentLabel: '현재 선택 종합 시험 1강',
-        unitSuffix: '강',
+        sectionLabel: `${printUi.sectionVerb} · ${ctrlUi.examTab}`,
+        currentLabel: printUi.currentLectureFmt(1),
+        unitSuffix: printUi.unitLecture,
         totalCount: 6,
       };
     }
     if (activeStudyMode === 'verbPlay') {
       return {
-        sectionLabel: '용언 · 놀이',
-        currentLabel: '현재 선택 놀이 학습지 1장',
-        unitSuffix: '종',
+        sectionLabel: `${printUi.sectionVerb} · ${ctrlUi.playTab}`,
+        currentLabel: printUi.currentItemFmt(1),
+        unitSuffix: printUi.unitItem,
         totalCount: 5,
       };
     }
     return {
-      sectionLabel: '용언 · 용언 활용',
-      currentLabel: '현재 선택 용언 단원 1장',
-      unitSuffix: '단원',
+      sectionLabel: `${printUi.sectionVerb} · ${subTabUi.studyTabs.verb}`,
+      currentLabel: printUi.currentUnitFmt(1),
+      unitSuffix: printUi.unitUnit,
       totalCount: VERB_UNIT_META.length,
     };
-  }, [baseMainTrack, activeStudyMode, activeParticleSubMode, selectedChapter]);
+  }, [baseMainTrack, activeStudyMode, activeParticleSubMode, selectedChapter, printUi, subTabUi, ctrlUi]);
 
   const handleToggleSave = (ko: string) => {
     setSavedWords(prev =>
@@ -480,10 +492,10 @@ export default function App() {
             setIsFocusMode(false);
           }}
           className="hidden lg:flex fixed top-3 right-4 z-[60] no-print items-center gap-1.5 px-3.5 py-2 rounded-full bg-slate-800/90 hover:bg-slate-900 backdrop-blur-md text-white border border-white/25 shadow-lg text-xs font-extrabold cursor-pointer transition-all font-korean-gothic"
-          title="상단 3행 메뉴 다시 표시 (ESC)"
+          title={ctrlUi.exitFocusTitle}
         >
           <X className="w-3.5 h-3.5 shrink-0" />
-          <span>집중 해제</span>
+          <span>{ctrlUi.exitFocus}</span>
         </button>
       )}
 
@@ -558,7 +570,7 @@ export default function App() {
 
           {/* Method 2: 학습지 & 부록 시험/놀이 (한글 / 교실한국어 / 용언 / 조사 + 시험 / 놀이) */}
           {activeMethod === 'worksheet' && (
-            <Suspense fallback={<LazySectionFallback />}>
+            <Suspense fallback={<LazySectionFallback label={ctrlUi.loading} />}>
               <StudySection
                 sectionType={activeTrack}
                 lang={currentLang}
@@ -591,7 +603,7 @@ export default function App() {
 
           {/* Method 3: 게임 (한글 / 교실한국어 / 용언 / 조사) */}
           {activeMethod === 'game' && (
-            <Suspense fallback={<LazySectionFallback />}>
+            <Suspense fallback={<LazySectionFallback label={ctrlUi.loading} />}>
               <GamesSection
                 track={baseMainTrack}
                 lang={currentLang}
@@ -625,13 +637,14 @@ export default function App() {
         <HaebolFamilyFooter
           currentSiteId="ko"
           lang={uiLang}
-          tagline="다국어로 배우는 쉬운 한국어"
+          tagline={familyUi.tagline}
+          homeLabel={familyUi.homeLabel}
           mobileContent={
-            <div className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 font-body">
-              <span className="font-bold text-[#8BC7BB]">해볼한국어</span>
-              <span className="font-semibold text-slate-600">ko.haebol.com</span>
-              <span className="text-slate-300">|</span>
-              <span className="font-medium text-slate-500">다국어로 배우는 쉬운 한국어</span>
+            <div className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 font-body font-normal text-slate-500">
+              <span>{headerUi.brandTitle}</span>
+              <span>ko.haebol.com</span>
+              <span className="text-slate-400">|</span>
+              <span>{familyUi.tagline}</span>
             </div>
           }
         />

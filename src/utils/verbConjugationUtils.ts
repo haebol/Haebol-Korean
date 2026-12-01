@@ -3059,7 +3059,7 @@ export function buildVerbEndingQuestion(
       break;
     case 'unit18':
       if (isHada) correctOption = '-해 주세요';
-      else if (card.vowelHint.includes('ㅏ') || card.conjugatedEnding.startsWith('아'))
+      else if (card.conjugatedEnding.startsWith('아'))
         correctOption = '-아 주세요';
       else correctOption = '-어 주세요';
       distractors = ['-아 주세요', '-어 주세요', '-해 주세요', '-으 주세요']
@@ -3072,7 +3072,8 @@ export function buildVerbEndingQuestion(
       break;
     case 'unit19':
       if (isHada) correctOption = '-해도 돼요?';
-      else if (card.vowelHint.includes('ㅏ')) correctOption = '-아도 돼요?';
+      else if (card.conjugatedEnding.startsWith('아') || card.stem.endsWith('가'))
+        correctOption = '-아도 돼요?';
       else correctOption = '-어도 돼요?';
       distractors = ['-아도 돼요?', '-어도 돼요?', '-해도 돼요?', '-으도 돼요?']
         .filter((x) => x !== correctOption)
@@ -3086,9 +3087,8 @@ export function buildVerbEndingQuestion(
     case 'unit20':
       if (isHada) correctOption = '-해야 돼요';
       else if (
-        card.vowelHint.includes('ㅏ 발견') ||
-        card.vowelHint.includes('바르+아') ||
-        card.conjugatedEnding.startsWith('아')
+        card.conjugatedEnding.startsWith('아') ||
+        card.baseWord === '바르다'
       ) {
         correctOption = '-아야 돼요';
       } else {

@@ -1,24 +1,14 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React from 'react';
 import {
   Rows3,
   BookOpen,
-  BookMarked,
   Maximize2,
   Trophy,
 } from 'lucide-react';
 import { LearningTrack, LearningMethod } from '../types';
 import { UiLanguage } from '../i18n/uiTranslations';
+import { CONTROL_BAR_UI } from '../i18n/extraUiTranslations';
 import { playCutePop } from '../utils/audio';
-
-// ============================================================================
-// [블로그 자료실] 네이버 블로그 포스팅 URL 매핑 객체 (단어장 · 총정리표)
-// ============================================================================
-export const WORDBOOK_BLOG_URLS: Record<'hangeul' | 'classroom' | 'verb' | 'particle', string> = {
-  hangeul: 'https://blog.naver.com/do_mandu/224478171746',
-  classroom: '', // 추후 교실한국어 블로그 자료실 URL 입력
-  verb: '',      // 추후 용언 블로그 자료실 URL 입력
-  particle: '',  // 추후 조사 블로그 자료실 URL 입력
-};
 
 export const DESKTOP_CONTROL_TRACK_THEMES = {
   hangeul: {
@@ -84,6 +74,8 @@ interface DesktopControlBarProps {
   beforeCenterControl?: React.ReactNode;
   /** Game-only: [트로피] modal trigger */
   onOpenTrophy?: () => void;
+  /** Game-only: 2 common buttons beside [트로피] (e.g. 진행 현황 + 점수) */
+  gameExtraLeftControls?: React.ReactNode;
   /** Center unit select dropdown (< | ① 단원 [1/30] ∨ | >) */
   centerUnitControl?: React.ReactNode;
   /** Conditional button immediately to the right of center dropdown (only [교실한국어]-[학습지] 내 언어 골라담기) */
@@ -95,43 +87,25 @@ interface DesktopControlBarProps {
 export const DesktopControlBar: React.FC<DesktopControlBarProps> = ({
   activeTrack,
   activeMethod = 'flashcard',
+  uiLang = 'ko',
   isContinuousView = false,
   onToggleContinuous,
   onJumpCoverToc,
   disableCoverToc = false,
   majorChapterControl,
-  blogBundleUrl = '',
   leftControls,
   beforeCenterControl,
   onOpenTrophy,
+  gameExtraLeftControls,
   centerUnitControl,
   extraAfterCenter,
   onToggleFocusMode,
 }) => {
-  const [blogNotice, setBlogNotice] = useState<string | null>(null);
-  const noticeTimerRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (noticeTimerRef.current) window.clearTimeout(noticeTimerRef.current);
-    };
-  }, []);
-
   const baseTrack = resolveBaseTrack(activeTrack);
   const currentTheme = DESKTOP_CONTROL_TRACK_THEMES[baseTrack];
-  const resolvedBlogUrl =
-    WORDBOOK_BLOG_URLS[baseTrack]?.trim() || blogBundleUrl?.trim() || '';
+  const ctrlUi = CONTROL_BAR_UI[uiLang] || CONTROL_BAR_UI.ko;
 
-  const handleEmptyBlogClick = () => {
-    playCutePop();
-    setBlogNotice('블로그 자료실(단어장 · 총정리표) 주소를 준비 중입니다.');
-    if (noticeTimerRef.current) window.clearTimeout(noticeTimerRef.current);
-    noticeTimerRef.current = window.setTimeout(() => {
-      setBlogNotice(null);
-    }, 2600);
-  };
-
-  const pcWidthClass = activeMethod === 'worksheet' ? 'max-w-[1040px]' : 'max-w-[928px]';
+  const pcWidthClass = 'max-w-[1144px]';
   const baseBtnClass = DESKTOP_CONTROL_BASE_BTN;
   const idleBtnClass = currentTheme.idle;
   const activeBtnClass = currentTheme.active;
@@ -153,7 +127,7 @@ export const DesktopControlBar: React.FC<DesktopControlBarProps> = ({
           <div className="flex items-center gap-1 shrink-0">{leftControls}</div>
         )}
 
-        {/* B. 게임 선택 시: [🏆 트로피] */}
+        {/* B. 게임 선택 시: [🏆 트로피] + 공통 2버튼(진행·점수) */}
         {isGame && (
           <div className="flex items-center gap-1 shrink-0">
             <button
@@ -162,13 +136,14 @@ export const DesktopControlBar: React.FC<DesktopControlBarProps> = ({
                 playCutePop();
                 onOpenTrophy?.();
               }}
-              className={`${baseBtnClass} ${idleBtnClass}`}
-              title="단원별 금·은·동메달 및 통합 트로피 수집 현황 보기"
-              aria-label="트로피"
+              className={`${baseBtnClass} px-3 ${idleBtnClass}`}
+              title={ctrlUi.trophyTitle}
+              aria-label={ctrlUi.trophy}
             >
               <Trophy className={`w-4 h-4 shrink-0 ${currentTheme.icon}`} />
-              <span>트로피</span>
+              <span>{ctrlUi.trophy}</span>
             </button>
+            {gameExtraLeftControls}
           </div>
         )}
 
@@ -184,15 +159,15 @@ export const DesktopControlBar: React.FC<DesktopControlBarProps> = ({
               className={`${baseBtnClass} px-2.5 ${isContinuousView ? activeBtnClass : idleBtnClass}`}
               title={
                 isContinuousView
-                  ? '1장씩 보기로 돌아가기'
-                  : '전체 학습지 연속 스크롤 보기로 전환'
+                  ? ctrlUi.singleViewTitle
+                  : ctrlUi.continuousViewTitle
               }
               aria-pressed={isContinuousView}
             >
               <Rows3
                 className={`w-4 h-4 shrink-0 ${isContinuousView ? currentTheme.activeIcon : currentTheme.icon}`}
               />
-              <span>연속 보기</span>
+              <span>{ctrlUi.continuousView}</span>
             </button>
 
             <button
@@ -204,16 +179,12 @@ export const DesktopControlBar: React.FC<DesktopControlBarProps> = ({
                 onJumpCoverToc?.();
               }}
               className={`${baseBtnClass} px-2.5 ${disableCoverToc ? disabledBtnClass : idleBtnClass}`}
-              title={
-                disableCoverToc
-                  ? '기본 학습지 탭에서 표지·차례를 볼 수 있어요'
-                  : '제본용 표지·차례로 바로 이동'
-              }
+              title={ctrlUi.coverTocTitle}
             >
               <BookOpen
                 className={`w-4 h-4 shrink-0 ${disableCoverToc ? 'text-slate-400' : currentTheme.icon}`}
               />
-              <span>표지·차례</span>
+              <span>{ctrlUi.coverToc}</span>
             </button>
 
             {majorChapterControl && (
@@ -236,37 +207,9 @@ export const DesktopControlBar: React.FC<DesktopControlBarProps> = ({
         </div>
 
         {/* =============================================================== */}
-        {/* RIGHT CONTROLS: [블로그 자료실 (학습지)] + [집중 (공통)]        */}
+        {/* RIGHT CONTROLS: [집중 (공통)]                                   */}
         {/* =============================================================== */}
         <div className="flex items-center gap-1 shrink-0">
-          {isWorksheet && (
-            resolvedBlogUrl ? (
-              <a
-                href={resolvedBlogUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => playCutePop()}
-                className={`${baseBtnClass} ${idleBtnClass} px-3 no-underline`}
-                title="블로그 자료실 (단어장 · 총정리표 새 창 열기)"
-                aria-label="블로그 자료실"
-              >
-                <BookMarked className={`w-4 h-4 shrink-0 ${currentTheme.icon}`} />
-                <span>블로그 자료실</span>
-              </a>
-            ) : (
-              <button
-                type="button"
-                onClick={handleEmptyBlogClick}
-                className={`${baseBtnClass} ${idleBtnClass} px-3`}
-                title="블로그 자료실 (단어장 · 총정리표)"
-                aria-label="블로그 자료실"
-              >
-                <BookMarked className={`w-4 h-4 shrink-0 ${currentTheme.icon}`} />
-                <span>블로그 자료실</span>
-              </button>
-            )
-          )}
-
           {/* 공통 [집중] 버튼 */}
           <button
             type="button"
@@ -275,23 +218,13 @@ export const DesktopControlBar: React.FC<DesktopControlBarProps> = ({
               onToggleFocusMode?.();
             }}
             className={`${baseBtnClass} ${idleBtnClass} ${isWorksheet ? 'px-3' : 'px-4'}`}
-            title="상단 메뉴를 접고 풀스크린 집중 모드로 보기"
-            aria-label="집중"
+            title={ctrlUi.focusModeTitle}
+            aria-label={ctrlUi.focusMode}
           >
             <Maximize2 className={`w-3.5 h-3.5 shrink-0 ${currentTheme.icon}`} />
-            <span>집중</span>
+            <span>{ctrlUi.focusMode}</span>
           </button>
         </div>
-
-        {/* Non-blocking toast notice when blog archive URL is not configured yet */}
-        {blogNotice && (
-          <div
-            role="status"
-            className={`absolute right-0 -bottom-11 z-50 px-3 py-1.5 rounded-lg text-white text-xs font-bold shadow-lg border whitespace-nowrap animate-in fade-in slide-in-from-top-1 ${currentTheme.toast}`}
-          >
-            {blogNotice}
-          </div>
-        )}
       </div>
     </div>
   );

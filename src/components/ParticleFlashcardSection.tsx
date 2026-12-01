@@ -4,15 +4,18 @@ import {
   Volume2,
   ChevronLeft,
   ChevronRight,
-  ChevronsLeft,
-  ChevronsRight,
-  Search,
   X,
+  BookOpen,
 } from 'lucide-react';
 import { ManduMascot } from './ManduMascot';
 import { SupportedLanguage } from '../types';
 import { UiLanguage, FLASHCARD_COMMON_UI } from '../i18n/uiTranslations';
-import { speakKorean, playCutePop, playPaperFlipSound } from '../utils/audio';
+import { speakKorean, playCutePop, playPaperFlipSound, playSuccessChime } from '../utils/audio';
+import {
+  useAdminCurriculumConfig,
+  getOrderedParticleMeta,
+  isUnitLocked,
+} from '../utils/adminCurriculumConfig';
 import {
   ParticleUnitId,
   PARTICLE_UNIT_META,
@@ -41,195 +44,13 @@ interface ParticleFlashcardSectionProps {
   filterMode?: 'combination' | 'sentence';
   hideCardTopControls?: boolean;
   externalTipTrigger?: number;
-  externalHintTrigger?: number;
-  onActionStateChange?: (state: { showHint: boolean; showTip: boolean; hasTip: boolean }) => void;
+  externalAutoPlayTrigger?: number;
+  onActionStateChange?: (state: {
+    showTip: boolean;
+    hasTip: boolean;
+    isAutoPlaying: boolean;
+  }) => void;
 }
-
-export const COLS_HINTS: Record<string, string> = {
-  // Unit 1: 은/는
-  'particle-u1-1': '받침 X → 는',
-  'particle-u1-2': '받침 X → 는',
-  'particle-u1-3': '받침 ㅇ → 은',
-  'particle-u1-4': '받침 ㅁ → 은',
-  'particle-u1-5': '받침 ㅇ → 은',
-  // Unit 2: 이에요/예요
-  'particle-u2-1': '받침 ㅇ → 이에요',
-  'particle-u2-2': '받침 ㄹ → 이에요',
-  'particle-u2-3': '받침 ㅅ → 이에요',
-  'particle-u2-4': '받침 X → 예요',
-  'particle-u2-5': '받침 X → 예요',
-  // Unit 4: 이/가
-  'particle-u4-1': '받침 ㄹ → 이',
-  'particle-u4-2': '받침 ㄱ → 이',
-  'particle-u4-3': '받침 ㄱ → 이',
-  'particle-u4-4': '받침 X → 가',
-  'particle-u4-5': '받침 X → 가',
-  // Unit 5: 이/가 ★ 변화형
-  'particle-u5-1': '★ 나+가 → 내가',
-  'particle-u5-2': '★ 너+가 → 네가',
-  'particle-u5-3': '★ 저+가 → 제가',
-  'particle-u5-4': '★ 누구+가 → 누가',
-  'particle-u5-5': '★ 이것+이 → 이게',
-  // Unit 6: 을/를
-  'particle-u6-1': '받침 ㅂ → 을',
-  'particle-u6-2': '받침 ㄴ → 을',
-  'particle-u6-3': '받침 ㅅ → 을 (뭐를·뭘)',
-  'particle-u6-4': '받침 X → 를',
-  'particle-u6-5': '받침 X → 를',
-  // Unit 8: 에
-  'particle-u8-1': '놓는 곳 → 에',
-  'particle-u8-2': '있는 곳 → 에',
-  'particle-u8-3': '질문 장소 → 에',
-  'particle-u8-4': '시간 → 에',
-  'particle-u8-5': '시간 → 에',
-  // Unit 9: 에서
-  'particle-u9-1': '공부하는 곳 → 에서',
-  'particle-u9-2': '노는 곳 → 에서',
-  'particle-u9-3': '읽는 곳 → 에서',
-  'particle-u9-4': '출신·출발 → 에서',
-  'particle-u9-5': '기다리는 곳 → 에서',
-  // Unit 10: 도
-  'particle-u10-1': '받침 X → 도 (추가)',
-  'particle-u10-2': '받침 X → 도 (추가)',
-  'particle-u10-3': '받침 ㄹ → 도 (추가)',
-  'particle-u10-4': '받침 X → 도 (추가)',
-  'particle-u10-5': '받침 ㄴ → 도 (추가)',
-  // Unit 12: 와, 과, 하고, 이랑, 랑
-  'particle-u12-1': '함께 → 하고',
-  'particle-u12-2': '받침 X → 와',
-  'particle-u12-3': '받침 ㄹ → 이랑',
-  'particle-u12-4': '받침 ㄱ → 과',
-  'particle-u12-5': '받침 X → 랑',
-  // Unit 13: 으로, 로
-  'particle-u13-1': '받침 X → 로 (방향)',
-  'particle-u13-2': '받침 ㅇ → 으로 (방향)',
-  'particle-u13-3': '★ ‘ㄹ’ 받침 → 로',
-  'particle-u13-4': '받침 X → 로 (수단)',
-  'particle-u13-5': '받침 ㄱ → 으로 (도구)',
-  // Unit 14: 에게, 한테
-  'particle-u14-1': '대상(글·말) → 에게',
-  'particle-u14-2': '대상(글·말) → 에게',
-  'particle-u14-3': '대상(말할 때) → 한테',
-  'particle-u14-4': '대상(말할 때) → 한테',
-  'particle-u14-5': '질문 대상 → 한테',
-  // Unit 16: 부터, 까지
-  'particle-u16-1': '시작 시간 → 부터',
-  'particle-u16-2': '질문 시작 → 부터',
-  'particle-u16-3': '끝 시간 → 까지',
-  'particle-u16-4': '질문 시간 끝 → 까지',
-  'particle-u16-5': '질문 쪽수 끝 → 까지',
-  // Unit 17: 이나, 나
-  'particle-u17-1': '받침 ㅇ → 이나',
-  'particle-u17-2': '받침 ㄹ → 이나',
-  'particle-u17-3': '받침 ㄱ → 이나',
-  'particle-u17-4': '받침 X → 나',
-  'particle-u17-5': '받침 X → 나',
-  // Unit 18: 마다 · -씩
-  'particle-u18-1': '매일 반복 → 마다',
-  'particle-u18-2': '아침 반복 → 마다',
-  'particle-u18-3': '주말 반복 → 마다',
-  'particle-u18-4': '모든 곳 → 마다',
-  'particle-u18-5': '각 사람 → 마다',
-  // Unit 20: 만
-  'particle-u20-1': '긍정 한정 → 만',
-  'particle-u20-2': '긍정 한정 → 만',
-  'particle-u20-3': '수량 한정 → 만',
-  'particle-u20-4': '시간 한정 → 만',
-  'particle-u20-5': '대상 한정 → 만',
-  // Unit 21: 밖에 ★
-  'particle-u21-1': '★ 밖에 + 없어요',
-  'particle-u21-2': '★ 밖에 + 없어요',
-  'particle-u21-3': '★ 밖에 + 없어요',
-  'particle-u21-4': '★ 밖에 + 없어요',
-  'particle-u21-5': '★ 밖에 + 안 먹어요',
-  // Unit 22: 보다
-  'particle-u22-1': '비교 기준 → 보다',
-  'particle-u22-2': '비교 시간 → 보다',
-  'particle-u22-3': '비교 수단 → 보다',
-  'particle-u22-4': '비교 대상 → 보다',
-  'particle-u22-5': '질문 비교 → 보다',
-  // Unit 24: 처럼, 같이
-  'particle-u24-1': '모양·행동 비유 → 같이',
-  'particle-u24-2': '모양 비유 → 같이',
-  'particle-u24-3': '모양·느낌 비유 → 처럼',
-  'particle-u24-4': '성질 비유 → 처럼',
-  'particle-u24-5': '모습 비유 → 처럼',
-  // Unit 25: 의 ★ (내, 네, 제)
-  'particle-u25-1': '소유 → 의 ([에] 발음)',
-  'particle-u25-2': '소유 → 의 ([에] 발음)',
-  'particle-u25-3': '★ 나+의 → 내',
-  'particle-u25-4': '★ 너+의 → 네',
-  'particle-u25-5': '★ 저+의 → 제',
-  // Unit 26: 끼리
-  'particle-u26-1': '무리·함께 → 끼리',
-  'particle-u26-2': '무리·함께 → 끼리',
-  'particle-u26-3': '무리·함께 → 끼리',
-  'particle-u26-4': '무리·함께 → 끼리',
-  'particle-u26-5': '무리·함께 → 끼리',
-  // Unit 28: 께서, 께
-  'particle-u28-1': '높임 주어 → 께서',
-  'particle-u28-2': '높임 주어 → 께서',
-  'particle-u28-3': '높임 대상 → 께',
-  'particle-u28-4': '높임 대상 → 께',
-  'particle-u28-5': '높임 대상 → 께',
-  // Unit 29: 아, 야
-  'particle-u29-1': '받침 X → 야',
-  'particle-u29-2': '받침 ㄴ → 아',
-  'particle-u29-3': '받침 X → 야',
-  'particle-u29-4': '받침 X → 야',
-  'particle-u29-5': '받침 ㅇ → 아',
-};
-
-export const ROW_HINTS: Record<string, string[]> = {
-  // Unit 3
-  'particle-u3-1': ['받침 X → 는', '받침 X → 예요'],
-  'particle-u3-2': ['받침 X → 는', '받침 X → 예요'],
-  'particle-u3-3': ['받침 X → 는', '받침 ㅇ → 이에요'],
-  'particle-u3-4': ['받침 ㅇ → 은', '받침 X → 예요'],
-  'particle-u3-5': ['받침 ㅅ → 은', '받침 ㅇ → 이에요'],
-  // Unit 7
-  'particle-u7-1': ['★ 저+가→제가', '받침 ㄴ → 을'],
-  'particle-u7-2': ['받침 ㅇ → 이', '받침 X → 를'],
-  'particle-u7-3': ['★ 나+가→내가', '받침 ㅁ → 을'],
-  'particle-u7-4': ['받침 X → 가', '받침 ㅅ → 을'],
-  'particle-u7-5': ['★ 누구+가→누가', '받침 X → 를'],
-  // Unit 11
-  'particle-u11-1': ['추가 → 도', '가는 곳 → 에'],
-  'particle-u11-2': ['추가 → 도', '행동 → 에서'],
-  'particle-u11-3': ['시간 → 에', '추가 → 도'],
-  'particle-u11-4': ['시간 → 에', '행동 → 에서'],
-  'particle-u11-5': ['행동 → 에서', '추가 → 도'],
-  // Unit 15
-  'particle-u15-1': ['받침 X → 랑', '받침 ㅇ → 으로'],
-  'particle-u15-2': ['받침 ㅇ → 이랑', '받침 X → 로'],
-  'particle-u15-3': ['함께 → 하고', '대상 → 한테'],
-  'particle-u15-4': ['대상 → 에게', '받침 X → 로'],
-  'particle-u15-5': ['받침 ㄱ → 과', '받침 ㄱ → 으로'],
-  // Unit 19
-  'particle-u19-1': ['시작 → 부터', '끝 → 까지'],
-  'particle-u19-2': ['시작 → 부터', '끝 → 까지'],
-  'particle-u19-3': ['반복 → 마다', '받침 ㅇ → 이나'],
-  'particle-u19-4': ['반복 → 마다', '받침 X → 나'],
-  'particle-u19-5': ['질문 시작 → 부터', '질문 끝 → 까지'],
-  // Unit 23
-  'particle-u23-1': ['받침 X → 는', '한정 → 만'],
-  'particle-u23-2': ['★ 밖에 + 안 보여'],
-  'particle-u23-3': ['비교 → 보다'],
-  'particle-u23-4': ['비교 → 보다', '', '★ 너+가→네가'],
-  'particle-u23-5': ['★ 밖에 + 몰라'],
-  // Unit 27
-  'particle-u27-1': ['소유 → 의', '받침 ㅇ → 이'],
-  'particle-u27-2': ['★ 저+의→제', '받침 ㄱ → 을'],
-  'particle-u27-3': ['무리 → 끼리', '행동 → 에서'],
-  'particle-u27-4': ['무리 → 끼리', '행동 → 에서'],
-  'particle-u27-5': ['받침 ㅇ → 이', '비유 → 처럼'],
-  // Unit 30
-  'particle-u30-1': ['높임 주어 → 께서', '받침 ㄹ → 을'],
-  'particle-u30-2': ['높임 주어 → 께서', '받침 ㄱ → 을'],
-  'particle-u30-3': ['받침 X → 야', '높임 대상 → 께'],
-  'particle-u30-4': ['받침 ㄴ → 아', '높임 대상 → 께'],
-  'particle-u30-5': ['받침 X → 야', '높임 대상 → 께'],
-};
 
 // Unit 5 & Unit 25 dropping raw particle before purple morph
 export const COLS_INITIAL_PARTICLE: Record<string, string> = {
@@ -256,74 +77,56 @@ const FLASHCARD_UI_LABELS: Record<
   SupportedLanguage | 'ko',
   {
     clickWordGuide: string;
-    hint: string;
     tip: string;
-    hintTitle: string;
     tipTitle: string;
     listenSentence: string;
   }
 > = {
   en: {
     clickWordGuide: 'Click to see particle',
-    hint: 'Hint',
     tip: 'Tip',
-    hintTitle: 'View batchim hint',
     tipTitle: "View Teacher's Tip",
     listenSentence: 'Click to listen',
   },
   ko: {
     clickWordGuide: '클릭하여 조사 확인',
-    hint: '힌트',
     tip: '팁',
-    hintTitle: '받침 힌트 보기',
     tipTitle: '해볼쌤 팁 보기',
     listenSentence: '클릭해서 예문 듣기',
   },
   vi: {
     clickWordGuide: 'Nhấn để xem tiểu từ',
-    hint: 'Gợi ý',
     tip: 'Mẹo',
-    hintTitle: 'Xem gợi ý phụ âm cuối',
     tipTitle: 'Xem mẹo học',
     listenSentence: 'Nhấn để nghe câu mẫu',
   },
   bn: {
     clickWordGuide: 'অনুসর্গ দেখতে ক্লিক করুন',
-    hint: 'ইঙ্গিত',
     tip: 'টিপস',
-    hintTitle: 'ইঙ্গিত দেখুন',
     tipTitle: 'শিক্ষকের পরামর্শ দেখুন',
     listenSentence: 'বাক্য শুনতে ক্লিক করুন',
   },
   zh: {
     clickWordGuide: '点击查看助词',
-    hint: '提示',
     tip: '秘诀',
-    hintTitle: '查看收音提示',
     tipTitle: '查看教师小贴士',
     listenSentence: '点击听例句',
   },
   ru: {
     clickWordGuide: 'Нажмите, чтобы увидеть частицу',
-    hint: 'Подсказка',
     tip: 'Совет',
-    hintTitle: 'Посмотреть подсказку',
     tipTitle: 'Совет учителя',
     listenSentence: 'Нажмите, чтобы послушать',
   },
   ja: {
     clickWordGuide: 'クリックして助詞を確認',
-    hint: 'ヒント',
     tip: 'コツ',
-    hintTitle: 'パッチムのヒントを見る',
     tipTitle: '先生のコツを見る',
     listenSentence: 'クリックして例文を聞く',
   },
   mn: {
     clickWordGuide: 'Нөхцөлийг харахын тулд дарна уу',
-    hint: 'Зөвлөгөө',
     tip: 'Санамж',
-    hintTitle: 'Дэвсгэр үсгийн зөвлөгөө',
     tipTitle: 'Багшийн санамж',
     listenSentence: 'Жишээ өгүүлбэр сонсох',
   },
@@ -337,19 +140,29 @@ export const ParticleFlashcardSection: React.FC<ParticleFlashcardSectionProps> =
   filterMode = 'combination',
   hideCardTopControls = false,
   externalTipTrigger = 0,
-  externalHintTrigger = 0,
+  externalAutoPlayTrigger = 0,
   onActionStateChange,
 }) => {
+  const MAX_AUTOPLAY_UNITS = 5;
+  const [adminConfig] = useAdminCurriculumConfig();
+  const orderedParticleMeta = React.useMemo(
+    () => getOrderedParticleMeta(adminConfig),
+    [adminConfig]
+  );
   const [internalUnit, setInternalUnit] = useState<ParticleFlashcardUnitId>('unit1');
   const selectedUnit = propSelectedUnit ?? internalUnit;
   const [cardIndex, setCardIndex] = useState(0);
   const [isCovered, setIsCovered] = useState(false);
   const [isMagicTransformed, setIsMagicTransformed] = useState(false);
-  const [showHint, setShowHint] = useState(false);
   const [showTipModal, setShowTipModal] = useState(false);
+  const [isAutoPlaying, setIsAutoPlaying] = useState(false);
   const magicTimerRef = useRef<NodeJS.Timeout | null>(null);
   const prevTipTriggerRef = useRef<number>(externalTipTrigger);
-  const prevHintTriggerRef = useRef<number>(externalHintTrigger);
+  const prevAutoPlayTriggerRef = useRef<number>(externalAutoPlayTrigger);
+  const autoPlaySessionRef = useRef<number>(0);
+  const isAutoPlayingRef = useRef<boolean>(false);
+  const isAutoAdvancingUnitRef = useRef<boolean>(false);
+  const autoPlayTimersRef = useRef<number[]>([]);
 
   const unitMeta =
     PARTICLE_UNIT_META.find((m) => m.id === selectedUnit) || PARTICLE_UNIT_META[0];
@@ -395,19 +208,89 @@ export const ParticleFlashcardSection: React.FC<ParticleFlashcardSectionProps> =
     return parts.filter(Boolean).join(', ');
   };
 
-  // Reset cardIndex when switching units
+  const stopSpeechSafely = () => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+  };
+
+  const stopAutoPlay = () => {
+    autoPlaySessionRef.current += 1;
+    isAutoPlayingRef.current = false;
+    setIsAutoPlaying(false);
+    autoPlayTimersRef.current.forEach((id) => window.clearTimeout(id));
+    autoPlayTimersRef.current = [];
+    clearMagicTimer();
+    stopSpeechSafely();
+  };
+
   useEffect(() => {
+    return () => {
+      stopAutoPlay();
+    };
+  }, []);
+
+  const waitWithSession = (ms: number, sessionId: number): Promise<boolean> =>
+    new Promise((resolve) => {
+      if (autoPlaySessionRef.current !== sessionId) {
+        resolve(false);
+        return;
+      }
+      const id = window.setTimeout(() => {
+        autoPlayTimersRef.current = autoPlayTimersRef.current.filter((t) => t !== id);
+        resolve(autoPlaySessionRef.current === sessionId);
+      }, ms);
+      autoPlayTimersRef.current.push(id);
+    });
+
+  const speakWithSession = (text: string, sessionId: number): Promise<boolean> =>
+    new Promise((resolve) => {
+      if (autoPlaySessionRef.current !== sessionId) {
+        resolve(false);
+        return;
+      }
+      let settled = false;
+      let fallbackTimer: number | null = null;
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        if (fallbackTimer !== null) {
+          window.clearTimeout(fallbackTimer);
+          autoPlayTimersRef.current = autoPlayTimersRef.current.filter((t) => t !== fallbackTimer);
+        }
+        resolve(autoPlaySessionRef.current === sessionId);
+      };
+      const estimatedMs = Math.max(1150, Math.min(3600, 750 + text.length * 240));
+      fallbackTimer = window.setTimeout(done, estimatedMs);
+      autoPlayTimersRef.current.push(fallbackTimer);
+
+      const started = speakKorean(text, 0.85, 1.0, done);
+      if (!started) {
+        // fallbackTimer paces silently if SpeechSynthesis is unavailable
+      }
+    });
+
+  // Reset cardIndex when switching units manually
+  useEffect(() => {
+    if (isAutoAdvancingUnitRef.current) {
+      isAutoAdvancingUnitRef.current = false;
+      return;
+    }
+    if (isAutoPlayingRef.current) {
+      stopAutoPlay();
+    }
     setCardIndex(0);
   }, [selectedUnit]);
 
   // Auto-reset animation & pronounce base word when card or unit changes
   useEffect(() => {
+    if (isAutoPlayingRef.current) return;
     setIsCovered(false);
     setIsMagicTransformed(false);
     clearMagicTimer();
-    setShowHint(false);
 
     const timer = setTimeout(() => {
+      if (isAutoPlayingRef.current) return;
       if (isRowUnit && currentRowCard) {
         speakKorean(getRowStarterSpeech(currentRowCard), 0.85);
       } else if (currentColCard) {
@@ -421,47 +304,173 @@ export const ParticleFlashcardSection: React.FC<ParticleFlashcardSectionProps> =
     };
   }, [selectedUnit, safeIndex]);
 
+  const startAutoPlay = async () => {
+    stopAutoPlay();
+    const sessionId = autoPlaySessionRef.current;
+    isAutoPlayingRef.current = true;
+    setIsAutoPlaying(true);
+
+    const basePool =
+      filterMode === 'sentence'
+        ? orderedParticleMeta.filter((u) => u.layoutType === 'rows5')
+        : orderedParticleMeta;
+    const unlockedUnits = basePool.filter(
+      (u) => !isUnitLocked(adminConfig, 'particle', u.id)
+    );
+    const startUnitIdx = Math.max(
+      0,
+      unlockedUnits.findIndex((u) => u.id === selectedUnit)
+    );
+    const targetUnits = unlockedUnits.slice(startUnitIdx, startUnitIdx + MAX_AUTOPLAY_UNITS);
+
+    if (targetUnits.length === 0) {
+      stopAutoPlay();
+      return;
+    }
+
+    for (let uOffset = 0; uOffset < targetUnits.length; uOffset++) {
+      if (autoPlaySessionRef.current !== sessionId) return;
+      const meta = targetUnits[uOffset];
+      const unitId = meta.id;
+      const unitIsRow = meta.layoutType === 'rows5';
+      const rList = unitIsRow ? PARTICLE_ROWS_BY_UNIT[unitId] || [] : [];
+      const cList = !unitIsRow ? PARTICLE_COLS_BY_UNIT[unitId] || [] : [];
+      const count = unitIsRow ? rList.length : cList.length;
+      if (count === 0) continue;
+
+      if (uOffset > 0) {
+        isAutoAdvancingUnitRef.current = true;
+        setInternalUnit(unitId);
+        onSelectUnit?.(unitId);
+        setCardIndex(0);
+        setIsCovered(false);
+        setIsMagicTransformed(false);
+        if (!(await waitWithSession(380, sessionId))) return;
+      }
+
+      const startIdx = uOffset === 0 ? Math.min(Math.max(0, safeIndex), count - 1) : 0;
+
+      for (let i = startIdx; i < count; i++) {
+        if (autoPlaySessionRef.current !== sessionId) return;
+        setCardIndex(i);
+        setIsCovered(false);
+        setIsMagicTransformed(false);
+
+        if (!(await waitWithSession(220, sessionId))) return;
+
+        if (unitIsRow) {
+          const rCard = rList[i];
+          if (!(await speakWithSession(getRowStarterSpeech(rCard), sessionId))) return;
+          if (!(await waitWithSession(420, sessionId))) return;
+
+          playPaperFlipSound();
+          setIsCovered(true);
+          const hasRowMorph = Boolean(
+            ROW_IRREGULAR_BASE[rCard.id] ||
+              rCard.blocks.some((_, idx) => ROW_IRREGULAR_BASE[`${rCard.id}-b${idx}`])
+          );
+          if (hasRowMorph) {
+            const mId = window.setTimeout(() => {
+              autoPlayTimersRef.current = autoPlayTimersRef.current.filter((t) => t !== mId);
+              if (autoPlaySessionRef.current === sessionId) {
+                setIsMagicTransformed(true);
+              }
+            }, 760);
+            autoPlayTimersRef.current.push(mId);
+          }
+
+          if (!(await speakWithSession(rCard.fullSentence, sessionId))) return;
+          if (!(await waitWithSession(hasRowMorph ? 1350 : 1200, sessionId))) return;
+        } else {
+          const cCard = cList[i];
+          if (!(await speakWithSession(cCard.baseNoun, sessionId))) return;
+          if (!(await waitWithSession(420, sessionId))) return;
+
+          playPaperFlipSound();
+          setIsCovered(true);
+          const hasColMorph = Boolean(COLS_INITIAL_PARTICLE[cCard.id]);
+          if (hasColMorph) {
+            const mId = window.setTimeout(() => {
+              autoPlayTimersRef.current = autoPlayTimersRef.current.filter((t) => t !== mId);
+              if (autoPlaySessionRef.current === sessionId) {
+                setIsMagicTransformed(true);
+              }
+            }, 760);
+            autoPlayTimersRef.current.push(mId);
+          }
+
+          if (!(await speakWithSession(cCard.combinedWord, sessionId))) return;
+          if (!(await waitWithSession(hasColMorph ? 1350 : 1150, sessionId))) return;
+        }
+      }
+    }
+
+    if (autoPlaySessionRef.current === sessionId) {
+      isAutoPlayingRef.current = false;
+      setIsAutoPlaying(false);
+      playSuccessChime();
+    }
+  };
+
+  const handleToggleAutoPlay = () => {
+    if (isAutoPlayingRef.current) {
+      stopAutoPlay();
+    } else {
+      void startAutoPlay();
+    }
+  };
+
+  // Mobile horizontal swipe tracking
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const swipeHandledRef = useRef(false);
+
   const handlePrev = () => {
+    stopAutoPlay();
     playCutePop();
     setCardIndex((prev) => (prev > 0 ? prev - 1 : totalCount - 1));
   };
 
   const handleNext = () => {
+    stopAutoPlay();
     playCutePop();
     setCardIndex((prev) => (prev < totalCount - 1 ? prev + 1 : 0));
   };
 
-  const handlePrevUnit = (e?: React.MouseEvent) => {
-    if (e) e.stopPropagation();
-    playCutePop();
-    const modeUnits =
-      filterMode === 'sentence'
-        ? PARTICLE_FLASHCARD_UNIT_META.filter((u) => u.layoutType === 'rows5')
-        : PARTICLE_FLASHCARD_UNIT_META;
-    const curIdx = modeUnits.findIndex((u) => u.id === selectedUnit);
-    const prevIdx = curIdx > 0 ? curIdx - 1 : modeUnits.length - 1;
-    const prevUnitId = modeUnits[prevIdx].id;
-    setInternalUnit(prevUnitId);
-    onSelectUnit?.(prevUnitId);
-    setCardIndex(0);
+  const handleTouchStart = (e: React.TouchEvent) => {
+    const touch = e.touches[0];
+    if (!touch) return;
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+    swipeHandledRef.current = false;
   };
 
-  const handleNextUnit = (e?: React.MouseEvent) => {
-    if (e) e.stopPropagation();
-    playCutePop();
-    const modeUnits =
-      filterMode === 'sentence'
-        ? PARTICLE_FLASHCARD_UNIT_META.filter((u) => u.layoutType === 'rows5')
-        : PARTICLE_FLASHCARD_UNIT_META;
-    const curIdx = modeUnits.findIndex((u) => u.id === selectedUnit);
-    const nextIdx = curIdx < modeUnits.length - 1 ? curIdx + 1 : 0;
-    const nextUnitId = modeUnits[nextIdx].id;
-    setInternalUnit(nextUnitId);
-    onSelectUnit?.(nextUnitId);
-    setCardIndex(0);
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    if (!start) return;
+    const touch = e.changedTouches[0];
+    if (!touch) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      swipeHandledRef.current = true;
+      if (dx < 0) {
+        handleNext();
+      } else {
+        handlePrev();
+      }
+    }
   };
 
   const handleCardClick = () => {
+    if (swipeHandledRef.current) {
+      swipeHandledRef.current = false;
+      return;
+    }
+    if (isAutoPlayingRef.current) {
+      stopAutoPlay();
+      playCutePop();
+      return;
+    }
     playPaperFlipSound();
     clearMagicTimer();
 
@@ -498,12 +507,6 @@ export const ParticleFlashcardSection: React.FC<ParticleFlashcardSectionProps> =
     }
   };
 
-  const handleMagnifierClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    playCutePop();
-    setShowHint((prev) => !prev);
-  };
-
   const handleTipClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     playCutePop();
@@ -520,45 +523,25 @@ export const ParticleFlashcardSection: React.FC<ParticleFlashcardSectionProps> =
   }, [externalTipTrigger, isRowUnit]);
 
   useEffect(() => {
-    if (externalHintTrigger !== prevHintTriggerRef.current) {
-      prevHintTriggerRef.current = externalHintTrigger;
-      setShowHint((prev) => !prev);
+    if (externalAutoPlayTrigger !== prevAutoPlayTriggerRef.current) {
+      prevAutoPlayTriggerRef.current = externalAutoPlayTrigger;
+      handleToggleAutoPlay();
     }
-  }, [externalHintTrigger]);
+  }, [externalAutoPlayTrigger]);
 
   useEffect(() => {
-    onActionStateChange?.({ showHint, showTip: showTipModal, hasTip: !isRowUnit });
-  }, [showHint, showTipModal, isRowUnit, onActionStateChange]);
+    onActionStateChange?.({
+      showTip: showTipModal,
+      hasTip: !isRowUnit,
+      isAutoPlaying,
+    });
+  }, [showTipModal, isRowUnit, isAutoPlaying, onActionStateChange]);
 
   const handleSentenceSpeak = (e: React.MouseEvent, text: string) => {
     e.stopPropagation();
     playCutePop();
     speakKorean(text, 0.85);
   };
-
-  const renderSpeechBubble = (hintText: string, compact = false) => (
-    <AnimatePresence>
-      {showHint && hintText && (
-        <motion.div
-          initial={{ opacity: 0, scale: 0.6, y: 4 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.6, y: 4 }}
-          transition={{ type: 'spring', stiffness: 500, damping: 25 }}
-          className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 flex flex-col items-center pointer-events-none z-40"
-        >
-          <div
-            className={`bg-red-500 text-white font-black rounded-lg shadow-md border border-white flex items-center gap-1 whitespace-nowrap ${
-              compact ? 'px-2 py-0.5 text-[11px] sm:text-xs' : 'px-2.5 py-1 text-xs sm:text-sm'
-            }`}
-          >
-            <span>🔍</span>
-            <span>{hintText}</span>
-          </div>
-          <div className="w-0 h-0 border-x-[6px] border-x-transparent border-t-[7px] border-t-red-500" />
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
 
   const currentMeaning = isRowUnit
     ? currentRowCard?.meanings[lang] || currentRowCard?.meanings.en || ''
@@ -1041,7 +1024,6 @@ export const ParticleFlashcardSection: React.FC<ParticleFlashcardSectionProps> =
   const renderColsInteractiveWord = () => {
     if (!currentColCard) return null;
 
-    const hintText = COLS_HINTS[currentColCard.id] || '';
     const initParticleForMorph = COLS_INITIAL_PARTICLE[currentColCard.id];
     const isMorphCard = Boolean(initParticleForMorph);
 
@@ -1094,27 +1076,20 @@ export const ParticleFlashcardSection: React.FC<ParticleFlashcardSectionProps> =
                 }}
                 className={`${cardTextSizeClass} font-black tracking-normal leading-tight font-badasseugi text-right inline-flex items-center`}
               >
-                {displayNounChars.map((item, idx, arr) => {
-                  const isLast = idx === arr.length - 1;
-                  return (
-                    <span
-                      key={idx}
-                      className={isLast ? 'relative inline-block' : 'inline-block'}
+                {displayNounChars.map((item, idx) => (
+                  <span key={idx} className="inline-block">
+                    <motion.span
+                      key={`${currentColCard.id}-noun-${idx}-${shouldMorph ? 'magic' : 'base'}`}
+                      initial={shouldMorph ? { opacity: 0.25, scale: 0.94 } : false}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ duration: 0.45, ease: 'easeInOut' }}
+                      style={{ color: item.color }}
+                      className="inline-block"
                     >
-                      <motion.span
-                        key={`${currentColCard.id}-noun-${idx}-${shouldMorph ? 'magic' : 'base'}`}
-                        initial={shouldMorph ? { opacity: 0.25, scale: 0.94 } : false}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ duration: 0.45, ease: 'easeInOut' }}
-                        style={{ color: item.color }}
-                        className="inline-block"
-                      >
-                        {item.char === ' ' ? '\u00A0' : item.char}
-                      </motion.span>
-                      {isLast && renderSpeechBubble(hintText)}
-                    </span>
-                  );
-                })}
+                      {item.char === ' ' ? '\u00A0' : item.char}
+                    </motion.span>
+                  </span>
+                ))}
               </div>
             </div>
           </div>
@@ -1183,7 +1158,6 @@ export const ParticleFlashcardSection: React.FC<ParticleFlashcardSectionProps> =
   const renderRowInteractiveSentence = () => {
     if (!currentRowCard) return null;
 
-    const hints = ROW_HINTS[currentRowCard.id] || [];
     const isThreeBlocks = currentRowCard.blocks.length >= 3;
     const isFourBlocks = currentRowCard.blocks.length >= 4;
     const blockTextClass = isFourBlocks
@@ -1259,8 +1233,6 @@ export const ParticleFlashcardSection: React.FC<ParticleFlashcardSectionProps> =
               }
             }
 
-            const hintForBlock = hasParticleSlot ? hints[bIdx] || '' : '';
-
             return (
               <React.Fragment key={`${currentRowCard.id}-blk-${bIdx}`}>
                 {bIdx > 0 && (
@@ -1282,27 +1254,20 @@ export const ParticleFlashcardSection: React.FC<ParticleFlashcardSectionProps> =
                     }}
                     className={`${blockTextClass} font-black tracking-normal leading-tight font-badasseugi inline-flex items-center`}
                   >
-                    {nounText.split('').map((char, cIdx, arr) => {
-                      const isLast = cIdx === arr.length - 1;
-                      return (
-                        <span
-                          key={cIdx}
-                          className={isLast && hasParticleSlot ? 'relative inline-block' : 'inline-block'}
+                    {nounText.split('').map((char, cIdx) => (
+                      <span key={cIdx} className="inline-block">
+                        <motion.span
+                          key={`${currentRowCard.id}-b${bIdx}-c${cIdx}-${shouldMorphBlock ? 'magic' : 'base'}`}
+                          initial={shouldMorphBlock ? { opacity: 0.25, scale: 0.94 } : false}
+                          animate={{ opacity: 1, scale: 1 }}
+                          transition={{ duration: 0.45, ease: 'easeInOut' }}
+                          style={{ color: nounColor }}
+                          className="inline-block"
                         >
-                          <motion.span
-                            key={`${currentRowCard.id}-b${bIdx}-c${cIdx}-${shouldMorphBlock ? 'magic' : 'base'}`}
-                            initial={shouldMorphBlock ? { opacity: 0.25, scale: 0.94 } : false}
-                            animate={{ opacity: 1, scale: 1 }}
-                            transition={{ duration: 0.45, ease: 'easeInOut' }}
-                            style={{ color: nounColor }}
-                            className="inline-block"
-                          >
-                            {char === ' ' ? '\u00A0' : char}
-                          </motion.span>
-                          {isLast && hasParticleSlot && renderSpeechBubble(hintForBlock, isThreeBlocks)}
-                        </span>
-                      );
-                    })}
+                          {char === ' ' ? '\u00A0' : char}
+                        </motion.span>
+                      </span>
+                    ))}
                   </div>
 
                   {/* Particle slot (only for noun+particle blocks) */}
@@ -1376,54 +1341,35 @@ export const ParticleFlashcardSection: React.FC<ParticleFlashcardSectionProps> =
         <div className="w-full">
           <div
             onClick={handleCardClick}
-            className="relative min-h-[400px] sm:min-h-[460px] lg:min-h-[520px] w-full rounded-lg pt-3 sm:pt-5 px-3 sm:px-6 pb-2 sm:pb-5 shadow-lg border-2 sm:border-4 border-[#8BC7BB] flex flex-col justify-between transition-shadow hover:shadow-xl bg-[#EFF8F6] cursor-pointer select-none overflow-hidden"
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+            className="relative min-h-[400px] sm:min-h-[460px] lg:min-h-[682px] w-full rounded-lg pt-3 sm:pt-5 px-3 sm:px-6 lg:px-20 pb-2 sm:pb-5 shadow-lg border-2 sm:border-4 border-[#8BC7BB] flex flex-col justify-between transition-shadow hover:shadow-xl bg-[#EFF8F6] cursor-pointer select-none overflow-hidden touch-pan-y"
           >
             {/* Top-Left Guide Text */}
             <div className="absolute top-4 sm:top-5 left-4 sm:left-5 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-white/90 border border-[#A9D6CD] text-[#1E5449] text-[11px] sm:text-xs font-black pointer-events-none shadow-xs">
               <span>{fcUiLabels.clickWordGuide}</span>
             </div>
 
-            {/* Top-Right Buttons: 해볼쌤 팁(단어형 단원만) + 힌트 (3행 승격 시 중복 숨김) */}
-            {!hideCardTopControls && (
+            {/* Top-Right Button: 해볼쌤 팁(단어형 단원만) (3행 승격 시 중복 숨김) */}
+            {!hideCardTopControls && !isRowUnit && (
             <div className="absolute top-4 sm:top-5 right-4 sm:right-5 flex items-center gap-2 z-20">
-              {!isRowUnit && (
-                <button
-                  type="button"
-                  onClick={handleTipClick}
-                  className="w-9 h-9 sm:w-10 sm:h-10 rounded-md flex flex-col items-center justify-center transition-all cursor-pointer shadow-2xs border bg-white/90 hover:bg-amber-50 active:scale-95 border-amber-300 text-amber-950 group"
-                  title={fcUiLabels.tipTitle}
-                  aria-label={fcUiLabels.tip}
-                >
-                  <div className="w-4.5 h-4.5 sm:w-5 sm:h-5 flex items-center justify-center pointer-events-none">
-                    <ManduMascot size="xs" interactive={false} />
-                  </div>
-                  <span className="text-[8.5px] sm:text-[9.5px] font-black leading-none mt-0.5 text-amber-900">
-                    {fcUiLabels.tip}
-                  </span>
-                </button>
-              )}
-
               <button
                 type="button"
-                onClick={handleMagnifierClick}
-                className={`w-9 h-9 sm:w-10 sm:h-10 rounded-md flex flex-col items-center justify-center transition-all cursor-pointer shadow-2xs border ${
-                  showHint
-                    ? 'bg-amber-300 text-amber-950 border-amber-400 ring-2 ring-amber-300'
-                    : 'bg-white/90 hover:bg-[#DFF1ED] text-[#1E5449] border-[#A9D6CD]'
-                } active:scale-95`}
-                title={fcUiLabels.hintTitle}
-                aria-label={fcUiLabels.hint}
+                onClick={handleTipClick}
+                className="w-9 h-9 sm:w-10 sm:h-10 rounded-md flex flex-col items-center justify-center transition-all cursor-pointer shadow-2xs border bg-white/90 hover:bg-[#DFF1ED] active:scale-95 border-[#8BC7BB] text-[#1E5449] group"
+                title={fcUiLabels.tipTitle}
+                aria-label={fcUiLabels.tip}
               >
-                <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#3E8E7E]" />
-                <span className="text-[9px] sm:text-[10px] font-black leading-none mt-0.5">
-                  {fcUiLabels.hint}
+                <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#3E8E7E] pointer-events-none" />
+                <span className="text-[8.5px] sm:text-[9.5px] font-black leading-none mt-0.5 text-[#1E5449]">
+                  {fcUiLabels.tip}
                 </span>
               </button>
             </div>
             )}
 
             {/* Card Center Content */}
-            <div className="flex flex-col items-center justify-start sm:justify-center flex-1 text-center pt-14 sm:pt-4 sm:my-auto">
+            <div className="flex flex-col items-center justify-start sm:justify-center flex-1 text-center pt-14 sm:pt-4 sm:my-auto lg:scale-[1.2] lg:origin-center">
               {/* 1. Illustration */}
               <div className="mb-3 sm:mb-4 flex items-center justify-center">
                 <div className="w-22 h-22 sm:w-26 sm:h-26 flex items-center justify-center drop-shadow-xs">
@@ -1508,55 +1454,33 @@ export const ParticleFlashcardSection: React.FC<ParticleFlashcardSectionProps> =
               </button>
             </div>
 
-            {/* Prev (<) + Prev Unit (<<) */}
-            <div className="absolute left-1.5 sm:left-3 top-18 sm:top-24 z-[15] flex flex-col gap-1.5">
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handlePrev();
-                }}
-                className="h-20 sm:h-24 w-12 sm:w-15 rounded-md bg-transparent hover:bg-[#3E8E7E]/12 active:scale-95 border-2 border-[#8BC7BB] shadow-none flex items-center justify-center text-slate-800 cursor-pointer transition-all hover:border-[#6FB5A7]"
-                title={commonUi.prevCard}
-                aria-label={commonUi.prevCard}
-              >
-                <ChevronLeft className="w-6 h-6 sm:w-7 sm:h-7 text-[#3E8E7E]" />
-              </button>
-              <button
-                type="button"
-                onClick={handlePrevUnit}
-                className="h-10 sm:h-12 w-12 sm:w-15 rounded-md bg-transparent hover:bg-[#3E8E7E]/12 active:scale-95 border-2 border-[#8BC7BB] shadow-none flex items-center justify-center text-slate-800 cursor-pointer transition-all hover:border-[#6FB5A7]"
-                title={commonUi.prevUnit}
-                aria-label={commonUi.prevUnit}
-              >
-                <ChevronsLeft className="w-5 h-5 sm:w-6 sm:h-6 text-[#3E8E7E]" />
-              </button>
-            </div>
+            {/* 왼쪽 이전 (<) 버튼 (모바일 컴팩트 · PC 대형) */}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                handlePrev();
+              }}
+              className="flex absolute left-1.5 sm:left-3 lg:left-5 top-1/2 -translate-y-1/2 z-[25] w-9 h-12 sm:w-10 sm:h-14 lg:w-14 lg:h-28 rounded-xl lg:rounded-2xl bg-white/80 hover:bg-white active:scale-95 border lg:border-2 border-[#8BC7BB] hover:border-[#3E8E7E] shadow-sm hover:shadow-md items-center justify-center cursor-pointer transition-all hover:scale-105"
+              title={commonUi.prevCard}
+              aria-label={commonUi.prevCard}
+            >
+              <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6 lg:w-8 lg:h-8 stroke-[2.5] text-[#3E8E7E]" />
+            </button>
 
-            {/* Next (>) + Next Unit (>>) */}
-            <div className="absolute right-1.5 sm:right-3 top-18 sm:top-24 z-[15] flex flex-col gap-1.5">
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleNext();
-                }}
-                className="h-20 sm:h-24 w-12 sm:w-15 rounded-md bg-transparent hover:bg-[#3E8E7E]/12 active:scale-95 border-2 border-[#8BC7BB] shadow-none flex items-center justify-center text-slate-800 cursor-pointer transition-all hover:border-[#6FB5A7]"
-                title={commonUi.nextCard}
-                aria-label={commonUi.nextCard}
-              >
-                <ChevronRight className="w-6 h-6 sm:w-7 sm:h-7 text-[#3E8E7E]" />
-              </button>
-              <button
-                type="button"
-                onClick={handleNextUnit}
-                className="h-10 sm:h-12 w-12 sm:w-15 rounded-md bg-transparent hover:bg-[#3E8E7E]/12 active:scale-95 border-2 border-[#8BC7BB] shadow-none flex items-center justify-center text-slate-800 cursor-pointer transition-all hover:border-[#6FB5A7]"
-                title={commonUi.nextUnit}
-                aria-label={commonUi.nextUnit}
-              >
-                <ChevronsRight className="w-5 h-5 sm:w-6 sm:h-6 text-[#3E8E7E]" />
-              </button>
-            </div>
+            {/* 오른쪽 다음 (>) 버튼 (모바일 컴팩트 · PC 대형) */}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleNext();
+              }}
+              className="flex absolute right-1.5 sm:right-3 lg:right-5 top-1/2 -translate-y-1/2 z-[25] w-9 h-12 sm:w-10 sm:h-14 lg:w-14 lg:h-28 rounded-xl lg:rounded-2xl bg-white/80 hover:bg-white active:scale-95 border lg:border-2 border-[#8BC7BB] hover:border-[#3E8E7E] shadow-sm hover:shadow-md items-center justify-center cursor-pointer transition-all hover:scale-105"
+              title={commonUi.nextCard}
+              aria-label={commonUi.nextCard}
+            >
+              <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 lg:w-8 lg:h-8 stroke-[2.5] text-[#3E8E7E]" />
+            </button>
           </div>
         </div>
       </div>

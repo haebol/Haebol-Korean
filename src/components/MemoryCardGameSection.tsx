@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import confetti from 'canvas-confetti';
 import { Volume2, CheckCircle2, ChevronDown, ArrowRight, Sparkles } from 'lucide-react';
 import { VocabularyItem, SupportedLanguage, getLanguageMeta } from '../types';
 import { UiLanguage, GAMES_UI, SUBTAB_UI, MENU_EXTRAS_UI } from '../i18n/uiTranslations';
+import { CONTROL_BAR_UI, GAME_EXTRAS_UI } from '../i18n/extraUiTranslations';
 import { CHAPTER_LIST, getChapterCircledTitle } from '../data/vocabulary';
 import { getCustomVocabImage } from '../data/customVocabImages';
 import {
@@ -30,6 +30,9 @@ interface MemoryCardGameSectionProps {
   onSelectChapter?: (ch: number) => void;
   hideChapterBar?: boolean;
   hideInlineBadgeButton?: boolean;
+  hideInlineHud?: boolean;
+  externalRestartTrigger?: number;
+  onHudChange?: (hud: { current: number; total: number; score: number; progressText?: string }) => void;
 }
 
 type CardRole = 'both' | 'image' | 'word';
@@ -96,9 +99,14 @@ export const MemoryCardGameSection: React.FC<MemoryCardGameSectionProps> = ({
   onSelectChapter,
   hideChapterBar = false,
   hideInlineBadgeButton = false,
+  hideInlineHud = false,
+  externalRestartTrigger = 0,
+  onHudChange,
 }) => {
   const [internalChapter, setInternalChapter] = useState<number>(selectedChapter ?? 1);
   const activeChapter = selectedChapter !== undefined ? selectedChapter : internalChapter;
+  const ctrlUi = CONTROL_BAR_UI[uiLang] || CONTROL_BAR_UI.ko;
+  const memoryUi = (GAME_EXTRAS_UI[uiLang] || GAME_EXTRAS_UI.ko).memory;
 
   const handleChapterChange = (newCh: number) => {
     setInternalChapter(newCh);
@@ -112,6 +120,7 @@ export const MemoryCardGameSection: React.FC<MemoryCardGameSectionProps> = ({
   const [matchedPairs, setMatchedPairs] = useState(0);
   const [collectedPairs, setCollectedPairs] = useState<VocabularyItem[]>([]);
   const [turns, setTurns] = useState(0);
+  const [attemptCount, setAttemptCount] = useState(0);
   const [bonusNotice, setBonusNotice] = useState<{ key: number; message: string } | null>(null);
   const [levelUpModal, setLevelUpModal] = useState<{
     clearedChapter: number;
@@ -198,8 +207,11 @@ export const MemoryCardGameSection: React.FC<MemoryCardGameSectionProps> = ({
     setMatchedPairs(0);
     setCollectedPairs([]);
     setTurns(0);
+    setAttemptCount(0);
     setBonusNotice(null);
   };
+
+  const prevRestartTriggerRef = useRef(externalRestartTrigger);
 
   useEffect(() => {
     if (suppressModalClearRef.current) {
@@ -209,6 +221,26 @@ export const MemoryCardGameSection: React.FC<MemoryCardGameSectionProps> = ({
     }
     setupBoard(matchMode);
   }, [activeChapter, matchMode]);
+
+  useEffect(() => {
+    if (externalRestartTrigger !== prevRestartTriggerRef.current) {
+      prevRestartTriggerRef.current = externalRestartTrigger;
+      setLevelUpModal(null);
+      setupBoard(matchMode);
+    }
+  }, [externalRestartTrigger]);
+
+  useEffect(() => {
+    const efficiencyBonus =
+      matchedPairs === PAIR_COUNT ? Math.max(0, (10 - turns) * 20) : 0;
+    const computedScore = matchedPairs * 100 + efficiencyBonus;
+    onHudChange?.({
+      current: attemptCount,
+      total: 0,
+      score: computedScore,
+      progressText: ctrlUi.turnsFmt(attemptCount),
+    });
+  }, [matchedPairs, turns, attemptCount, onHudChange, ctrlUi]);
 
   useEffect(() => {
     return () => {
@@ -237,7 +269,7 @@ export const MemoryCardGameSection: React.FC<MemoryCardGameSectionProps> = ({
       playSuccessChime();
       setBonusNotice({
         key: Date.now(),
-        message: '🥟 보너스 만두 발견! (-1턴)',
+        message: memoryUi.bonusNotice,
       });
       if (bonusTimerRef.current) {
         window.clearTimeout(bonusTimerRef.current);
@@ -245,17 +277,6 @@ export const MemoryCardGameSection: React.FC<MemoryCardGameSectionProps> = ({
       bonusTimerRef.current = window.setTimeout(() => {
         setBonusNotice(null);
       }, 2400);
-
-      try {
-        confetti({
-          particleCount: 24,
-          spread: 55,
-          origin: { y: 0.55 },
-          colors: ['#F59E0B', '#FDE68A', '#FB7185', '#FFFFFF'],
-        });
-      } catch {
-        // ignore
-      }
     }
 
     const newCards = [...cards];
@@ -279,6 +300,7 @@ export const MemoryCardGameSection: React.FC<MemoryCardGameSectionProps> = ({
     // If 2 cards flipped, check match
     if (newFlipped.length === 2) {
       setIsProcessing(true);
+      setAttemptCount((prev) => prev + 1);
       // Standard turn increments by +1; if the 2nd flipped card also triggered bonus (-1), net delta is 0
       const nextTurns = Math.max(0, turns + (foundNewBonus ? 0 : 1));
       setTurns(nextTurns);
@@ -310,18 +332,6 @@ export const MemoryCardGameSection: React.FC<MemoryCardGameSectionProps> = ({
             prev.some((p) => p.ko === card1.item.ko) ? prev : [...prev, card1.item]
           );
 
-          // Mini confetti on match
-          try {
-            confetti({
-              particleCount: 30,
-              spread: 60,
-              origin: { y: 0.6 },
-              colors: ['#FF69B4', '#FFB6C1', '#FFD700', '#FF1493', '#8B5CF6'],
-            });
-          } catch {
-            // ignore
-          }
-
           // Check if game complete
           if (newMatchedCount >= PAIR_COUNT) {
             const clearedCh = activeChapter;
@@ -337,15 +347,6 @@ export const MemoryCardGameSection: React.FC<MemoryCardGameSectionProps> = ({
 
             setTimeout(() => {
               playApplauseFanfare();
-              try {
-                confetti({
-                  particleCount: 110,
-                  spread: 90,
-                  origin: { y: 0.5 },
-                });
-              } catch {
-                // ignore
-              }
               setLevelUpModal({
                 clearedChapter: clearedCh,
                 turns: finalTurns,
@@ -399,13 +400,87 @@ export const MemoryCardGameSection: React.FC<MemoryCardGameSectionProps> = ({
         </div>
       )}
 
-      {/* Main Board Stage - 카드게임 컨테이너 */}
-      <div className="relative bg-[#FFF5F8] border-2 border-[#F2AEC4] rounded-lg p-2 sm:p-4 shadow-md shadow-[#F2AEC4]/35 flex flex-col font-korean-gothic h-[400px] sm:h-[500px] justify-between gap-1 sm:gap-1.5 overflow-hidden">
+      {/* Main Board Stage - 로즈 파스텔 살롱 카드게임 컨테이너 */}
+      <div className="relative bg-gradient-to-b from-[#FFF0F5] via-[#FFF9FB] to-[#FCE9F1] border-2 border-[#F2AEC4] rounded-lg px-2 py-1.5 sm:p-4 shadow-md shadow-[#F2AEC4]/35 flex flex-col font-korean-gothic h-[352px] sm:h-[500px] lg:h-[682px] justify-between gap-1 sm:gap-1.5 overflow-hidden">
+        {/* DREAMY STRAWBERRY-CREAM SALON BACKDROP */}
+        <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden select-none" aria-hidden="true">
+          {/* Subtle Pastel Rose Polka & Lace Grid Wallpaper */}
+          <svg className="absolute inset-0 w-full h-full opacity-45" preserveAspectRatio="none">
+            <defs>
+              <pattern id="memoryRoseWallpaper" width="38" height="38" patternUnits="userSpaceOnUse">
+                <path d="M 38 0 L 0 0 0 38" fill="none" stroke="#FBCFE8" strokeWidth="0.9" />
+                <circle cx="19" cy="19" r="1.5" fill="#F472B6" opacity="0.45" />
+              </pattern>
+            </defs>
+            <rect width="100%" height="80%" fill="url(#memoryRoseWallpaper)" />
+          </svg>
+
+          {/* Top Scalloped Strawberry-Pink & Cream Boutique Awning */}
+          <svg
+            viewBox="0 0 960 42"
+            preserveAspectRatio="none"
+            className="absolute top-0 inset-x-0 w-full h-5 sm:h-8"
+          >
+            <defs>
+              <linearGradient id="memAwningPink" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#F9B8CE" />
+                <stop offset="100%" stopColor="#F5C9D9" />
+              </linearGradient>
+              <linearGradient id="memAwningCream" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#FFFDF9" />
+                <stop offset="100%" stopColor="#FFF2F6" />
+              </linearGradient>
+            </defs>
+            {Array.from({ length: 16 }).map((_, i) => {
+              const x = i * 60;
+              return (
+                <path
+                  key={i}
+                  d={`M ${x} 0 L ${x + 60} 0 L ${x + 60} 21 Q ${x + 30} 40 ${x} 21 Z`}
+                  fill={i % 2 === 0 ? 'url(#memAwningPink)' : 'url(#memAwningCream)'}
+                  stroke="#F2AEC4"
+                  strokeWidth="1.2"
+                />
+              );
+            })}
+            <path
+              d="M 0 21 Q 30 36 60 21 T 120 21 T 180 21 T 240 21 T 300 21 T 360 21 T 420 21 T 480 21 T 540 21 T 600 21 T 660 21 T 720 21 T 780 21 T 840 21 T 900 21 T 960 21"
+              fill="none"
+              stroke="#FCD34D"
+              strokeWidth="1.6"
+              strokeDasharray="3 5"
+              opacity="0.8"
+            />
+          </svg>
+
+          {/* Soft Cream-Rose Card Table Runner at Bottom */}
+          <div className="absolute inset-x-0 bottom-0 h-[23%] sm:h-[24%] bg-gradient-to-b from-[#FCE6EE] via-[#F9DCE7] to-[#F5CFE0] border-t-2 border-[#F2AEC4]/80">
+            <div className="absolute inset-x-0 top-0 h-2.5 bg-gradient-to-b from-white/75 to-transparent" />
+          </div>
+
+          {/* Ambient Twinkling Rose & Gold Sparkles + Side Ribbon Accents */}
+          <svg viewBox="0 0 24 24" className="hidden sm:block w-5 h-5 absolute left-[12%] top-[22%] text-pink-300/85" fill="currentColor">
+            <path d="M12 2L14.2 9.2L21 12L14.2 14.8L12 22L9.8 14.8L3 12L9.8 9.2L12 2Z" />
+          </svg>
+          <svg viewBox="0 0 24 24" className="hidden sm:block w-4 h-4 absolute right-[13%] top-[20%] text-amber-300/85" fill="currentColor">
+            <path d="M12 2L14.2 9.2L21 12L14.2 14.8L12 22L9.8 14.8L3 12L9.8 9.2L12 2Z" />
+          </svg>
+          <svg viewBox="0 0 64 64" className="hidden lg:block w-16 h-16 absolute left-7 top-[44%] opacity-75" fill="none">
+            <path d="M32 52 C32 52 10 38 10 23 C10 15.5 16 10.5 22.5 10.5 C26.8 10.5 30 13.2 32 16.5 C34 13.2 37.2 10.5 41.5 10.5 C48 10.5 54 15.5 54 23 C54 38 32 52 32 52 Z" fill="#FCE7F3" stroke="#F2AEC4" strokeWidth="2.4" />
+            <path d="M32 42 C32 42 18 32.5 18 23.5 C18 19 21.5 16 25.5 16 C28.2 16 30.5 17.8 32 20 C33.5 17.8 35.8 16 38.5 16 C42.5 16 46 19 46 23.5 C46 32.5 32 42 32 42 Z" fill="#FFFFFF" opacity="0.85" />
+          </svg>
+          <svg viewBox="0 0 64 64" className="hidden lg:block w-16 h-16 absolute right-7 top-[44%] opacity-75" fill="none">
+            <path d="M32 52 C32 52 10 38 10 23 C10 15.5 16 10.5 22.5 10.5 C26.8 10.5 30 13.2 32 16.5 C34 13.2 37.2 10.5 41.5 10.5 C48 10.5 54 15.5 54 23 C54 38 32 52 32 52 Z" fill="#FFFBEB" stroke="#FCD34D" strokeWidth="2.4" />
+            <path d="M32 18 L35 27 L44 30 L35 33 L32 42 L29 33 L20 30 L29 27 Z" fill="#FDE047" />
+          </svg>
+        </div>
+
+        <div className="relative z-10 w-full flex-1 lg:flex-none lg:h-[468px] lg:my-auto flex flex-col justify-between gap-1 sm:gap-1.5 pt-2 sm:pt-3 lg:pt-0">
         {/* TOP HEADER: Left instruction, Top-Center Gold Medal Album Icon (No Text), Right instruction */}
-        <div className="w-full grid grid-cols-[1fr_auto_1fr] items-start gap-1.5 sm:gap-4 px-1 pt-0 sm:pt-0.5 shrink-0">
+        <div className="w-full max-w-[896px] mx-auto grid grid-cols-[1fr_auto_1fr] items-start gap-1.5 sm:gap-4 px-1 pt-0 sm:pt-0.5 shrink-0">
           {/* Left Top: Slightly tilted down-left instruction text */}
           <div className="flex justify-start pt-0.5 sm:pt-1">
-            <p className="font-badasseugi text-xs sm:text-sm font-bold text-[#5C1732] leading-snug text-left break-keep -rotate-3 origin-center select-none">
+            <p className="font-badasseugi text-[11px] sm:text-sm font-bold text-[#5C1732] leading-snug text-left break-keep -rotate-3 origin-center select-none">
               {gameUi.guideLine1}
             </p>
           </div>
@@ -422,7 +497,7 @@ export const MemoryCardGameSection: React.FC<MemoryCardGameSectionProps> = ({
 
           {/* Right Top: Slightly tilted down-right instruction text */}
           <div className="flex justify-end pt-0.5 sm:pt-1">
-            <p className="font-badasseugi text-xs sm:text-sm font-bold text-[#7A2949] leading-snug text-right break-keep rotate-3 origin-center select-none">
+            <p className="font-badasseugi text-[11px] sm:text-sm font-bold text-[#7A2949] leading-snug text-right break-keep rotate-3 origin-center select-none">
               {gameUi.guideLine2}
             </p>
           </div>
@@ -436,7 +511,7 @@ export const MemoryCardGameSection: React.FC<MemoryCardGameSectionProps> = ({
               initial={{ opacity: 0, y: -4 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
-              className="pointer-events-none absolute top-11 sm:top-14 left-1/2 -translate-x-1/2 z-30 whitespace-nowrap text-center text-xs sm:text-sm font-black text-amber-700 drop-shadow-[0_1px_2px_rgba(255,255,255,0.95)] select-none"
+              className="pointer-events-none absolute top-9 sm:top-14 left-1/2 -translate-x-1/2 z-30 whitespace-nowrap text-center text-xs sm:text-sm font-black text-amber-700 drop-shadow-[0_1px_2px_rgba(255,255,255,0.95)] select-none"
             >
               {bonusNotice.message}
             </motion.p>
@@ -444,53 +519,65 @@ export const MemoryCardGameSection: React.FC<MemoryCardGameSectionProps> = ({
         </AnimatePresence>
 
         {/* Grid of 8 Cards (4 columns x 2 rows) generously centered */}
-        <div className="grid grid-cols-4 gap-1.5 sm:gap-3 my-auto justify-center justify-items-center max-w-xl sm:max-w-2xl mx-auto w-full py-0.5">
+        <div className="grid grid-cols-4 gap-1.5 sm:gap-3.5 my-auto justify-center justify-items-center max-w-xl sm:max-w-2xl mx-auto w-full py-0.5">
           {cards.map((card, idx) => {
             const showFace = card.isFlipped || card.isMatched;
             const koLen = card.item.ko.length;
             const nativeText = String((card.item as Record<string, unknown>)[lang] || card.item.en || '');
             const nativeLen = nativeText.length;
-            const cardHeightClass = 'max-w-[92px] sm:max-w-[126px] h-[104px] sm:h-[144px]';
+            const cardHeightClass = 'max-w-[84px] sm:max-w-[126px] h-[88px] sm:h-[144px]';
             const showSpeakerBtn =
               card.cardRole !== 'image' || card.isMatched;
 
             return (
               <div
                 key={card.instanceId}
-                className={`w-full ${cardHeightClass} perspective-[1000px] select-none cursor-pointer`}
+                className={`w-full ${cardHeightClass} perspective-[1000px] select-none cursor-pointer group`}
                 onClick={() => handleCardClick(idx)}
               >
                 <motion.div
                   animate={{ rotateY: showFace ? 180 : 0 }}
                   transition={{ duration: 0.35, ease: 'easeInOut' }}
-                  className="relative w-full h-full rounded-md shadow-sm transition-shadow hover:shadow-md"
+                  className="relative w-full h-full rounded-xl shadow-[0_4px_10px_rgba(219,112,147,0.22)] transition-transform group-hover:-translate-y-0.5"
                   style={{ transformStyle: 'preserve-3d' }}
                 >
-                  {/* BACK of card (Face Down: Beautiful Pastel Pink Fairy Pattern) */}
+                  {/* BACK of card (Face Down: Storybook Pastel Rose-Lace Card Frame with Non-Floating Mandu) */}
                   <div
-                    className="absolute inset-0 w-full h-full rounded-md bg-gradient-to-br from-[#F7C7D7] via-[#F2AEC4] to-[#E593AE] border-2 border-[#F2AEC4] flex flex-col items-center justify-center p-2 shadow-inner"
+                    className="absolute inset-0 w-full h-full rounded-xl bg-gradient-to-br from-[#FBD4E2] via-[#F2AEC4] to-[#E58FAD] border-2 border-[#E48CA9] flex flex-col items-center justify-center p-1 sm:p-1.5 shadow-inner overflow-hidden"
                     style={{
                       backfaceVisibility: 'hidden',
                       WebkitBackfaceVisibility: 'hidden',
                       transform: 'rotateY(0deg)',
                     }}
                   >
-                    <div className="pointer-events-none flex items-center justify-center scale-90 sm:scale-100">
-                      <ManduMascot size="sm" interactive={false} />
+                    {/* Subtle diagonal satin card sheen */}
+                    <div className="pointer-events-none absolute -top-6 -left-6 w-20 h-28 rotate-25 bg-white/25 rounded-full" />
+                    {/* Inner cream dashed lace frame */}
+                    <div className="relative w-full h-full rounded-lg border border-dashed border-white/80 flex flex-col items-center justify-center p-1">
+                      <span className="pointer-events-none absolute top-0.5 left-1 text-[7px] sm:text-[9px] text-white/90 leading-none">♥</span>
+                      <span className="pointer-events-none absolute top-0.5 right-1 text-[7px] sm:text-[9px] text-amber-100 leading-none">✦</span>
+                      <span className="pointer-events-none absolute bottom-0.5 left-1 text-[7px] sm:text-[9px] text-amber-100 leading-none">✦</span>
+                      <span className="pointer-events-none absolute bottom-0.5 right-1 text-[7px] sm:text-[9px] text-white/90 leading-none">♥</span>
+
+                      <div className="pointer-events-none w-11 h-11 sm:w-16 sm:h-16 rounded-full bg-white/45 border border-white/75 flex items-center justify-center shadow-2xs">
+                        <div className="scale-[0.76] sm:scale-100 flex items-center justify-center">
+                          <ManduMascot size="sm" interactive={false} animateFloat={false} />
+                        </div>
+                      </div>
+                      <span className="mt-0.5 sm:mt-1 text-[7.5px] sm:text-[10px] font-black text-white drop-shadow-[0_1px_1px_rgba(122,41,73,0.35)] tracking-wider uppercase">
+                        해볼한국어
+                      </span>
                     </div>
-                    <span className="mt-0.5 sm:mt-1 text-[8px] sm:text-[10px] font-black text-white/95 tracking-widest uppercase">
-                      해볼한국어
-                    </span>
                   </div>
 
-                  {/* FRONT of card (Face Up: Role-aware Rendering) */}
+                  {/* FRONT of card (Face Up: Storybook Cream-White Card with Glossy Trim) */}
                   <div
-                    className={`absolute inset-0 w-full h-full rounded-md p-1 sm:p-1.5 flex flex-col items-center justify-between border-3 overflow-hidden transition-colors ${
+                    className={`absolute inset-0 w-full h-full rounded-xl p-1 sm:p-1.5 flex flex-col items-center justify-between border-2 sm:border-3 overflow-hidden transition-colors ${
                       card.isMatched
-                        ? 'bg-gradient-to-b from-[#FFFBEB] to-[#FFF5F8] border-[#FCD34D] shadow-md shadow-amber-100'
+                        ? 'bg-gradient-to-b from-[#FFFDF2] via-[#FFF9EC] to-[#FFF2F6] border-[#FBBF24] shadow-[0_4px_12px_rgba(251,191,36,0.28)]'
                         : card.cardRole === 'word'
-                        ? 'bg-gradient-to-b from-white to-[#FFFBEB]/60 border-[#FCD34D] shadow-sm'
-                        : 'bg-white border-[#F2AEC4] shadow-sm'
+                        ? 'bg-gradient-to-b from-white to-[#FFFBEB]/75 border-[#FCD34D] shadow-sm'
+                        : 'bg-gradient-to-b from-white to-[#FFF7FA] border-[#F2AEC4] shadow-sm'
                     }`}
                     style={{
                       backfaceVisibility: 'hidden',
@@ -498,26 +585,29 @@ export const MemoryCardGameSection: React.FC<MemoryCardGameSectionProps> = ({
                       transform: 'rotateY(180deg)',
                     }}
                   >
+                    {/* Subtle glossy top edge highlight */}
+                    <div className="pointer-events-none absolute inset-x-2 top-0.5 h-1.5 rounded-full bg-white/80" />
+
                     {/* Top Mini Header */}
-                    <div className="w-full flex items-center justify-between shrink-0 gap-0.5">
+                    <div className="relative z-10 w-full flex items-center justify-between shrink-0 gap-0.5">
                       <div className="flex items-center gap-0.5">
                         {card.isMatched ? (
-                          <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-500 fill-emerald-100" />
+                          <CheckCircle2 className="w-3 h-3 sm:w-4 sm:h-4 text-emerald-500 fill-emerald-100" />
                         ) : card.cardRole === 'image' ? (
-                          <span className="px-1 py-0.2 rounded bg-rose-100 text-rose-700 text-[8px] sm:text-[9px] font-black">
-                            그림
+                          <span className="px-1 py-0.2 rounded-md bg-rose-100 text-rose-700 text-[7.5px] sm:text-[9px] font-black">
+                            {memoryUi.picTag}
                           </span>
                         ) : card.cardRole === 'word' ? (
-                          <span className="px-1 py-0.2 rounded bg-amber-100 text-amber-800 text-[8px] sm:text-[9px] font-black">
-                            한글
+                          <span className="px-1 py-0.2 rounded-md bg-amber-100 text-amber-800 text-[7.5px] sm:text-[9px] font-black">
+                            {memoryUi.hangulTag}
                           </span>
                         ) : (
-                          <span className="text-[10px] text-pink-400 font-bold">✨</span>
+                          <span className="text-[9px] sm:text-[10px] text-pink-400 font-bold">♥</span>
                         )}
                         {card.hasBonusMandu && card.bonusClaimed && (
                           <span
-                            className="px-1 rounded bg-amber-300/90 text-amber-950 text-[8px] sm:text-[9px] font-black leading-tight"
-                            title="보너스 만두 -1턴"
+                            className="px-1 rounded bg-amber-300/90 text-amber-950 text-[7.5px] sm:text-[9px] font-black leading-tight"
+                            title={memoryUi.bonusNotice}
                           >
                             🥟-1
                           </span>
@@ -531,8 +621,8 @@ export const MemoryCardGameSection: React.FC<MemoryCardGameSectionProps> = ({
                             e.stopPropagation();
                             speakKorean(card.item.ko, 0.85);
                           }}
-                          className="p-0.5 text-rose-600 hover:text-rose-800"
-                          title="발음 듣기"
+                          className="p-0.5 text-rose-500 hover:text-rose-700"
+                          title={ctrlUi.replayAudio}
                         >
                           <Volume2 className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                         </button>
@@ -544,21 +634,21 @@ export const MemoryCardGameSection: React.FC<MemoryCardGameSectionProps> = ({
                     {/* Body by cardRole */}
                     {card.cardRole === 'image' ? (
                       <>
-                        <div className="my-auto flex items-center justify-center shrink-0 h-8 sm:h-11">
-                          <div className="scale-[0.68] sm:scale-[0.92] flex items-center justify-center">
+                        <div className="my-auto flex items-center justify-center shrink-0 h-7 sm:h-11">
+                          <div className="scale-[0.58] sm:scale-[0.92] flex items-center justify-center">
                             <VocabVisual item={card.item} size="md" />
                           </div>
                         </div>
                         <p
                           className={`${
                             nativeLen >= 26
-                              ? 'text-[7px] sm:text-[9px]'
+                              ? 'text-[6.5px] sm:text-[9px]'
                               : nativeLen >= 15
-                              ? 'text-[8px] sm:text-[9.5px]'
+                              ? 'text-[7.5px] sm:text-[9.5px]'
                               : nativeLen >= 9
-                              ? 'text-[8.5px] sm:text-[10.5px]'
-                              : 'text-[9.5px] sm:text-[11px]'
-                          } text-slate-700 w-full font-bold leading-[1.12] whitespace-normal break-words [overflow-wrap:anywhere] text-center shrink-0 pb-0.5 px-0.5`}
+                              ? 'text-[8px] sm:text-[10.5px]'
+                              : 'text-[9px] sm:text-[11px]'
+                          } text-slate-700 w-full font-bold leading-[1.1] whitespace-normal break-words [overflow-wrap:anywhere] text-center shrink-0 pb-0.5 px-0.5`}
                         >
                           <span className="mr-0.5 inline-block">{getLanguageMeta(lang).flag}</span>
                           <span>{nativeText}</span>
@@ -569,10 +659,10 @@ export const MemoryCardGameSection: React.FC<MemoryCardGameSectionProps> = ({
                         <p
                           className={`${
                             koLen >= 6
-                              ? 'text-xs sm:text-base'
+                              ? 'text-[11px] sm:text-base'
                               : koLen >= 4
-                              ? 'text-sm sm:text-lg'
-                              : 'text-base sm:text-xl'
+                              ? 'text-xs sm:text-lg'
+                              : 'text-sm sm:text-xl'
                           } font-black text-slate-900 leading-tight break-keep`}
                         >
                           {card.item.ko}
@@ -580,8 +670,8 @@ export const MemoryCardGameSection: React.FC<MemoryCardGameSectionProps> = ({
                       </div>
                     ) : (
                       <>
-                        <div className="my-auto flex items-center justify-center shrink-0 h-7 sm:h-10">
-                          <div className="scale-[0.58] sm:scale-[0.86] flex items-center justify-center">
+                        <div className="my-auto flex items-center justify-center shrink-0 h-6 sm:h-10">
+                          <div className="scale-[0.52] sm:scale-[0.86] flex items-center justify-center">
                             <VocabVisual item={card.item} size="md" />
                           </div>
                         </div>
@@ -589,24 +679,24 @@ export const MemoryCardGameSection: React.FC<MemoryCardGameSectionProps> = ({
                           <p
                             className={`${
                               koLen >= 6
-                                ? 'text-[10px] sm:text-sm'
+                                ? 'text-[9.5px] sm:text-sm'
                                 : koLen >= 4
-                                ? 'text-[11px] sm:text-base'
-                                : 'text-[12.5px] sm:text-base'
-                            } font-black text-slate-900 leading-[1.12] break-keep`}
+                                ? 'text-[10.5px] sm:text-base'
+                                : 'text-[11.5px] sm:text-base'
+                            } font-black text-slate-900 leading-[1.1] break-keep`}
                           >
                             {card.item.ko}
                           </p>
                           <p
                             className={`${
                               nativeLen >= 26
-                                ? 'text-[7px] sm:text-[9px]'
+                                ? 'text-[6.5px] sm:text-[9px]'
                                 : nativeLen >= 15
-                                ? 'text-[8px] sm:text-[9.5px]'
+                                ? 'text-[7.5px] sm:text-[9.5px]'
                                 : nativeLen >= 9
-                                ? 'text-[8.5px] sm:text-[10px]'
-                                : 'text-[9.5px] sm:text-[11px]'
-                            } text-slate-600 w-full font-bold leading-[1.12] whitespace-normal break-words [overflow-wrap:anywhere] text-center mt-0.5`}
+                                ? 'text-[8px] sm:text-[10px]'
+                                : 'text-[9px] sm:text-[11px]'
+                            } text-slate-600 w-full font-bold leading-[1.1] whitespace-normal break-words [overflow-wrap:anywhere] text-center mt-0.5`}
                           >
                             <span className="mr-0.5 inline-block">{getLanguageMeta(lang).flag}</span>
                             <span>{nativeText}</span>
@@ -621,17 +711,19 @@ export const MemoryCardGameSection: React.FC<MemoryCardGameSectionProps> = ({
           })}
         </div>
 
-        {/* BOTTOM ROW: Collected Stickers (수집한 스티커) + Hard / Easy Toggle Button */}
-        <div className="w-full max-w-2xl mx-auto mt-auto flex items-stretch gap-1.5 sm:gap-2.5 shrink-0">
-          <div className="flex-1 min-w-0 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg bg-white/90 border border-[#F2AEC4] shadow-2xs">
+        {/* BOTTOM ROW: Pastel Sticker Album Binder + Glossy Hard / Easy Charm Button */}
+        <div className="w-full max-w-2xl mx-auto mt-auto flex items-stretch gap-1.5 sm:gap-2.5 shrink-0 pb-0.5">
+          <div className="flex-1 min-w-0 px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-white/95 border-2 border-[#F2AEC4] shadow-[0_3px_10px_rgba(219,112,147,0.14)]">
             <div className="flex items-center justify-between gap-2 mb-0.5 sm:mb-1">
               <span className="text-[10px] sm:text-xs font-black text-[#7A2949] flex items-center gap-1">
                 <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-500" />
-                <span>수집한 스티커</span>
+                <span>{memoryUi.collectedStickers}</span>
               </span>
-              <span className="text-[10px] sm:text-xs font-black text-[#B84A70] tabular-nums">
-                {collectedPairs.length} / {PAIR_COUNT}
-              </span>
+              {!hideInlineHud && (
+                <span className="text-[10px] sm:text-xs font-black text-[#B84A70] tabular-nums">
+                  {collectedPairs.length} / {PAIR_COUNT}
+                </span>
+              )}
             </div>
             <div className="grid grid-cols-4 gap-1 sm:gap-2">
               {Array.from({ length: PAIR_COUNT }, (_, slotIdx) => {
@@ -640,7 +732,7 @@ export const MemoryCardGameSection: React.FC<MemoryCardGameSectionProps> = ({
                   return (
                     <div
                       key={`empty-slot-${slotIdx}`}
-                      className="h-7 sm:h-9 rounded-md border-2 border-dashed border-[#F2AEC4] bg-[#FFF5F8]/70 flex items-center justify-center text-xs sm:text-sm font-black text-[#D97A9A] select-none"
+                      className="h-6.5 sm:h-9 rounded-lg border-2 border-dashed border-[#F2AEC4] bg-[#FFF5F8]/80 flex items-center justify-center text-xs sm:text-sm font-black text-[#D97A9A] select-none"
                     >
                       ?
                     </div>
@@ -654,10 +746,10 @@ export const MemoryCardGameSection: React.FC<MemoryCardGameSectionProps> = ({
                     animate={{ scale: 1, opacity: 1, y: 0 }}
                     transition={{ type: 'spring', stiffness: 360, damping: 20 }}
                     onClick={() => speakKorean(collectedItem.ko, 0.85)}
-                    className="h-7 sm:h-9 px-1 rounded-md border-2 border-[#FCD34D] bg-gradient-to-b from-[#FFFBEB] to-[#FFF5F8] shadow-xs flex items-center justify-center gap-1 cursor-pointer hover:scale-105 active:scale-95 transition-transform overflow-hidden"
-                    title={`${collectedItem.ko} 듣기`}
+                    className="h-6.5 sm:h-9 px-1 rounded-lg border-2 border-[#FBBF24] bg-gradient-to-b from-[#FFFDF2] to-[#FFF2F6] shadow-xs flex items-center justify-center gap-1 cursor-pointer hover:scale-105 active:scale-95 transition-transform overflow-hidden"
+                    title={`${collectedItem.ko} (${ctrlUi.replayAudio})`}
                   >
-                    <div className="shrink-0 scale-[0.5] sm:scale-[0.62] -mx-2">
+                    <div className="shrink-0 scale-[0.46] sm:scale-[0.62] -mx-2">
                       <VocabVisual item={collectedItem} size="sm" />
                     </div>
                     <span className="text-[9px] sm:text-xs font-black text-slate-800 truncate leading-none">
@@ -675,24 +767,21 @@ export const MemoryCardGameSection: React.FC<MemoryCardGameSectionProps> = ({
               playCutePop();
               setMatchMode((prev) => (prev === 'standard' ? 'cross' : 'standard'));
             }}
-            className={`shrink-0 w-[62px] sm:w-[88px] rounded-lg border-2 font-black text-xs sm:text-sm flex flex-col items-center justify-center gap-0.5 px-1.5 py-1 shadow-xs cursor-pointer active:scale-95 transition-all select-none ${
+            className={`shrink-0 w-[62px] sm:w-[90px] rounded-xl border-2 font-black text-xs sm:text-sm flex flex-col items-center justify-center gap-0.5 px-1.5 py-1 cursor-pointer active:translate-y-0.5 transition-all select-none ${
               matchMode === 'standard'
-                ? 'bg-[#F2AEC4] hover:bg-[#E794B0] border-[#F2AEC4] text-[#5C1732]'
-                : 'bg-[#FCD34D] hover:bg-[#F5C52F] border-[#FCD34D] text-[#451A03]'
+                ? 'bg-gradient-to-b from-[#FAD0DF] to-[#EE9EB9] hover:from-[#F7C2D5] hover:to-[#E78CAA] border-[#D97A9A] text-[#5C1732] shadow-[0_3px_0_#D97A9A]'
+                : 'bg-gradient-to-b from-[#FEF08A] to-[#FCD34D] hover:from-[#FDE047] hover:to-[#F5C52F] border-[#D97706] text-[#451A03] shadow-[0_3px_0_#D97706]'
             }`}
-            title={
-              matchMode === 'standard'
-                ? '한글 ↔ 모국어+그림 짝짓기(Hard) 모드로 전환'
-                : '그림+한글(Easy) 모드로 전환'
-            }
+            title={matchMode === 'standard' ? memoryUi.hardSub : memoryUi.easySub}
           >
             <span className="leading-none tracking-tight text-sm sm:text-base">
               {matchMode === 'standard' ? 'Hard' : 'Easy'}
             </span>
-            <span className="text-[9px] sm:text-[10px] font-bold opacity-90 leading-none whitespace-nowrap">
-              {matchMode === 'standard' ? '한글↔그림' : '그림+글자'}
+            <span className="text-[8.5px] sm:text-[10px] font-bold opacity-90 leading-none whitespace-nowrap">
+              {matchMode === 'standard' ? memoryUi.hardSub : memoryUi.easySub}
             </span>
           </button>
+        </div>
         </div>
       </div>
 
