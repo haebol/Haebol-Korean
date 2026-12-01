@@ -110,7 +110,8 @@ export default function App() {
   const [activeEmergencyCard, setActiveEmergencyCard] = useState<EmergencyCardData | null>(null);
   const [isVoiceModalOpen, setIsVoiceModalOpen] = useState(false);
   const [isTeacherAdminOpen, setIsTeacherAdminOpen] = useState(false);
-  const [isTeacherAuthed, setIsTeacherAuthed] = useState<boolean>(false);
+  const [adminToken, setAdminToken] = useState<string | null>(null);
+  const isTeacherAuthed = Boolean(adminToken);
   const [headerPrintTrigger, setHeaderPrintTrigger] = useState(0);
   const [webPrintRequest, setWebPrintRequest] = useState<WebPrintRequest | null>(null);
   const [worksheetFocusTrigger, setWorksheetFocusTrigger] = useState(0);
@@ -668,8 +669,8 @@ export default function App() {
           <TeacherAdminStudioModal
             isOpen={isTeacherAdminOpen}
             onClose={() => setIsTeacherAdminOpen(false)}
-            isAuthenticated={isTeacherAuthed}
-            onAuthChange={setIsTeacherAuthed}
+            adminToken={adminToken}
+            onTokenChange={setAdminToken}
           />
         </Suspense>
       )}

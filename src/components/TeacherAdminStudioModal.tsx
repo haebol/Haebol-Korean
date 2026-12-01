@@ -69,8 +69,8 @@ import {
 interface TeacherAdminStudioModalProps {
   isOpen: boolean;
   onClose: () => void;
-  isAuthenticated?: boolean;
-  onAuthChange?: (authed: boolean) => void;
+  adminToken?: string | null;
+  onTokenChange?: (token: string | null) => void;
 }
 
 type StudioTab = 'curriculum' | 'print' | 'reference' | 'blog' | 'youtube' | 'backup' | 'covers';
@@ -89,15 +89,27 @@ const VARIABLE_TOKENS = [
 export const TeacherAdminStudioModal: React.FC<TeacherAdminStudioModalProps> = ({
   isOpen,
   onClose,
-  isAuthenticated: controlledAuthed,
-  onAuthChange,
+  adminToken: controlledToken,
+  onTokenChange,
 }) => {
-  const [localAuthed, setLocalAuthed] = useState<boolean>(false);
-  const isAuthenticated = controlledAuthed ?? localAuthed;
-  const setAuthedState = (next: boolean) => {
-    setLocalAuthed(next);
-    onAuthChange?.(next);
+  const [localToken, setLocalToken] = useState<string | null>(null);
+  const currentToken = controlledToken !== undefined ? controlledToken : localToken;
+  const isAuthenticated = Boolean(currentToken);
+  const setTokenState = (nextToken: string | null) => {
+    setLocalToken(nextToken);
+    onTokenChange?.(nextToken);
   };
+  const [authStatus, setAuthStatus] = useState<{
+    loading: boolean;
+    configured: boolean;
+    cfManagedNotice: boolean;
+    fetchError: boolean;
+  }>({
+    loading: true,
+    configured: false,
+    cfManagedNotice: false,
+    fetchError: false,
+  });
   const [passwordInput, setPasswordInput] = useState('');
   const [authError, setAuthError] = useState<string | null>(null);
   const [isVerifying, setIsVerifying] = useState(false);
@@ -163,6 +175,53 @@ export const TeacherAdminStudioModal: React.FC<TeacherAdminStudioModalProps> = (
     return () => window.removeEventListener('keydown', handleKey);
   }, [isOpen, onClose]);
 
+  const refreshAuthStatus = async () => {
+    setAuthStatus((prev) => ({ ...prev, loading: true, fetchError: false }));
+    try {
+      const headers: Record<string, string> = {};
+      if (currentToken) {
+        headers.Authorization = `Bearer ${currentToken}`;
+      }
+      const res = await fetch('/api/admin/auth/status', {
+        method: 'GET',
+        headers,
+        cache: 'no-store',
+      });
+      if (!res.ok) {
+        throw new Error('status_failed');
+      }
+      const data = (await res.json()) as {
+        configured?: boolean;
+        cfManagedNotice?: boolean;
+        authenticated?: boolean;
+      };
+      const configured = Boolean(data.configured);
+      const cfManagedNotice = Boolean(data.cfManagedNotice);
+      if (currentToken && !data.authenticated) {
+        setTokenState(null);
+      }
+      setAuthStatus({
+        loading: false,
+        configured,
+        cfManagedNotice,
+        fetchError: false,
+      });
+    } catch {
+      setAuthStatus({
+        loading: false,
+        configured: false,
+        cfManagedNotice: false,
+        fetchError: true,
+      });
+    }
+  };
+
+  useEffect(() => {
+    if (!isOpen) return;
+    void refreshAuthStatus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
+
   const verifyPassword = async (rawPassword: string) => {
     const candidate = rawPassword.trim();
     if (!candidate || isVerifying) return;
@@ -170,17 +229,29 @@ export const TeacherAdminStudioModal: React.FC<TeacherAdminStudioModalProps> = (
     setAuthError(null);
 
     try {
-      const res = await fetch('/api/verify-admin', {
+      const res = await fetch('/api/admin/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ passcode: candidate }),
       });
-      const data = await res.json().catch(() => ({ ok: false }));
-      if (res.ok && data?.ok) {
-        setAuthedState(true);
+      const data = (await res.json().catch(() => ({}))) as {
+        token?: string;
+        error?: string;
+        code?: string;
+      };
+      if (res.ok && typeof data.token === 'string' && data.token.length > 0) {
+        setTokenState(data.token);
         setPasswordInput('');
       } else {
-        setAuthError(data?.error || '비밀번호가 올바르지 않습니다.');
+        if (data.code === 'CF_ENV_MISSING') {
+          setAuthStatus({
+            loading: false,
+            configured: false,
+            cfManagedNotice: true,
+            fetchError: false,
+          });
+        }
+        setAuthError(data.error || '비밀번호가 올바르지 않습니다.');
         setPasswordInput('');
         requestAnimationFrame(() => pwInputRef.current?.focus());
       }
@@ -197,9 +268,14 @@ export const TeacherAdminStudioModal: React.FC<TeacherAdminStudioModalProps> = (
   };
 
   const handleLockStudio = () => {
-    setAuthedState(false);
+    const tokenToRevoke = currentToken;
+    setTokenState(null);
     setPasswordInput('');
     setAuthError(null);
+    void fetch('/api/admin/auth/logout', {
+      method: 'POST',
+      headers: tokenToRevoke ? { Authorization: `Bearer ${tokenToRevoke}` } : undefined,
+    }).catch(() => {});
   };
 
   // Switch series & enforce Classroom unit language rotation rule
@@ -876,67 +952,121 @@ export const TeacherAdminStudioModal: React.FC<TeacherAdminStudioModalProps> = (
       <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
         {!isAuthenticated ? (
           <div className="flex-1 flex items-center justify-center p-6 sm:p-10 bg-gradient-to-b from-slate-50 to-slate-100">
-            <form
-              onSubmit={handleVerifyPassword}
-              className="w-full max-w-md bg-white rounded-xl border border-slate-200 shadow-lg p-6 sm:p-7 space-y-5"
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center shrink-0">
-                  <KeyRound className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="text-base font-black text-slate-900">관리자 비밀번호 확인</h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    해볼쌤 전용 도구는 서버 비밀번호 확인 후 열립니다.
-                  </p>
-                </div>
+            {authStatus.loading ? (
+              <div className="w-full max-w-md bg-white rounded-xl border border-slate-200 shadow-lg p-7 flex flex-col items-center gap-3 text-slate-600">
+                <Loader2 className="w-6 h-6 animate-spin text-slate-800" />
+                <p className="text-sm font-bold">관리자 인증 상태를 확인하는 중입니다...</p>
               </div>
-
-              <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-slate-700" htmlFor="teacher-pw">
-                  관리자 비밀번호
-                </label>
-                <input
-                  ref={pwInputRef}
-                  id="teacher-pw"
-                  type="password"
-                  autoComplete="current-password"
-                  value={passwordInput}
-                  onChange={(e) => {
-                    setPasswordInput(e.target.value);
-                    if (authError) setAuthError(null);
-                  }}
-                  placeholder="관리자 비밀번호를 입력하세요"
-                  autoFocus
-                  className="w-full px-3.5 py-2.5 rounded-md border border-slate-300 focus:border-slate-900 focus:outline-none text-sm font-bold text-slate-900 bg-white"
-                />
-              </div>
-
-              {authError && (
-                <div className="px-3 py-2 rounded-md bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 shrink-0" />
-                  <span>{authError}</span>
+            ) : authStatus.cfManagedNotice ? (
+              <div className="w-full max-w-md bg-white rounded-xl border border-amber-200 shadow-lg p-6 sm:p-7 space-y-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-lg bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center shrink-0">
+                    <AlertCircle className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-black text-slate-900">환경 변수 설정이 필요합니다</h3>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Cloudflare Workers 환경 변수로 관리자 비밀번호를 관리합니다.
+                    </p>
+                  </div>
                 </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={isVerifying || !passwordInput.trim()}
-                className="w-full py-2.5 px-4 rounded-md bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white text-sm font-black flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                <div className="px-3.5 py-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold leading-relaxed">
+                  Cloudflare 설정 → 변수 및 비밀에 <code className="px-1.5 py-0.5 rounded bg-white border border-amber-300 font-mono text-[11px]">ADMIN_PASSCODE</code>를 추가해 주세요.
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void refreshAuthStatus()}
+                  className="w-full py-2.5 px-4 rounded-md bg-slate-900 hover:bg-slate-800 text-white text-sm font-black flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                  <span>설정 다시 확인</span>
+                </button>
+              </div>
+            ) : authStatus.fetchError ? (
+              <div className="w-full max-w-md bg-white rounded-xl border border-rose-200 shadow-lg p-6 sm:p-7 space-y-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center shrink-0">
+                    <AlertCircle className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-black text-slate-900">인증 서버 연결 오류</h3>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      인증 상태를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void refreshAuthStatus()}
+                  className="w-full py-2.5 px-4 rounded-md bg-slate-900 hover:bg-slate-800 text-white text-sm font-black flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                  <span>다시 시도</span>
+                </button>
+              </div>
+            ) : (
+              <form
+                onSubmit={handleVerifyPassword}
+                className="w-full max-w-md bg-white rounded-xl border border-slate-200 shadow-lg p-6 sm:p-7 space-y-5"
               >
-                {isVerifying ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>확인 중...</span>
-                  </>
-                ) : (
-                  <>
-                    <Unlock className="w-4 h-4" />
-                    <span>해볼쌤 전용 스튜디오 열기</span>
-                  </>
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center shrink-0">
+                    <KeyRound className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-black text-slate-900">관리자 비밀번호 확인</h3>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      해볼쌤 전용 도구는 서버 비밀번호 확인 후 열립니다.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-bold text-slate-700" htmlFor="teacher-pw">
+                    관리자 비밀번호
+                  </label>
+                  <input
+                    ref={pwInputRef}
+                    id="teacher-pw"
+                    type="password"
+                    autoComplete="current-password"
+                    value={passwordInput}
+                    onChange={(e) => {
+                      setPasswordInput(e.target.value);
+                      if (authError) setAuthError(null);
+                    }}
+                    placeholder="관리자 비밀번호를 입력하세요"
+                    autoFocus
+                    className="w-full px-3.5 py-2.5 rounded-md border border-slate-300 focus:border-slate-900 focus:outline-none text-sm font-bold text-slate-900 bg-white"
+                  />
+                </div>
+
+                {authError && (
+                  <div className="px-3 py-2 rounded-md bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 shrink-0" />
+                    <span>{authError}</span>
+                  </div>
                 )}
-              </button>
-            </form>
+
+                <button
+                  type="submit"
+                  disabled={isVerifying || !passwordInput.trim()}
+                  className="w-full py-2.5 px-4 rounded-md bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white text-sm font-black flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                >
+                  {isVerifying ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>확인 중...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Unlock className="w-4 h-4" />
+                      <span>해볼쌤 전용 스튜디오 열기</span>
+                    </>
+                  )}
+                </button>
+              </form>
+            )}
           </div>
         ) : (
           <>
