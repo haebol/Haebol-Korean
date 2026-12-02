@@ -2,7 +2,7 @@ import express from 'express';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { handleCfAdminAuthRequest } from './shared/cfAdminAuth';
+import { handleCfAdminAuthRequest } from './shared/cfAdminAuth.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -21,7 +21,8 @@ async function startServer() {
   const PORT = Number(process.env.PORT) || 3000;
   const distPath = path.resolve(__dirname, 'dist');
   const indexHtmlPath = path.resolve(distPath, 'index.html');
-  const fileEnv = await loadLocalEnvFiles();
+  const isDev = process.env.NODE_ENV === 'development';
+  const fileEnv = isDev ? await loadLocalEnvFiles() : {};
 
   app.use(express.json({ limit: '16kb' }));
 
@@ -94,9 +95,7 @@ async function startServer() {
     });
   };
 
-  const isProd = process.env.NODE_ENV === 'production';
-
-  if (!isProd) {
+  if (isDev) {
     try {
       const { createServer: createViteServer } = await import('vite');
       const vite = await createViteServer({
@@ -114,7 +113,7 @@ async function startServer() {
 
   app.listen(PORT, '0.0.0.0', () => {
     console.log(
-      `Server running on http://0.0.0.0:${PORT} (mode=${isProd ? 'production' : 'development'})`
+      `Server running on http://0.0.0.0:${PORT} (mode=${isDev ? 'development' : 'production'})`
     );
   });
 }

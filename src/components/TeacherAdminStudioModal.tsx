@@ -65,6 +65,13 @@ import {
   parseAdminConfigJson,
   getDefaultAdminCurriculumConfig,
 } from '../utils/adminCurriculumConfig';
+import {
+  clearStoredAdminToken,
+  loadStoredAdminToken,
+  saveStoredAdminToken,
+  setAdminTabOpen,
+  verifyAdminAuthStatus,
+} from '../utils/adminAuthStorage';
 
 interface TeacherAdminStudioModalProps {
   isOpen: boolean;
@@ -96,6 +103,12 @@ export const TeacherAdminStudioModal: React.FC<TeacherAdminStudioModalProps> = (
   const currentToken = controlledToken !== undefined ? controlledToken : localToken;
   const isAuthenticated = Boolean(currentToken);
   const setTokenState = (nextToken: string | null) => {
+    if (nextToken) {
+      saveStoredAdminToken(nextToken);
+    } else {
+      clearStoredAdminToken();
+      setAdminTabOpen(false);
+    }
     setLocalToken(nextToken);
     onTokenChange?.(nextToken);
   };
@@ -104,12 +117,12 @@ export const TeacherAdminStudioModal: React.FC<TeacherAdminStudioModalProps> = (
     configured: boolean;
     cfManagedNotice: boolean;
     fetchError: boolean;
-  }>({
-    loading: true,
-    configured: false,
+  }>(() => ({
+    loading: !currentToken,
+    configured: Boolean(currentToken),
     cfManagedNotice: false,
     fetchError: false,
-  });
+  }));
   const [passwordInput, setPasswordInput] = useState('');
   const [authError, setAuthError] = useState<string | null>(null);
   const [isVerifying, setIsVerifying] = useState(false);
@@ -176,43 +189,35 @@ export const TeacherAdminStudioModal: React.FC<TeacherAdminStudioModalProps> = (
   }, [isOpen, onClose]);
 
   const refreshAuthStatus = async () => {
-    setAuthStatus((prev) => ({ ...prev, loading: true, fetchError: false }));
+    const candidateToken = currentToken || loadStoredAdminToken();
+    if (!currentToken) {
+      setAuthStatus((prev) => ({ ...prev, loading: true, fetchError: false }));
+    }
     try {
-      const headers: Record<string, string> = {};
-      if (currentToken) {
-        headers.Authorization = `Bearer ${currentToken}`;
-      }
-      const res = await fetch('/api/admin/auth/status', {
-        method: 'GET',
-        headers,
-        cache: 'no-store',
-      });
-      if (!res.ok) {
-        throw new Error('status_failed');
-      }
-      const data = (await res.json()) as {
-        configured?: boolean;
-        cfManagedNotice?: boolean;
-        authenticated?: boolean;
-      };
-      const configured = Boolean(data.configured);
-      const cfManagedNotice = Boolean(data.cfManagedNotice);
-      if (currentToken && !data.authenticated) {
+      const data = await verifyAdminAuthStatus(candidateToken);
+      if (candidateToken && data.authenticated) {
+        if (currentToken !== candidateToken) {
+          setTokenState(candidateToken);
+        }
+        setAdminTabOpen(true);
+      } else if (candidateToken && !data.authenticated) {
         setTokenState(null);
       }
       setAuthStatus({
         loading: false,
-        configured,
-        cfManagedNotice,
+        configured: data.configured,
+        cfManagedNotice: data.cfManagedNotice,
         fetchError: false,
       });
     } catch {
-      setAuthStatus({
-        loading: false,
-        configured: false,
-        cfManagedNotice: false,
-        fetchError: true,
-      });
+      if (!currentToken) {
+        setAuthStatus({
+          loading: false,
+          configured: false,
+          cfManagedNotice: false,
+          fetchError: true,
+        });
+      }
     }
   };
 
@@ -241,6 +246,7 @@ export const TeacherAdminStudioModal: React.FC<TeacherAdminStudioModalProps> = (
       };
       if (res.ok && typeof data.token === 'string' && data.token.length > 0) {
         setTokenState(data.token);
+        setAdminTabOpen(true);
         setPasswordInput('');
       } else {
         if (data.code === 'CF_ENV_MISSING') {
@@ -268,7 +274,7 @@ export const TeacherAdminStudioModal: React.FC<TeacherAdminStudioModalProps> = (
   };
 
   const handleLockStudio = () => {
-    const tokenToRevoke = currentToken;
+    const tokenToRevoke = currentToken || loadStoredAdminToken();
     setTokenState(null);
     setPasswordInput('');
     setAuthError(null);
@@ -795,11 +801,11 @@ export const TeacherAdminStudioModal: React.FC<TeacherAdminStudioModalProps> = (
               <button
                 type="button"
                 onClick={handleLockStudio}
-                className="h-8 px-2.5 rounded-md bg-white/10 hover:bg-white/18 text-purple-100 text-xs font-bold flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0 transition-colors"
-                title="관리자 잠금"
+                className="h-8 px-2.5 sm:px-3 rounded-md bg-white/10 hover:bg-rose-500/30 border border-white/15 text-purple-100 hover:text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+                title="공용 PC 등에서 관리자 인증을 즉시 잠금"
               >
                 <Lock className="w-3.5 h-3.5 shrink-0" />
-                <span className="hidden sm:inline">잠금</span>
+                <span>관리자 잠금</span>
               </button>
             </>
           )}

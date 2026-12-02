@@ -39,6 +39,16 @@ import { MainLearningNav } from './components/MainLearningNav';
 import { HaebolFamilyFooter } from './components/HaebolFamilyFooter';
 import { playCutePop } from './utils/audio';
 import { useAdminCurriculumConfig } from './utils/adminCurriculumConfig';
+import {
+  ADMIN_TOKEN_STORAGE_KEY,
+  clearStoredAdminToken,
+  isAdminTabOpen,
+  loadStoredAdminSession,
+  loadStoredAdminToken,
+  saveStoredAdminToken,
+  setAdminTabOpen,
+  verifyAdminAuthStatus,
+} from './utils/adminAuthStorage';
 import type { WebPrintRequest } from './utils/printReadiness';
 
 const StudySection = lazy(() =>
@@ -109,9 +119,108 @@ export default function App() {
   const [selectedChapter, setSelectedChapter] = useState<number>(1);
   const [activeEmergencyCard, setActiveEmergencyCard] = useState<EmergencyCardData | null>(null);
   const [isVoiceModalOpen, setIsVoiceModalOpen] = useState(false);
-  const [isTeacherAdminOpen, setIsTeacherAdminOpen] = useState(false);
+  const [isTeacherAdminOpen, setIsTeacherAdminOpen] = useState<boolean>(() =>
+    Boolean(isAdminTabOpen() && loadStoredAdminToken())
+  );
   const [adminToken, setAdminToken] = useState<string | null>(null);
   const isTeacherAuthed = Boolean(adminToken);
+
+  const handleAdminTokenChange = (nextToken: string | null) => {
+    if (nextToken) {
+      saveStoredAdminToken(nextToken);
+      setAdminToken(nextToken);
+    } else {
+      clearStoredAdminToken();
+      setAdminTabOpen(false);
+      setAdminToken(null);
+    }
+  };
+
+  const handleOpenTeacherAdmin = () => {
+    setIsTeacherAdminOpen(true);
+    if (adminToken || loadStoredAdminToken()) {
+      setAdminTabOpen(true);
+    }
+  };
+
+  const handleCloseTeacherAdmin = () => {
+    setAdminTabOpen(false);
+    setIsTeacherAdminOpen(false);
+  };
+
+  // Verify any saved 12-hour admin token with the server on mount & sync across tabs
+  useEffect(() => {
+    let cancelled = false;
+
+    const syncFromStorage = async () => {
+      const session = loadStoredAdminSession();
+      if (!session) {
+        if (!cancelled) {
+          setAdminToken(null);
+          setAdminTabOpen(false);
+        }
+        return;
+      }
+
+      try {
+        const status = await verifyAdminAuthStatus(session.token);
+        if (cancelled) return;
+        if (status.authenticated) {
+          setAdminToken(session.token);
+        } else {
+          clearStoredAdminToken();
+          setAdminTabOpen(false);
+          setAdminToken(null);
+        }
+      } catch {
+        // Keep stored token intact on transient network failure; modal will re-check on open
+      }
+    };
+
+    void syncFromStorage();
+
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key !== ADMIN_TOKEN_STORAGE_KEY) return;
+      if (!e.newValue) {
+        setAdminToken(null);
+        setAdminTabOpen(false);
+      } else {
+        void syncFromStorage();
+      }
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('storage', handleStorageChange);
+    };
+  }, []);
+
+  // Keep current-tab reload marker synced with open & authenticated state
+  useEffect(() => {
+    if (isTeacherAdminOpen && adminToken) {
+      setAdminTabOpen(true);
+    }
+  }, [isTeacherAdminOpen, adminToken]);
+
+  // Automatically clear admin session once 12-hour TTL elapses
+  useEffect(() => {
+    if (!adminToken) return;
+    const session = loadStoredAdminSession();
+    if (!session) {
+      setAdminToken(null);
+      setAdminTabOpen(false);
+      return;
+    }
+    const remainingMs = Math.max(0, session.expiresAt - Date.now());
+    const timer = window.setTimeout(() => {
+      clearStoredAdminToken();
+      setAdminTabOpen(false);
+      setAdminToken(null);
+    }, remainingMs);
+    return () => window.clearTimeout(timer);
+  }, [adminToken]);
+
   const [headerPrintTrigger, setHeaderPrintTrigger] = useState(0);
   const [webPrintRequest, setWebPrintRequest] = useState<WebPrintRequest | null>(null);
   const [worksheetFocusTrigger, setWorksheetFocusTrigger] = useState(0);
@@ -220,18 +329,18 @@ export default function App() {
       },
       {
         id: `${baseMainTrack}-game`,
-        label: navUi.methods.game,
+        label: navUi.methods.games,
         isActive: activeMethod === 'game',
         onClick: () => handleSelectMethod('game'),
       },
       {
         id: `${baseMainTrack}-worksheet`,
-        label: navUi.methods.worksheet,
+        label: navUi.methods.study,
         isActive: activeMethod === 'worksheet',
         onClick: () => handleSelectMethod('worksheet'),
       },
     ];
-  }, [baseMainTrack, activeMethod, navUi.methods.flashcard, navUi.methods.game, navUi.methods.worksheet]);
+  }, [baseMainTrack, activeMethod, navUi.methods.flashcard, navUi.methods.games, navUi.methods.study]);
 
   const [savedWords, setSavedWords] = useState<string[]>(() => {
     try {
@@ -505,7 +614,7 @@ export default function App() {
         onLanguageChange={handleUiLanguageChange}
         onSelectEmergencyCard={setActiveEmergencyCard}
         onOpenVoiceModal={() => setIsVoiceModalOpen(true)}
-        onOpenTeacherAdmin={() => setIsTeacherAdminOpen(true)}
+        onOpenTeacherAdmin={handleOpenTeacherAdmin}
         onGoHome={() => {
           setLastMainTrack('verb');
           setActiveTrack('verb');
@@ -668,9 +777,9 @@ export default function App() {
         <Suspense fallback={null}>
           <TeacherAdminStudioModal
             isOpen={isTeacherAdminOpen}
-            onClose={() => setIsTeacherAdminOpen(false)}
+            onClose={handleCloseTeacherAdmin}
             adminToken={adminToken}
-            onTokenChange={setAdminToken}
+            onTokenChange={handleAdminTokenChange}
           />
         </Suspense>
       )}
