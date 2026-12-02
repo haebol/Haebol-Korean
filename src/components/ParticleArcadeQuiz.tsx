@@ -3081,7 +3081,7 @@ export const ParticleArcadeQuiz = ({
   return (
     <div className="w-full max-w-4xl lg:max-w-full mx-auto font-korean-gothic select-none">
       <div
-        className={`relative h-[352px] sm:h-[500px] lg:h-[682px] rounded-lg border-2 border-[#8BC7BB] shadow-md ${
+        className={`relative h-[352px] sm:h-[500px] lg:h-[580px] rounded-lg border-2 border-[#8BC7BB] shadow-md ${
           isAnyCorrect
             ? 'bg-gradient-to-b from-[#DCF3EB] via-[#EFF9F6] to-[#E2F5EE]'
             : 'bg-gradient-to-b from-[#E8F7F2] via-[#F4FBF9] to-[#E4F4EE]'

@@ -401,7 +401,7 @@ export const MemoryCardGameSection: React.FC<MemoryCardGameSectionProps> = ({
       )}
 
       {/* Main Board Stage - 로즈 파스텔 살롱 카드게임 컨테이너 */}
-      <div className="relative bg-gradient-to-b from-[#FFF0F5] via-[#FFF9FB] to-[#FCE9F1] border-2 border-[#F2AEC4] rounded-lg px-2 py-1.5 sm:p-4 shadow-md shadow-[#F2AEC4]/35 flex flex-col font-korean-gothic h-[352px] sm:h-[500px] lg:h-[682px] justify-between gap-1 sm:gap-1.5 overflow-hidden">
+      <div className="relative bg-gradient-to-b from-[#FFF0F5] via-[#FFF9FB] to-[#FCE9F1] border-2 border-[#F2AEC4] rounded-lg px-2 py-1.5 sm:p-4 shadow-md shadow-[#F2AEC4]/35 flex flex-col font-korean-gothic h-[352px] sm:h-[500px] lg:h-[580px] justify-between gap-1 sm:gap-1.5 overflow-hidden">
         {/* DREAMY STRAWBERRY-CREAM SALON BACKDROP */}
         <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden select-none" aria-hidden="true">
           {/* Subtle Pastel Rose Polka & Lace Grid Wallpaper */}

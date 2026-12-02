@@ -807,7 +807,7 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
             onClick={handleCardClick}
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
-            className="w-full min-h-[400px] sm:min-h-[460px] lg:min-h-[682px] bg-[#FFFBEB] rounded-lg border-2 sm:border-4 border-[#FCD34D] shadow-lg pt-3 sm:pt-5 px-3 sm:px-6 lg:px-20 pb-3 sm:pb-5 flex flex-col items-center justify-between transition-shadow hover:shadow-xl cursor-pointer relative overflow-hidden touch-pan-y"
+            className="w-full min-h-[400px] sm:min-h-[460px] lg:min-h-[580px] bg-[#FFFBEB] rounded-lg border-2 sm:border-4 border-[#FCD34D] shadow-lg pt-3 sm:pt-5 px-3 sm:px-6 lg:px-20 pb-3 sm:pb-5 flex flex-col items-center justify-between transition-shadow hover:shadow-xl cursor-pointer relative overflow-hidden touch-pan-y"
           >
             {/* Top-Left Guide Text */}
             <div className="absolute top-4 sm:top-5 left-4 sm:left-5 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-white/90 border border-[#FCD34D]/50 text-[#78350F] text-[11px] sm:text-xs font-black pointer-events-none shadow-xs">

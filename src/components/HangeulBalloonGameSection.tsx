@@ -1289,7 +1289,7 @@ export const HangeulBalloonGameSection: React.FC<HangeulBalloonGameSectionProps>
         }
         transition={isWindEvent ? { duration: 0.28, ease: 'easeInOut' } : { duration: 0.15 }}
         onClick={handlePlayboardClick}
-        className="relative bg-gradient-to-b from-[#FFF7D8] via-[#FFFDF6] to-[#FEF2C7] border-2 border-[#FCD34D] rounded-lg px-2 py-1.5 sm:p-4 shadow-md shadow-amber-200/40 flex flex-col font-korean-gothic h-[352px] sm:h-[500px] lg:h-[682px] justify-between gap-0.5 sm:gap-1 overflow-hidden cursor-pointer"
+        className="relative bg-gradient-to-b from-[#FFF7D8] via-[#FFFDF6] to-[#FEF2C7] border-2 border-[#FCD34D] rounded-lg px-2 py-1.5 sm:p-4 shadow-md shadow-amber-200/40 flex flex-col font-korean-gothic h-[352px] sm:h-[500px] lg:h-[580px] justify-between gap-0.5 sm:gap-1 overflow-hidden cursor-pointer"
       >
         {/* DREAMY SUNNY PASTEL SKY-CARNIVAL BACKDROP */}
         <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden select-none" aria-hidden="true">

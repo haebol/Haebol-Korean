@@ -793,7 +793,7 @@ export const VerbManduCookingGameSection: React.FC<VerbManduCookingGameSectionPr
     <div className="w-full max-w-4xl lg:max-w-full mx-auto font-korean-gothic select-none">
       {/* MAIN LAVENDER PATISSERIE STEAMER KITCHEN STAGE */}
       <div
-        className={`relative h-[352px] sm:h-[500px] lg:h-[682px] rounded-lg bg-gradient-to-b from-[#F4EEFF] via-[#FBF7FF] to-[#EFE6FF] ${
+        className={`relative h-[352px] sm:h-[500px] lg:h-[580px] rounded-lg bg-gradient-to-b from-[#F4EEFF] via-[#FBF7FF] to-[#EFE6FF] ${
           isFever
             ? 'border-pink-400 shadow-[0_10px_28px_rgba(236,72,153,0.18)]'
             : 'border-[#B3ABD4] shadow-md'
