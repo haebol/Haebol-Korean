@@ -78,6 +78,7 @@ interface StudyTabSectionProps {
   onJumpCoverToc?: () => void;
   isFocusMode?: boolean;
   onToggleFocusMode?: () => void;
+  adminUnlocked?: boolean;
 }
 
 export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
@@ -103,6 +104,7 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
   onJumpCoverToc,
   isFocusMode = false,
   onToggleFocusMode,
+  adminUnlocked = false,
 }) => {
   const [localHangeulGroupId, setLocalHangeulGroupId] = useState<string>(
     DEFAULT_HANGEUL_GROUP_ID
@@ -176,6 +178,7 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
 
   // If the active unit is marked 준비중, automatically select the first published unit in this track
   useEffect(() => {
+    if (adminUnlocked) return;
     if (activeTrack === 'hangeul' && isUnitLocked(adminConfig, 'hangeul', selectedHangeulGroupId)) {
       const firstOpen = orderedHangeulMeta.find((g) => !isUnitLocked(adminConfig, 'hangeul', g.id));
       if (firstOpen) setSelectedHangeulGroupId(firstOpen.id);
@@ -190,6 +193,7 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
       if (firstOpen) setSelectedParticleUnit(firstOpen.id);
     }
   }, [
+    adminUnlocked,
     adminConfig,
     activeTrack,
     selectedHangeulGroupId,
@@ -203,10 +207,11 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
   ]);
 
   const isActiveUnitLocked =
-    (activeTrack === 'hangeul' && isUnitLocked(adminConfig, 'hangeul', selectedHangeulGroupId)) ||
-    (activeTrack === 'classroom' && isUnitLocked(adminConfig, 'classroom', selectedChapter)) ||
-    (activeTrack === 'verb' && isUnitLocked(adminConfig, 'verb', selectedVerbUnit)) ||
-    (activeTrack === 'particle' && isUnitLocked(adminConfig, 'particle', selectedParticleUnit));
+    !adminUnlocked &&
+    ((activeTrack === 'hangeul' && isUnitLocked(adminConfig, 'hangeul', selectedHangeulGroupId)) ||
+      (activeTrack === 'classroom' && isUnitLocked(adminConfig, 'classroom', selectedChapter)) ||
+      (activeTrack === 'verb' && isUnitLocked(adminConfig, 'verb', selectedVerbUnit)) ||
+      (activeTrack === 'particle' && isUnitLocked(adminConfig, 'particle', selectedParticleUnit)));
   const currentParticleMeta = useMemo(
     () => PARTICLE_FLASHCARD_UNIT_META.find((u) => u.id === selectedParticleUnit),
     [selectedParticleUnit]
@@ -336,12 +341,16 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
         <CompactUnitSelectButton
           value={selectedHangeulGroupId}
           onChange={(val) => setSelectedHangeulGroupId(String(val))}
-          options={orderedHangeulMeta.map((g) => ({
-            value: g.id,
-            label: `${getHangeulGroupTitle(g.id, uiLang, g.titleKo)} (${formatHangeulCardCount(g.cardCount, uiLang)})`,
-            disabled: isUnitLocked(adminConfig, 'hangeul', g.id),
-            lockedLabel: ctrlUi.comingSoon,
-          }))}
+          options={orderedHangeulMeta.map((g) => {
+            const locked = isUnitLocked(adminConfig, 'hangeul', g.id);
+            const baseLabel = `${getHangeulGroupTitle(g.id, uiLang, g.titleKo)} (${formatHangeulCardCount(g.cardCount, uiLang)})`;
+            return {
+              value: g.id,
+              label: adminUnlocked && locked ? `${baseLabel} [${ctrlUi.comingSoon}]` : baseLabel,
+              disabled: adminUnlocked ? false : locked,
+              lockedLabel: ctrlUi.comingSoon,
+            };
+          })}
           theme="amber"
           variant="twin"
           title={tabUi.studyControls.unitSelectTitle}
@@ -356,12 +365,16 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
         <CompactUnitSelectButton
           value={selectedChapter}
           onChange={(val) => onSelectChapter?.(Number(val))}
-          options={orderedChapterMeta.map((ch) => ({
-            value: ch.ch,
-            label: getChapterCircledTitle(ch.ch, lang),
-            disabled: isUnitLocked(adminConfig, 'classroom', ch.ch),
-            lockedLabel: ctrlUi.comingSoon,
-          }))}
+          options={orderedChapterMeta.map((ch) => {
+            const locked = isUnitLocked(adminConfig, 'classroom', ch.ch);
+            const baseLabel = getChapterCircledTitle(ch.ch, lang);
+            return {
+              value: ch.ch,
+              label: adminUnlocked && locked ? `${baseLabel} [${ctrlUi.comingSoon}]` : baseLabel,
+              disabled: adminUnlocked ? false : locked,
+              lockedLabel: ctrlUi.comingSoon,
+            };
+          })}
           theme="rose"
           variant="twin"
           title={tabUi.studyControls.unitSelectTitle}
@@ -376,12 +389,16 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
         <CompactUnitSelectButton
           value={selectedVerbUnit}
           onChange={(val) => setSelectedVerbUnit(val as VerbUnitType)}
-          options={orderedVerbMeta.map((u) => ({
-            value: u.id,
-            label: getVerbUnitLabel(u.id, uiLang, u.label),
-            disabled: isUnitLocked(adminConfig, 'verb', u.id),
-            lockedLabel: ctrlUi.comingSoon,
-          }))}
+          options={orderedVerbMeta.map((u) => {
+            const locked = isUnitLocked(adminConfig, 'verb', u.id);
+            const baseLabel = getVerbUnitLabel(u.id, uiLang, u.label);
+            return {
+              value: u.id,
+              label: adminUnlocked && locked ? `${baseLabel} [${ctrlUi.comingSoon}]` : baseLabel,
+              disabled: adminUnlocked ? false : locked,
+              lockedLabel: ctrlUi.comingSoon,
+            };
+          })}
           theme="purple"
           variant="twin"
           title={tabUi.studyControls.unitSelectTitle}
@@ -396,12 +413,16 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
         <CompactUnitSelectButton
           value={selectedParticleUnit}
           onChange={(val) => setSelectedParticleUnit(val as ParticleFlashcardUnitId)}
-          options={(isParticleSentenceMode ? particleSentenceUnits : particleCombinationUnits).map((u) => ({
-            value: u.id,
-            label: getParticleUnitLabel(u.id, uiLang, `${u.circled} ${u.title}`),
-            disabled: isUnitLocked(adminConfig, 'particle', u.id),
-            lockedLabel: ctrlUi.comingSoon,
-          }))}
+          options={(isParticleSentenceMode ? particleSentenceUnits : particleCombinationUnits).map((u) => {
+            const locked = isUnitLocked(adminConfig, 'particle', u.id);
+            const baseLabel = getParticleUnitLabel(u.id, uiLang, `${u.circled} ${u.title}`);
+            return {
+              value: u.id,
+              label: adminUnlocked && locked ? `${baseLabel} [${ctrlUi.comingSoon}]` : baseLabel,
+              disabled: adminUnlocked ? false : locked,
+              lockedLabel: ctrlUi.comingSoon,
+            };
+          })}
           theme="emerald"
           variant="twin"
           title={tabUi.studyControls.unitSelectTitle}
@@ -724,12 +745,16 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
                 <CompactUnitSelectButton
                   value={selectedHangeulGroupId}
                   onChange={(val) => setSelectedHangeulGroupId(String(val))}
-                  options={orderedHangeulMeta.map((g) => ({
-                    value: g.id,
-                    label: `${getHangeulGroupTitle(g.id, uiLang, g.titleKo)} (${formatHangeulCardCount(g.cardCount, uiLang)})`,
-                    disabled: isUnitLocked(adminConfig, 'hangeul', g.id),
-                    lockedLabel: ctrlUi.comingSoon,
-                  }))}
+                  options={orderedHangeulMeta.map((g) => {
+                    const locked = isUnitLocked(adminConfig, 'hangeul', g.id);
+                    const baseLabel = `${getHangeulGroupTitle(g.id, uiLang, g.titleKo)} (${formatHangeulCardCount(g.cardCount, uiLang)})`;
+                    return {
+                      value: g.id,
+                      label: adminUnlocked && locked ? `${baseLabel} [${ctrlUi.comingSoon}]` : baseLabel,
+                      disabled: adminUnlocked ? false : locked,
+                      lockedLabel: ctrlUi.comingSoon,
+                    };
+                  })}
                   theme="amber"
                   title={tabUi.studyControls.unitSelectTitle}
                   ariaLabel={tabUi.studyControls.unitSelectTitle}
@@ -745,12 +770,16 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
                 <CompactUnitSelectButton
                   value={selectedChapter}
                   onChange={(val) => onSelectChapter?.(Number(val))}
-                  options={orderedChapterMeta.map((ch) => ({
-                    value: ch.ch,
-                    label: getChapterCircledTitle(ch.ch, lang),
-                    disabled: isUnitLocked(adminConfig, 'classroom', ch.ch),
-                    lockedLabel: ctrlUi.comingSoon,
-                  }))}
+                  options={orderedChapterMeta.map((ch) => {
+                    const locked = isUnitLocked(adminConfig, 'classroom', ch.ch);
+                    const baseLabel = getChapterCircledTitle(ch.ch, lang);
+                    return {
+                      value: ch.ch,
+                      label: adminUnlocked && locked ? `${baseLabel} [${ctrlUi.comingSoon}]` : baseLabel,
+                      disabled: adminUnlocked ? false : locked,
+                      lockedLabel: ctrlUi.comingSoon,
+                    };
+                  })}
                   theme="rose"
                   title={tabUi.studyControls.unitSelectTitle}
                   ariaLabel={tabUi.studyControls.unitSelectTitle}
@@ -766,12 +795,16 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
                 <CompactUnitSelectButton
                   value={selectedVerbUnit}
                   onChange={(val) => setSelectedVerbUnit(val as VerbUnitType)}
-                  options={orderedVerbMeta.map((u) => ({
-                    value: u.id,
-                    label: getVerbUnitLabel(u.id, uiLang, u.label),
-                    disabled: isUnitLocked(adminConfig, 'verb', u.id),
-                    lockedLabel: ctrlUi.comingSoon,
-                  }))}
+                  options={orderedVerbMeta.map((u) => {
+                    const locked = isUnitLocked(adminConfig, 'verb', u.id);
+                    const baseLabel = getVerbUnitLabel(u.id, uiLang, u.label);
+                    return {
+                      value: u.id,
+                      label: adminUnlocked && locked ? `${baseLabel} [${ctrlUi.comingSoon}]` : baseLabel,
+                      disabled: adminUnlocked ? false : locked,
+                      lockedLabel: ctrlUi.comingSoon,
+                    };
+                  })}
                   theme="purple"
                   title={tabUi.studyControls.unitSelectTitle}
                   ariaLabel={tabUi.studyControls.unitSelectTitle}
@@ -787,12 +820,16 @@ export const StudyTabSection: React.FC<StudyTabSectionProps> = ({
                 <CompactUnitSelectButton
                   value={selectedParticleUnit}
                   onChange={(val) => setSelectedParticleUnit(val as ParticleFlashcardUnitId)}
-                  options={(isParticleSentenceMode ? particleSentenceUnits : particleCombinationUnits).map((u) => ({
-                    value: u.id,
-                    label: getParticleUnitLabel(u.id, uiLang, `${u.circled} ${u.title}`),
-                    disabled: isUnitLocked(adminConfig, 'particle', u.id),
-                    lockedLabel: ctrlUi.comingSoon,
-                  }))}
+                  options={(isParticleSentenceMode ? particleSentenceUnits : particleCombinationUnits).map((u) => {
+                    const locked = isUnitLocked(adminConfig, 'particle', u.id);
+                    const baseLabel = getParticleUnitLabel(u.id, uiLang, `${u.circled} ${u.title}`);
+                    return {
+                      value: u.id,
+                      label: adminUnlocked && locked ? `${baseLabel} [${ctrlUi.comingSoon}]` : baseLabel,
+                      disabled: adminUnlocked ? false : locked,
+                      lockedLabel: ctrlUi.comingSoon,
+                    };
+                  })}
                   theme="emerald"
                   title={tabUi.studyControls.unitSelectTitle}
                   ariaLabel={tabUi.studyControls.unitSelectTitle}

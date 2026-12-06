@@ -226,6 +226,10 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
   const isAutoPlayingRef = useRef<boolean>(false);
   const isAutoAdvancingGroupRef = useRef<boolean>(false);
   const activeTimersRef = useRef<number[]>([]);
+  const comboSeqSessionRef = useRef<number>(0);
+  const isComboPlayingRef = useRef<boolean>(false);
+  const comboSeqCompletedRef = useRef<boolean>(false);
+  const comboAutoTimerRef = useRef<number | null>(null);
   const prevStrokeTriggerRef = useRef<number>(externalStrokeTrigger);
   const prevListenTriggerRef = useRef<number>(externalListenTrigger);
   const prevAutoPlayTriggerRef = useRef<number>(externalAutoPlayTrigger);
@@ -235,12 +239,23 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
     activeTimersRef.current = [];
   };
 
+  const cancelComboSequence = () => {
+    comboSeqSessionRef.current += 1;
+    isComboPlayingRef.current = false;
+    comboSeqCompletedRef.current = false;
+    if (comboAutoTimerRef.current !== null) {
+      window.clearTimeout(comboAutoTimerRef.current);
+      comboAutoTimerRef.current = null;
+    }
+  };
+
   const stopContinuousPlay = () => {
     continuousSessionRef.current += 1;
     isContinuousPlayingRef.current = false;
     isAutoPlayingRef.current = false;
     setIsContinuousPlaying(false);
     setIsAutoPlaying(false);
+    cancelComboSequence();
     setWiggle([false, false, false]);
     clearActiveTimers();
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
@@ -567,43 +582,70 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
 
   const [wiggle, setWiggle] = useState([false, false, false]);
 
-  const playSequence = async () => {
-    if (!card.combination) return;
-    if (card.combination.isWordCard) {
-      speakKorean(card.sampleWord, 1.0, 1.0);
+  const waitForComboStep = (ms: number, sessionId: number) =>
+    new Promise<boolean>((resolve) => {
+      const id = window.setTimeout(() => {
+        resolve(comboSeqSessionRef.current === sessionId);
+      }, ms);
+      activeTimersRef.current.push(id);
+    });
+
+  const playSequence = async (targetCard: typeof card = card) => {
+    if (!targetCard.combination) return;
+    if (comboAutoTimerRef.current !== null) {
+      window.clearTimeout(comboAutoTimerRef.current);
+      comboAutoTimerRef.current = null;
+    }
+    comboSeqSessionRef.current += 1;
+    const sessionId = comboSeqSessionRef.current;
+    isComboPlayingRef.current = true;
+    comboSeqCompletedRef.current = false;
+
+    if (targetCard.combination.isWordCard) {
+      speakKorean(targetCard.sampleWord, 1.0, 1.0);
+      const ok = await waitForComboStep(450, sessionId);
+      if (!ok) return;
+      isComboPlayingRef.current = false;
+      comboSeqCompletedRef.current = true;
       return;
     }
-    const step2Sound = card.combination.isDoubleBatchim
-      ? !card.combination.firstBatchim?.isSilent
-        ? card.combination.firstBatchim?.sound || card.combination.vowelSound
-        : card.combination.secondBatchim?.sound || card.combination.vowelSound
-      : card.combination.vowelSound;
+    const step2Sound = targetCard.combination.isDoubleBatchim
+      ? !targetCard.combination.firstBatchim?.isSilent
+        ? targetCard.combination.firstBatchim?.sound || targetCard.combination.vowelSound
+        : targetCard.combination.secondBatchim?.sound || targetCard.combination.vowelSound
+      : targetCard.combination.vowelSound;
 
     // 1. 앞부분 (자음 또는 기본음절)
     setWiggle([true, false, false]);
-    speakKorean(card.combination.consonantSound, 1.0, 1.0);
-    await new Promise(r => setTimeout(r, 650));
+    speakKorean(targetCard.combination.consonantSound, 1.0, 1.0);
+    if (!(await waitForComboStep(650, sessionId))) return;
     setWiggle([false, false, false]);
-    await new Promise(r => setTimeout(r, 150));
+    if (!(await waitForComboStep(150, sessionId))) return;
 
     // 2. 뒷부분 (모음 또는 받침)
     setWiggle([false, true, false]);
     speakKorean(step2Sound, 1.0, 1.0);
-    await new Promise(r => setTimeout(r, 650));
+    if (!(await waitForComboStep(650, sessionId))) return;
     setWiggle([false, false, false]);
-    await new Promise(r => setTimeout(r, 150));
+    if (!(await waitForComboStep(150, sessionId))) return;
 
     // 3. 완성 음절
     setWiggle([false, false, true]);
-    speakKorean(card.combination.syllableSound, 1.0, 1.0);
-    await new Promise(r => setTimeout(r, 650));
+    speakKorean(targetCard.combination.syllableSound, 1.0, 1.0);
+    if (!(await waitForComboStep(650, sessionId))) return;
     setWiggle([false, false, false]);
+    if (comboSeqSessionRef.current === sessionId) {
+      isComboPlayingRef.current = false;
+      comboSeqCompletedRef.current = true;
+    }
   };
 
-  // 1~4단원(자음, 쌍자음, 모음, 복합모음)에 한해, 화면이 켜지자마자 1획이 그려지며 그에 맞는 소리가 나게 설정
+  // 1~4단원(자음, 쌍자음, 모음, 복합모음): 화면이 켜지자마자 1획이 그려지며 소리 재생
+  // 5단원('기본글자만들기') 이후 조합 카드: 화면이 켜지자마자 ㄱ, ㅏ, 가 순서로 음성 재생 후 클릭 시 다음 카드 이동
   // (연속감상/연속듣기 중에는 컨트롤러가 획순·음성을 직접 제어하므로 중복 실행 방지)
   useEffect(() => {
     setWiggle([false, false, false]);
+    cancelComboSequence();
     if (isContinuousPlayingRef.current || isAutoPlayingRef.current) return;
     if (!card.combination && card.strokes && card.strokes.length > 0) {
       setDrawnStrokesCount(1);
@@ -615,6 +657,18 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
       return () => clearTimeout(timer);
     } else {
       setDrawnStrokesCount(0);
+      if (card.combination) {
+        const targetCard = card;
+        comboAutoTimerRef.current = window.setTimeout(() => {
+          comboAutoTimerRef.current = null;
+          if (!isContinuousPlayingRef.current && !isAutoPlayingRef.current) {
+            void playSequence(targetCard);
+          }
+        }, 180);
+        return () => {
+          cancelComboSequence();
+        };
+      }
     }
   }, [selectedGroupId, cardIndex]);
 
@@ -646,7 +700,11 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
     }
 
     if (card.combination) {
-      playSequence();
+      if (comboSeqCompletedRef.current) {
+        handleNext();
+      } else if (!isComboPlayingRef.current) {
+        void playSequence(card);
+      }
       return;
     }
 
@@ -1689,7 +1747,7 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
               title={commonUi.prevCard}
               aria-label={commonUi.prevCard}
             >
-              <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6 lg:w-8 lg:h-8 stroke-[2.5] text-[#B45309]" />
+              <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6 lg:w-10 lg:h-10 stroke-[2.5] text-[#B45309]" />
             </button>
 
             {/* 오른쪽 다음 (>) 버튼 (모바일 컴팩트 · PC 대형) */}
@@ -1703,7 +1761,7 @@ export const HangeulStrokeFlashcardSection: React.FC<HangeulStrokeFlashcardSecti
               title={commonUi.nextCard}
               aria-label={commonUi.nextCard}
             >
-              <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 lg:w-8 lg:h-8 stroke-[2.5] text-[#B45309]" />
+              <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 lg:w-10 lg:h-10 stroke-[2.5] text-[#B45309]" />
             </button>
           </div>
         </div>

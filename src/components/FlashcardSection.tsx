@@ -307,10 +307,6 @@ export const FlashcardSection: React.FC<FlashcardSectionProps> = ({
   };
 
   const handleToggleExpand = () => {
-    if (swipeHandledRef.current) {
-      swipeHandledRef.current = false;
-      return;
-    }
     if (isAutoPlayingRef.current) {
       stopAutoPlay();
     }
@@ -321,6 +317,22 @@ export const FlashcardSection: React.FC<FlashcardSectionProps> = ({
     } else {
       setIsExpanded(true);
     }
+  };
+
+  const handleCardClick = () => {
+    if (swipeHandledRef.current) {
+      swipeHandledRef.current = false;
+      return;
+    }
+    if (isExpanded) {
+      handleNext();
+      return;
+    }
+    if (isAutoPlayingRef.current) {
+      stopAutoPlay();
+    }
+    playCutePop();
+    setIsExpanded(true);
   };
 
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -536,7 +548,7 @@ export const FlashcardSection: React.FC<FlashcardSectionProps> = ({
         <div className="w-full max-w-full sm:max-w-3xl lg:max-w-full flex justify-center px-1 sm:px-4 lg:px-0 font-korean-gothic mx-auto">
           <div className="w-full">
             <div
-              onClick={handleToggleExpand}
+              onClick={handleCardClick}
               onTouchStart={handleTouchStart}
               onTouchEnd={handleTouchEnd}
               className="relative min-h-[400px] sm:min-h-[460px] lg:min-h-[580px] w-full rounded-lg pt-3 sm:pt-5 px-3 sm:px-6 lg:px-20 pb-2 sm:pb-5 shadow-lg border-2 sm:border-4 border-[#F2AEC4] flex flex-col justify-between transition-shadow hover:shadow-xl bg-[#FFF6F9] select-none cursor-pointer overflow-hidden touch-pan-y"
@@ -657,7 +669,7 @@ export const FlashcardSection: React.FC<FlashcardSectionProps> = ({
                 title={commonUi.prevCard}
                 aria-label={commonUi.prevCard}
               >
-                <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6 lg:w-8 lg:h-8 stroke-[2.5] text-[#B84A70]" />
+                <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6 lg:w-10 lg:h-10 stroke-[2.5] text-[#B84A70]" />
               </button>
 
               {/* 오른쪽 다음 (>) 버튼 (모바일 컴팩트 · PC 대형) */}
@@ -671,7 +683,7 @@ export const FlashcardSection: React.FC<FlashcardSectionProps> = ({
                 title={commonUi.nextCard}
                 aria-label={commonUi.nextCard}
               >
-                <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 lg:w-8 lg:h-8 stroke-[2.5] text-[#B84A70]" />
+                <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 lg:w-10 lg:h-10 stroke-[2.5] text-[#B84A70]" />
               </button>
             </div>
           </div>

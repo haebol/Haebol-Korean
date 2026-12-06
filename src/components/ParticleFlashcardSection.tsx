@@ -471,10 +471,10 @@ export const ParticleFlashcardSection: React.FC<ParticleFlashcardSectionProps> =
       playCutePop();
       return;
     }
-    playPaperFlipSound();
     clearMagicTimer();
 
     if (!isCovered) {
+      playPaperFlipSound();
       setIsCovered(true);
       setIsMagicTransformed(false);
       const hasColMorph = Boolean(
@@ -497,13 +497,7 @@ export const ParticleFlashcardSection: React.FC<ParticleFlashcardSectionProps> =
         speakKorean(currentColCard.combinedWord, 0.85);
       }
     } else {
-      setIsCovered(false);
-      setIsMagicTransformed(false);
-      if (isRowUnit && currentRowCard) {
-        speakKorean(getRowStarterSpeech(currentRowCard), 0.85);
-      } else if (currentColCard) {
-        speakKorean(currentColCard.baseNoun, 0.85);
-      }
+      handleNext();
     }
   };
 
@@ -1465,7 +1459,7 @@ export const ParticleFlashcardSection: React.FC<ParticleFlashcardSectionProps> =
               title={commonUi.prevCard}
               aria-label={commonUi.prevCard}
             >
-              <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6 lg:w-8 lg:h-8 stroke-[2.5] text-[#3E8E7E]" />
+              <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6 lg:w-10 lg:h-10 stroke-[2.5] text-[#3E8E7E]" />
             </button>
 
             {/* 오른쪽 다음 (>) 버튼 (모바일 컴팩트 · PC 대형) */}
@@ -1479,7 +1473,7 @@ export const ParticleFlashcardSection: React.FC<ParticleFlashcardSectionProps> =
               title={commonUi.nextCard}
               aria-label={commonUi.nextCard}
             >
-              <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 lg:w-8 lg:h-8 stroke-[2.5] text-[#3E8E7E]" />
+              <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 lg:w-10 lg:h-10 stroke-[2.5] text-[#3E8E7E]" />
             </button>
           </div>
         </div>

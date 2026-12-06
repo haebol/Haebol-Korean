@@ -63,6 +63,7 @@ interface GamesSectionProps {
   onJumpCoverToc?: () => void;
   isFocusMode?: boolean;
   onToggleFocusMode?: () => void;
+  adminUnlocked?: boolean;
 }
 
 export const GamesSection: React.FC<GamesSectionProps> = ({
@@ -85,6 +86,7 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
   onJumpCoverToc,
   isFocusMode = false,
   onToggleFocusMode,
+  adminUnlocked = false,
 }) => {
   const [adminConfig] = useAdminCurriculumConfig();
   const orderedHangeulMeta = useMemo(() => getOrderedHangeulMeta(adminConfig), [adminConfig]);
@@ -519,12 +521,16 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
         <CompactUnitSelectButton
           value={selectedHangeulGroupId}
           onChange={(val) => onSelectHangeulGroupId?.(String(val))}
-          options={orderedHangeulMeta.map(g => ({
-            value: g.id,
-            label: `${getHangeulGroupTitle(g.id, uiLang, g.titleKo)} (${formatHangeulCardCount(g.cardCount, uiLang)})`,
-            disabled: isUnitLocked(adminConfig, 'hangeul', g.id),
-            lockedLabel: ctrlUi.comingSoon,
-          }))}
+          options={orderedHangeulMeta.map(g => {
+            const locked = isUnitLocked(adminConfig, 'hangeul', g.id);
+            const baseLabel = `${getHangeulGroupTitle(g.id, uiLang, g.titleKo)} (${formatHangeulCardCount(g.cardCount, uiLang)})`;
+            return {
+              value: g.id,
+              label: adminUnlocked && locked ? `${baseLabel} [${ctrlUi.comingSoon}]` : baseLabel,
+              disabled: adminUnlocked ? false : locked,
+              lockedLabel: ctrlUi.comingSoon,
+            };
+          })}
           theme="amber"
           variant="twin"
           title={tabUi.studyControls.unitSelectTitle}
@@ -539,12 +545,16 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
         <CompactUnitSelectButton
           value={selectedChapter}
           onChange={(val) => onSelectChapter?.(Number(val))}
-          options={orderedChapterMeta.map((ch) => ({
-            value: ch.ch,
-            label: getChapterCircledTitle(ch.ch, lang),
-            disabled: isUnitLocked(adminConfig, 'classroom', ch.ch),
-            lockedLabel: ctrlUi.comingSoon,
-          }))}
+          options={orderedChapterMeta.map((ch) => {
+            const locked = isUnitLocked(adminConfig, 'classroom', ch.ch);
+            const baseLabel = getChapterCircledTitle(ch.ch, lang);
+            return {
+              value: ch.ch,
+              label: adminUnlocked && locked ? `${baseLabel} [${ctrlUi.comingSoon}]` : baseLabel,
+              disabled: adminUnlocked ? false : locked,
+              lockedLabel: ctrlUi.comingSoon,
+            };
+          })}
           theme="rose"
           variant="twin"
           title={tabUi.studyControls.unitSelectTitle}
@@ -559,12 +569,16 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
         <CompactUnitSelectButton
           value={selectedVerbUnit}
           onChange={(val) => onSelectVerbUnit?.(val as VerbUnitType)}
-          options={orderedVerbMeta.map((u) => ({
-            value: u.id,
-            label: getVerbUnitLabel(u.id, uiLang, u.label),
-            disabled: isUnitLocked(adminConfig, 'verb', u.id),
-            lockedLabel: ctrlUi.comingSoon,
-          }))}
+          options={orderedVerbMeta.map((u) => {
+            const locked = isUnitLocked(adminConfig, 'verb', u.id);
+            const baseLabel = getVerbUnitLabel(u.id, uiLang, u.label);
+            return {
+              value: u.id,
+              label: adminUnlocked && locked ? `${baseLabel} [${ctrlUi.comingSoon}]` : baseLabel,
+              disabled: adminUnlocked ? false : locked,
+              lockedLabel: ctrlUi.comingSoon,
+            };
+          })}
           theme="purple"
           variant="twin"
           title={tabUi.studyControls.unitSelectTitle}
@@ -742,12 +756,16 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
               <CompactUnitSelectButton
                 value={selectedHangeulGroupId}
                 onChange={(val) => onSelectHangeulGroupId?.(String(val))}
-                options={orderedHangeulMeta.map(g => ({
-                  value: g.id,
-                  label: `${getHangeulGroupTitle(g.id, uiLang, g.titleKo)} (${formatHangeulCardCount(g.cardCount, uiLang)})`,
-                  disabled: isUnitLocked(adminConfig, 'hangeul', g.id),
-                  lockedLabel: ctrlUi.comingSoon,
-                }))}
+                options={orderedHangeulMeta.map(g => {
+                  const locked = isUnitLocked(adminConfig, 'hangeul', g.id);
+                  const baseLabel = `${getHangeulGroupTitle(g.id, uiLang, g.titleKo)} (${formatHangeulCardCount(g.cardCount, uiLang)})`;
+                  return {
+                    value: g.id,
+                    label: adminUnlocked && locked ? `${baseLabel} [${ctrlUi.comingSoon}]` : baseLabel,
+                    disabled: adminUnlocked ? false : locked,
+                    lockedLabel: ctrlUi.comingSoon,
+                  };
+                })}
                 theme="amber"
                 title={tabUi.studyControls.unitSelectTitle}
                 ariaLabel={tabUi.studyControls.unitSelectTitle}
@@ -761,12 +779,16 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
               <CompactUnitSelectButton
                 value={selectedChapter}
                 onChange={(val) => onSelectChapter?.(Number(val))}
-                options={orderedChapterMeta.map((ch) => ({
-                  value: ch.ch,
-                  label: getChapterCircledTitle(ch.ch, lang),
-                  disabled: isUnitLocked(adminConfig, 'classroom', ch.ch),
-                  lockedLabel: ctrlUi.comingSoon,
-                }))}
+                options={orderedChapterMeta.map((ch) => {
+                  const locked = isUnitLocked(adminConfig, 'classroom', ch.ch);
+                  const baseLabel = getChapterCircledTitle(ch.ch, lang);
+                  return {
+                    value: ch.ch,
+                    label: adminUnlocked && locked ? `${baseLabel} [${ctrlUi.comingSoon}]` : baseLabel,
+                    disabled: adminUnlocked ? false : locked,
+                    lockedLabel: ctrlUi.comingSoon,
+                  };
+                })}
                 theme="rose"
                 title={tabUi.studyControls.unitSelectTitle}
                 ariaLabel={tabUi.studyControls.unitSelectTitle}
@@ -780,12 +802,16 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
               <CompactUnitSelectButton
                 value={selectedVerbUnit}
                 onChange={(val) => onSelectVerbUnit?.(val as VerbUnitType)}
-                options={orderedVerbMeta.map((u) => ({
-                  value: u.id,
-                  label: getVerbUnitLabel(u.id, uiLang, u.label),
-                  disabled: isUnitLocked(adminConfig, 'verb', u.id),
-                  lockedLabel: ctrlUi.comingSoon,
-                }))}
+                options={orderedVerbMeta.map((u) => {
+                  const locked = isUnitLocked(adminConfig, 'verb', u.id);
+                  const baseLabel = getVerbUnitLabel(u.id, uiLang, u.label);
+                  return {
+                    value: u.id,
+                    label: adminUnlocked && locked ? `${baseLabel} [${ctrlUi.comingSoon}]` : baseLabel,
+                    disabled: adminUnlocked ? false : locked,
+                    lockedLabel: ctrlUi.comingSoon,
+                  };
+                })}
                 theme="purple"
                 title={tabUi.studyControls.unitSelectTitle}
                 ariaLabel={tabUi.studyControls.unitSelectTitle}

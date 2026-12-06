@@ -1310,31 +1310,63 @@ export interface BlogTemplateConfig {
   bodyTemplate: string;
 }
 
-export const BLOG_TEMPLATE_STORAGE_KEY = 'haebol_teacher_blog_template_v1';
+export const BLOG_TEMPLATE_STORAGE_KEY = 'haebol_teacher_blog_template_v4';
 
 export const DEFAULT_BLOG_TEMPLATE: BlogTemplateConfig = {
-  titleTemplate: '[해볼 한국어] {{시리즈명}} {{단원번호}} - {{단원명}} ({{대상언어}} 학습자료·워크지 무료나눔)',
-  bodyTemplate: `안녕하세요, 다문화·초등 한국어 맞춤형 교구 [해볼 한국어] 해볼쌤입니다.
+  titleTemplate: '[한국어 학습지] {{시리즈명}} {{단원번호}} - {{단원명}} 무료 학습지 PDF & 음성 카드',
+  bodyTemplate: `안녕하세요, 한국어강사 해볼입니다.
 
-오늘은 {{시리즈명}} {{단원번호}} [{{단원명}}] 수업을 준비하시는 선생님과 학부모님을 위해
-교실 현장에서 바로 출력해 쓸 수 있는 플래시카드와 인쇄용 학습지를 정리해 드립니다.
-(이번 단원 다국어 안내 기준: {{대상언어}})
+오늘도 교실에서 아이들과 함께 부딪히며 조금씩 필요한 자료를 정리해 보고 있어요.
+부족한 부분도 많겠지만, 오늘은 **{{시리즈명}} {{단원번호}} ({{단원명}})** 학습지와 원어민 음성 구성을 조심스럽게 나누어 보려고 해요.
 
-■ 이번 단원 핵심 어휘 · 표현
+[1×1 대표 이미지]
+
+🌙 {{단원명}} 학습지
+
+{{단원소개}}
+
+### 학습지 구성 ({{어휘수}} · {{대상언어}} 뜻풀이)
 {{어휘목록}}
 
-■ 해볼쌤의 핵심 문법·지도 규칙
+[인쇄용 학습지 미리보기 이미지]
+
+🌙 {{핵심원리제목}}
+
 {{핵심규칙}}
 
-■ 탐정 찬스 (학생과 짚어 보는 확인 질문)
+### 수업 중에 아이와 같이 확인해 보는 질문 (탐정 찬스)
 {{탐정찬스}}
 
-■ 교실 실전 예문 (소리 내어 따라 읽기)
+[핵심 문법 설명 카드 이미지]
+
+🌙 소리 내어 따라 읽어 보는 실전 예문
+
+규칙만 따로 설명해 주면 금방 잊어버리기 쉬워서, 짧은 문장 속에 넣어 천천히 여러 번 입으로 따라 읽어 보는 편이 훨씬 도움이 되는 것 같더라고요.
 {{예문}}
 
-위 카드 이미지와 학습지는 수업·가정 학습용으로 바로 저장해 활용하실 수 있습니다.
-궁금한 점이나 추가로 필요한 언어·표현이 있다면 댓글로 편하게 남겨 주세요.
-오늘도 아이들과 따뜻한 한국어 시간 보내세요!`,
+[플래시카드 미리보기 이미지]
+
+🌙 PDF 자료 다운로드
+
+필요하신 분들은 아래 PDF 파일을 편하게 내려받아 출력해서 활용해 보셔도 좋을 것 같아요.
+자료명: [해볼 한국어] {{시리즈명}} {{단원번호}} ({{단원명}}).pdf
+구성: {{학습지구성요약}}
+학습 내용: {{단원명}}
+활용 대상: 초등·다문화 한국어 학습자, 한국어 기초 문법을 처음 접하는 학습자 등
+
+개인 학습이나 교실 수업 활동에는 편하게 써 주셔도 괜찮아요. 다만 자료의 무단 재배포나 상업적 판매만 조심스럽게 삼가 주시면 정말 감사하겠어요.
+
+🌙 해볼 한국어 사이트에서 소리 듣기
+
+해볼한국어 사이트의 **[{{앱메뉴명}}]** 메뉴에 들어가시면 각 표현의 원어민 소리를 직접 들어 보며 같이 연습해 보실 수 있어요.
+해볼 한국어
+haebol.com
+
+🌙 함께 보면 좋은 한국어 학습자료
+
+[관련 글] {{관련글추천}}
+
+{{추천태그}}`,
 };
 
 export function loadBlogTemplate(): BlogTemplateConfig {
@@ -1367,13 +1399,23 @@ export function saveBlogTemplate(config: BlogTemplateConfig): void {
 
 export interface AssembledBlogContext {
   seriesName: string;
+  seriesCategoryLabel: string;
   unitNumberLabel: string;
   unitTitle: string;
   targetLangLabel: string;
+  unitIntroText: string;
+  vocabCountLabel: string;
   vocabListText: string;
+  coreRuleHeading: string;
   coreRuleText: string;
   examplesText: string;
   detectiveText: string;
+  worksheetSummary: string;
+  appMenuName: string;
+  relatedPostHint: string;
+  hashtagsText: string;
+  learnerDifficulty: string;
+  classroomKeyQuestion: string;
 }
 
 export function buildBlogContextForSelection(
@@ -1388,44 +1430,78 @@ export function buildBlogContextForSelection(
     const chNum = typeof unitKey === 'number' ? unitKey : Number(unitKey) || 1;
     const chMeta = CHAPTER_LIST.find((c) => c.ch === chNum) || CHAPTER_LIST[0];
     const items = VOCABULARY_DATA.filter((v) => v.ch === chMeta.ch);
-    const unitTitle = `${chMeta.icon} ${getChapterCircledTitle(chMeta.ch, targetLang)}`;
+    const cleanTitle = getChapterCircledTitle(chMeta.ch, targetLang);
+    const unitTitle = `${chMeta.icon} ${cleanTitle}`;
+    const prevCh = CHAPTER_LIST.find((c) => c.ch === chMeta.ch - 1);
+    const nextCh = CHAPTER_LIST.find((c) => c.ch === chMeta.ch + 1);
 
     const vocabListText = items
       .map((item, idx) => {
         const meaning = (item as unknown as Record<string, string>)[targetLang] || item.en;
-        return `• ${idx + 1}. ${item.ko} [${item.romaja}] — ${meaning}`;
+        return `${idx + 1}. **${item.ko}** [${item.romaja}] — ${meaning}`;
       })
       .join('\n');
 
-    const coreRuleText = [
-      `• 주제 영역: ${chMeta.theme} (총 ${items.length}개 교실 필수 어휘)`,
-      `• 언어 컨셉: ${langMeta.flag} ${langMeta.labelKo} × 한국어 이중언어 맞춤 지도`,
-      '• 학습 구성: ① 낱말 플래시카드 → ② 그림카드 학습지 → ③ 따라쓰기 학습지 → ④ 받아쓰기 학습지',
-    ].join('\n');
+    const unitIntroText = `학교와 교실에서 자주 마주치는 **${chMeta.theme}** 관련 필수 낱말 ${items.length}개를 모아 보았어요.\n한국어가 아직 낯선 외국인·다문화 학습자도 그림과 ${langMeta.labelKo} 뜻풀이, 로마자 발음을 보며 조금이나마 부담 없이 다가갈 수 있으면 좋겠다는 마음으로 정리해 두었어요.`;
+
+    const coreRuleHeading = '그림과 모국어 뜻으로 교실 어휘 익히기';
+    const coreRuleText = `교실 어휘를 함께 공부할 때는 뜻을 무작정 외우기보다 **그림 보기 → 모국어 뜻 확인 → 한국어 소리 따라 읽기** 순서로 천천히 연결해 주는 편이 아이들도 덜 힘들어하는 것 같아요.\n이번 ${chMeta.ch}단원도 그림카드 학습지부터 따라쓰기, 받아쓰기까지 자연스럽게 이어지도록 묶어 보았어요.`;
 
     const examplesText = items
       .filter((item) => Boolean(item.samplePhrase))
       .slice(0, 6)
       .map((item) => {
         const meaning = (item as unknown as Record<string, string>)[targetLang] || item.en;
-        return `• ${item.ko} → "${item.samplePhrase}" (${meaning})`;
+        return `• **${item.ko}** → "${item.samplePhrase}" (${meaning})`;
       })
       .join('\n');
 
     const detectiveText = [
-      '• 카드를 눌러 모국어 뜻을 먼저 확인한 뒤 한국어 발음을 따라 말해 보아요.',
-      '• 그림카드 → 따라쓰기 → 받아쓰기 3단계 학습지로 어휘와 문장을 함께 익혀 보세요.',
+      '• 그림만 보며 모국어로 먼저 뜻을 떠올려 보고, 한국어 발음을 천천히 따라 읽어 보면 좋을 것 같아요.',
+      '• 따라쓰기 학습지로 글자 모양을 익힌 뒤, 받아쓰기 카드로 가볍게 확인해 보시면 어떨까요?',
     ].join('\n');
+
+    const relatedPostHint = prevCh
+      ? `교실한국어 ${prevCh.ch}단원 (${prevCh.theme}) 무료 학습지 PDF`
+      : nextCh
+      ? `교실한국어 ${nextCh.ch}단원 (${nextCh.theme}) 무료 학습지 PDF`
+      : '한글 자음·모음 합치기 & 받침 무료 학습지 PDF';
+
+    const cleanTopic = chMeta.theme.replace(/[^가-힣a-zA-Z0-9]/g, '');
+    const hashtagsText = [
+      '#해볼한국어',
+      '#교실한국어',
+      '#다문화한국어',
+      '#초등한국어',
+      '#한국어학습지',
+      '#한국어플래시카드',
+      `#${langMeta.labelKo}한국어`,
+      cleanTopic ? `#${cleanTopic}` : '',
+      '#무료학습지',
+      '#한국어교육',
+    ]
+      .filter(Boolean)
+      .join(' ');
 
     return {
       seriesName: '교실한국어',
+      seriesCategoryLabel: '교실 필수 어휘',
       unitNumberLabel: `${chMeta.ch}단원`,
       unitTitle,
       targetLangLabel,
+      unitIntroText,
+      vocabCountLabel: `교실 필수 어휘 ${items.length}개`,
       vocabListText,
+      coreRuleHeading,
       coreRuleText,
       examplesText,
       detectiveText,
+      worksheetSummary: '그림카드 · 따라쓰기 · 받아쓰기 학습지 (다국어 지원)',
+      appMenuName: '교실한국어',
+      relatedPostHint,
+      hashtagsText,
+      learnerDifficulty: `외국인·다문화 학생은 교실에서 자주 듣는 '${items[0]?.ko || '단어'}', '${items[1]?.ko || '표현'}' 같은 필수 낱말도 그림과 모국어 뜻이 함께 없으면 수업 안내를 이해하기 어려워하는 편이에요.`,
+      classroomKeyQuestion: `그림카드를 보며 모국어로 먼저 뜻을 확인한 뒤, "이 그림을 한국어로 어떻게 말해 볼까?" 하고 천천히 물으며 원어민 소리를 함께 따라 읽어 보시면 좋아요.`,
     };
   }
 
@@ -1434,41 +1510,76 @@ export function buildBlogContextForSelection(
     const uMeta = VERB_UNIT_META.find((u) => u.id === unitId) || VERB_UNIT_META[0];
     const cards = VERB_CARDS_BY_UNIT[uMeta.id] || [];
     const guide = VERB_UNIT_TEXT_GUIDES[uMeta.id];
+    const seriesName = '용언 활용';
+    const seriesCategoryLabel = '용언 활용 30단원';
+    const prevUnit = VERB_UNIT_META.find((u) => u.num === uMeta.num - 1);
+    const nextUnit = VERB_UNIT_META.find((u) => u.num === uMeta.num + 1);
+    const cleanLabel = uMeta.label.replace(/^[①-㉚]\s*/, '');
 
     const vocabListText = cards
       .map((c, idx) => {
         const baseM = c.meanings[targetLang] || c.meanings.en;
         const conjM = getVerbConjugatedMeaning(c.id, targetLang) || baseM;
         const meaningLabel = conjM !== baseM ? `${baseM} → ${conjM}` : baseM;
-        return `• ${idx + 1}. ${c.baseWord} → ${c.conjugatedWord} (${meaningLabel})`;
+        return `${idx + 1}. **${c.baseWord} → ${c.conjugatedWord}** (${meaningLabel})`;
       })
       .join('\n');
 
-    const coreRuleText = [
-      `• 활용 유형: ${guide.conjugationType || uMeta.grammar}`,
-      `• 핵심 원리: ${guide.tipRule}`,
-      `• 대표 변화: ${guide.tipExamples}`,
-      `• 지도 포인트: ${guide.tipNote}`,
-    ].join('\n');
+    const firstExample = cards[0] ? `"${cards[0].baseWord} → ${cards[0].conjugatedWord}"` : '';
+    const unitIntroText = `이번 ${uMeta.num}단원에서는 용언 활용 가운데 **${uMeta.grammar}** 표현을 함께 다뤄 보려고 해요.\n교실에서 아이들이 기본형(${cards[0]?.baseWord || '먹다'})은 알아도 막상 말할 때 ${firstExample}처럼 바꾸는 걸 많이 어려워하더라고요. 그래서 현장에서 자주 쓰이는 ${cards.length}개 표현을 골라 학습지로 정리해 보았어요.`;
+
+    const coreRuleHeading = `${uMeta.grammar} 변화 원리 함께 살펴보기`;
+    const coreRuleText = `${guide.tipRule}\n대표 변화: **${guide.tipExamples}**\n${guide.tipNote}`;
 
     const examplesText = cards
       .map((c) => {
         const conjM = getVerbConjugatedMeaning(c.id, targetLang) || c.meanings[targetLang] || c.meanings.en;
-        return `• ${c.baseWord} → "${c.sampleSentence}" (${conjM})`;
+        return `• **${c.baseWord}** → "${c.sampleSentence}" (${conjM})`;
       })
       .join('\n');
 
     const detectiveText = guide.detectiveLines.map((line) => `• ${line}`).join('\n');
 
+    const relatedPostHint = prevUnit
+      ? `용언 활용 ${prevUnit.num}단원 (${prevUnit.label}) 무료 학습지 PDF`
+      : nextUnit
+      ? `용언 활용 ${nextUnit.num}단원 (${nextUnit.label}) 무료 학습지 PDF`
+      : '한글 받침 글자 무료 학습지 PDF';
+
+    const grammarTag = uMeta.grammar.replace(/[^가-힣]/g, '');
+    const hashtagsText = [
+      '#해볼한국어',
+      '#용언활용',
+      '#한국어문법',
+      '#초등한국어',
+      '#다문화한국어',
+      '#한국어학습지',
+      grammarTag ? `#${grammarTag}` : '',
+      '#무료학습지',
+      '#한국어수업',
+    ]
+      .filter(Boolean)
+      .join(' ');
+
     return {
-      seriesName: '용언 활용',
+      seriesName,
+      seriesCategoryLabel,
       unitNumberLabel: `${uMeta.num}단원`,
-      unitTitle: uMeta.label,
+      unitTitle: cleanLabel,
       targetLangLabel,
+      unitIntroText,
+      vocabCountLabel: `핵심 표현 ${cards.length}개`,
       vocabListText,
+      coreRuleHeading,
       coreRuleText,
       examplesText,
       detectiveText,
+      worksheetSummary: `해볼쌤 팁 · 탐정 찬스 · ${uMeta.grammar} 따라쓰기 학습지`,
+      appMenuName: '용언 활용',
+      relatedPostHint,
+      hashtagsText,
+      learnerDifficulty: `기본형 '${cards[0]?.baseWord || '동사'}'에서 '다'를 떼고 ${uMeta.grammar}을 붙일 때, 모음·받침 조건이나 불규칙 변화를 헷갈려 어색하게 말하는 경우가 종종 보이는 것 같아요.`,
+      classroomKeyQuestion: `${guide.detectiveLines.join(' ')} (${guide.tipExamples})`,
     };
   }
 
@@ -1477,32 +1588,40 @@ export function buildBlogContextForSelection(
   const pIndex = Math.max(0, PARTICLE_UNIT_META.findIndex((u) => u.id === pUnitId));
   const pMeta = PARTICLE_UNIT_META[pIndex] || PARTICLE_UNIT_META[0];
   const guide = PARTICLE_UNIT_TEXT_GUIDES[pMeta.id];
+  const prevP = pIndex > 0 ? PARTICLE_UNIT_META[pIndex - 1] : null;
+  const nextP = pIndex + 1 < PARTICLE_UNIT_META.length ? PARTICLE_UNIT_META[pIndex + 1] : null;
 
   let vocabListText = '';
   let examplesText = '';
+  let itemCount = 5;
+  let firstSample = '';
 
   if (pMeta.layoutType === 'cols5') {
     const items = PARTICLE_COLS_BY_UNIT[pMeta.id] || [];
+    itemCount = items.length;
+    firstSample = items[0] ? `${items[0].baseNoun} → ${items[0].combinedWord}` : '';
     vocabListText = items
       .map((item, idx) => {
         const baseM = getParticleBaseMeaning(item, targetLang);
         const combM = getParticleCombinedMeaning(item, targetLang);
         const meaningLabel = combM !== baseM ? `${baseM} → ${combM}` : baseM;
-        return `• ${idx + 1}. ${item.baseNoun} → ${item.combinedWord} (${meaningLabel})`;
+        return `${idx + 1}. **${item.baseNoun} → ${item.combinedWord}** (${meaningLabel})`;
       })
       .join('\n');
     examplesText = items
       .map((item) => {
         const combM = getParticleCombinedMeaning(item, targetLang);
-        return `• "${item.sentencePrefix}${item.sentenceHighlight}${item.sentenceSuffix}" (${combM})`;
+        return `• "${item.sentencePrefix}**${item.sentenceHighlight}**${item.sentenceSuffix}" (${combM})`;
       })
       .join('\n');
   } else {
     const rows = PARTICLE_ROWS_BY_UNIT[pMeta.id] || [];
+    itemCount = rows.length;
+    firstSample = rows[0]?.fullSentence || '';
     vocabListText = rows
       .map((r, idx) => {
         const meaning = r.meanings[targetLang] || r.meanings.en;
-        return `• ${idx + 1}. ${getParticleRowSummary(r)} → ${r.fullSentence} (${meaning})`;
+        return `${idx + 1}. **${getParticleRowSummary(r)}** → ${r.fullSentence} (${meaning})`;
       })
       .join('\n');
     examplesText = rows
@@ -1510,31 +1629,61 @@ export function buildBlogContextForSelection(
       .join('\n');
   }
 
+  const unitIntroText = `한국어 문장에서 뜻을 자연스럽게 이어 주는 **${pMeta.grammar}** 조사 단원을 정리해 보았어요.\n교실에서 아이들이 받침 유무나 조사 쓰임을 헷갈려 하는 모습이 자주 보여서, 일상 단어(${firstSample || pMeta.title})를 중심으로 한 장에 가볍게 담아 보았어요.`;
+
+  const coreRuleHeading = `${pMeta.grammar} 조사 결합 원리 함께 살펴보기`;
   const coreRuleText = guide
-    ? [
-        `• 학습 초점: ${pMeta.circled} ${pMeta.title} (${pMeta.grammar})`,
-        `• 핵심 원리: ${guide.tipRule}`,
-        `• 대표 예시: ${guide.tipExamples}`,
-        `• 지도 포인트: ${guide.tipNote}`,
-      ].join('\n')
-    : [
-        `• 학습 초점: ${pMeta.circled} ${pMeta.title} (${pMeta.grammar})`,
-        '• 문장 조합 연습: 앞 단원에서 배운 조사를 한 문장으로 자연스럽게 조립해 써 보세요.',
-      ].join('\n');
+    ? `${guide.tipRule}\n대표 예시: **${guide.tipExamples}**\n${guide.tipNote}`
+    : `앞 단원에서 배운 조사를 한 문장으로 자연스럽게 이어 써 보는 **문장 조립 단원**이에요.\n명사 끝 받침과 문장 앞뒤 흐름을 같이 살피며 소리 내어 읽어 볼 수 있도록 구성해 보았어요.`;
 
   const detectiveText = guide
     ? guide.detectiveLines.map((line) => `• ${line}`).join('\n')
-    : '• 문장의 앞뒤 호응과 받침 유무를 살피며 알맞은 조사를 골라 읽어 보세요.';
+    : '• 문장의 앞뒤 호응과 받침 유무를 천천히 살피며 알맞은 조사를 골라 읽어 보면 좋을 것 같아요.';
+
+  const relatedPostHint = prevP
+    ? `조사 결합 ${pIndex}단원 (${prevP.title} · ${prevP.grammar}) 무료 학습지 PDF`
+    : nextP
+    ? `조사 결합 ${pIndex + 2}단원 (${nextP.title} · ${nextP.grammar}) 무료 학습지 PDF`
+    : '용언 활용 1단원 (-아요) 무료 학습지 PDF';
+
+  const grammarTag = pMeta.grammar.replace(/[^가-힣]/g, '');
+  const hashtagsText = [
+    '#해볼한국어',
+    '#한국어조사',
+    '#조사결합',
+    '#한국어문법',
+    '#초등한국어',
+    '#다문화한국어',
+    '#한국어학습지',
+    grammarTag ? `#${grammarTag}` : '',
+    '#무료학습지',
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   return {
     seriesName: '조사 결합',
+    seriesCategoryLabel: pMeta.layoutType === 'rows5' ? '조사 문장 조립' : '조사 결합 마스터',
     unitNumberLabel: `${pIndex + 1}단원`,
     unitTitle: `${pMeta.circled} ${pMeta.title}`,
     targetLangLabel,
+    unitIntroText,
+    vocabCountLabel: pMeta.layoutType === 'rows5' ? `문장 조립 ${itemCount}문장` : `핵심 조사 단어 ${itemCount}개`,
     vocabListText,
+    coreRuleHeading,
     coreRuleText,
     examplesText,
     detectiveText,
+    worksheetSummary: `해볼쌤 팁 · 탐정 찬스 · ${pMeta.grammar} 연습 학습지`,
+    appMenuName: '조사 결합',
+    relatedPostHint,
+    hashtagsText,
+    learnerDifficulty: guide
+      ? `명사 끝 받침 유무나 비슷한 조사 쓰임(${pMeta.grammar})이 헷갈려서 조사를 빠뜨리거나 어색하게 붙여 쓰는 경우가 자주 보이는 편이에요.`
+      : `여러 조사를 한 문장에 같이 넣을 때 어순이나 받침 규칙을 놓쳐 조사를 바꾸어 쓰는 혼동이 종종 생기는 것 같아요.`,
+    classroomKeyQuestion: guide
+      ? `${guide.detectiveLines.join(' ')} (${guide.tipExamples})`
+      : '명사 끝 글자를 손가락으로 짚어 받침이 있는지 먼저 확인한 뒤, 문장 전체를 소리 내어 읽어 자연스러운지 함께 살펴보시면 좋아요.',
   };
 }
 
@@ -1548,10 +1697,17 @@ export function assembleBlogPost(
       .replace(/\{\{단원번호\}\}/g, ctx.unitNumberLabel)
       .replace(/\{\{단원명\}\}/g, ctx.unitTitle)
       .replace(/\{\{대상언어\}\}/g, ctx.targetLangLabel)
+      .replace(/\{\{단원소개\}\}/g, ctx.unitIntroText)
+      .replace(/\{\{어휘수\}\}/g, ctx.vocabCountLabel)
       .replace(/\{\{어휘목록\}\}/g, ctx.vocabListText)
+      .replace(/\{\{핵심원리제목\}\}/g, ctx.coreRuleHeading)
       .replace(/\{\{핵심규칙\}\}/g, ctx.coreRuleText)
       .replace(/\{\{예문\}\}/g, ctx.examplesText)
-      .replace(/\{\{탐정찬스\}\}/g, ctx.detectiveText);
+      .replace(/\{\{탐정찬스\}\}/g, ctx.detectiveText)
+      .replace(/\{\{학습지구성요약\}\}/g, ctx.worksheetSummary)
+      .replace(/\{\{앱메뉴명\}\}/g, ctx.appMenuName)
+      .replace(/\{\{관련글추천\}\}/g, ctx.relatedPostHint)
+      .replace(/\{\{추천태그\}\}/g, ctx.hashtagsText);
 
   return {
     title: replaceAll(template.titleTemplate),

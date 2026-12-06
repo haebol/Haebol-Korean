@@ -173,20 +173,6 @@ function getHangeulDisplayChar(card: HangeulStrokeCard): string {
   return card.char;
 }
 
-// Homophone grouping so two identical-sounding vowels never appear in the same round
-function getPhoneticCollisionKey(card: HangeulStrokeCard, badge: string): string {
-  if (badge === '복합모음') {
-    if (card.char === 'ㅐ' || card.char === 'ㅔ') return 'AE_E';
-    if (card.char === 'ㅒ' || card.char === 'ㅖ') return 'YAE_YE';
-    if (card.char === 'ㅚ' || card.char === 'ㅙ' || card.char === 'ㅞ') return 'OE_WAE_WE';
-  }
-  if (badge === '기본글자') {
-    if (card.char === '얘' || card.char === '예') return 'YAE_YE';
-    if (card.char === '걔' || card.char === '계') return 'GYAE_GYE';
-  }
-  return getHangeulDisplayChar(card);
-}
-
 const CHO_LIST = ['ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
 const JUNG_LIST = ['ㅏ', 'ㅐ', 'ㅑ', 'ㅒ', 'ㅓ', 'ㅔ', 'ㅕ', 'ㅖ', 'ㅗ', 'ㅘ', 'ㅙ', 'ㅚ', 'ㅛ', 'ㅜ', 'ㅝ', 'ㅞ', 'ㅟ', 'ㅠ', 'ㅡ', 'ㅢ', 'ㅣ'];
 const JONG_LIST = ['', 'ㄱ', 'ㄲ', 'ㄳ', 'ㄴ', 'ㄵ', 'ㄶ', 'ㄷ', 'ㄹ', 'ㄺ', 'ㄻ', 'ㄼ', 'ㄽ', 'ㄾ', 'ㄿ', 'ㅀ', 'ㅁ', 'ㅂ', 'ㅄ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
@@ -206,6 +192,62 @@ function decomposeSyllable(ch: string): { cho: string; jung: string; jong: strin
   };
 }
 
+function normalizeVowelForTTS(jung: string): string {
+  if (jung === 'ㅐ' || jung === 'ㅔ') return 'AE_E';
+  if (jung === 'ㅒ' || jung === 'ㅖ') return 'YAE_YE';
+  if (jung === 'ㅚ' || jung === 'ㅙ' || jung === 'ㅞ') return 'OE_WAE_WE';
+  return jung;
+}
+
+function normalizeCodaForTTS(jong: string): string {
+  if (!jong) return '';
+  if ('ㄱㄲㅋㄳㄺ'.includes(jong)) return 'K';
+  if ('ㄴㄵㄶ'.includes(jong)) return 'N';
+  if ('ㄷㅅㅆㅈㅊㅌㅎ'.includes(jong)) return 'T';
+  if ('ㄹㄼㄽㄾㅀ'.includes(jong)) return 'L';
+  if ('ㅁㄻ'.includes(jong)) return 'M';
+  if ('ㅂㅍㅄㄿ'.includes(jong)) return 'P';
+  if (jong === 'ㅇ') return 'NG';
+  return jong;
+}
+
+function normalizeKoreanPronunciationKey(text: string): string {
+  const chars = Array.from(text.trim());
+  return chars
+    .map((ch) => {
+      if (ch === 'ㅐ' || ch === 'ㅔ') return 'V_AE_E';
+      if (ch === 'ㅒ' || ch === 'ㅖ') return 'V_YAE_YE';
+      if (ch === 'ㅚ' || ch === 'ㅙ' || ch === 'ㅞ') return 'V_OE_WAE_WE';
+      const parts = decomposeSyllable(ch);
+      if (!parts) return ch;
+      return `${parts.cho}:${normalizeVowelForTTS(parts.jung)}:${normalizeCodaForTTS(parts.jong)}`;
+    })
+    .join('|');
+}
+
+function fisherYatesShuffle<T>(arr: T[]): T[] {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+// Homophone grouping so two identical-sounding jamo/syllables/words never appear in the same listening round
+function getPhoneticCollisionKey(card: HangeulStrokeCard, badge: string): string {
+  if (card.combination) {
+    const spoken = card.combination.isWordCard
+      ? card.sampleWord
+      : card.combination.syllableSound || card.char;
+    return normalizeKoreanPronunciationKey(spoken);
+  }
+  if (badge === '자음' || badge === '쌍자음') {
+    return card.char;
+  }
+  return normalizeKoreanPronunciationKey(getHangeulDisplayChar(card));
+}
+
 const MINIMAL_CONSONANT_GROUPS: string[][] = [
   ['ㄱ', 'ㄲ', 'ㅋ'],
   ['ㄷ', 'ㄸ', 'ㅌ'],
@@ -215,17 +257,19 @@ const MINIMAL_CONSONANT_GROUPS: string[][] = [
   ['ㄴ', 'ㅁ', 'ㅇ'],
 ];
 
+// Only phonetically distinct vowel pairs in modern Korean TTS (exclude homophones ㅐ/ㅔ, ㅒ/ㅖ, ㅚ/ㅙ/ㅞ)
 const MINIMAL_VOWEL_GROUPS: string[][] = [
   ['ㅓ', 'ㅗ'],
   ['ㅑ', 'ㅕ'],
   ['ㅕ', 'ㅛ'],
-  ['ㅐ', 'ㅔ'],
-  ['ㅒ', 'ㅖ'],
   ['ㅏ', 'ㅓ'],
   ['ㅗ', 'ㅜ'],
   ['ㅜ', 'ㅡ'],
+  ['ㅡ', 'ㅣ'],
   ['ㅘ', 'ㅝ'],
   ['ㅚ', 'ㅟ'],
+  ['ㅐ', 'ㅏ'],
+  ['ㅔ', 'ㅓ'],
 ];
 
 function getMinimalPairPriority(targetDisp: string, candidateDisp: string): number {
@@ -362,7 +406,7 @@ export const HangeulBalloonGameSection: React.FC<HangeulBalloonGameSectionProps>
   const windTimerRef = useRef<NodeJS.Timeout | null>(null);
   const wrongAudioTimerRef = useRef<NodeJS.Timeout | null>(null);
 
-  const uniquePool = useMemo(() => {
+  const uniquePool: HangeulStrokeCard[] = useMemo(() => {
     const seen = new Set<string>();
     const list: HangeulStrokeCard[] = [];
     for (const c of currentGroup.cards) {
@@ -375,7 +419,7 @@ export const HangeulBalloonGameSection: React.FC<HangeulBalloonGameSectionProps>
     return list;
   }, [currentGroup]);
 
-  const fallbackPool = useMemo(() => {
+  const fallbackPool: HangeulStrokeCard[] = useMemo(() => {
     const seen = new Set<string>(uniquePool.map((c) => getHangeulDisplayChar(c)));
     const extras: HangeulStrokeCard[] = [];
     const primaryFallbackGroup =
@@ -617,6 +661,9 @@ export const HangeulBalloonGameSection: React.FC<HangeulBalloonGameSectionProps>
     };
   }, [balloons, round]);
 
+  const lastTargetDisplayRef = useRef<string | null>(null);
+  const lastTargetPhoneticKeyRef = useRef<string | null>(null);
+
   const setupRound = (roundNum: number, targetsList: HangeulStrokeCard[]) => {
     if (uniquePool.length < 3 || targetsList.length === 0) return;
 
@@ -628,26 +675,30 @@ export const HangeulBalloonGameSection: React.FC<HangeulBalloonGameSectionProps>
     const targetKey = getPhoneticCollisionKey(target, currentGroup.badge);
     const isMinimalPairRound = roundNum >= 7;
 
+    lastTargetDisplayRef.current = targetDisplay;
+    lastTargetPhoneticKeyRef.current = targetKey;
+
     const usedKeys = new Set<string>([targetKey]);
     const usedChars = new Set<string>([targetDisplay]);
     const distractors: HangeulStrokeCard[] = [];
 
-    // Rounds 7~9: Minimal Pair Focus Stage — intentionally surface ㄱ-ㄲ-ㅋ, ㄷ-ㄸ-ㅌ, ㅂ-ㅃ-ㅍ, ㅓ-ㅗ, ㅐ-ㅔ, ㅑ-ㅕ etc.
+    // Rounds 7~9: Minimal Pair Focus Stage — contrast phonetically distinct pairs ONLY (never homophones!)
     if (isMinimalPairRound) {
       const combinedPool = [...uniquePool, ...fallbackPool];
-      const rankedMinimal = combinedPool
+      const rankedMinimal = fisherYatesShuffle(combinedPool)
         .map((c) => ({
           card: c,
           disp: getHangeulDisplayChar(c),
+          key: getPhoneticCollisionKey(c, currentGroup.badge),
           prio: getMinimalPairPriority(targetDisplay, getHangeulDisplayChar(c)),
         }))
-        .filter((entry) => entry.prio >= 2 && !usedChars.has(entry.disp))
+        .filter((entry) => entry.prio >= 2 && !usedChars.has(entry.disp) && !usedKeys.has(entry.key))
         .sort((a, b) => b.prio - a.prio);
 
       for (const entry of rankedMinimal) {
-        if (!usedChars.has(entry.disp)) {
+        if (!usedChars.has(entry.disp) && !usedKeys.has(entry.key)) {
           usedChars.add(entry.disp);
-          usedKeys.add(getPhoneticCollisionKey(entry.card, currentGroup.badge));
+          usedKeys.add(entry.key);
           distractors.push(entry.card);
           if (distractors.length >= Math.min(3, neededDistractors)) break;
         }
@@ -661,7 +712,7 @@ export const HangeulBalloonGameSection: React.FC<HangeulBalloonGameSectionProps>
         !usedKeys.has(getPhoneticCollisionKey(c, currentGroup.badge))
     );
 
-    for (const c of [...candidates].sort(() => 0.5 - Math.random())) {
+    for (const c of fisherYatesShuffle(candidates)) {
       const k = getPhoneticCollisionKey(c, currentGroup.badge);
       const disp = getHangeulDisplayChar(c);
       if (!usedKeys.has(k) && !usedChars.has(disp)) {
@@ -672,9 +723,23 @@ export const HangeulBalloonGameSection: React.FC<HangeulBalloonGameSectionProps>
       }
     }
 
-    // Fallback within group if unique phonetic keys < neededDistractors
+    // Fallback across other groups with non-colliding sounds BEFORE ever permitting a homophone
     if (distractors.length < neededDistractors) {
-      for (const c of [...uniquePool].sort(() => 0.5 - Math.random())) {
+      for (const c of fisherYatesShuffle(fallbackPool)) {
+        const disp = getHangeulDisplayChar(c);
+        const k = getPhoneticCollisionKey(c, currentGroup.badge);
+        if (!usedChars.has(disp) && !usedKeys.has(k)) {
+          usedChars.add(disp);
+          usedKeys.add(k);
+          distractors.push(c);
+          if (distractors.length === neededDistractors) break;
+        }
+      }
+    }
+
+    // Ultimate defensive fallback only if total non-colliding pool is exhausted
+    if (distractors.length < neededDistractors) {
+      for (const c of fisherYatesShuffle(uniquePool)) {
         const disp = getHangeulDisplayChar(c);
         if (!usedChars.has(disp)) {
           usedChars.add(disp);
@@ -684,22 +749,8 @@ export const HangeulBalloonGameSection: React.FC<HangeulBalloonGameSectionProps>
       }
     }
 
-    // Fallback across basic groups ONLY when a unit has < 6 unique cards
-    if (distractors.length < neededDistractors) {
-      for (const c of fallbackPool) {
-        const disp = getHangeulDisplayChar(c);
-        if (!usedChars.has(disp)) {
-          usedChars.add(disp);
-          distractors.push(c);
-          if (distractors.length === neededDistractors) break;
-        }
-      }
-    }
-
-    const roundCards = [target, ...distractors.slice(0, neededDistractors)].sort(
-      () => 0.5 - Math.random()
-    );
-    const colorOrder = [...BALLOON_COLORS].sort(() => 0.5 - Math.random());
+    const roundCards = fisherYatesShuffle([target, ...distractors.slice(0, neededDistractors)]);
+    const colorOrder = fisherYatesShuffle(BALLOON_COLORS);
 
     // King Balloon (느리게 뜨는 왕풍선, +2점) appears on stage finale rounds (3, 6, 9)
     const spawnKingBalloon =
@@ -796,26 +847,41 @@ export const HangeulBalloonGameSection: React.FC<HangeulBalloonGameSectionProps>
     if (uniquePool.length < 3) return;
     clearAllTimers();
 
-    // Build 9 randomized rounds; prioritize minimal-pair-rich targets in Rounds 7~9
+    // Build 9 randomized rounds; never repeat the same character or homophone consecutively (including across restarts)
     const targets: HangeulStrokeCard[] = [];
     const combinedCheckPool = [...uniquePool, ...fallbackPool];
     const minimalCapableTargets = uniquePool.filter((cand) => {
       const candDisp = getHangeulDisplayChar(cand);
+      const candKey = getPhoneticCollisionKey(cand, currentGroup.badge);
       return combinedCheckPool.some(
-        (other) => getMinimalPairPriority(candDisp, getHangeulDisplayChar(other)) >= 2
+        (other) =>
+          getMinimalPairPriority(candDisp, getHangeulDisplayChar(other)) >= 2 &&
+          getPhoneticCollisionKey(other, currentGroup.badge) !== candKey
       );
     });
 
-    while (targets.length < 6) {
-      const batch = [...uniquePool].sort(() => 0.5 - Math.random());
+    const isSameAsPrev = (cand: HangeulStrokeCard, prevDisp: string | null, prevKey: string | null) => {
+      const disp = getHangeulDisplayChar(cand);
+      const key = getPhoneticCollisionKey(cand, currentGroup.badge);
+      return (prevDisp !== null && disp === prevDisp) || (prevKey !== null && key === prevKey);
+    };
+
+    const distinctSoundCount = new Set(
+      uniquePool.map((c) => getPhoneticCollisionKey(c, currentGroup.badge))
+    ).size;
+
+    let guard = 0;
+    while (targets.length < 6 && guard < 40) {
+      guard += 1;
+      const batch = fisherYatesShuffle(uniquePool);
       for (const item of batch) {
         if (targets.length >= 6) break;
-        const last = targets[targets.length - 1];
-        if (
-          last &&
-          getHangeulDisplayChar(last) === getHangeulDisplayChar(item) &&
-          uniquePool.length > 1
-        ) {
+        const prev = targets[targets.length - 1];
+        const prevDisp = prev ? getHangeulDisplayChar(prev) : lastTargetDisplayRef.current;
+        const prevKey = prev
+          ? getPhoneticCollisionKey(prev, currentGroup.badge)
+          : lastTargetPhoneticKeyRef.current;
+        if (distinctSoundCount > 1 && isSameAsPrev(item, prevDisp, prevKey)) {
           continue;
         }
         targets.push(item);
@@ -823,16 +889,21 @@ export const HangeulBalloonGameSection: React.FC<HangeulBalloonGameSectionProps>
     }
 
     const latePool = minimalCapableTargets.length >= 2 ? minimalCapableTargets : uniquePool;
-    while (targets.length < TOTAL_ROUNDS) {
-      const batch = [...latePool].sort(() => 0.5 - Math.random());
+    const lateDistinctCount = new Set(
+      latePool.map((c) => getPhoneticCollisionKey(c, currentGroup.badge))
+    ).size;
+    let lateGuard = 0;
+    while (targets.length < TOTAL_ROUNDS && lateGuard < 40) {
+      lateGuard += 1;
+      const batch = fisherYatesShuffle(latePool);
       for (const item of batch) {
         if (targets.length >= TOTAL_ROUNDS) break;
-        const last = targets[targets.length - 1];
-        if (
-          last &&
-          getHangeulDisplayChar(last) === getHangeulDisplayChar(item) &&
-          latePool.length > 1
-        ) {
+        const prev = targets[targets.length - 1];
+        const prevDisp = prev ? getHangeulDisplayChar(prev) : lastTargetDisplayRef.current;
+        const prevKey = prev
+          ? getPhoneticCollisionKey(prev, currentGroup.badge)
+          : lastTargetPhoneticKeyRef.current;
+        if (lateDistinctCount > 1 && isSameAsPrev(item, prevDisp, prevKey)) {
           continue;
         }
         targets.push(item);

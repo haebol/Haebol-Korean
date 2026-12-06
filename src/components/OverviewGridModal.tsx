@@ -230,7 +230,7 @@ export const OverviewGridModal: React.FC<OverviewGridModalProps> = ({
     <AnimatePresence>
       {isOpen && (
         <div
-          className="no-print fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-6 bg-slate-900/55 backdrop-blur-xs font-korean-gothic select-none"
+          className="no-print fixed inset-0 z-[140] flex items-center justify-center p-2.5 sm:p-6 bg-slate-900/55 backdrop-blur-xs font-korean-gothic select-none"
           onClick={onClose}
           role="dialog"
           aria-modal="true"

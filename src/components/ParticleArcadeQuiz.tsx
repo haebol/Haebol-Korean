@@ -2159,7 +2159,10 @@ export const ParticleArcadeQuiz = ({
     chargeRef.current = { active: null, startTime: 0, power: 0 };
     setChargingBtn(null);
     if (unitRef.current === 'unit6') {
-      setUnit6Items(buildRandomUnit6Items());
+      setUnit6Items((prev) => {
+        const lastShown = prev[questionIdxRef.current] || prev[prev.length - 1];
+        return buildRandomUnit6Items(lastShown?.id ?? null, lastShown?.noun ?? null);
+      });
     }
     setQuestionIdx(0);
     setSelectedParticle(defaultChoiceForUnit(unitRef.current));

@@ -142,9 +142,20 @@ export const MemoryCardGameSection: React.FC<MemoryCardGameSectionProps> = ({
   };
 
   // Pool based on activeChapter
-  const pool = useMemo(() => {
+  const pool: VocabularyItem[] = useMemo(() => {
     return vocabulary.filter(v => v.ch === activeChapter);
   }, [vocabulary, activeChapter]);
+
+  const lastBoardSignatureRef = useRef<string | null>(null);
+
+  const shuffleList = <T,>(items: T[]): T[] => {
+    const copy = [...items];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  };
 
   // Generate game board (always 8 cards = 4 pairs)
   const setupBoard = (targetMatchMode: MatchMode = matchMode) => {
@@ -153,20 +164,37 @@ export const MemoryCardGameSection: React.FC<MemoryCardGameSectionProps> = ({
       bonusTimerRef.current = null;
     }
 
-    const basePool = [...pool].sort(() => 0.5 - Math.random());
-    let selectedItems = basePool.slice(0, PAIR_COUNT);
+    // Deduplicate by Korean word so identical words never appear as two separate pairs
+    const uniqueChapterPool: VocabularyItem[] = [];
+    const seenKo = new Set<string>();
+    for (const item of pool) {
+      if (!seenKo.has(item.ko)) {
+        seenKo.add(item.ko);
+        uniqueChapterPool.push(item);
+      }
+    }
+
+    let selectedItems = shuffleList(uniqueChapterPool).slice(0, PAIR_COUNT);
+    if (uniqueChapterPool.length > PAIR_COUNT && lastBoardSignatureRef.current) {
+      for (let attempt = 0; attempt < 10; attempt++) {
+        const sig = selectedItems.map((i) => i.ko).sort().join('|');
+        if (sig !== lastBoardSignatureRef.current) break;
+        selectedItems = shuffleList(uniqueChapterPool).slice(0, PAIR_COUNT);
+      }
+    }
 
     // Defensive fallback if a chapter has fewer than 4 items
     if (selectedItems.length < PAIR_COUNT) {
       const usedKo = new Set(selectedItems.map((i) => i.ko));
-      const extras = [...vocabulary]
-        .filter((v) => !usedKo.has(v.ko))
-        .sort(() => 0.5 - Math.random())
-        .slice(0, PAIR_COUNT - selectedItems.length);
+      const extras = shuffleList<VocabularyItem>(
+        vocabulary.filter((v) => !usedKo.has(v.ko))
+      ).slice(0, PAIR_COUNT - selectedItems.length);
       selectedItems = [...selectedItems, ...extras];
     }
 
     if (selectedItems.length === 0) return;
+
+    lastBoardSignatureRef.current = selectedItems.map((i) => i.ko).sort().join('|');
 
     const stamp = Date.now();
     const cardList: CardItem[] = [];
@@ -188,7 +216,7 @@ export const MemoryCardGameSection: React.FC<MemoryCardGameSectionProps> = ({
     });
 
     // Shuffle cards
-    const shuffledCards = cardList.sort(() => 0.5 - Math.random());
+    const shuffledCards = shuffleList(cardList);
 
     // Occasional hidden Bonus Mandu card (~70% of boards) that cuts 1 turn when revealed
     const spawnBonus = Math.random() < 0.7;

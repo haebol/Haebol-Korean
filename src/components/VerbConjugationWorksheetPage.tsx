@@ -1292,24 +1292,32 @@ export const VerbConjugationWorksheetPage: React.FC<VerbConjugationWorksheetPage
 
           {/* 2. MAIN 5-COLUMNS CARDS GRID */}
           <div className="verb-cards-grid grid grid-cols-5 print:grid-cols-5 gap-1.5 sm:gap-2 mb-1 flex-1 items-stretch">
-        {items.map((item) => {
+        {(() => {
+          const maxUnitWordLen = items.reduce(
+            (max, it) => Math.max(max, it.baseWord.length, it.conjugatedWord.length),
+            0
+          );
+          const unifiedMainWordClass =
+            maxUnitWordLen >= 9
+              ? 'text-[16.5px] sm:text-[19px]'
+              : maxUnitWordLen >= 7
+              ? 'text-[17.5px] sm:text-[20px]'
+              : 'text-[20px] sm:text-[22px]';
+          const unifiedTracingWordClass =
+            maxUnitWordLen >= 9
+              ? 'text-[16.5px] sm:text-[19px]'
+              : maxUnitWordLen >= 7
+              ? 'text-[17.5px] sm:text-[20px]'
+              : 'text-[20.5px] sm:text-[23px]';
+
+          return items.map((item) => {
           const currentTranslation = item.meanings[lang] || item.meanings.en;
           const conjugatedTranslation =
             getVerbConjugatedMeaning(item.id, lang) ||
             item.conjugatedMeanings?.[lang] ||
             currentTranslation;
-          const baseWordClass =
-            item.baseWord.length >= 8
-              ? 'text-[15.5px] sm:text-[17.5px]'
-              : item.baseWord.length >= 6
-              ? 'text-[17.5px] sm:text-[19.5px]'
-              : 'text-[20px] sm:text-[22px]';
-          const conjWordClass =
-            item.conjugatedWord.length >= 8
-              ? 'text-[15.5px] sm:text-[17.5px]'
-              : item.conjugatedWord.length >= 6
-              ? 'text-[17.5px] sm:text-[19.5px]'
-              : 'text-[20px] sm:text-[22px]';
+          const baseWordClass = unifiedMainWordClass;
+          const conjWordClass = unifiedMainWordClass;
 
           return (
             <div
@@ -1458,9 +1466,7 @@ export const VerbConjugationWorksheetPage: React.FC<VerbConjugationWorksheetPage
                           color: '#888888',
                           letterSpacing: '0.03em'
                         }}
-                        className={`relative z-10 leading-none select-none tracking-normal font-badasseugi truncate ${
-                          item.baseWord.length >= 6 ? 'text-[17.5px] sm:text-[19.5px]' : 'text-[20.5px] sm:text-[23px]'
-                        }`}
+                        className={`relative z-10 leading-none select-none tracking-normal font-badasseugi whitespace-nowrap ${unifiedTracingWordClass}`}
                       >
                         {item.baseWord}
                       </span>
@@ -1475,13 +1481,7 @@ export const VerbConjugationWorksheetPage: React.FC<VerbConjugationWorksheetPage
                           color: '#888888',
                           letterSpacing: '0.02em'
                         }}
-                        className={`relative z-10 leading-none select-none tracking-normal font-badasseugi truncate ${
-                          item.conjugatedWord.length >= 8
-                            ? 'text-[15.5px] sm:text-[17.5px]'
-                            : item.conjugatedWord.length >= 6
-                            ? 'text-[17.5px] sm:text-[19.5px]'
-                            : 'text-[20.5px] sm:text-[23px]'
-                        }`}
+                        className={`relative z-10 leading-none select-none tracking-normal font-badasseugi whitespace-nowrap ${unifiedTracingWordClass}`}
                       >
                         {item.conjugatedWord}
                       </span>
@@ -1491,7 +1491,8 @@ export const VerbConjugationWorksheetPage: React.FC<VerbConjugationWorksheetPage
               </div>
             </div>
           );
-        })}
+        });
+        })()}
       </div>
         </>
       )}

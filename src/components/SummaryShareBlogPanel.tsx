@@ -34,6 +34,7 @@ import {
   resetSummaryShareDraft,
   getSummaryLangOption,
 } from '../data/summaryShareBlogData';
+import { copyFormattedBlogToClipboard } from '../utils/naverBlogFormatter';
 import {
   ConsonantsSummaryWorksheetPage,
   VowelsSummaryWorksheetPage,
@@ -593,9 +594,17 @@ export const SummaryShareBlogPanel: React.FC = () => {
         : `${currentDraft.title}\n\n${currentDraft.body}\n\n${currentDraft.tags}`;
 
     try {
-      await navigator.clipboard.writeText(text);
-      setCopiedKey(kind);
-      window.setTimeout(() => setCopiedKey(null), 1800);
+      if (kind === 'body' || kind === 'all') {
+        const res = await copyFormattedBlogToClipboard(text);
+        if (res.ok) {
+          setCopiedKey(kind);
+          window.setTimeout(() => setCopiedKey(null), 1800);
+        }
+      } else {
+        await navigator.clipboard.writeText(text);
+        setCopiedKey(kind);
+        window.setTimeout(() => setCopiedKey(null), 1800);
+      }
     } catch {
       // ignore clipboard restrictions
     }

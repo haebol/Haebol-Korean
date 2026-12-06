@@ -318,10 +318,10 @@ export const VerbConjugationSection: React.FC<VerbConjugationSectionProps> = ({
     }
   };
 
-  // 4. 플래시카드 클릭 시 토글 반복 학습
+  // 4. 플래시카드 클릭 시 1회차 활용 공개, 2회차 다음 카드 이동
   // 미적용 상태 -> '아요/어요/았어요/었어요/했어요' 종이 카드가 내려와서 덮음
   // 4·5단원 및 9·10단원: 카드가 내려온 후 (~700ms) 보라색(#9333EA) 매직 전환
-  // 적용 상태 -> 올라가서 기본형 복귀 및 기본형 발음
+  // 적용 상태 -> 다음 카드로 이동 및 기본형 발음
   const handleCardClick = () => {
     if (swipeHandledRef.current) {
       swipeHandledRef.current = false;
@@ -332,12 +332,12 @@ export const VerbConjugationSection: React.FC<VerbConjugationSectionProps> = ({
       playCutePop();
       return;
     }
-    playPaperFlipSound();
     if (magicTimerRef.current) {
       clearTimeout(magicTimerRef.current);
       magicTimerRef.current = null;
     }
     if (!isCovered) {
+      playPaperFlipSound();
       setIsCovered(true);
       setIsMagicTransformed(false);
       if (
@@ -365,9 +365,7 @@ export const VerbConjugationSection: React.FC<VerbConjugationSectionProps> = ({
       }
       speakKorean(currentCard.conjugatedWord, 0.85);
     } else {
-      setIsCovered(false);
-      setIsMagicTransformed(false);
-      speakKorean(currentCard.baseWord, 0.85);
+      handleNext();
     }
   };
 
@@ -910,7 +908,7 @@ export const VerbConjugationSection: React.FC<VerbConjugationSectionProps> = ({
                 title={commonUi.prevCard}
                 aria-label={commonUi.prevCard}
               >
-                <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6 lg:w-8 lg:h-8 stroke-[2.5] text-[#7669A8]" />
+                <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6 lg:w-10 lg:h-10 stroke-[2.5] text-[#7669A8]" />
               </button>
 
               {/* 오른쪽 다음 (>) 버튼 (모바일 컴팩트 · PC 대형) */}
@@ -924,7 +922,7 @@ export const VerbConjugationSection: React.FC<VerbConjugationSectionProps> = ({
                 title={commonUi.nextCard}
                 aria-label={commonUi.nextCard}
               >
-                <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 lg:w-8 lg:h-8 stroke-[2.5] text-[#7669A8]" />
+                <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 lg:w-10 lg:h-10 stroke-[2.5] text-[#7669A8]" />
               </button>
 
             </div>

@@ -1,43 +1,22 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useRef, useEffect, lazy, Suspense } from 'react';
 import {
-  Search,
-  X,
   Lock,
   Unlock,
   ChevronUp,
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  Volume2,
-  Eye,
-  Smartphone,
-  Monitor,
-  Layers,
-  FileText,
   SlidersHorizontal,
+  Globe,
+  X,
 } from 'lucide-react';
-import { SUPPORTED_LANGUAGES, SupportedLanguage, getLanguageMeta } from '../types';
-import { HANGEUL_GROUPS, HangeulCardData } from '../data/hangeulGroupsData';
-import { VOCABULARY_DATA, getChapterCircledTitle } from '../data/vocabulary';
-import { VERB_CARDS_BY_UNIT } from '../data/verbCardsData';
-import { VerbUnitType, VerbCardItem } from '../data/verbUnitMeta';
-import {
-  PARTICLE_COLS_BY_UNIT,
-  PARTICLE_ROWS_BY_UNIT,
-  ParticleColsItem,
-  ParticleRowsItem,
-} from '../data/particleWorksheetData';
-import {
-  PARTICLE_COLS_16_TO_30,
-  PARTICLE_ROWS_16_TO_30,
-} from '../data/particleWorksheetData2';
-import { ParticleUnitId } from '../data/particleUnitMeta';
-import { VocabVisual } from './VocabVisual';
-import { PrintableWorksheetPage } from './PrintableWorksheetPage';
-import { VerbConjugationWorksheetPage } from './VerbConjugationWorksheetPage';
-import { ParticleWorksheetPage } from './ParticleWorksheetPage';
-import { ScaledPreviewFrame } from './AdminCaptureCards';
-import { speakKorean, playCutePop } from '../utils/audio';
+import { SupportedLanguage, LearningMethod } from '../types';
+import { UiLanguage, UI_LANGUAGES, NAV_UI } from '../i18n/uiTranslations';
+import { DEFAULT_HANGEUL_GROUP_ID } from '../data/hangeulGroupMeta';
+import { VERB_UNIT_META, VerbUnitType } from '../data/verbUnitMeta';
+import { PARTICLE_UNIT_META, ParticleUnitId } from '../data/particleUnitMeta';
+import type { StudyMode } from '../data/studySheetOptions';
+import type { ParticleGameUnitId } from './GamesSection';
+import { StudyTabSection } from './StudyTabSection';
+import { playCutePop } from '../utils/audio';
 import {
   AdminCurriculumConfig,
   AdminTrackId,
@@ -50,7 +29,15 @@ import {
   getOrderedChapterMeta,
   getOrderedVerbMeta,
   getOrderedParticleMeta,
+  getCurriculumStats,
 } from '../utils/adminCurriculumConfig';
+
+const StudySection = lazy(() =>
+  import('./StudySection').then((m) => ({ default: m.StudySection }))
+);
+const GamesSection = lazy(() =>
+  import('./GamesSection').then((m) => ({ default: m.GamesSection }))
+);
 
 interface AdminCurriculumWorkspaceProps {
   config: AdminCurriculumConfig;
@@ -59,175 +46,224 @@ interface AdminCurriculumWorkspaceProps {
   ) => void;
 }
 
-type TrackFilter = 'all' | AdminTrackId;
-
-interface UnifiedUnitRow {
-  track: AdminTrackId;
-  id: string | number;
-  unitKey: string;
-  orderIndex: number;
-  trackTotal: number;
-  trackLabel: string;
-  title: string;
-  subtitle: string;
-  itemCount: number;
-  searchHaystack: string;
-}
-
-interface UnifiedItemRow {
-  key: string;
-  index: number;
-  primaryText: string;
-  secondaryText?: string;
-  meaningText: string;
-  sampleText?: string;
-  speakText: string;
-  hangeulCard?: HangeulCardData;
-  vocabItem?: (typeof VOCABULARY_DATA)[number];
-  verbCard?: VerbCardItem;
-  particleCols?: ParticleColsItem;
-  particleRows?: ParticleRowsItem;
-}
-
 interface BulkGroupDef {
   id: string;
   label: string;
   unitKeys: string[];
 }
 
-const TRACK_LABELS: Record<AdminTrackId, string> = {
-  hangeul: '한글',
-  classroom: '교실한국어',
-  verb: '용언',
-  particle: '조사',
+const getDefaultStudyModeForTrack = (track: AdminTrackId): StudyMode => {
+  if (track === 'hangeul') return 'jamo';
+  if (track === 'classroom') return 'cards';
+  if (track === 'particle') return 'particle';
+  return 'words';
 };
+
+const TRACK_THEMES: Record<
+  AdminTrackId,
+  {
+    row1Bg: string;
+    row1Text: string;
+    activeTrackBtn: string;
+    inactiveTrackBtn: string;
+    methodBar: string;
+    methodActive: string;
+    methodIdle: string;
+    accentBadge: string;
+  }
+> = {
+  hangeul: {
+    row1Bg: 'bg-[#FCD34D]',
+    row1Text: 'text-[#451A03]',
+    activeTrackBtn: 'bg-white/90 text-[#451A03] font-black ring-1 ring-[#451A03]/15 shadow-2xs',
+    inactiveTrackBtn: 'text-[#451A03]/80 hover:text-[#451A03] hover:bg-white/45 font-bold',
+    methodBar: 'bg-[#FFFBEB] border-[#FCD34D]',
+    methodActive: 'bg-[#FCD34D] text-[#451A03] font-black shadow-2xs',
+    methodIdle: 'text-[#78350F] hover:text-[#451A03] hover:bg-[#FCD34D]/35 font-bold',
+    accentBadge: 'bg-[#FFFBEB] text-[#78350F] border-[#FCD34D]',
+  },
+  classroom: {
+    row1Bg: 'bg-[#F2AEC4]',
+    row1Text: 'text-[#5C1732]',
+    activeTrackBtn: 'bg-white/90 text-[#5C1732] font-black ring-1 ring-[#5C1732]/15 shadow-2xs',
+    inactiveTrackBtn: 'text-[#5C1732]/80 hover:text-[#5C1732] hover:bg-white/45 font-bold',
+    methodBar: 'bg-[#FFF5F8] border-[#F2AEC4]',
+    methodActive: 'bg-[#F2AEC4] text-[#5C1732] font-black shadow-2xs',
+    methodIdle: 'text-[#7A2949] hover:text-[#5C1732] hover:bg-[#F2AEC4]/35 font-bold',
+    accentBadge: 'bg-[#FFF5F8] text-[#7A2949] border-[#F2AEC4]',
+  },
+  verb: {
+    row1Bg: 'bg-[#7669A8]',
+    row1Text: 'text-white',
+    activeTrackBtn: 'bg-[#F5F3FA]/95 text-[#463B74] font-black ring-1 ring-white/50 shadow-2xs',
+    inactiveTrackBtn: 'text-white/90 hover:text-white hover:bg-white/15 font-bold',
+    methodBar: 'bg-[#F5F3FA] border-[#B3ABD4]',
+    methodActive: 'bg-[#B3ABD4] text-[#2E2552] font-black shadow-2xs',
+    methodIdle: 'text-[#463B74] hover:text-[#2E2552] hover:bg-[#B3ABD4]/35 font-bold',
+    accentBadge: 'bg-[#F5F3FA] text-[#463B74] border-[#B3ABD4]',
+  },
+  particle: {
+    row1Bg: 'bg-[#3E8E7E]',
+    row1Text: 'text-white',
+    activeTrackBtn: 'bg-[#EFF8F6]/95 text-[#143D35] font-black ring-1 ring-white/50 shadow-2xs',
+    inactiveTrackBtn: 'text-white/90 hover:text-white hover:bg-white/15 font-bold',
+    methodBar: 'bg-[#EFF8F6] border-[#8BC7BB]',
+    methodActive: 'bg-[#8BC7BB] text-[#143D35] font-black shadow-2xs',
+    methodIdle: 'text-[#1E5449] hover:text-[#143D35] hover:bg-[#8BC7BB]/35 font-bold',
+    accentBadge: 'bg-[#EFF8F6] text-[#1E5449] border-[#8BC7BB]',
+  },
+};
+
+const SectionFallback: React.FC = () => (
+  <div className="w-full py-16 flex flex-col items-center justify-center gap-2.5 text-slate-500">
+    <div className="w-7 h-7 rounded-full border-2 border-slate-300 border-t-[#7669A8] animate-spin" />
+    <span className="text-xs font-bold font-korean-gothic">불러오는 중...</span>
+  </div>
+);
 
 export const AdminCurriculumWorkspace: React.FC<AdminCurriculumWorkspaceProps> = ({
   config,
   onUpdateConfig,
 }) => {
-  const [trackFilter, setTrackFilter] = useState<TrackFilter>('verb');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedTrack, setSelectedTrack] = useState<AdminTrackId>('verb');
-  const [selectedUnitId, setSelectedUnitId] = useState<string | number>('unit10');
-  const [selectedItemIndex, setSelectedItemIndex] = useState<number>(0);
+  // Learner-identical state (all locked units & exam/play tabs unlocked)
+  const [activeTrack, setActiveTrack] = useState<AdminTrackId>('verb');
+  const [activeMethod, setActiveMethod] = useState<LearningMethod>('flashcard');
+  const [uiLang, setUiLang] = useState<UiLanguage>('ko');
+  const [translationLang, setTranslationLang] = useState<SupportedLanguage>('en');
 
-  // Right preview controls
-  const [previewMode, setPreviewMode] = useState<'flashcard' | 'worksheet'>('flashcard');
-  const [previewLang, setPreviewLang] = useState<SupportedLanguage>('en');
-  const [previewViewport, setPreviewViewport] = useState<'mobile' | 'desktop'>('mobile');
-  const [previewFlipped, setPreviewFlipped] = useState<boolean>(false);
-  const [simulateLearnerLock, setSimulateLearnerLock] = useState<boolean>(false);
-  const [showBulkPanel, setShowBulkPanel] = useState<boolean>(false);
+  const [selectedHangeulGroupId, setSelectedHangeulGroupId] = useState<string>(
+    DEFAULT_HANGEUL_GROUP_ID
+  );
+  const [selectedChapter, setSelectedChapter] = useState<number>(1);
+  const [selectedVerbUnit, setSelectedVerbUnit] = useState<VerbUnitType>('unit10');
+  const [selectedParticleUnit, setSelectedParticleUnit] = useState<ParticleUnitId>('unit1');
+  const [selectedParticleGameUnit, setSelectedParticleGameUnit] =
+    useState<ParticleGameUnitId>('unit1');
 
-  // Mobile (< lg) 3-pane switcher
-  const [mobilePane, setMobilePane] = useState<'units' | 'items' | 'preview'>('units');
+  const [activeStudyMode, setActiveStudyMode] = useState<StudyMode>('words');
+  const [activeParticleSubMode, setActiveParticleSubMode] = useState<'combination' | 'sentence'>(
+    'combination'
+  );
+  const [worksheetViewMode, setWorksheetViewMode] = useState<'single' | 'continuous'>('single');
+  const [savedWords, setSavedWords] = useState<string[]>([]);
+  const [showBulkPopover, setShowBulkPopover] = useState(false);
+
+  const bulkPopoverRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!showBulkPopover) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (bulkPopoverRef.current && !bulkPopoverRef.current.contains(e.target as Node)) {
+        setShowBulkPopover(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [showBulkPopover]);
 
   const orderedHangeul = useMemo(() => getOrderedHangeulMeta(config), [config]);
   const orderedChapters = useMemo(() => getOrderedChapterMeta(config), [config]);
   const orderedVerbs = useMemo(() => getOrderedVerbMeta(config), [config]);
   const orderedParticles = useMemo(() => getOrderedParticleMeta(config), [config]);
+  const stats = useMemo(() => getCurriculumStats(config), [config]);
 
-  const allUnits = useMemo<UnifiedUnitRow[]>(() => {
-    const rows: UnifiedUnitRow[] = [];
-
-    orderedHangeul.forEach((g, idx) => {
-      rows.push({
-        track: 'hangeul',
-        id: g.id,
-        unitKey: makeUnitKey('hangeul', g.id),
-        orderIndex: idx,
-        trackTotal: orderedHangeul.length,
-        trackLabel: TRACK_LABELS.hangeul,
-        title: g.titleKo,
-        subtitle: `${g.badge} · ${g.previewChars.join(' ')}`,
-        itemCount: g.cardCount,
-        searchHaystack: `한글 ${g.titleKo} ${g.badge} ${g.previewChars.join(' ')} ${g.previewSampleWord}`.toLowerCase(),
-      });
-    });
-
-    orderedChapters.forEach((c, idx) => {
-      rows.push({
-        track: 'classroom',
-        id: c.ch,
-        unitKey: makeUnitKey('classroom', c.ch),
-        orderIndex: idx,
-        trackTotal: orderedChapters.length,
-        trackLabel: TRACK_LABELS.classroom,
-        title: c.circledTitle,
-        subtitle: c.previewWords.join(' · '),
-        itemCount: c.itemCount,
-        searchHaystack: `교실한국어 ${c.ch}단원 ${c.circledTitle} ${c.theme} ${c.previewWords.join(' ')}`.toLowerCase(),
-      });
-    });
-
-    orderedVerbs.forEach((v, idx) => {
-      rows.push({
-        track: 'verb',
-        id: v.id,
-        unitKey: makeUnitKey('verb', v.id),
-        orderIndex: idx,
-        trackTotal: orderedVerbs.length,
-        trackLabel: TRACK_LABELS.verb,
-        title: v.label,
-        subtitle: v.verbs.join(' · '),
-        itemCount: v.verbs.length,
-        searchHaystack: `용언 ${v.num}단원 ${v.label} ${v.grammar} ${v.verbs.join(' ')}`.toLowerCase(),
-      });
-    });
-
-    orderedParticles.forEach((p, idx) => {
-      rows.push({
-        track: 'particle',
-        id: p.id,
-        unitKey: makeUnitKey('particle', p.id),
-        orderIndex: idx,
-        trackTotal: orderedParticles.length,
-        trackLabel: TRACK_LABELS.particle,
-        title: `${p.circled} ${p.title}`,
-        subtitle: `${p.layoutType === 'rows5' ? '문장 만들기' : '조사 결합'} · ${p.grammar}`,
-        itemCount: 5,
-        searchHaystack: `조사 ${p.id} ${p.title} ${p.grammar} ${p.keywords.join(' ')}`.toLowerCase(),
-      });
-    });
-
-    return rows;
-  }, [orderedHangeul, orderedChapters, orderedVerbs, orderedParticles]);
-
-  const filteredUnits = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return allUnits.filter((u) => {
-      if (trackFilter !== 'all' && u.track !== trackFilter) return false;
-      if (!q) return true;
-      return u.searchHaystack.includes(q);
-    });
-  }, [allUnits, trackFilter, searchQuery]);
-
-  // Bulk group definitions based on active trackFilter
-  const bulkGroups = useMemo<BulkGroupDef[]>(() => {
-    const hangeulKeys = orderedHangeul.map((g) => makeUnitKey('hangeul', g.id));
-    const classroomKeys = orderedChapters.map((c) => makeUnitKey('classroom', c.ch));
-    const verbKeys = orderedVerbs.map((v) => makeUnitKey('verb', v.id));
-    const particleKeys = orderedParticles.map((p) => makeUnitKey('particle', p.id));
-
-    if (trackFilter === 'all') {
-      return [
-        { id: 'all-hangeul', label: '한글 전체 (12)', unitKeys: hangeulKeys },
-        { id: 'all-classroom', label: '교실한국어 전체 (30)', unitKeys: classroomKeys },
-        { id: 'all-verb', label: '용언 전체 (30)', unitKeys: verbKeys },
-        { id: 'all-particle', label: '조사 전체 (30)', unitKeys: particleKeys },
-      ];
+  const handleUiLanguageChange = (nextLang: UiLanguage) => {
+    setUiLang(nextLang);
+    if (nextLang !== 'ko') {
+      setTranslationLang(nextLang);
     }
+  };
 
-    if (trackFilter === 'hangeul') {
+  const handleSelectTrack = (track: AdminTrackId) => {
+    playCutePop();
+    setActiveTrack(track);
+    setActiveStudyMode(getDefaultStudyModeForTrack(track));
+    if (track === 'particle') {
+      setActiveParticleSubMode('combination');
+    }
+  };
+
+  const handleSelectMethod = (method: LearningMethod) => {
+    playCutePop();
+    setActiveMethod(method);
+  };
+
+  const handleToggleSave = (ko: string) => {
+    setSavedWords((prev) => (prev.includes(ko) ? prev.filter((w) => w !== ko) : [...prev, ko]));
+  };
+
+  // Current unit info for the slim admin lock/order bar
+  const currentUnitMeta = useMemo(() => {
+    if (activeTrack === 'hangeul') {
+      const idx = orderedHangeul.findIndex((g) => g.id === selectedHangeulGroupId);
+      const item = orderedHangeul[idx >= 0 ? idx : 0];
+      return {
+        id: item.id as string | number,
+        title: item.titleKo,
+        orderIndex: idx >= 0 ? idx : 0,
+        total: orderedHangeul.length,
+      };
+    }
+    if (activeTrack === 'classroom') {
+      const idx = orderedChapters.findIndex((c) => c.ch === selectedChapter);
+      const item = orderedChapters[idx >= 0 ? idx : 0];
+      return {
+        id: item.ch as string | number,
+        title: item.circledTitle,
+        orderIndex: idx >= 0 ? idx : 0,
+        total: orderedChapters.length,
+      };
+    }
+    if (activeTrack === 'verb') {
+      const idx = orderedVerbs.findIndex((v) => v.id === selectedVerbUnit);
+      const item = orderedVerbs[idx >= 0 ? idx : 0];
+      return {
+        id: item.id as string | number,
+        title: item.label,
+        orderIndex: idx >= 0 ? idx : 0,
+        total: orderedVerbs.length,
+      };
+    }
+    const idx = orderedParticles.findIndex((p) => p.id === selectedParticleUnit);
+    const item = orderedParticles[idx >= 0 ? idx : 0];
+    return {
+      id: item.id as string | number,
+      title: `${item.circled} ${item.title}`,
+      orderIndex: idx >= 0 ? idx : 0,
+      total: orderedParticles.length,
+    };
+  }, [
+    activeTrack,
+    orderedHangeul,
+    orderedChapters,
+    orderedVerbs,
+    orderedParticles,
+    selectedHangeulGroupId,
+    selectedChapter,
+    selectedVerbUnit,
+    selectedParticleUnit,
+  ]);
+
+  const currentUnitLocked = isUnitLocked(config, activeTrack, currentUnitMeta.id);
+
+  // Bulk group presets for the current track
+  const bulkGroups = useMemo<BulkGroupDef[]>(() => {
+    if (activeTrack === 'hangeul') {
       return [
-        { id: 'h-all', label: '한글 전체 (12)', unitKeys: hangeulKeys },
+        {
+          id: 'h-all',
+          label: '한글 전체 (12)',
+          unitKeys: orderedHangeul.map((g) => makeUnitKey('hangeul', g.id)),
+        },
         {
           id: 'h-jamo',
           label: '자음·모음 (1~4)',
-          unitKeys: ['basic_consonants', 'double_consonants', 'basic_vowels', 'compound_vowels'].map((id) =>
-            makeUnitKey('hangeul', id)
-          ),
+          unitKeys: [
+            'basic_consonants',
+            'double_consonants',
+            'basic_vowels',
+            'compound_vowels',
+          ].map((id) => makeUnitKey('hangeul', id)),
         },
         {
           id: 'h-basic',
@@ -250,9 +286,13 @@ export const AdminCurriculumWorkspace: React.FC<AdminCurriculumWorkspaceProps> =
       ];
     }
 
-    if (trackFilter === 'classroom') {
+    if (activeTrack === 'classroom') {
       return [
-        { id: 'c-all', label: '교실한국어 전체 (30)', unitKeys: classroomKeys },
+        {
+          id: 'c-all',
+          label: '교실한국어 전체 (30)',
+          unitKeys: orderedChapters.map((c) => makeUnitKey('classroom', c.ch)),
+        },
         {
           id: 'c-1',
           label: '기초 생활 (1~10단원)',
@@ -271,9 +311,13 @@ export const AdminCurriculumWorkspace: React.FC<AdminCurriculumWorkspaceProps> =
       ];
     }
 
-    if (trackFilter === 'verb') {
+    if (activeTrack === 'verb') {
       return [
-        { id: 'v-all', label: '용언 전체 (30)', unitKeys: verbKeys },
+        {
+          id: 'v-all',
+          label: '용언 전체 (30)',
+          unitKeys: orderedVerbs.map((v) => makeUnitKey('verb', v.id)),
+        },
         {
           id: 'v-1',
           label: '현재·과거 (1~10단원)',
@@ -292,7 +336,6 @@ export const AdminCurriculumWorkspace: React.FC<AdminCurriculumWorkspaceProps> =
       ];
     }
 
-    // particle
     const combKeys = orderedParticles
       .filter((p) => p.layoutType === 'cols5')
       .map((p) => makeUnitKey('particle', p.id));
@@ -301,1128 +344,451 @@ export const AdminCurriculumWorkspace: React.FC<AdminCurriculumWorkspaceProps> =
       .map((p) => makeUnitKey('particle', p.id));
 
     return [
-      { id: 'p-all', label: '조사 전체 (30)', unitKeys: particleKeys },
+      {
+        id: 'p-all',
+        label: '조사 전체 (30)',
+        unitKeys: orderedParticles.map((p) => makeUnitKey('particle', p.id)),
+      },
       { id: 'p-comb', label: `조사 결합 (${combKeys.length})`, unitKeys: combKeys },
       { id: 'p-sent', label: `문장 만들기 (${sentKeys.length})`, unitKeys: sentKeys },
     ];
-  }, [trackFilter, orderedHangeul, orderedChapters, orderedVerbs, orderedParticles]);
+  }, [activeTrack, orderedHangeul, orderedChapters, orderedVerbs, orderedParticles]);
 
-  const activeUnit = useMemo(() => {
-    return (
-      allUnits.find(
-        (u) => u.track === selectedTrack && String(u.id) === String(selectedUnitId)
-      ) || allUnits[0]
-    );
-  }, [allUnits, selectedTrack, selectedUnitId]);
-
-  const activeUnitLocked = isUnitLocked(config, activeUnit.track, activeUnit.id);
-
-  // Extract real items for the selected unit (zero mutation!)
-  const unitItems = useMemo<UnifiedItemRow[]>(() => {
-    if (activeUnit.track === 'hangeul') {
-      const grp = HANGEUL_GROUPS.find((g) => g.id === String(activeUnit.id)) || HANGEUL_GROUPS[0];
-      return grp.cards.map((card, idx) => ({
-        key: `${grp.id}-${idx}-${card.char}`,
-        index: idx,
-        primaryText: card.char,
-        secondaryText: card.combination
-          ? `${card.combination.consonant} + ${card.combination.vowel} = ${card.combination.syllable}`
-          : card.name,
-        meaningText: `${card.sampleWord} (${card.meanings[previewLang] || card.meanings.en})`,
-        sampleText: card.tips[previewLang] || card.tips.en || undefined,
-        speakText: card.combination ? card.combination.syllableSound : card.name,
-        hangeulCard: card,
-      }));
-    }
-
-    if (activeUnit.track === 'classroom') {
-      const chNum = Number(activeUnit.id);
-      const items = VOCABULARY_DATA.filter((v) => v.ch === chNum);
-      return items.map((item, idx) => ({
-        key: `ch${chNum}-${idx}-${item.ko}`,
-        index: idx,
-        primaryText: item.ko,
-        secondaryText: item.romaja ? `[${item.romaja}]` : undefined,
-        meaningText: String((item as unknown as Record<string, unknown>)[previewLang] || item.en),
-        sampleText: item.samplePhrase,
-        speakText: item.ko,
-        vocabItem: item,
-      }));
-    }
-
-    if (activeUnit.track === 'verb') {
-      const unitId = activeUnit.id as VerbUnitType;
-      const cards = VERB_CARDS_BY_UNIT[unitId] || [];
-      return cards.map((card, idx) => ({
-        key: card.id,
-        index: idx,
-        primaryText: `${card.baseWord} → ${card.conjugatedWord}`,
-        secondaryText: undefined,
-        meaningText: card.meanings[previewLang] || card.meanings.en,
-        sampleText: card.sampleSentence,
-        speakText: `${card.baseWord}, ${card.conjugatedWord}`,
-        verbCard: card,
-      }));
-    }
-
-    // particle
-    const pUnitId = activeUnit.id as ParticleUnitId;
-    const colsItems =
-      PARTICLE_COLS_BY_UNIT[pUnitId] || PARTICLE_COLS_16_TO_30[pUnitId] || null;
-    if (colsItems) {
-      return colsItems.map((item, idx) => ({
-        key: item.id,
-        index: idx,
-        primaryText: `${item.baseNoun} → ${item.combinedWord}`,
-        secondaryText: item.badge,
-        meaningText: item.meanings[previewLang] || item.meanings.en,
-        sampleText: `${item.sentencePrefix}${item.sentenceHighlight}${item.sentenceSuffix}`,
-        speakText: `${item.combinedWord}. ${item.sentencePrefix}${item.sentenceHighlight}${item.sentenceSuffix}`,
-        particleCols: item,
-      }));
-    }
-    const rowsItems =
-      PARTICLE_ROWS_BY_UNIT[pUnitId] || PARTICLE_ROWS_16_TO_30[pUnitId] || [];
-    return rowsItems.map((item, idx) => ({
-      key: item.id,
-      index: idx,
-      primaryText: item.fullSentence,
-      secondaryText: item.badge,
-      meaningText: item.meanings[previewLang] || item.meanings.en,
-      sampleText: item.fullSentence,
-      speakText: item.fullSentence,
-      particleRows: item,
-    }));
-  }, [activeUnit, previewLang]);
-
-  useEffect(() => {
-    setSelectedItemIndex(0);
-    setPreviewFlipped(false);
-    setSimulateLearnerLock(false);
-  }, [activeUnit.unitKey]);
-
-  const activeItem = unitItems[selectedItemIndex] || unitItems[0];
-
-  const handleSelectUnit = (u: UnifiedUnitRow) => {
-    playCutePop();
-    setSelectedTrack(u.track);
-    setSelectedUnitId(u.id);
-    setSelectedItemIndex(0);
-    setPreviewFlipped(false);
-    setMobilePane('items');
-  };
-
-  const handleSelectItem = (idx: number) => {
-    playCutePop();
-    setSelectedItemIndex(idx);
-    setPreviewFlipped(false);
-    setMobilePane('preview');
-  };
-
-  const canReorderRow = searchQuery.trim() === '' && trackFilter !== 'all';
-
-  // Classroom worksheet props for real-time worksheet preview
-  const classroomWorksheetData = useMemo(() => {
-    if (activeUnit.track !== 'classroom') return null;
-    const chNum = Number(activeUnit.id);
-    const chMeta = orderedChapters.find((c) => c.ch === chNum) || orderedChapters[0];
-    const items = VOCABULARY_DATA.filter((v) => v.ch === chMeta.ch);
-    return {
-      chapter: {
-        ch: chMeta.ch,
-        title: chMeta.theme,
-        theme: chMeta.theme,
-        circledTitle: getChapterCircledTitle(chMeta.ch, previewLang),
-        itemCount: items.length,
-      },
-      items,
-    };
-  }, [activeUnit, orderedChapters, previewLang]);
-
+  const theme = TRACK_THEMES[activeTrack];
+  const navUi = NAV_UI[uiLang] || NAV_UI.ko;
   const menuExamLocked = config.lockedMenus['menu:exam'] !== false;
   const menuPlayLocked = config.lockedMenus['menu:play'] !== false;
 
+  const selectedVerbUnitIndex = VERB_UNIT_META.findIndex((u) => u.id === selectedVerbUnit);
+  const selectedParticleUnitIndex = PARTICLE_UNIT_META.findIndex(
+    (u) => u.id === selectedParticleUnit
+  );
+
+  const trackTabs: { id: AdminTrackId; label: string }[] = [
+    { id: 'hangeul', label: navUi.tracks.hangeul },
+    { id: 'classroom', label: navUi.tracks.classroom },
+    { id: 'verb', label: navUi.tracks.verb },
+    { id: 'particle', label: navUi.tracks.particle },
+  ];
+
+  const methodTabs: { id: LearningMethod; label: string }[] = [
+    { id: 'flashcard', label: navUi.methods.flashcard },
+    { id: 'game', label: navUi.methods.games },
+    { id: 'worksheet', label: navUi.methods.study },
+  ];
+
   return (
-    <div className="flex-1 min-h-0 flex flex-col bg-[#F8F9FB] font-korean-gothic">
-      {/* Mobile / Tablet (< lg) 3-Pane Switcher */}
-      <div className="lg:hidden bg-white border-b border-slate-200 px-3 py-2 flex items-center gap-1.5 shrink-0">
-        {(
-          [
-            { id: 'units', label: '1. 단원 목록' },
-            { id: 'items', label: `2. 항목 (${unitItems.length})` },
-            { id: 'preview', label: '3. 미리보기' },
-          ] as const
-        ).map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => {
-              playCutePop();
-              setMobilePane(tab.id);
-            }}
-            className={`flex-1 h-9 px-2 rounded-md text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
-              mobilePane === tab.id
-                ? 'bg-[#3B1668] text-white'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
-
-      {/* Main 3-Pane Split Workspace */}
-      <div className="flex-1 min-h-0 flex overflow-hidden">
-        {/* ================================================================ */}
-        {/* PANE 1 (LEFT): 전체 단원 및 카테고리 목록 + 검색 + 일괄 스위치       */}
-        {/* ================================================================ */}
-        <aside
-          className={`${
-            mobilePane === 'units' ? 'flex' : 'hidden'
-          } lg:flex flex-col w-full lg:w-[325px] xl:w-[355px] shrink-0 bg-white border-r border-slate-200 min-h-0`}
-        >
-          {/* Search + Category Filter */}
-          <div className="p-3.5 border-b border-slate-200 space-y-2.5 shrink-0">
-            <div className="relative flex items-center">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="단원명 · 문법 · 단어 빠른 검색..."
-                aria-label="단원 키워드 검색"
-                className="w-full h-9 pl-9 pr-8 rounded-md bg-slate-50 border border-slate-200 focus:border-[#3B1668] focus:bg-white focus:outline-none text-xs font-medium text-slate-800 placeholder:text-slate-400 transition-colors"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  className="absolute right-2.5 text-slate-400 hover:text-slate-600 cursor-pointer"
-                  aria-label="검색어 지우기"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
-
-            {/* Track Segmented Controls */}
-            <div className="grid grid-cols-5 gap-1 p-1 bg-slate-100 rounded-md">
-              {(
-                [
-                  { id: 'all', label: '전체' },
-                  { id: 'hangeul', label: '한글' },
-                  { id: 'classroom', label: '교실' },
-                  { id: 'verb', label: '용언' },
-                  { id: 'particle', label: '조사' },
-                ] as const
-              ).map((cat) => {
-                const active = trackFilter === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => {
-                      playCutePop();
-                      setTrackFilter(cat.id);
-                    }}
-                    className={`h-7 rounded text-[11.5px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
-                      active
-                        ? 'bg-white text-[#3B1668] shadow-2xs'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    {cat.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Collapsible Bulk Track/Group Switch Bar */}
-            <div className="flex items-center justify-between pt-0.5">
-              <span className="text-[11px] font-semibold text-slate-500 tabular-nums">
-                표시 단원 {filteredUnits.length}개
-                {!canReorderRow && (
-                  <span className="text-slate-400"> · 순서이동은 영역 선택 시</span>
-                )}
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  playCutePop();
-                  setShowBulkPanel((p) => !p);
-                }}
-                className={`text-[11px] font-bold px-2 py-1 rounded flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap ${
-                  showBulkPanel
-                    ? 'bg-[#3B1668] text-white'
-                    : 'text-[#3B1668] hover:bg-purple-50'
-                }`}
-              >
-                <SlidersHorizontal className="w-3 h-3" />
-                <span>일괄 공개·잠금</span>
-              </button>
-            </div>
-
-            {showBulkPanel && (
-              <div className="p-2.5 rounded-md bg-slate-50 border border-slate-200 space-y-2">
-                <div className="text-[11px] font-bold text-slate-700">
-                  계통·단계별 일괄 전환
-                </div>
-                <div className="space-y-1.5">
-                  {bulkGroups.map((grp) => {
-                    const lockedCount = grp.unitKeys.filter((k) => Boolean(config.lockedUnits[k])).length;
-                    const allLocked = lockedCount === grp.unitKeys.length && grp.unitKeys.length > 0;
-                    const allOpen = lockedCount === 0;
-                    return (
-                      <div
-                        key={grp.id}
-                        className="flex items-center justify-between gap-2 text-[11px] py-1 border-b border-slate-200/70 last:border-b-0"
-                      >
-                        <div className="min-w-0">
-                          <div className="font-bold text-slate-800 truncate">{grp.label}</div>
-                          <div className="text-[10px] text-slate-500 tabular-nums">
-                            공개 {grp.unitKeys.length - lockedCount} · 준비중 {lockedCount}
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-1 shrink-0">
-                          <button
-                            type="button"
-                            disabled={allOpen}
-                            onClick={() => {
-                              playCutePop();
-                              onUpdateConfig((prev) =>
-                                setUnitsBulkLocked(prev, grp.unitKeys, false)
-                              );
-                            }}
-                            className="px-2 py-1 rounded text-[10.5px] font-bold bg-white border border-slate-300 text-emerald-700 hover:bg-emerald-50 disabled:opacity-40 cursor-pointer disabled:cursor-default whitespace-nowrap"
-                          >
-                            전체공개
-                          </button>
-                          <button
-                            type="button"
-                            disabled={allLocked}
-                            onClick={() => {
-                              playCutePop();
-                              onUpdateConfig((prev) =>
-                                setUnitsBulkLocked(prev, grp.unitKeys, true)
-                              );
-                            }}
-                            className="px-2 py-1 rounded text-[10.5px] font-bold bg-white border border-slate-300 text-slate-600 hover:bg-slate-100 disabled:opacity-40 cursor-pointer disabled:cursor-default whitespace-nowrap"
-                          >
-                            준비중
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {/* Menu-Level Lock Switches (부록 시험 / 놀이) */}
-                <div className="pt-1.5 border-t border-slate-200 space-y-1.5">
-                  <div className="text-[11px] font-bold text-slate-700">메뉴 잠금 설정</div>
-                  <div className="grid grid-cols-2 gap-1.5">
+    <div className="flex-1 min-h-0 overflow-y-auto bg-[#F4F5F7] text-slate-800 font-korean-gothic">
+      {/* Sticky Learner-Identical Track & Method Header + Compact Admin Bar */}
+      <div className="sticky top-0 z-[45] bg-[#F4F5F7]/95 backdrop-blur-md pt-2 pb-1.5 px-2 sm:px-4 border-b border-slate-200/80">
+        <div className="w-full max-w-[1144px] mx-auto flex flex-col gap-1.5">
+          {/* Row 1: Learner-Style Colored Track Bar + Method Pill Tabs + Language Selector */}
+          <div className="rounded-xl overflow-hidden border border-slate-200/80 bg-white shadow-xs">
+            <div
+              className={`px-2.5 sm:px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 transition-colors ${theme.row1Bg} ${theme.row1Text}`}
+            >
+              {/* 4 Tracks */}
+              <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
+                {trackTabs.map((t) => {
+                  const isActive = activeTrack === t.id;
+                  const trackLockedCount = stats.byTrack[t.id].locked;
+                  return (
                     <button
+                      key={t.id}
                       type="button"
-                      onClick={() => {
-                        playCutePop();
-                        onUpdateConfig((prev) => ({
-                          ...prev,
-                          lockedMenus: {
-                            ...prev.lockedMenus,
-                            'menu:exam': !menuExamLocked,
-                          },
-                        }));
-                      }}
-                      className={`h-8 px-2 rounded border text-[11px] font-bold flex items-center justify-between cursor-pointer transition-colors ${
-                        menuExamLocked
-                          ? 'bg-slate-100 border-slate-300 text-slate-500'
-                          : 'bg-emerald-50 border-emerald-300 text-emerald-800'
+                      onClick={() => handleSelectTrack(t.id)}
+                      className={`px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-[13.5px] whitespace-nowrap transition-all cursor-pointer inline-flex items-center gap-1 ${
+                        isActive ? theme.activeTrackBtn : theme.inactiveTrackBtn
                       }`}
                     >
-                      <span>시험 메뉴</span>
-                      <span className="inline-flex items-center gap-0.5 text-[10px]">
-                        {menuExamLocked ? (
-                          <>
-                            <Lock className="w-3 h-3" />
-                            준비중
-                          </>
-                        ) : (
-                          <>
-                            <Unlock className="w-3 h-3" />
-                            공개
-                          </>
-                        )}
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        playCutePop();
-                        onUpdateConfig((prev) => ({
-                          ...prev,
-                          lockedMenus: {
-                            ...prev.lockedMenus,
-                            'menu:play': !menuPlayLocked,
-                          },
-                        }));
-                      }}
-                      className={`h-8 px-2 rounded border text-[11px] font-bold flex items-center justify-between cursor-pointer transition-colors ${
-                        menuPlayLocked
-                          ? 'bg-slate-100 border-slate-300 text-slate-500'
-                          : 'bg-emerald-50 border-emerald-300 text-emerald-800'
-                      }`}
-                    >
-                      <span>놀이 메뉴</span>
-                      <span className="inline-flex items-center gap-0.5 text-[10px]">
-                        {menuPlayLocked ? (
-                          <>
-                            <Lock className="w-3 h-3" />
-                            준비중
-                          </>
-                        ) : (
-                          <>
-                            <Unlock className="w-3 h-3" />
-                            공개
-                          </>
-                        )}
-                      </span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Scrollable Unit List */}
-          <div className="flex-1 overflow-y-auto divide-y divide-slate-100">
-            {filteredUnits.length === 0 ? (
-              <div className="py-16 px-4 text-center space-y-2">
-                <p className="text-xs font-bold text-slate-500">검색된 단원이 없습니다.</p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearchQuery('');
-                    setTrackFilter('all');
-                  }}
-                  className="text-xs font-bold text-[#3B1668] hover:underline cursor-pointer"
-                >
-                  전체 단원 보기
-                </button>
-              </div>
-            ) : (
-              filteredUnits.map((u) => {
-                const isSelected = u.unitKey === activeUnit.unitKey;
-                const locked = isUnitLocked(config, u.track, u.id);
-                return (
-                  <div
-                    key={u.unitKey}
-                    onClick={() => handleSelectUnit(u)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        handleSelectUnit(u);
-                      }
-                    }}
-                    className={`px-3 py-2.5 flex items-center gap-2 transition-colors cursor-pointer ${
-                      isSelected
-                        ? 'bg-[#F3EFFA]'
-                        : locked
-                        ? 'bg-slate-50/75 hover:bg-slate-100/80'
-                        : 'bg-white hover:bg-slate-50'
-                    }`}
-                  >
-                    {/* Order Move Arrows (▲/▼) */}
-                    {canReorderRow && (
-                      <div
-                        className="flex flex-col gap-0.5 shrink-0"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <button
-                          type="button"
-                          disabled={u.orderIndex === 0}
-                          onClick={() => {
-                            playCutePop();
-                            onUpdateConfig((prev) => moveUnitInTrack(prev, u.track, u.id, 'up'));
-                          }}
-                          className="w-5 h-4 rounded border border-slate-200 bg-white hover:bg-slate-100 disabled:opacity-25 flex items-center justify-center text-slate-600 cursor-pointer disabled:cursor-default"
-                          title="위로 이동"
-                          aria-label={`${u.title} 위로 이동`}
-                        >
-                          <ChevronUp className="w-3 h-3" />
-                        </button>
-                        <button
-                          type="button"
-                          disabled={u.orderIndex >= u.trackTotal - 1}
-                          onClick={() => {
-                            playCutePop();
-                            onUpdateConfig((prev) => moveUnitInTrack(prev, u.track, u.id, 'down'));
-                          }}
-                          className="w-5 h-4 rounded border border-slate-200 bg-white hover:bg-slate-100 disabled:opacity-25 flex items-center justify-center text-slate-600 cursor-pointer disabled:cursor-default"
-                          title="아래로 이동"
-                          aria-label={`${u.title} 아래로 이동`}
-                        >
-                          <ChevronDown className="w-3 h-3" />
-                        </button>
-                      </div>
-                    )}
-
-                    {/* Unit Title & Metadata */}
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        {trackFilter === 'all' && (
-                          <span className="text-[10.5px] font-bold text-slate-400 shrink-0">
-                            {u.trackLabel} ·
-                          </span>
-                        )}
-                        <span
-                          className={`text-[12.5px] truncate ${
-                            locked
-                              ? 'text-slate-400 font-semibold line-through decoration-slate-300'
-                              : isSelected
-                              ? 'text-[#3B1668] font-black'
-                              : 'text-slate-800 font-bold'
-                          }`}
-                        >
-                          {u.title}
+                      <span>{t.label}</span>
+                      {trackLockedCount > 0 && (
+                        <span className="inline-flex items-center gap-0.5 text-[10px] font-black px-1 py-0.5 rounded bg-black/10">
+                          <Lock className="w-2.5 h-2.5" />
+                          {trackLockedCount}
                         </span>
-                      </div>
-                      <div className="mt-0.5 text-[11px] text-slate-500 truncate tabular-nums">
-                        {u.itemCount}항목 · {u.subtitle}
-                      </div>
-                    </div>
-
-                    {/* Publish / Coming Soon Toggle Switch */}
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={!locked}
-                      aria-label={`${u.title} ${locked ? '준비중 (클릭하여 공개)' : '공개 중 (클릭하여 준비중)'}`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        playCutePop();
-                        onUpdateConfig((prev) => toggleUnitLocked(prev, u.track, u.id));
-                      }}
-                      className="flex items-center gap-1.5 shrink-0 cursor-pointer group"
-                      title={locked ? '현재 준비중 — 클릭하면 공개됩니다' : '현재 공개중 — 클릭하면 준비중(잠금)됩니다'}
-                    >
-                      <span
-                        className={`text-[10.5px] font-bold whitespace-nowrap ${
-                          locked ? 'text-slate-400' : 'text-emerald-700'
-                        }`}
-                      >
-                        {locked ? '준비중' : '공개'}
-                      </span>
-                      <span
-                        className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
-                          locked ? 'bg-slate-300' : 'bg-emerald-600'
-                        }`}
-                      >
-                        <span
-                          className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-xs transition-transform ${
-                            locked ? 'translate-x-1' : 'translate-x-[18px]'
-                          }`}
-                        />
-                      </span>
+                      )}
                     </button>
-                  </div>
-                );
-              })
-            )}
-          </div>
-        </aside>
-
-        {/* ================================================================ */}
-        {/* PANE 2 (CENTER): 선택 단원의 항목 리스트                           */}
-        {/* ================================================================ */}
-        <section
-          className={`${
-            mobilePane === 'items' ? 'flex' : 'hidden'
-          } lg:flex flex-col flex-1 min-w-0 bg-[#F8F9FB] min-h-0`}
-        >
-          {/* Unit Summary Header */}
-          <div className="px-5 py-3.5 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
-            <div className="min-w-0">
-              <div className="text-[11.5px] font-semibold text-slate-500 flex items-center gap-1.5">
-                <span>{activeUnit.trackLabel}</span>
-                <span aria-hidden="true">/</span>
-                <span className="tabular-nums">
-                  노출 순서 {activeUnit.orderIndex + 1} / {activeUnit.trackTotal}
-                </span>
-                <span aria-hidden="true">·</span>
-                <span className="tabular-nums">총 {unitItems.length}개 항목</span>
-              </div>
-              <h3 className="text-base font-black text-slate-900 truncate mt-0.5">
-                {activeUnit.title}
-              </h3>
-            </div>
-
-            <div className="flex items-center gap-2 shrink-0">
-              {/* Unit Reorder Controls */}
-              <div className="inline-flex items-center rounded-md border border-slate-200 bg-white overflow-hidden">
-                <button
-                  type="button"
-                  disabled={activeUnit.orderIndex === 0}
-                  onClick={() => {
-                    playCutePop();
-                    onUpdateConfig((prev) =>
-                      moveUnitInTrack(prev, activeUnit.track, activeUnit.id, 'up')
-                    );
-                  }}
-                  className="h-8 px-2 text-xs font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-30 border-r border-slate-200 flex items-center gap-0.5 cursor-pointer disabled:cursor-default whitespace-nowrap"
-                  title="이 단원을 위로 이동"
-                >
-                  <ChevronUp className="w-3.5 h-3.5" />
-                  <span>위로</span>
-                </button>
-                <button
-                  type="button"
-                  disabled={activeUnit.orderIndex >= activeUnit.trackTotal - 1}
-                  onClick={() => {
-                    playCutePop();
-                    onUpdateConfig((prev) =>
-                      moveUnitInTrack(prev, activeUnit.track, activeUnit.id, 'down')
-                    );
-                  }}
-                  className="h-8 px-2 text-xs font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-30 flex items-center gap-0.5 cursor-pointer disabled:cursor-default whitespace-nowrap"
-                  title="이 단원을 아래로 이동"
-                >
-                  <ChevronDown className="w-3.5 h-3.5" />
-                  <span>아래로</span>
-                </button>
-              </div>
-
-              {/* Unit Publish/Lock Button */}
-              <button
-                type="button"
-                onClick={() => {
-                  playCutePop();
-                  onUpdateConfig((prev) =>
-                    toggleUnitLocked(prev, activeUnit.track, activeUnit.id)
                   );
-                }}
-                className={`h-8 px-3 rounded-md border text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap ${
-                  activeUnitLocked
-                    ? 'bg-slate-100 border-slate-300 text-slate-700 hover:bg-slate-200'
-                    : 'bg-emerald-600 border-emerald-600 text-white hover:bg-emerald-700'
-                }`}
-              >
-                {activeUnitLocked ? (
-                  <>
-                    <Lock className="w-3.5 h-3.5" />
-                    <span>준비중 (잠금)</span>
-                  </>
-                ) : (
-                  <>
-                    <Unlock className="w-3.5 h-3.5" />
-                    <span>공개 중</span>
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
+                })}
+              </div>
 
-          {/* Spacious Scannable Item List */}
-          <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-2">
-            {unitItems.map((item) => {
-              const isItemSelected = item.index === selectedItemIndex;
-              return (
+              {/* Right: Method Switcher (PC inline) + Language Selector */}
+              <div className="flex items-center gap-2 ml-auto">
                 <div
-                  key={item.key}
-                  onClick={() => handleSelectItem(item.index)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      handleSelectItem(item.index);
-                    }
-                  }}
-                  className={`w-full px-4 py-3 rounded-lg border transition-colors cursor-pointer flex items-center gap-3.5 ${
-                    isItemSelected
-                      ? 'bg-white border-[#3B1668] shadow-xs'
-                      : 'bg-white border-slate-200 hover:border-slate-300'
-                  }`}
+                  className={`hidden sm:inline-flex items-center p-0.5 rounded-lg border ${theme.methodBar}`}
                 >
-                  {/* Index Number */}
-                  <span
-                    className={`w-6 text-right text-xs font-bold tabular-nums shrink-0 ${
-                      isItemSelected ? 'text-[#3B1668]' : 'text-slate-400'
-                    }`}
-                  >
-                    {String(item.index + 1).padStart(2, '0')}
-                  </span>
-
-                  {/* Visual Thumbnail / Glyph */}
-                  <div className="w-11 h-11 rounded-md bg-slate-50 border border-slate-200/80 flex items-center justify-center shrink-0 overflow-hidden">
-                    {item.hangeulCard ? (
-                      <span className="text-xl font-black text-slate-900 font-badasseugi">
-                        {item.hangeulCard.char}
-                      </span>
-                    ) : item.vocabItem ? (
-                      <div className="w-9 h-9 flex items-center justify-center">
-                        <VocabVisual item={item.vocabItem} size="sm" />
-                      </div>
-                    ) : item.verbCard?.illustrationSvg ? (
-                      <img
-                        src={item.verbCard.illustrationSvg}
-                        alt={item.verbCard.baseWord}
-                        className="w-9 h-9 object-contain"
-                      />
-                    ) : item.verbCard?.emojiIcon ? (
-                      <span className="text-2xl">{item.verbCard.emojiIcon}</span>
-                    ) : item.particleCols?.illustrationSvg ? (
-                      <img
-                        src={item.particleCols.illustrationSvg}
-                        alt={item.particleCols.combinedWord}
-                        className="w-9 h-9 object-contain"
-                      />
-                    ) : item.particleRows?.illustrationSvg ? (
-                      <img
-                        src={item.particleRows.illustrationSvg}
-                        alt={item.particleRows.fullSentence}
-                        className="w-9 h-9 object-contain"
-                      />
-                    ) : (
-                      <span className="text-sm font-black text-slate-500">
-                        {item.index + 1}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Main Text Info */}
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-baseline gap-2 min-w-0">
-                      <span className="text-[14.5px] font-black text-slate-900 truncate">
-                        {item.primaryText}
-                      </span>
-                      {item.secondaryText && (
-                        <span className="text-[11.5px] font-semibold text-slate-500 truncate">
-                          {item.secondaryText}
-                        </span>
-                      )}
-                    </div>
-                    <div className="mt-0.5 text-xs text-slate-600 truncate">
-                      {item.meaningText}
-                      {item.sampleText && (
-                        <span className="text-slate-400"> · &ldquo;{item.sampleText}&rdquo;</span>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Audio Quick Test Button */}
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      speakKorean(item.speakText, 0.88);
-                    }}
-                    className="w-8 h-8 rounded-md border border-slate-200 bg-slate-50 hover:bg-purple-50 hover:border-purple-300 text-slate-600 hover:text-[#3B1668] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
-                    title={`발음 확인: ${item.speakText}`}
-                    aria-label="발음 듣기"
-                  >
-                    <Volume2 className="w-4 h-4" />
-                  </button>
+                  {methodTabs.map((m) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => handleSelectMethod(m.id)}
+                      className={`px-3 py-1 rounded-md text-xs whitespace-nowrap transition-all cursor-pointer ${
+                        activeMethod === m.id ? theme.methodActive : theme.methodIdle
+                      }`}
+                    >
+                      {m.label}
+                    </button>
+                  ))}
                 </div>
-              );
-            })}
-          </div>
-        </section>
 
-        {/* ================================================================ */}
-        {/* PANE 3 (RIGHT): 실시간 학생 화면 미리보기                           */}
-        {/* ================================================================ */}
-        <aside
-          className={`${
-            mobilePane === 'preview' ? 'flex' : 'hidden'
-          } lg:flex flex-col w-full lg:w-[410px] xl:w-[470px] shrink-0 bg-white border-l border-slate-200 min-h-0`}
-        >
-          {/* Preview Header & Controls */}
-          <div className="px-4 py-3 border-b border-slate-200 space-y-2.5 shrink-0">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 text-xs font-black text-slate-900">
-                <Eye className="w-4 h-4 text-[#3B1668]" />
-                <span>실시간 학생 화면 미리보기</span>
-              </div>
-
-              {/* Mobile / PC Frame Toggle */}
-              <div className="inline-flex items-center p-0.5 bg-slate-100 rounded-md">
-                <button
-                  type="button"
-                  onClick={() => setPreviewViewport('mobile')}
-                  className={`h-7 px-2 rounded text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors ${
-                    previewViewport === 'mobile'
-                      ? 'bg-white text-[#3B1668] shadow-2xs'
-                      : 'text-slate-500 hover:text-slate-800'
-                  }`}
-                >
-                  <Smartphone className="w-3.5 h-3.5" />
-                  <span>모바일</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPreviewViewport('desktop')}
-                  className={`h-7 px-2 rounded text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors ${
-                    previewViewport === 'desktop'
-                      ? 'bg-white text-[#3B1668] shadow-2xs'
-                      : 'text-slate-500 hover:text-slate-800'
-                  }`}
-                >
-                  <Monitor className="w-3.5 h-3.5" />
-                  <span>PC</span>
-                </button>
+                {/* 8-Language Selector */}
+                <label className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white/90 text-slate-800 border border-black/10 text-xs font-bold shadow-2xs">
+                  <Globe className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                  <select
+                    value={uiLang}
+                    onChange={(e) => handleUiLanguageChange(e.target.value as UiLanguage)}
+                    aria-label="언어 선택"
+                    className="bg-transparent text-xs font-extrabold text-slate-800 focus:outline-none cursor-pointer"
+                  >
+                    {UI_LANGUAGES.map((l) => (
+                      <option key={l.code} value={l.code}>
+                        {l.flag} {l.nativeName}
+                      </option>
+                    ))}
+                  </select>
+                </label>
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-2">
-              {/* Preview Type Tabs */}
-              <div className="inline-flex items-center p-0.5 bg-slate-100 rounded-md">
+            {/* Mobile Method Switcher (< sm) */}
+            <div className="sm:hidden px-2.5 py-1.5 bg-white border-t border-slate-100 flex items-center gap-1">
+              {methodTabs.map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => handleSelectMethod(m.id)}
+                  className={`flex-1 py-1.5 rounded-md text-xs whitespace-nowrap transition-all cursor-pointer ${
+                    activeMethod === m.id ? theme.methodActive : theme.methodIdle
+                  }`}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Row 2: Slim Single-Line Admin Lock / Order Strip for Current Unit */}
+            <div className="px-2.5 sm:px-4 py-1.5 bg-white border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+              {/* Left: Unlocked Badge + Current Unit Status */}
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-black shrink-0">
+                  <Unlock className="w-3 h-3" />
+                  전체 해금
+                </span>
+                <span className="font-black text-slate-800 truncate max-w-[200px] sm:max-w-[360px]">
+                  {currentUnitMeta.title}
+                </span>
+                <span
+                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-black shrink-0 ${
+                    currentUnitLocked
+                      ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                      : 'bg-slate-100 text-slate-600 border border-slate-200'
+                  }`}
+                >
+                  {currentUnitLocked ? '학습자: 준비중(잠금)' : '학습자: 공개 중'}
+                </span>
+              </div>
+
+              {/* Right: Current Unit Toggle + Order + Bulk Popover */}
+              <div className="flex items-center gap-1.5 shrink-0">
                 <button
                   type="button"
                   onClick={() => {
                     playCutePop();
-                    setPreviewMode('flashcard');
+                    onUpdateConfig((prev) =>
+                      toggleUnitLocked(prev, activeTrack, currentUnitMeta.id)
+                    );
                   }}
-                  className={`h-7 px-2.5 rounded text-[11.5px] font-bold flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap ${
-                    previewMode === 'flashcard'
-                      ? 'bg-white text-[#3B1668] shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
+                  className={`px-2.5 py-1 rounded-md text-[11.5px] font-black inline-flex items-center gap-1 border cursor-pointer transition-colors ${
+                    currentUnitLocked
+                      ? 'bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-600'
+                      : 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-300'
                   }`}
+                  title="현재 단원의 학습자 공개/잠금 전환"
                 >
-                  <Layers className="w-3.5 h-3.5" />
-                  <span>플래시카드</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    playCutePop();
-                    setPreviewMode('worksheet');
-                  }}
-                  className={`h-7 px-2.5 rounded text-[11.5px] font-bold flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap ${
-                    previewMode === 'worksheet'
-                      ? 'bg-white text-[#3B1668] shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  <FileText className="w-3.5 h-3.5" />
-                  <span>학습지</span>
-                </button>
-              </div>
-
-              {/* Target Language Selector */}
-              <select
-                value={previewLang}
-                onChange={(e) => setPreviewLang(e.target.value as SupportedLanguage)}
-                aria-label="미리보기 번역 언어 선택"
-                className="h-8 px-2.5 rounded-md border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 focus:border-[#3B1668] focus:outline-none cursor-pointer"
-              >
-                {SUPPORTED_LANGUAGES.map((l) => (
-                  <option key={l.code} value={l.code}>
-                    {l.flag} {l.shortName}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Locked Unit Notice Banner (Admin-only visibility explanation) */}
-            {activeUnitLocked && (
-              <div className="px-3 py-2 rounded-md bg-slate-100 border border-slate-200 flex items-center justify-between gap-2 text-[11px]">
-                <div className="flex items-center gap-1.5 text-slate-700 min-w-0">
-                  <Lock className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                  <span className="truncate font-semibold">
-                    준비중 상태 · 학습자 화면에서는 잠금 표시
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setSimulateLearnerLock((v) => !v)}
-                  className="text-[11px] font-bold text-[#3B1668] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  {simulateLearnerLock ? '원본 보기' : '잠금화면 확인'}
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* Preview Viewport Body */}
-          <div className="flex-1 overflow-y-auto p-4 bg-[#F4F3F8] flex flex-col items-center">
-            {activeUnitLocked && simulateLearnerLock ? (
-              <div className="w-full max-w-[340px] my-auto bg-white rounded-xl border border-slate-200 p-8 text-center space-y-3">
-                <div className="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
-                  <Lock className="w-6 h-6" />
-                </div>
-                <div className="text-sm font-black text-slate-700">{activeUnit.title}</div>
-                <p className="text-xs text-slate-500 leading-relaxed">
-                  현재 &lsquo;준비중&rsquo;으로 설정되어 있어 일반 학습자 화면에서는 회색 잠금 상태로 비활성화됩니다.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setSimulateLearnerLock(false)}
-                  className="px-3.5 py-2 rounded-md bg-[#3B1668] text-white text-xs font-bold cursor-pointer hover:bg-[#2E1052] transition-colors"
-                >
-                  관리자 원본 미리보기로 돌아가기
-                </button>
-              </div>
-            ) : previewMode === 'flashcard' && activeItem ? (
-              <div
-                className={`w-full transition-all ${
-                  previewViewport === 'mobile' ? 'max-w-[340px]' : 'max-w-full'
-                } space-y-3`}
-              >
-                {/* Simulated Student Header Strip */}
-                <div className="rounded-lg overflow-hidden border border-slate-200 bg-white">
-                  <div className="px-3 py-2 bg-[#3B1668] text-white flex items-center justify-between text-[11px] font-bold">
-                    <span className="truncate">{activeUnit.title}</span>
-                    <span className="tabular-nums text-purple-200 shrink-0">
-                      {selectedItemIndex + 1} / {unitItems.length}
-                    </span>
-                  </div>
-
-                  {/* Interactive Student Card Surface */}
-                  <div
-                    onClick={() => {
-                      playCutePop();
-                      setPreviewFlipped((f) => !f);
-                      speakKorean(activeItem.speakText, 0.88);
-                    }}
-                    className={`p-5 min-h-[340px] flex flex-col items-center justify-center text-center cursor-pointer select-none transition-colors ${
-                      activeUnit.track === 'hangeul'
-                        ? 'bg-[#FFFBEB]'
-                        : activeUnit.track === 'classroom'
-                        ? 'bg-[#FFF4F7]'
-                        : activeUnit.track === 'verb'
-                        ? 'bg-[#FAF5FF]'
-                        : 'bg-[#F0FDF4]'
-                    }`}
-                  >
-                    {/* Visual */}
-                    <div className="mb-3 flex items-center justify-center">
-                      {activeItem.hangeulCard ? (
-                        <div className="w-28 h-28 rounded-xl bg-white border-2 border-amber-300 flex items-center justify-center">
-                          <span className="text-6xl font-black text-slate-900 font-badasseugi">
-                            {activeItem.hangeulCard.char}
-                          </span>
-                        </div>
-                      ) : activeItem.vocabItem ? (
-                        <div className="w-24 h-24 flex items-center justify-center">
-                          <VocabVisual item={activeItem.vocabItem} size="card" />
-                        </div>
-                      ) : activeItem.verbCard?.illustrationSvg ? (
-                        <img
-                          src={activeItem.verbCard.illustrationSvg}
-                          alt={activeItem.verbCard.baseWord}
-                          className="w-24 h-24 object-contain"
-                        />
-                      ) : activeItem.verbCard?.emojiIcon ? (
-                        <span className="text-6xl">{activeItem.verbCard.emojiIcon}</span>
-                      ) : activeItem.particleCols?.illustrationSvg ? (
-                        <img
-                          src={activeItem.particleCols.illustrationSvg}
-                          alt={activeItem.particleCols.combinedWord}
-                          className="w-24 h-24 object-contain"
-                        />
-                      ) : activeItem.particleRows?.illustrationSvg ? (
-                        <img
-                          src={activeItem.particleRows.illustrationSvg}
-                          alt={activeItem.particleRows.fullSentence}
-                          className="w-24 h-24 object-contain"
-                        />
-                      ) : null}
-                    </div>
-
-                    {/* Primary Word / Conjugation Toggle */}
-                    {activeItem.verbCard ? (
-                      <div className="my-2">
-                        <div className="text-4xl font-black font-badasseugi tracking-tight">
-                          {previewFlipped ? (
-                            <span className="text-purple-700">
-                              {activeItem.verbCard.conjugatedWord}
-                            </span>
-                          ) : (
-                            <>
-                              <span className="text-slate-900">{activeItem.verbCard.stem}</span>
-                              <span className="text-blue-600">{activeItem.verbCard.ending}</span>
-                            </>
-                          )}
-                        </div>
-                        <div className="mt-1.5 text-[11.5px] font-bold text-purple-700">
-                          {previewFlipped
-                            ? '활용형 확인됨 (클릭하여 기본형)'
-                            : '기본형 (클릭하여 활용)'}
-                        </div>
-                      </div>
-                    ) : activeItem.particleCols ? (
-                      <div className="my-2">
-                        <div className="text-4xl font-black font-badasseugi">
-                          {previewFlipped ? (
-                            activeItem.particleCols.combinedSegments.map((seg, si) => (
-                              <span key={si} style={{ color: seg.color }}>
-                                {seg.text}
-                              </span>
-                            ))
-                          ) : (
-                            <span className="text-slate-900">
-                              {activeItem.particleCols.baseNoun}
-                            </span>
-                          )}
-                        </div>
-                        <div className="mt-1.5 text-[11.5px] font-bold text-emerald-700">
-                          {previewFlipped ? '조사 결합 완료' : '클릭하여 조사 결합 미리보기'}
-                        </div>
-                      </div>
-                    ) : activeItem.particleRows ? (
-                      <div className="my-2 px-2">
-                        <div className="text-2xl font-black font-badasseugi text-slate-900 leading-snug">
-                          {activeItem.particleRows.fullSentence}
-                        </div>
-                      </div>
-                    ) : activeItem.vocabItem ? (
-                      <div className="my-2">
-                        <div className="text-4xl font-black text-slate-900 font-badasseugi">
-                          {activeItem.vocabItem.ko}
-                        </div>
-                        {activeItem.vocabItem.romaja && !previewFlipped && (
-                          <div className="mt-1.5 text-xs font-bold text-rose-800">
-                            [{activeItem.vocabItem.romaja}]
-                          </div>
-                        )}
-                      </div>
-                    ) : activeItem.hangeulCard ? (
-                      <div className="my-2">
-                        <div className="text-xl font-black text-amber-950">
-                          {activeItem.hangeulCard.name}
-                        </div>
-                        {activeItem.hangeulCard.combination && (
-                          <div className="mt-1 text-sm font-bold text-amber-800">
-                            {activeItem.hangeulCard.combination.consonant} +{' '}
-                            {activeItem.hangeulCard.combination.vowel} ={' '}
-                            {activeItem.hangeulCard.combination.syllable}
-                          </div>
-                        )}
-                      </div>
-                    ) : null}
-
-                    {/* Meaning & Sample Sentence */}
-                    <div className="mt-3 w-full max-w-[300px] space-y-2">
-                      <div
-                        className={`px-3.5 py-2 rounded-md bg-white border border-slate-200 text-sm font-black text-slate-900 ${
-                          getLanguageMeta(previewLang).fontClass || ''
-                        }`}
-                      >
-                        {activeItem.meaningText}
-                      </div>
-                      {activeItem.sampleText && (
-                        <div className="px-3 py-1.5 rounded-md bg-white/80 border border-slate-200/80 text-xs font-bold text-slate-700">
-                          &ldquo;{activeItem.sampleText}&rdquo;
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Preview Navigation Controls */}
-                <div className="flex items-center justify-between gap-2">
-                  <button
-                    type="button"
-                    disabled={selectedItemIndex === 0}
-                    onClick={() => {
-                      playCutePop();
-                      setSelectedItemIndex((i) => Math.max(0, i - 1));
-                      setPreviewFlipped(false);
-                    }}
-                    className="h-9 px-3 rounded-md bg-white border border-slate-200 hover:bg-slate-50 disabled:opacity-40 text-xs font-bold text-slate-700 flex items-center gap-1 cursor-pointer disabled:cursor-default"
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                    <span>이전 항목</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => speakKorean(activeItem.speakText, 0.88)}
-                    className="h-9 px-3.5 rounded-md bg-[#3B1668] hover:bg-[#2E1052] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <Volume2 className="w-3.5 h-3.5" />
-                    <span>발음 테스트</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled={selectedItemIndex >= unitItems.length - 1}
-                    onClick={() => {
-                      playCutePop();
-                      setSelectedItemIndex((i) => Math.min(unitItems.length - 1, i + 1));
-                      setPreviewFlipped(false);
-                    }}
-                    className="h-9 px-3 rounded-md bg-white border border-slate-200 hover:bg-slate-50 disabled:opacity-40 text-xs font-bold text-slate-700 flex items-center gap-1 cursor-pointer disabled:cursor-default"
-                  >
-                    <span>다음 항목</span>
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            ) : (
-              /* Real Printable Worksheet Live Preview */
-              <div className="w-full space-y-2.5">
-                <div className="text-[11.5px] font-bold text-slate-600 flex items-center justify-between">
-                  <span>실제 인쇄·학습지 학생 화면</span>
-                  <span className="text-slate-400">
-                    {getLanguageMeta(previewLang).shortName} 기준
-                  </span>
-                </div>
-                <div className="rounded-lg border border-slate-200 bg-white p-2 overflow-hidden">
-                  {activeUnit.track === 'classroom' && classroomWorksheetData ? (
-                    <ScaledPreviewFrame targetWidth={990} aspectPaddingTop="71%">
-                      <PrintableWorksheetPage
-                        chapter={classroomWorksheetData.chapter}
-                        items={classroomWorksheetData.items}
-                        selectedLangs={[previewLang]}
-                        interactiveAudio={false}
-                      />
-                    </ScaledPreviewFrame>
-                  ) : activeUnit.track === 'verb' ? (
-                    <ScaledPreviewFrame targetWidth={1020} aspectPaddingTop="71%">
-                      <VerbConjugationWorksheetPage
-                        lang={previewLang}
-                        unit={activeUnit.id as VerbUnitType}
-                        interactiveAudio={false}
-                      />
-                    </ScaledPreviewFrame>
-                  ) : activeUnit.track === 'particle' ? (
-                    <ScaledPreviewFrame targetWidth={1020} aspectPaddingTop="71%">
-                      <ParticleWorksheetPage
-                        lang={previewLang}
-                        unit={activeUnit.id as ParticleUnitId}
-                        interactiveAudio={false}
-                      />
-                    </ScaledPreviewFrame>
+                  {currentUnitLocked ? (
+                    <>
+                      <Unlock className="w-3.5 h-3.5" />
+                      <span>공개로 전환</span>
+                    </>
                   ) : (
-                    <div className="p-6 text-center space-y-3">
-                      <div className="text-sm font-black text-slate-800">{activeUnit.title}</div>
-                      <div className="grid grid-cols-4 gap-2">
-                        {unitItems.slice(0, 12).map((h) => (
-                          <div
-                            key={h.key}
-                            className="py-3 rounded-md border border-amber-200 bg-[#FFFBEB] flex flex-col items-center justify-center"
-                          >
-                            <span className="text-2xl font-black text-slate-900 font-badasseugi">
-                              {h.primaryText}
-                            </span>
-                            <span className="text-[10px] text-slate-500 mt-0.5 truncate max-w-full px-1">
-                              {h.hangeulCard?.sampleWord}
-                            </span>
-                          </div>
-                        ))}
+                    <>
+                      <Lock className="w-3.5 h-3.5" />
+                      <span>준비중 잠금</span>
+                    </>
+                  )}
+                </button>
+
+                {/* Unit Order Move ▲ / ▼ */}
+                <div className="inline-flex items-center rounded-md border border-slate-200 bg-slate-50 overflow-hidden">
+                  <button
+                    type="button"
+                    disabled={currentUnitMeta.orderIndex <= 0}
+                    onClick={() => {
+                      playCutePop();
+                      onUpdateConfig((prev) =>
+                        moveUnitInTrack(prev, activeTrack, currentUnitMeta.id, 'up')
+                      );
+                    }}
+                    className="px-1.5 py-1 hover:bg-slate-200/70 disabled:opacity-35 text-slate-700 cursor-pointer disabled:cursor-not-allowed"
+                    title="단원 순서 위로 이동"
+                    aria-label="단원 순서 위로 이동"
+                  >
+                    <ChevronUp className="w-3.5 h-3.5" />
+                  </button>
+                  <span className="px-1.5 text-[10.5px] font-bold text-slate-500 tabular-nums border-x border-slate-200">
+                    {currentUnitMeta.orderIndex + 1}/{currentUnitMeta.total}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={currentUnitMeta.orderIndex >= currentUnitMeta.total - 1}
+                    onClick={() => {
+                      playCutePop();
+                      onUpdateConfig((prev) =>
+                        moveUnitInTrack(prev, activeTrack, currentUnitMeta.id, 'down')
+                      );
+                    }}
+                    className="px-1.5 py-1 hover:bg-slate-200/70 disabled:opacity-35 text-slate-700 cursor-pointer disabled:cursor-not-allowed"
+                    title="단원 순서 아래로 이동"
+                    aria-label="단원 순서 아래로 이동"
+                  >
+                    <ChevronDown className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+                {/* Collapsible Bulk Publish / Lock & Menu Locks Popover */}
+                <div className="relative" ref={bulkPopoverRef}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playCutePop();
+                      setShowBulkPopover((prev) => !prev);
+                    }}
+                    className={`px-2.5 py-1 rounded-md text-[11.5px] font-black inline-flex items-center gap-1 border cursor-pointer transition-colors ${
+                      showBulkPopover
+                        ? 'bg-slate-900 text-white border-slate-900'
+                        : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-200'
+                    }`}
+                  >
+                    <SlidersHorizontal className="w-3.5 h-3.5" />
+                    <span>일괄 관리</span>
+                  </button>
+
+                  {showBulkPopover && (
+                    <div className="absolute right-0 top-full mt-1.5 w-[310px] sm:w-[340px] rounded-xl bg-white border border-slate-200 shadow-xl p-3 z-[60] space-y-3">
+                      <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                        <span className="text-xs font-black text-slate-800">
+                          일괄 공개·잠금 관리 ({stats.published}/{stats.total} 공개)
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setShowBulkPopover(false)}
+                          className="p-1 rounded hover:bg-slate-100 text-slate-400 hover:text-slate-700 cursor-pointer"
+                          aria-label="닫기"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
                       </div>
-                      <p className="text-[11px] text-slate-500">
-                        한글 전체 A4 인쇄본은 상단 &lsquo;인쇄 · PDF 센터&rsquo; 탭에서 확인할 수 있습니다.
-                      </p>
+
+                      {/* Track Bulk Groups */}
+                      <div className="space-y-1.5">
+                        {bulkGroups.map((group) => {
+                          const lockedCnt = group.unitKeys.filter(
+                            (k) => Boolean(config.lockedUnits[k])
+                          ).length;
+                          const pubCnt = group.unitKeys.length - lockedCnt;
+                          return (
+                            <div
+                              key={group.id}
+                              className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-100"
+                            >
+                              <div className="min-w-0">
+                                <div className="text-[11.5px] font-black text-slate-800 truncate">
+                                  {group.label}
+                                </div>
+                                <div className="text-[10px] font-bold text-slate-500">
+                                  공개 {pubCnt} · 준비중 {lockedCnt}
+                                </div>
+                              </div>
+                              <div className="flex items-center gap-1 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    playCutePop();
+                                    onUpdateConfig((prev) =>
+                                      setUnitsBulkLocked(prev, group.unitKeys, false)
+                                    );
+                                  }}
+                                  className="px-2 py-1 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[10.5px] font-black cursor-pointer"
+                                >
+                                  모두 공개
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    playCutePop();
+                                    onUpdateConfig((prev) =>
+                                      setUnitsBulkLocked(prev, group.unitKeys, true)
+                                    );
+                                  }}
+                                  className="px-2 py-1 rounded bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[10.5px] font-black cursor-pointer"
+                                >
+                                  모두 잠금
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      {/* Exam / Play Menu Locks for Learners */}
+                      <div className="pt-2 border-t border-slate-100 space-y-1.5">
+                        <div className="text-[11px] font-black text-slate-500">
+                          학습자 화면 부록 메뉴 잠금 (관리자 화면은 항상 해금)
+                        </div>
+                        <div className="grid grid-cols-2 gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              playCutePop();
+                              onUpdateConfig((prev) => ({
+                                ...prev,
+                                lockedMenus: {
+                                  ...prev.lockedMenus,
+                                  'menu:exam': !menuExamLocked,
+                                },
+                              }));
+                            }}
+                            className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-black flex items-center justify-center gap-1 cursor-pointer transition-colors ${
+                              menuExamLocked
+                                ? 'bg-amber-50 text-amber-800 border-amber-200'
+                                : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                            }`}
+                          >
+                            {menuExamLocked ? (
+                              <Lock className="w-3 h-3" />
+                            ) : (
+                              <Unlock className="w-3 h-3" />
+                            )}
+                            <span>시험: {menuExamLocked ? '잠금' : '공개'}</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              playCutePop();
+                              onUpdateConfig((prev) => ({
+                                ...prev,
+                                lockedMenus: {
+                                  ...prev.lockedMenus,
+                                  'menu:play': !menuPlayLocked,
+                                },
+                              }));
+                            }}
+                            className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-black flex items-center justify-center gap-1 cursor-pointer transition-colors ${
+                              menuPlayLocked
+                                ? 'bg-amber-50 text-amber-800 border-amber-200'
+                                : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                            }`}
+                          >
+                            {menuPlayLocked ? (
+                              <Lock className="w-3 h-3" />
+                            ) : (
+                              <Unlock className="w-3 h-3" />
+                            )}
+                            <span>놀이: {menuPlayLocked ? '잠금' : '공개'}</span>
+                          </button>
+                        </div>
+                      </div>
                     </div>
                   )}
                 </div>
               </div>
-            )}
+            </div>
           </div>
-        </aside>
+        </div>
+      </div>
+
+      {/* Main Learner-Identical Workspace (All Units + Exam/Play Unlocked) */}
+      <div className="w-full pt-1 pb-8">
+        {activeMethod === 'flashcard' && (
+          <StudyTabSection
+            activeTrack={activeTrack}
+            lang={translationLang}
+            uiLang={uiLang}
+            savedWords={savedWords}
+            onToggleSave={handleToggleSave}
+            selectedChapter={selectedChapter}
+            onSelectChapter={setSelectedChapter}
+            selectedHangeulGroupId={selectedHangeulGroupId}
+            onSelectHangeulGroupId={setSelectedHangeulGroupId}
+            selectedVerbUnit={selectedVerbUnit}
+            onSelectVerbUnit={setSelectedVerbUnit}
+            selectedParticleUnit={selectedParticleUnit}
+            onSelectParticleUnit={setSelectedParticleUnit}
+            onLanguageChange={handleUiLanguageChange}
+            activeMethod={activeMethod}
+            onSelectMethod={handleSelectMethod}
+            adminUnlocked={true}
+          />
+        )}
+
+        {activeMethod === 'game' && (
+          <Suspense fallback={<SectionFallback />}>
+            <GamesSection
+              track={activeTrack}
+              lang={translationLang}
+              uiLang={uiLang}
+              selectedChapter={selectedChapter}
+              onSelectChapter={setSelectedChapter}
+              selectedHangeulGroupId={selectedHangeulGroupId}
+              onSelectHangeulGroupId={setSelectedHangeulGroupId}
+              selectedVerbUnit={selectedVerbUnit}
+              onSelectVerbUnit={setSelectedVerbUnit}
+              selectedParticleUnit={selectedParticleGameUnit}
+              onSelectParticleUnit={setSelectedParticleGameUnit}
+              onSwitchTrackMethod={(t, m) => {
+                if (t === 'hangeul' || t === 'classroom' || t === 'verb' || t === 'particle') {
+                  handleSelectTrack(t);
+                }
+                handleSelectMethod(m);
+              }}
+              activeMethod={activeMethod}
+              onSelectMethod={handleSelectMethod}
+              adminUnlocked={true}
+            />
+          </Suspense>
+        )}
+
+        {activeMethod === 'worksheet' && (
+          <Suspense fallback={<SectionFallback />}>
+            <StudySection
+              sectionType={activeTrack}
+              lang={translationLang}
+              uiLang={uiLang}
+              selectedChapter={selectedChapter}
+              onSelectChapter={setSelectedChapter}
+              selectedHangeulGroupId={selectedHangeulGroupId}
+              selectedVerbUnitIndex={selectedVerbUnitIndex >= 0 ? selectedVerbUnitIndex : 0}
+              selectedParticleUnitIndex={
+                selectedParticleUnitIndex >= 0 ? selectedParticleUnitIndex : 0
+              }
+              activeMethod={activeMethod}
+              onSelectMethod={handleSelectMethod}
+              isTeacherAuthed={true}
+              controlledStudyMode={activeStudyMode}
+              onStudyModeChange={setActiveStudyMode}
+              controlledParticleSubMode={activeParticleSubMode}
+              onParticleSubModeChange={setActiveParticleSubMode}
+              worksheetViewMode={worksheetViewMode}
+              onSetWorksheetViewMode={setWorksheetViewMode}
+              onToggleContinuous={() =>
+                setWorksheetViewMode((prev) => (prev === 'single' ? 'continuous' : 'single'))
+              }
+              blogBundleUrl={config.blogBundleUrl}
+            />
+          </Suspense>
+        )}
       </div>
     </div>
   );

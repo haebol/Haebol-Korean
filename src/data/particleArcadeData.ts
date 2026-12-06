@@ -1007,24 +1007,24 @@ export const UNIT_6_ESEO_POOL: MultiParticleQuestionItem<Unit6NounId, Unit6Parti
   {
     id: 'eoneunara',
     noun: '어느 나라',
-    predicate: '왔어요?',
+    predicate: '태어났어요?',
     correctList: ['에서'],
     wrongFeedback: {
       에: {
-        boardBanner: '팅~!! "어느 나라에 왔어요?!" 출발한 곳은 "에서"!! 💢',
-        wrongMsg: '문법 땡! 어디로부터 출발해 왔는지(고향·나라)를 물어볼 때는 "에"가 아니라 "에서"가 와야 해요!',
-        wrongSpeech: '땡! 어느 나라에서 왔어요가 맞아요!',
+        boardBanner: '팅~!! "어느 나라에 태어났어요?!" 태어난 장소는 "에서"!! 💢',
+        wrongMsg: '문법 땡! 태어나고 자란 행동 장소(고향·나라)를 물어볼 때는 "에"가 아니라 "에서"가 와야 해요!',
+        wrongSpeech: '땡! 어느 나라에서 태어났어요가 맞아요!',
       },
       께서: {
-        boardBanner: '휘이잉~!! "어느 나라님께서" 걸어오셨어요?! 🚀',
+        boardBanner: '휘이잉~!! "어느 나라님께서" 태어나셨어요?! 🚀',
         wrongMsg: '비문 개그! 나라는 사람이 아니라서 "께서" 불가! 지구본이 떼굴떼굴 우주로 굴러갔어요!',
         wrongSpeech: '으악! 지구본이 우주로 굴러가 버렸어!',
         isSpaceGag: true,
         boardReplace: '지구본 슝!',
       },
     },
-    correctMsg: '🎉 정답! 출발한 곳 "어느 나라" 뒤에는 👉 "에서"가 정답! (어느 나라에서 왔어요?)',
-    correctSpeech: '정답! 어느 나라에서 왔어요?',
+    correctMsg: '🎉 정답! 태어난 장소 "어느 나라" 뒤에는 👉 "에서"가 정답! (어느 나라에서 태어났어요?)',
+    correctSpeech: '정답! 어느 나라에서 태어났어요?',
   },
   {
     id: 'jip_eseo',
@@ -1059,17 +1059,38 @@ function shuffleArray<T>(arr: T[]): T[] {
   return copy;
 }
 
-export function buildRandomUnit6Items(): MultiParticleQuestionItem<Unit6NounId, Unit6Particle>[] {
-  const bossPool = [...UNIT_6_E_POOL.filter((i) => i.id === 'eodi' || i.id === 'jeomsim'), ...UNIT_6_ESEO_POOL.filter((i) => i.id === 'eoneunara')];
+export function buildRandomUnit6Items(
+  excludeFirstId?: string | null,
+  excludeFirstNoun?: string | null
+): MultiParticleQuestionItem<Unit6NounId, Unit6Particle>[] {
+  const bossPool = [
+    ...UNIT_6_E_POOL.filter((i) => i.id === 'eodi' || i.id === 'jeomsim'),
+    ...UNIT_6_ESEO_POOL.filter((i) => i.id === 'eoneunara'),
+  ];
   const bossItem = bossPool[Math.floor(Math.random() * bossPool.length)] || UNIT_6_ESEO_POOL[3];
   const eCandidates = shuffleArray(UNIT_6_E_POOL.filter((i) => i.id !== bossItem.id));
   const eseoCandidates = shuffleArray(UNIT_6_ESEO_POOL.filter((i) => i.id !== bossItem.id));
-  const isBossE = bossItem.correctList[0] === '에';
-  const picked = shuffleArray([
-    ...eCandidates.slice(0, isBossE ? 2 : 2),
-    ...eseoCandidates.slice(0, isBossE ? 2 : 2),
-  ]);
-  return [...picked, bossItem];
+  const basePicked = [...eCandidates.slice(0, 2), ...eseoCandidates.slice(0, 2)];
+
+  // Guarantee no consecutive identical id/noun AND first item differs from immediately preceding question
+  for (let attempt = 0; attempt < 25; attempt++) {
+    const ordered = [...shuffleArray(basePicked), bossItem];
+    const firstConflicts =
+      (excludeFirstId && ordered[0].id === excludeFirstId) ||
+      (excludeFirstNoun && ordered[0].noun === excludeFirstNoun);
+    if (firstConflicts) continue;
+
+    let hasAdjacentSame = false;
+    for (let i = 1; i < ordered.length; i++) {
+      if (ordered[i].id === ordered[i - 1].id || ordered[i].noun === ordered[i - 1].noun) {
+        hasAdjacentSame = true;
+        break;
+      }
+    }
+    if (!hasAdjacentSame) return ordered;
+  }
+
+  return [...shuffleArray(basePicked), bossItem];
 }
 
 // 7단원 (에·에서2: 헷갈리는 목적지·존재 '에' vs 동작 장소 '에서' 심화 5문제) - 보기: 에, 에서, 께서
@@ -1692,62 +1713,63 @@ export const UNIT_11_ITEMS: MultiParticleQuestionItem<Unit11NounId, Unit11To13Pa
   {
     id: 'achim',
     noun: '아침',
-    predicate: '비가 와요',
+    predicate: '저녁까지 비가 와요',
     correctList: ['부터'],
     wrongFeedback: {
       까지: {
-        boardBanner: '팅~!! "아침까지 비가 와요?!" 비가 시작하는 시간은 "부터"!! 💢',
-        wrongMsg: '문법 땡! 비가 내리기 "시작한" 시간일 때는 끝을 뜻하는 "까지"가 아니라 시작 조사 "부터"가 와야 해요!',
-        wrongSpeech: '땡! 비가 시작하는 시간은 아침부터가 맞아요!',
+        boardBanner: '팅~!! "아침까지 저녁까지?!" 뒤에 "저녁까지"가 이미 있잖아!! 💢',
+        wrongMsg: '문법 땡! 뒤에 끝 시점 "저녁까지"가 있으므로 앞의 시작 시간 "아침" 뒤에는 "부터"가 와야 해요!',
+        wrongSpeech: '땡! 아침부터 저녁까지 비가 와요가 맞아요!',
       },
       마다: {
-        boardBanner: '팅~!! "아침마다 비가 와요?!" 매일 아침 비만 오니?! 💢',
-        wrongMsg: '문법 땡! 반복이 아니라 오늘 비가 "언제 시작했는지"를 말할 때는 시작 조사 "부터"를 써야 해요!',
-        wrongSpeech: '땡! 시작 시간은 아침부터가 맞아요!',
+        boardBanner: '팅~!! "아침마다 저녁까지?!" 시작~끝 짝꿍은 "부터~까지"!! 💢',
+        wrongMsg: '문법 땡! "~부터 ~까지"가 짝꿍이에요! 뒤에 "저녁까지"가 있으므로 "아침부터"가 정답이에요!',
+        wrongSpeech: '땡! 아침부터 저녁까지 비가 와요가 맞아요!',
       },
     },
-    correctMsg: '🎉 정답! 시작하는 시간 "아침" 뒤에는 👉 "부터"가 정답! (아침부터 비가 와요.)',
-    correctSpeech: '정답! 아침부터 비가 와요!',
+    correctMsg: '🎉 정답! 시작 시간 "아침" + "저녁까지" 짝꿍은 👉 "부터"! (아침부터 저녁까지 비가 와요.)',
+    correctSpeech: '정답! 아침부터 저녁까지 비가 와요!',
   },
   {
     id: 'wolyoil',
     noun: '월요일',
-    predicate: '학교에 가요',
+    predicate: '금요일까지 학교에 가요',
     correctList: ['부터'],
     wrongFeedback: {
       까지: {
-        boardBanner: '팅~!! "월요일까지 학교에 가요?!" 새 주 시작은 "부터"!! 💢',
-        wrongMsg: '문법 땡! 등교를 "시작하는" 요일을 말할 때는 끝("까지")이 아니라 시작 조사 "부터"가 정답이에요!',
-        wrongSpeech: '땡! 월요일부터 학교에 가요가 맞아요!',
+        boardBanner: '팅~!! "월요일까지 금요일까지?!" 시작 요일은 "부터"!! 💢',
+        wrongMsg: '문법 땡! 뒤에 "금요일까지"가 이어지므로 시작 요일 "월요일" 뒤에는 "부터"가 와야 해요!',
+        wrongSpeech: '땡! 월요일부터 금요일까지 학교에 가요가 맞아요!',
       },
       마다: {
-        boardBanner: '팅~!! "월요일마다 학교에 가요?!" 월요일 하루만 가니?! 💢',
-        wrongMsg: '문법 땡! 월요일에 등교를 "시작한다"는 뜻이므로 반복("마다")이 아니라 시작 조사 "부터"를 써야 해요!',
-        wrongSpeech: '땡! 월요일부터 학교에 가요가 맞아요!',
+        boardBanner: '팅~!! "월요일마다 금요일까지?!" 어색한 비문!! 💢',
+        wrongMsg: '문법 땡! 뒤에 "금요일까지"가 있으니 기간의 시작을 뜻하는 "월요일부터"가 정답이에요!',
+        wrongSpeech: '땡! 월요일부터 금요일까지 학교에 가요가 맞아요!',
       },
     },
-    correctMsg: '🎉 정답! 시작하는 요일 "월요일" 뒤에는 👉 "부터"가 정답! (월요일부터 학교에 가요.)',
-    correctSpeech: '정답! 월요일부터 학교에 가요!',
+    correctMsg: '🎉 정답! 시작 요일 "월요일" + "금요일까지" 짝꿍은 👉 "부터"! (월요일부터 금요일까지 학교에 가요.)',
+    correctSpeech: '정답! 월요일부터 금요일까지 학교에 가요!',
   },
   {
     id: 'jeonyeok',
+    prefix: '오후부터',
     noun: '저녁',
     predicate: '숙제해요',
     correctList: ['까지'],
     wrongFeedback: {
       부터: {
-        boardBanner: '팅~!! "저녁부터 숙제해요?!" 숙제 끝나는 마감은 "까지"!! 💢',
-        wrongMsg: '문법 땡! 해 질 녘 저녁이 될 때까지 이어진다는 "끝·한계"를 말할 때는 "부터"가 아니라 "까지"가 정답이에요!',
-        wrongSpeech: '땡! 저녁까지 숙제해요가 맞아요!',
+        boardBanner: '팅~!! "오후부터 저녁부터?!" 앞에 "오후부터"가 이미 있잖아!! 💢',
+        wrongMsg: '문법 땡! 앞에 시작 "오후부터"가 나왔으니 끝 시점 "저녁" 뒤에는 반드시 "까지"가 와야 해요!',
+        wrongSpeech: '땡! 오후부터 저녁까지 숙제해요가 맞아요!',
       },
       마다: {
-        boardBanner: '팅~!! "저녁마다 숙제해요?!" 끝 시점을 말할 땐 "까지"!! 💢',
-        wrongMsg: '문법 땡! 언제까지 계속하는지 마감을 말할 때는 반복("마다")이 아니라 끝 조사 "까지"를 써야 해요!',
-        wrongSpeech: '땡! 저녁까지 숙제해요가 맞아요!',
+        boardBanner: '팅~!! "오후부터 저녁마다?!" 짝꿍은 "부터~까지"!! 💢',
+        wrongMsg: '문법 땡! 앞에 "오후부터"가 나왔으므로 끝 시점 "저녁까지"로 짝을 맞춰야 해요!',
+        wrongSpeech: '땡! 오후부터 저녁까지 숙제해요가 맞아요!',
       },
     },
-    correctMsg: '🎉 정답! 끝나는 시간 "저녁" 뒤에는 👉 "까지"가 정답! (저녁까지 숙제해요.)',
-    correctSpeech: '정답! 저녁까지 숙제해요!',
+    correctMsg: '🎉 정답! 시작("오후부터") + 끝("저녁") 뒤에는 👉 "까지"가 정답! (오후부터 저녁까지 숙제해요.)',
+    correctSpeech: '정답! 오후부터 저녁까지 숙제해요!',
   },
   {
     id: 'hakgyo',
@@ -1772,26 +1794,26 @@ export const UNIT_11_ITEMS: MultiParticleQuestionItem<Unit11NounId, Unit11To13Pa
   },
   {
     id: 'eodi',
-    prefix: '오늘 책을',
+    prefix: '1쪽부터',
     noun: '어디',
     predicate: '읽었어요?',
     correctList: ['까지'],
     wrongFeedback: {
       부터: {
-        boardBanner: '팅~!! "어디부터 읽었어요?!" 몇 쪽까지 읽었는지 묻잖아!! 💢',
-        wrongMsg: '문법 땡! 진도가 "도달한 끝 위치"를 물어볼 때는 "어디까지 읽었어요?"라고 물어야 자연스러워요!',
-        wrongSpeech: '땡! 오늘 책을 어디까지 읽었어요가 맞아요!',
+        boardBanner: '팅~!! "1쪽부터 어디부터?!" 앞에 "1쪽부터"가 이미 있잖아!! 💢',
+        wrongMsg: '문법 땡! 앞에 "1쪽부터"가 나왔으므로 도달한 끝 위치를 물을 때는 "어디까지"가 정답이에요!',
+        wrongSpeech: '땡! 1쪽부터 어디까지 읽었어요가 맞아요!',
       },
       마다: {
-        boardBanner: '휘이잉~!! "어디마다 읽었어요?!" 책장이 춤춘다!! 🚀',
-        wrongMsg: '비문 개그! "어디"에 "마다"를 붙이면 어색한 비문이 돼요! 표지판이 우주로 날아가 버렸어요!',
+        boardBanner: '휘이잉~!! "1쪽부터 어디마다?!" 책장이 춤춘다!! 🚀',
+        wrongMsg: '비문 개그! "어디"에 "마다"를 붙이면 비문이 돼요! 표지판이 우주로 날아가 버렸어요!',
         wrongSpeech: '으악! 어디마다는 비문이에요!',
         isSpaceGag: true,
         boardReplace: '표지판 슝!',
       },
     },
-    correctMsg: '🔥 보스 호응 정답! 도달한 끝 지점 호응 👉 "까지"! (오늘 책을 어디까지 읽었어요?)',
-    correctSpeech: '오늘 책을 어디까지 읽었어요?',
+    correctMsg: '🔥 보스 호응 정답! 시작("1쪽부터") + 끝 지점 호응 👉 "까지"! (1쪽부터 어디까지 읽었어요?)',
+    correctSpeech: '1쪽부터 어디까지 읽었어요?',
   },
 ];
 
@@ -1800,105 +1822,104 @@ export const UNIT_12_ITEMS: MultiParticleQuestionItem<Unit12NounId, Unit11To13Pa
   {
     id: 'ppang',
     noun: '빵',
-    predicate: '먹어요',
+    predicate: '우유를 먹어요',
     correctList: ['이나'],
     wrongFeedback: {
       나: {
-        boardBanner: '팅~!! "빵나 먹어요?!" 받침 ㅇ 방어막 발동!! 💢',
+        boardBanner: '팅~!! "빵나 우유를 먹어요?!" 받침 ㅇ 방어막 발동!! 💢',
         wrongMsg: '받침 ㅇ 방어막! "빵"에 받침 ㅇ이 있어요! 받침이 있는 말 뒤에는 "나"가 아니라 "이나"를 붙여야 해요!',
         wrongSpeech: '땡! 빵 끝엔 받침 이응이 있어서 빵이나가 맞아요!',
       },
       까지: {
-        boardBanner: '팅~!! "빵까지 먹어요?!" 하나 고를 땐 "이나"!! 💢',
-        wrongMsg: '문법 땡! 여러 가지 중에서 하나를 선택해 말할 때는 도착 조사 "까지"가 아니라 선택 조사 "이나"가 정답이에요!',
-        wrongSpeech: '땡! 빵이나 먹어요가 맞아요!',
+        boardBanner: '팅~!! "빵까지 우유를 먹어요?!" 둘 중 하나 선택은 "이나"!! 💢',
+        wrongMsg: '문법 땡! "빵"과 "우유" 둘 중 하나를 선택해 연결할 때는 "까지"가 비문이에요! 선택 조사 "이나"가 정답!',
+        wrongSpeech: '땡! 빵이나 우유를 먹어요가 맞아요!',
       },
     },
-    correctMsg: '🎉 정답! "빵" 끝에 받침 ㅇ이 있어서 선택 조사 👉 "이나"가 정답! (빵이나 먹어요.)',
-    correctSpeech: '정답! 빵이나 먹어요!',
+    correctMsg: '🎉 정답! "빵" 끝에 받침 ㅇ + 둘 중 선택 👉 "이나"가 정답! (빵이나 우유를 먹어요.)',
+    correctSpeech: '정답! 빵이나 우유를 먹어요!',
   },
   {
     id: 'mul',
     noun: '물',
-    predicate: '마셔요',
+    predicate: '주스를 마셔요',
     correctList: ['이나'],
     wrongFeedback: {
       나: {
-        boardBanner: '팅~!! "물나 마셔요?!" 받침 ㄹ 방어막 발동!! 💢',
+        boardBanner: '팅~!! "물나 주스를 마셔요?!" 받침 ㄹ 방어막 발동!! 💢',
         wrongMsg: '받침 ㄹ 방어막! "물"에 받침 ㄹ이 있어요! 받침이 있을 때는 선택 조사 "이나"가 와야 해요!',
         wrongSpeech: '땡! 물 끝엔 받침 리을이 있어서 물이나가 맞아요!',
       },
       까지: {
-        boardBanner: '팅~!! "물까지 마셔요?!" 목마를 때 선택은 "이나"!! 💢',
-        wrongMsg: '문법 땡! 다른 것 대신 물이라도 마시자고 고를 때는 선택 조사 "이나"가 정답이에요!',
-        wrongSpeech: '땡! 물이나 마셔요가 맞아요!',
+        boardBanner: '팅~!! "물까지 주스를 마셔요?!" 어색한 비문!! 💢',
+        wrongMsg: '문법 땡! "물"과 "주스"를 이어서 하나 고를 때는 "까지"는 비문이에요! 선택 조사 "이나"가 정답!',
+        wrongSpeech: '땡! 물이나 주스를 마셔요가 맞아요!',
       },
     },
-    correctMsg: '🎉 정답! "물" 끝에 받침 ㄹ이 있어서 선택 조사 👉 "이나"가 정답! (물이나 마셔요.)',
-    correctSpeech: '정답! 물이나 마셔요!',
+    correctMsg: '🎉 정답! "물" 끝에 받침 ㄹ + 둘 중 선택 👉 "이나"가 정답! (물이나 주스를 마셔요.)',
+    correctSpeech: '정답! 물이나 주스를 마셔요!',
   },
   {
     id: 'chaek',
     noun: '책',
-    predicate: '읽어요',
+    predicate: '만화를 읽어요',
     correctList: ['이나'],
     wrongFeedback: {
       나: {
-        boardBanner: '팅~!! "책나 읽어요?!" 받침 ㄱ 안 보여?! 💢',
+        boardBanner: '팅~!! "책나 만화를 읽어요?!" 받침 ㄱ 안 보여?! 💢',
         wrongMsg: '받침 ㄱ 방어막! "책" 끝에 받침 ㄱ이 있어서 "나"는 튕겨나가요! 받침이 있을 때는 "이나"가 와야 해요!',
         wrongSpeech: '땡! 책 끝엔 받침 기역이 있어서 책이나가 맞아요!',
       },
       까지: {
-        boardBanner: '팅~!! "책까지 읽어요?!" 심심할 때 고르는 건 "이나"!! 💢',
-        wrongMsg: '문법 땡! 여러 활동 중 책 읽기를 하나 고를 때는 "책이나 읽어요"라고 말해요!',
-        wrongSpeech: '땡! 책이나 읽어요가 맞아요!',
+        boardBanner: '팅~!! "책까지 만화를 읽어요?!" 말이 안 되잖아!! 💢',
+        wrongMsg: '문법 땡! "책"과 "만화" 중 하나를 고를 때는 "책이나 만화를 읽어요"가 문법에 맞아요!',
+        wrongSpeech: '땡! 책이나 만화를 읽어요가 맞아요!',
       },
     },
-    correctMsg: '🎉 정답! "책" 끝에 받침 ㄱ이 있어서 선택 조사 👉 "이나"가 정답! (책이나 읽어요.)',
-    correctSpeech: '정답! 책이나 읽어요!',
+    correctMsg: '🎉 정답! "책" 끝에 받침 ㄱ + 둘 중 선택 👉 "이나"가 정답! (책이나 만화를 읽어요.)',
+    correctSpeech: '정답! 책이나 만화를 읽어요!',
   },
   {
     id: 'sagwa',
     noun: '사과',
-    predicate: '주세요',
+    predicate: '배를 주세요',
     correctList: ['나'],
     wrongFeedback: {
       이나: {
-        boardBanner: '팅~!! "사과이나 주세요?!" 받침이 없는데 왜 "이나"?! 💢',
+        boardBanner: '팅~!! "사과이나 배를 주세요?!" 받침이 없는데 왜 "이나"?! 💢',
         wrongMsg: '문법 땡! "사과" 끝 글자 "과"에 받침이 없어요! 받침이 없을 때는 "이나"가 아니라 "나"가 와야 해요!',
         wrongSpeech: '땡! 사과에는 받침이 없어서 사과나가 맞아요!',
       },
       까지: {
-        boardBanner: '팅~!! "사과까지 주세요?!" 하나 고를 땐 "나"!! 💢',
-        wrongMsg: '문법 땡! 여러 과일 중 사과를 가볍게 골라 부탁할 때는 선택 조사 "나"를 써야 해요!',
-        wrongSpeech: '땡! 사과나 주세요가 맞아요!',
+        boardBanner: '팅~!! "사과까지 배를 주세요?!" 문장이 꼬였잖아!! 💢',
+        wrongMsg: '문법 땡! "사과"와 "배"를 선택해 연결할 때는 "까지"는 비문이에요! 선택 조사 "나"를 써야 해요!',
+        wrongSpeech: '땡! 사과나 배를 주세요가 맞아요!',
       },
     },
-    correctMsg: '🎉 정답! "사과" 끝에 받침이 없어서 선택 조사 👉 "나"가 정답! (사과나 주세요.)',
-    correctSpeech: '정답! 사과나 주세요!',
+    correctMsg: '🎉 정답! "사과" 끝에 받침 없음 + 둘 중 선택 👉 "나"가 정답! (사과나 배를 주세요.)',
+    correctSpeech: '정답! 사과나 배를 주세요!',
   },
   {
     id: 'beoseu',
-    prefix: '학교에',
     noun: '버스',
-    predicate: '타고 가요',
+    predicate: '지하철을 타고 가요',
     correctList: ['나'],
     wrongFeedback: {
       이나: {
-        boardBanner: '팅~!! "버스이나 타고 가요?!" 받침이 없잖아!! 💢',
+        boardBanner: '팅~!! "버스이나 지하철을?!" 받침이 없잖아!! 💢',
         wrongMsg: '문법 땡! "버스" 끝 글자 "스"에 받침이 없어요! 받침이 없을 때는 "나"가 와야 해요!',
         wrongSpeech: '땡! 버스에는 받침이 없어서 버스나가 맞아요!',
       },
       까지: {
-        boardBanner: '휘이잉~!! "학교에 버스까지 타고 가요?!" 버스가 학교 안으로 돌진!! 🚀',
-        wrongMsg: '비문 개그! 교통수단 중 버스를 선택해서 탄다는 뜻이므로 "버스나 타고 가요"가 맞아요!',
-        wrongSpeech: '으악! 버스가 교실로 들어가겠어요!',
+        boardBanner: '휘이잉~!! "버스까지 지하철을 타고 가요?!" 버스가 지하철에 탔어?! 🚀',
+        wrongMsg: '비문 개그! "버스"와 "지하철" 중 하나를 고를 때는 "버스나 지하철을 타고 가요"가 맞아요!',
+        wrongSpeech: '으악! 버스가 지하철에 타 버렸어!',
         isSpaceGag: true,
-        boardReplace: '버스 돌진!',
+        boardReplace: '버스 탑승!',
       },
     },
-    correctMsg: '🔥 보스 호응 정답! "버스" 받침 없음 + 교통수단 선택 👉 "나"! (학교에 버스나 타고 가요.)',
-    correctSpeech: '학교에 버스나 타고 가요!',
+    correctMsg: '🔥 보스 호응 정답! "버스" 받침 없음 + 교통수단 선택 👉 "나"! (버스나 지하철을 타고 가요.)',
+    correctSpeech: '버스나 지하철을 타고 가요!',
   },
 ];
 
@@ -1911,12 +1932,12 @@ export const UNIT_13_ITEMS: MultiParticleQuestionItem<Unit13NounId, Unit11To13Pa
     correctList: ['마다'],
     wrongFeedback: {
       부터: {
-        boardBanner: '팅~!! "날부터 운동해요?!" 어색한 표현!! 매일 반복은 "마다"!! 💢',
+        boardBanner: '팅~!! "날부터 운동해요?!" 어색한 비문!! 매일 반복은 "마다"!! 💢',
         wrongMsg: '문법 땡! "하루하루 빠짐없이 매일" 반복된다는 뜻은 "날 + 마다(날마다)"라고 해야 해요!',
         wrongSpeech: '땡! 매일 반복될 때는 날마다 운동해요가 맞아요!',
       },
       까지: {
-        boardBanner: '팅~!! "날까지 운동해요?!" 무슨 날인지 몰라!! 반복은 "마다"!! 💢',
+        boardBanner: '팅~!! "날까지 운동해요?!" 비문이야!! 반복은 "마다"!! 💢',
         wrongMsg: '문법 땡! "매일매일"이라는 반복 습관을 말할 때는 끝("까지")이 아니라 반복 조사 "마다"가 와야 해요!',
         wrongSpeech: '땡! 날마다 운동해요가 맞아요!',
       },
@@ -1926,63 +1947,65 @@ export const UNIT_13_ITEMS: MultiParticleQuestionItem<Unit13NounId, Unit11To13Pa
   },
   {
     id: 'achim',
+    prefix: '매일',
     noun: '아침',
-    predicate: '우유를 마셔요',
+    predicate: '우유를 한 잔씩 마셔요',
     correctList: ['마다'],
     wrongFeedback: {
       부터: {
-        boardBanner: '팅~!! "아침부터 우유를 마셔요?!" 매일 습관은 "마다"!! 💢',
-        wrongMsg: '문법 땡! 하루에 한 번씩 "매일 아침마다" 반복하는 습관을 말할 때는 반복 조사 "마다"가 정답이에요!',
-        wrongSpeech: '땡! 매일 습관은 아침마다 우유를 마셔요가 맞아요!',
+        boardBanner: '팅~!! "매일 아침부터 한 잔씩?!" 반복 습관은 "마다"!! 💢',
+        wrongMsg: '문법 땡! "매일" 하루에 "한 잔씩" 반복한다는 뜻이므로 시작("부터")이 아니라 반복 조사 "마다"가 정답이에요!',
+        wrongSpeech: '땡! 매일 아침마다 우유를 한 잔씩 마셔요가 맞아요!',
       },
       까지: {
-        boardBanner: '팅~!! "아침까지 우유를 마셔요?!" 밤새 우유만 마셨니?! 💢',
-        wrongMsg: '문법 땡! 밤새 마셨다는 뜻이 되어 버려요! "매일 아침"이라는 반복 뜻일 땐 "마다"가 와야 해요!',
-        wrongSpeech: '땡! 아침마다 우유를 마셔요가 맞아요!',
+        boardBanner: '팅~!! "매일 아침까지 한 잔씩?!" 어색한 비문!! 💢',
+        wrongMsg: '문법 땡! "매일" + "한 잔씩" 반복 습관을 말할 때는 끝("까지")이 아니라 "마다"가 와야 해요!',
+        wrongSpeech: '땡! 매일 아침마다 우유를 한 잔씩 마셔요가 맞아요!',
       },
     },
-    correctMsg: '🎉 정답! 매일 반복되는 시간 "아침" 뒤에는 👉 "마다"가 정답! (아침마다 우유를 마셔요.)',
-    correctSpeech: '정답! 아침마다 우유를 마셔요!',
+    correctMsg: '🎉 정답! 매일 반복되는 시간 "아침" 뒤에는 👉 "마다"가 정답! (매일 아침마다 우유를 한 잔씩 마셔요.)',
+    correctSpeech: '정답! 매일 아침마다 우유를 한 잔씩 마셔요!',
   },
   {
     id: 'jumal',
+    prefix: '매주',
     noun: '주말',
-    predicate: '도서관에 가요',
+    predicate: '늘 도서관에 가요',
     correctList: ['마다'],
     wrongFeedback: {
       부터: {
-        boardBanner: '팅~!! "주말부터 도서관에 가요?!" 토·일 내내 반복은 "마다"!! 💢',
-        wrongMsg: '문법 땡! 매주 주말이 돌아올 때마다 빠짐없이 간다는 뜻은 "주말마다"가 정답이에요!',
-        wrongSpeech: '땡! 주말마다 도서관에 가요가 맞아요!',
+        boardBanner: '팅~!! "매주 주말부터 늘?!" 반복 습관은 "마다"!! 💢',
+        wrongMsg: '문법 땡! "매주" + "늘" 반복된다는 뜻이므로 시작("부터")이 아니라 "주말마다"가 정답이에요!',
+        wrongSpeech: '땡! 매주 주말마다 늘 도서관에 가요가 맞아요!',
       },
       까지: {
-        boardBanner: '팅~!! "주말까지 도서관에 가요?!" 주말이 끝이 아니야!! 💢',
-        wrongMsg: '문법 땡! 끝 시점이 아니라 "매주 주말이면 늘"이라는 반복을 뜻할 땐 "마다"를 써야 해요!',
-        wrongSpeech: '땡! 주말마다 도서관에 가요가 맞아요!',
+        boardBanner: '팅~!! "매주 주말까지 늘?!" 어색한 비문!! 💢',
+        wrongMsg: '문법 땡! "매주" 돌아오는 주말마다 늘 간다는 반복 뜻이므로 "마다"를 써야 해요!',
+        wrongSpeech: '땡! 매주 주말마다 늘 도서관에 가요가 맞아요!',
       },
     },
-    correctMsg: '🎉 정답! 매주 반복되는 "주말" 뒤에는 👉 "마다"가 정답! (주말마다 도서관에 가요.)',
-    correctSpeech: '정답! 주말마다 도서관에 가요!',
+    correctMsg: '🎉 정답! 매주 반복되는 "주말" 뒤에는 👉 "마다"가 정답! (매주 주말마다 늘 도서관에 가요.)',
+    correctSpeech: '정답! 매주 주말마다 늘 도서관에 가요!',
   },
   {
     id: 'gyosil',
     noun: '교실',
-    predicate: '칠판이 있어요',
+    predicate: '칠판이 하나씩 있어요',
     correctList: ['마다'],
     wrongFeedback: {
       부터: {
-        boardBanner: '팅~!! "교실부터 칠판이 있어요?!" 모든 교실에 하나씩은 "마다"!! 💢',
-        wrongMsg: '문법 땡! 1반, 2반, 3반 "모든 교실 하나하나에 빠짐없이" 있다는 뜻일 때는 "마다"가 와야 해요!',
-        wrongSpeech: '땡! 모든 교실 빠짐없이는 교실마다가 맞아요!',
+        boardBanner: '팅~!! "교실부터 칠판이 하나씩?!" 모든 교실 각각은 "마다"!! 💢',
+        wrongMsg: '문법 땡! "하나씩" 모든 교실 각각에 빠짐없이 있다는 뜻일 때는 "교실마다"가 와야 해요!',
+        wrongSpeech: '땡! 교실마다 칠판이 하나씩 있어요가 맞아요!',
       },
       까지: {
-        boardBanner: '팅~!! "교실까지 칠판이 있어요?!" 교실 밖 복도에 있다니?! 💢',
-        wrongMsg: '문법 땡! "모든 교실에 각각" 칠판이 있다는 뜻이므로 "까지"가 아니라 "마다"가 정답이에요!',
-        wrongSpeech: '땡! 교실마다 칠판이 있어요가 맞아요!',
+        boardBanner: '팅~!! "교실까지 칠판이 하나씩?!" 어색한 비문!! 💢',
+        wrongMsg: '문법 땡! 모든 교실 각각에 칠판이 "하나씩" 있다는 뜻이므로 반복·포함 조사 "마다"가 정답이에요!',
+        wrongSpeech: '땡! 교실마다 칠판이 하나씩 있어요가 맞아요!',
       },
     },
-    correctMsg: '🎉 정답! "모든 교실에 빠짐없이"를 뜻할 때는 👉 "마다"가 정답! (교실마다 칠판이 있어요.)',
-    correctSpeech: '정답! 교실마다 칠판이 있어요!',
+    correctMsg: '🎉 정답! 모든 교실에 빠짐없이 "하나씩" 있을 때는 👉 "마다"! (교실마다 칠판이 하나씩 있어요.)',
+    correctSpeech: '정답! 교실마다 칠판이 하나씩 있어요!',
   },
   {
     id: 'saram',
@@ -2115,123 +2138,123 @@ export const UNIT_14_ITEMS: MultiParticleQuestionItem<Unit14NounId, Unit14To16Pa
   },
 ];
 
-// 15단원 (학습지 21단원: 부정 한정 ★ 밖에 + 없다/안) - "만" 오답 시 부정어 결합 규칙 안내
+// 15단원 (학습지 21단원: 부정 한정 ★ 밖에 + 없다/안) - "만" 오답 시 모순·비문 안내
 export const UNIT_15_ITEMS: MultiParticleQuestionItem<Unit15NounId, Unit14To16Particle>[] = [
   {
     id: 'hana',
-    prefix: '연필이',
+    prefix: '남은 연필이',
     noun: '하나',
     predicate: '없어요',
     correctList: ['밖에'],
     wrongFeedback: {
       만: {
-        boardBanner: '팅~!! 뒤에 "없어요"(부정어)가 왔네?! 짝꿍은 "밖에"!! 💢',
-        wrongMsg: '★ 부정어 결합 규칙! 뒤에 "없어요 / 안 ~" 같은 부정어가 오면 "만"이 아니라 "밖에"가 짝꿍이에요! (하나밖에 없어요 ✅ / 하나만 있어요 ✅)',
-        wrongSpeech: '땡! 뒤에 없어요 같은 부정어가 올 때는 하나밖에 없어요가 맞아요!',
+        boardBanner: '팅~!! "남은 연필이 하나만 없어요?!" 말이 앞뒤가 안 맞잖아!! 💢',
+        wrongMsg: '★ 부정어 결합 규칙! "남은 연필이" 뒤에 부정어 "없어요"가 오면 "하나밖에 없어요"만 문맥·문법에 맞아요!',
+        wrongSpeech: '땡! 남은 연필이 하나밖에 없어요가 맞아요!',
       },
       보다: {
-        boardBanner: '휘이잉~!! "연필이 하나보다 없어요?!" 비교가 아니잖아!! 🚀',
+        boardBanner: '휘이잉~!! "남은 연필이 하나보다 없어요?!" 비교가 아니잖아!! 🚀',
         wrongMsg: '비문 개그! 1개 남았다는 뜻인데 비교 조사 "보다"를 써서 연필이 우주로 날아가 버렸어요! 부정어 앞엔 "밖에"!',
         wrongSpeech: '으악! 하나보다 없어요는 말이 안 돼요!',
         isSpaceGag: true,
         boardReplace: '연필 발사!',
       },
     },
-    correctMsg: '★ 부정 한정 정답! 뒤에 부정어("없어요")가 와서 👉 "밖에"가 정답! (연필이 하나밖에 없어요.)',
-    correctSpeech: '정답! 연필이 하나밖에 없어요!',
+    correctMsg: '★ 부정 한정 정답! "남은 연필" + 부정어("없어요") 👉 "밖에"가 정답! (남은 연필이 하나밖에 없어요.)',
+    correctSpeech: '정답! 남은 연필이 하나밖에 없어요!',
   },
   {
     id: 'mul',
-    prefix: '집에',
+    prefix: '남은 음료가',
     noun: '물',
     predicate: '없어요',
     correctList: ['밖에'],
     wrongFeedback: {
       만: {
-        boardBanner: '팅~!! 뒤에 "없어요"(부정어)가 있잖아!! "밖에"를 써야지!! 💢',
-        wrongMsg: '★ 부정어 결합 규칙! "만"은 긍정("물만 있어요")과 어울리고, 뒤에 부정어("없어요")가 올 때는 반드시 "밖에"를 써야 해요!',
-        wrongSpeech: '땡! 뒤에 없어요가 있을 때는 물밖에 없어요가 맞아요!',
+        boardBanner: '팅~!! "남은 음료가 물만 없어요?!" 남았는데 왜 없어?! 💢',
+        wrongMsg: '★ 부정어 결합 규칙! 남은 음료가 오직 물뿐이라는 뜻에 "없어요"가 이어질 땐 반드시 "물밖에 없어요"예요!',
+        wrongSpeech: '땡! 남은 음료가 물밖에 없어요가 맞아요!',
       },
       보다: {
-        boardBanner: '휘이잉~!! "집에 물보다 없어요?!" 물컵이 날아가 버렸다!! 🚀',
+        boardBanner: '휘이잉~!! "남은 음료가 물보다 없어요?!" 물컵이 날아가 버렸다!! 🚀',
         wrongMsg: '비문 개그! 다른 음료는 없고 물만 남아 있다는 뜻이에요! 부정어 "없어요"의 짝꿍은 "밖에"!',
         wrongSpeech: '으악! 물보다 없어요가 무슨 말이야!',
         isSpaceGag: true,
         boardReplace: '물컵 발사!',
       },
     },
-    correctMsg: '★ 부정 한정 정답! 뒤에 부정어("없어요")와 찰떡궁합 👉 "밖에"가 정답! (집에 물밖에 없어요.)',
-    correctSpeech: '정답! 집에 물밖에 없어요!',
+    correctMsg: '★ 부정 한정 정답! "남은 음료" + 부정어("없어요") 👉 "밖에"가 정답! (남은 음료가 물밖에 없어요.)',
+    correctSpeech: '정답! 남은 음료가 물밖에 없어요!',
   },
   {
     id: 'na',
-    prefix: '교실에',
+    prefix: '남아 있는 사람은',
     noun: '나',
     predicate: '없어요',
     correctList: ['밖에'],
     wrongFeedback: {
       만: {
-        boardBanner: '팅~!! "나만 없어요"면 내가 없다는 반대 뜻이 돼 버려!! 💢',
-        wrongMsg: '★ 뜻 완전 달라짐 주의! "교실에 나만 없어요"는 내가 빠졌다는 뜻이고, 나 혼자만 있다는 뜻에 부정어 "없어요"를 쓸 땐 "나밖에 없어요"예요!',
-        wrongSpeech: '조심! 나만 없어요는 뜻이 반대예요! 나밖에 없어요가 맞아요!',
+        boardBanner: '팅~!! "남아 있는 사람은 나만 없어요?!" 앞뒤가 모순이잖아!! 💢',
+        wrongMsg: '★ 부정어 결합 규칙! 남아 있는 사람이 나 혼자뿐이라는 뜻에 "없어요"가 오면 "나밖에 없어요"만 맞아요!',
+        wrongSpeech: '땡! 남아 있는 사람은 나밖에 없어요가 맞아요!',
       },
       보다: {
-        boardBanner: '휘이잉~!! "교실에 나보다 없어요?!" 내가 우주로 날아갔다!! 🚀',
+        boardBanner: '휘이잉~!! "남아 있는 사람은 나보다 없어요?!" 내가 우주로 날아갔다!! 🚀',
         wrongMsg: '비문 개그! 비교 조사가 아니라 "나 말고 아무도 없다"는 뜻이므로 "밖에"가 와야 해요!',
         wrongSpeech: '으악! 나보다 없어요는 비문이에요!',
         isSpaceGag: true,
         boardReplace: '나 탈출!',
       },
     },
-    correctMsg: '★ 부정 한정 정답! "나 혼자뿐" + 부정어("없어요") 👉 "밖에"가 정답! (교실에 나밖에 없어요.)',
-    correctSpeech: '정답! 교실에 나밖에 없어요!',
+    correctMsg: '★ 부정 한정 정답! "남아 있는 사람" + 부정어("없어요") 👉 "밖에"가 정답! (남아 있는 사람은 나밖에 없어요.)',
+    correctSpeech: '정답! 남아 있는 사람은 나밖에 없어요!',
   },
   {
     id: 'sigan',
-    prefix: '조금',
+    prefix: '남은 건 이',
     noun: '시간',
     predicate: '없어요',
     correctList: ['밖에'],
     wrongFeedback: {
       만: {
-        boardBanner: '팅~!! "없어요"(부정어)와 함께 쓰려면 "밖에"가 짝꿍!! 💢',
-        wrongMsg: '★ 부정어 결합 규칙! 뒤에 "없어요"처럼 부정 표현이 이어질 때는 "만" 대신 "밖에"를 써야 자연스러워요!',
-        wrongSpeech: '땡! 뒤에 없어요가 올 때는 시간밖에 없어요가 맞아요!',
+        boardBanner: '팅~!! "남은 건 이 시간만 없어요?!" 말이 앞뒤가 모순이야!! 💢',
+        wrongMsg: '★ 부정어 결합 규칙! "남은 건 ~ 없어요" 구문에는 반드시 부정 한정 조사 "밖에"만 결합할 수 있어요!',
+        wrongSpeech: '땡! 남은 건 이 시간밖에 없어요가 맞아요!',
       },
       보다: {
         boardBanner: '휘이잉~!! "시간보다 없어요?!" 모래시계가 우주로 날아갔다!! 🚀',
-        wrongMsg: '비문 개그! 시간이 아주 적게 남았다는 뜻이라 비교 "보다"는 비문! 부정 한정 "밖에"가 정답이에요!',
+        wrongMsg: '비문 개그! 시간이 얼마 남지 않았다는 뜻이라 비교 "보다"는 비문! 부정 한정 "밖에"가 정답이에요!',
         wrongSpeech: '으악! 모래시계가 날아가 버렸어!',
         isSpaceGag: true,
         boardReplace: '모래시계 슝!',
       },
     },
-    correctMsg: '★ 부정 한정 정답! 뒤에 부정어("없어요")가 와서 👉 "밖에"가 정답! (조금 시간밖에 없어요.)',
-    correctSpeech: '정답! 조금 시간밖에 없어요!',
+    correctMsg: '★ 부정 한정 정답! "남은 건 ~" + 부정어("없어요") 👉 "밖에"가 정답! (남은 건 이 시간밖에 없어요.)',
+    correctSpeech: '정답! 남은 건 이 시간밖에 없어요!',
   },
   {
     id: 'ppang',
-    prefix: '아침에',
+    prefix: '먹을 게',
     noun: '빵',
-    predicate: '안 먹어요',
+    predicate: '없어요',
     isRedPredicate: true,
     correctList: ['밖에'],
     wrongFeedback: {
       만: {
-        boardBanner: '팅~!! "빵만 안 먹어요"는 빵 빼고 다 먹는다는 뜻이 돼!! 💢',
-        wrongMsg: '★ 뜻 완전 주의! "빵만 안 먹어요"는 빵을 싫어한다는 뜻! 오직 빵만 먹는다는 뜻에 부정 "안 먹어요"가 오면 "빵밖에 안 먹어요"예요!',
-        wrongSpeech: '조심! 빵만 안 먹어요는 뜻이 반대예요! 빵밖에 안 먹어요가 맞아요!',
+        boardBanner: '팅~!! "먹을 게 빵만 없어요?!" 앞뒤 뜻이 모순이야!! 💢',
+        wrongMsg: '★ 부정어 결합 규칙! "먹을 게 ~ 없어요" 구문에는 반드시 부정 한정 조사 "밖에"가 짝꿍이에요!',
+        wrongSpeech: '땡! 먹을 게 빵밖에 없어요가 맞아요!',
       },
       보다: {
-        boardBanner: '휘이잉~!! "아침에 빵보다 안 먹어요?!" 식빵이 날아갔다!! 🚀',
-        wrongMsg: '비문 개그! 비교가 아니라 "빵 이외에는 안 먹는다"는 뜻이므로 부정 한정 조사 "밖에"가 정답이에요!',
+        boardBanner: '휘이잉~!! "먹을 게 빵보다 없어요?!" 식빵이 날아갔다!! 🚀',
+        wrongMsg: '비문 개그! 비교가 아니라 "빵 이외에는 없다"는 뜻이므로 부정 한정 조사 "밖에"가 정답이에요!',
         wrongSpeech: '으악! 식빵이 우주로 날아가 버렸어!',
         isSpaceGag: true,
         boardReplace: '식빵 발사!',
       },
     },
-    correctMsg: '🔥 보스 부정 호응 정답! 부정어("안 먹어요")와 찰떡궁합 👉 "밖에"! (아침에 빵밖에 안 먹어요.)',
-    correctSpeech: '아침에 빵밖에 안 먹어요!',
+    correctMsg: '🔥 보스 부정 호응 정답! "먹을 게 ~" + 부정어("없어요") 👉 "밖에"! (먹을 게 빵밖에 없어요.)',
+    correctSpeech: '먹을 게 빵밖에 없어요!',
   },
 ];
 
@@ -2348,28 +2371,29 @@ export const UNIT_16_ITEMS: MultiParticleQuestionItem<Unit16NounId, Unit14To16Pa
 export const UNIT_17_ITEMS: MultiParticleQuestionItem<Unit17NounId, Unit17To19Particle>[] = [
   {
     id: 'tokki',
+    prefix: '동생이',
     noun: '토끼',
     predicate: '껑충 뛰어요',
     correctList: ['처럼', '같이'],
     wrongFeedback: {
       의: {
-        boardBanner: '팅~!! "토끼의 껑충 뛰어요?!" 소유가 아니라 비유잖아!! 💢',
-        wrongMsg: '문법 땡! "의"는 주인(소유)을 나타내는 말이에요! 토끼와 비슷하게 뛴다고 비유할 때는 "처럼"이나 "같이"가 정답!',
-        wrongSpeech: '땡! 토끼같이 껑충 뛰어요가 맞아요!',
+        boardBanner: '팅~!! "동생이 토끼의 껑충 뛰어요?!" 소유가 아니라 비유잖아!! 💢',
+        wrongMsg: '문법 땡! "의"는 주인(소유)을 나타내는 말이에요! 동생이 토끼와 비슷하게 뛴다고 비유할 때는 "처럼"이나 "같이"가 정답!',
+        wrongSpeech: '땡! 동생이 토끼같이 껑충 뛰어요가 맞아요!',
       },
       끼리: {
-        boardBanner: '휘이잉~!! "토끼끼리 껑충 뛰어요?!" 토끼들이 모여 있니?! 🚀',
-        wrongMsg: '비문 개그! "끼리"는 여럿이 함께 어울릴 때 써요! 토끼를 흉내 내듯 뛸 땐 비유 조사 "처럼/같이"가 와야 해요!',
-        wrongSpeech: '으악! 토끼끼리가 아니라 토끼같이가 맞지!',
+        boardBanner: '휘이잉~!! "동생이 토끼끼리 껑충 뛰어요?!" 동생이 토끼 떼니?! 🚀',
+        wrongMsg: '비문 개그! 주어 "동생이" 뒤에 "토끼끼리"는 비문이에요! 토끼를 흉내 내듯 뛸 땐 비유 조사 "처럼/같이"가 와야 해요!',
+        wrongSpeech: '으악! 동생이 토끼끼리는 비문이에요!',
         isSpaceGag: true,
         boardReplace: '토끼 점프!',
       },
     },
-    correctMsg: '🎉 정답! 비슷한 모습을 빗대어 말할 때는 👉 "처럼 / 같이"가 정답! (토끼같이 껑충 뛰어요.)',
-    correctSpeech: '정답! 토끼같이 껑충 뛰어요!',
+    correctMsg: '🎉 정답! 비슷한 모습을 빗대어 말할 때는 👉 "처럼 / 같이"가 정답! (동생이 토끼같이 껑충 뛰어요.)',
+    correctSpeech: '정답! 동생이 토끼같이 껑충 뛰어요!',
     correctMsgByChoice: {
-      처럼: '🎉 정답! 비슷한 모습을 빗대어 말할 때는 👉 "처럼"이 정답! (토끼처럼 껑충 뛰어요.)',
-      같이: '🎉 정답! 비슷한 모습을 빗대어 말할 때는 👉 "같이"도 정답! (토끼같이 껑충 뛰어요.)',
+      처럼: '🎉 정답! 비슷한 모습을 빗대어 말할 때는 👉 "처럼"이 정답! (동생이 토끼처럼 껑충 뛰어요.)',
+      같이: '🎉 정답! 비슷한 모습을 빗대어 말할 때는 👉 "같이"도 정답! (동생이 토끼같이 껑충 뛰어요.)',
     },
   },
   {
@@ -2524,54 +2548,55 @@ export const UNIT_18_ITEMS: MultiParticleQuestionItem<Unit18NounId, Unit17To19Pa
   },
   {
     id: 'na25',
+    prefix: '이것은',
     noun: '나',
-    predicate: '연필이 있어요',
+    predicate: '연필이에요',
     correctList: ['의'],
     transformedWord: '내',
     transformedHead: '내',
     transformedTail: '',
     wrongFeedback: {
       처럼: {
-        boardBanner: '팅~!! "나처럼 연필이 있어요?!" 연필 주인은 "내"! 💢',
-        wrongMsg: '★ 소유 변신 규칙! "나 + 의"가 만나면 줄여서 ★ "내"가 돼요! (내 연필이 있어요.)',
-        wrongSpeech: '땡! 나 더하기 의는 내! 내 연필이 있어요가 맞아요!',
+        boardBanner: '팅~!! "이것은 나처럼 연필이에요?!" 내가 연필이니?! 💢',
+        wrongMsg: '★ 소유 변신 규칙! "이것은 ~ 연필이에요"처럼 주인을 말할 때는 "나 + 의 -> 내"가 돼요! (이것은 내 연필이에요.)',
+        wrongSpeech: '땡! 나 더하기 의는 내! 이것은 내 연필이에요가 맞아요!',
       },
       끼리: {
-        boardBanner: '휘이잉~!! "나끼리 연필이 있어요?!" 나 혼자서는 "끼리" 불가!! 🚀',
+        boardBanner: '휘이잉~!! "이것은 나끼리 연필이에요?!" 나 혼자서는 "끼리" 불가!! 🚀',
         wrongMsg: '비문 개그! "끼리"는 여럿이 함께 있을 때만 써요! 연필 주인이 나일 때는 "나 + 의 -> 내"로 줄여 써야 해요!',
         wrongSpeech: '으악! 나 혼자서는 끼리를 못 써요!',
         isSpaceGag: true,
         boardReplace: '연필 발사!',
       },
     },
-    correctMsg: '★ 변신 성공! "나" + "의" 👉 "내"로 줄여 말해요! (내 연필이 있어요.)',
-    correctSpeech: '정답! 나 더하기 의는 내! 내 연필이 있어요!',
+    correctMsg: '★ 변신 성공! "나" + "의" 👉 "내"로 줄여 말해요! (이것은 내 연필이에요.)',
+    correctSpeech: '정답! 나 더하기 의는 내! 이것은 내 연필이에요!',
   },
   {
     id: 'neo25',
-    prefix: '와,',
+    prefix: '이것은',
     noun: '너',
-    predicate: '공책이 정말 크네!',
+    predicate: '공책이야!',
     correctList: ['의'],
     transformedWord: '네',
     transformedHead: '네',
     transformedTail: '',
     wrongFeedback: {
       처럼: {
-        boardBanner: '팅~!! "너처럼 공책이 정말 크네?!" 공책 주인은 "네"! 💢',
-        wrongMsg: '★ 소유 변신 규칙! "너 + 의"가 만나면 줄여서 ★ "네"가 돼요! (와, 네 공책이 정말 크네!)',
-        wrongSpeech: '땡! 너 더하기 의는 네! 와, 네 공책이 정말 크네가 맞아요!',
+        boardBanner: '팅~!! "이것은 너처럼 공책이야?!" 네가 공책이니?! 💢',
+        wrongMsg: '★ 소유 변신 규칙! "너 + 의"가 만나면 줄여서 ★ "네"가 돼요! (이것은 네 공책이야!)',
+        wrongSpeech: '땡! 너 더하기 의는 네! 이것은 네 공책이야가 맞아요!',
       },
       끼리: {
-        boardBanner: '휘이잉~!! "너끼리 공책이 정말 크네?!" 말이 안 되잖아!! 🚀',
+        boardBanner: '휘이잉~!! "이것은 너끼리 공책이야?!" 말이 안 되잖아!! 🚀',
         wrongMsg: '비문 개그! 공책 주인이 너일 때는 "너 + 의 -> 네"로 변신해요!',
         wrongSpeech: '으악! 너끼리 공책이 무슨 말이야!',
         isSpaceGag: true,
         boardReplace: '공책 비행!',
       },
     },
-    correctMsg: '★ 변신 성공! "너" + "의" 👉 "네"로 줄여 말해요! (와, 네 공책이 정말 크네!)',
-    correctSpeech: '정답! 너 더하기 의는 네! 와, 네 공책이 정말 크네!',
+    correctMsg: '★ 변신 성공! "너" + "의" 👉 "네"로 줄여 말해요! (이것은 네 공책이야!)',
+    correctSpeech: '정답! 너 더하기 의는 네! 이것은 네 공책이야!',
   },
   {
     id: 'jeo25',
@@ -2604,104 +2629,106 @@ export const UNIT_18_ITEMS: MultiParticleQuestionItem<Unit18NounId, Unit17To19Pa
 export const UNIT_19_ITEMS: MultiParticleQuestionItem<Unit19NounId, Unit17To19Particle>[] = [
   {
     id: 'chingu',
+    prefix: '우리',
     noun: '친구',
-    predicate: '놀아요',
+    predicate: '모여서 놀아요',
     correctList: ['끼리'],
     wrongFeedback: {
       처럼: {
-        boardBanner: '팅~!! "친구처럼 놀아요?!" 친구들끼리 함께 노는 건 "끼리"!! 💢',
-        wrongMsg: '문법 땡! 같은 반 친구들이 여럿이 함께 어울려 논다는 뜻이므로 무리·함께 조사 "끼리"가 정답이에요!',
-        wrongSpeech: '땡! 친구끼리 놀아요가 맞아요!',
+        boardBanner: '팅~!! "우리 친구처럼 모여서 놀아요?!" 모여서 노는 건 "끼리"!! 💢',
+        wrongMsg: '문법 땡! "우리" 친구들이 여럿이 "모여서" 함께 어울려 논다는 뜻이므로 무리 조사 "끼리"가 정답이에요!',
+        wrongSpeech: '땡! 우리 친구끼리 모여서 놀아요가 맞아요!',
       },
       의: {
-        boardBanner: '팅~!! "친구의 놀아요?!" 뒤에 물건(명사)이 없잖아!! 💢',
-        wrongMsg: '문법 땡! "의" 뒤에는 "친구의 공"처럼 명사가 와야 해요! 여럿이 함께 논다는 뜻은 "친구끼리"예요!',
-        wrongSpeech: '땡! 친구끼리 놀아요가 맞아요!',
+        boardBanner: '팅~!! "우리 친구의 모여서 놀아요?!" 동사 앞엔 "의" 불가!! 💢',
+        wrongMsg: '문법 땡! "의" 뒤에는 명사가 와야 해요! 여럿이 모여 함께 논다는 뜻은 "친구끼리"예요!',
+        wrongSpeech: '땡! 우리 친구끼리 모여서 놀아요가 맞아요!',
       },
     },
-    correctMsg: '🎉 정답! 같은 무리가 함께 어울릴 때는 👉 "끼리"가 정답! (친구끼리 놀아요.)',
-    correctSpeech: '정답! 친구끼리 놀아요!',
+    correctMsg: '🎉 정답! 같은 무리가 모여 어울릴 때는 👉 "끼리"가 정답! (우리 친구끼리 모여서 놀아요.)',
+    correctSpeech: '정답! 우리 친구끼리 모여서 놀아요!',
   },
   {
     id: 'uri',
+    prefix: '어른 없이',
     noun: '우리',
-    predicate: '이야기해요',
+    predicate: '모여 이야기해요',
     correctList: ['끼리'],
     wrongFeedback: {
       처럼: {
-        boardBanner: '팅~!! "우리처럼 이야기해요?!" 우리들끼리 도란도란은 "끼리"!! 💢',
-        wrongMsg: '문법 땡! 다른 사람 빼고 우리들끼리만 함께 이야기한다는 뜻이므로 "우리끼리"가 정답이에요!',
-        wrongSpeech: '땡! 우리끼리 이야기해요가 맞아요!',
+        boardBanner: '팅~!! "어른 없이 우리처럼 모여?!" 우리들끼리 모이는 건 "끼리"!! 💢',
+        wrongMsg: '문법 땡! "어른 없이" 우리들만 모여서 이야기한다는 뜻이므로 "우리끼리"가 정답이에요!',
+        wrongSpeech: '땡! 어른 없이 우리끼리 모여 이야기해요가 맞아요!',
       },
       의: {
-        boardBanner: '팅~!! "우리의 이야기해요?!" "이야기해요"는 동사야!! 💢',
-        wrongMsg: '문법 땡! 동사 "이야기해요" 앞에는 소유 "의"를 쓸 수 없어요! 함께 어울린다는 뜻의 "우리끼리"가 와야 해요!',
-        wrongSpeech: '땡! 우리끼리 이야기해요가 맞아요!',
+        boardBanner: '팅~!! "우리의 모여 이야기해요?!" 동사 앞엔 "의" 불가!! 💢',
+        wrongMsg: '문법 땡! 동사 "모여" 앞에는 소유 "의"를 쓸 수 없어요! 함께 어울린다는 뜻의 "우리끼리"가 와야 해요!',
+        wrongSpeech: '땡! 어른 없이 우리끼리 모여 이야기해요가 맞아요!',
       },
     },
-    correctMsg: '🎉 정답! "우리들끼리 함께"라는 뜻에는 👉 "끼리"가 정답! (우리끼리 이야기해요.)',
-    correctSpeech: '정답! 우리끼리 이야기해요!',
+    correctMsg: '🎉 정답! "우리들만 모여 함께"라는 뜻에는 👉 "끼리"가 정답! (어른 없이 우리끼리 모여 이야기해요.)',
+    correctSpeech: '정답! 어른 없이 우리끼리 모여 이야기해요!',
   },
   {
     id: 'namja',
     noun: '남자',
-    predicate: '축구를 해요',
+    predicate: '한 팀이 되어 축구를 해요',
     correctList: ['끼리'],
     wrongFeedback: {
       처럼: {
-        boardBanner: '팅~!! "남자처럼 축구를 해요?!" 남자아이들끼리 팀을 짠 거야!! 💢',
-        wrongMsg: '문법 땡! 남학생들이 같은 편으로 모여서 축구를 한다는 뜻이므로 무리 조사 "남자끼리"가 정답이에요!',
-        wrongSpeech: '땡! 남자끼리 축구를 해요가 맞아요!',
+        boardBanner: '팅~!! "남자처럼 한 팀이 되어?!" 같은 무리가 팀을 짤 땐 "끼리"!! 💢',
+        wrongMsg: '문법 땡! 남학생들이 모여 "한 팀이 되어" 축구를 한다는 뜻이므로 무리 조사 "남자끼리"가 정답이에요!',
+        wrongSpeech: '땡! 남자끼리 한 팀이 되어 축구를 해요가 맞아요!',
       },
       의: {
-        boardBanner: '팅~!! "남자의 축구를 해요?!" 말이 안 이어지잖아!! 💢',
-        wrongMsg: '문법 땡! "남자의" 뒤엔 물건이 와야 해요! 같은 무리끼리 함께한다는 뜻은 "남자끼리"예요!',
-        wrongSpeech: '땡! 남자끼리 축구를 해요가 맞아요!',
+        boardBanner: '팅~!! "남자의 한 팀이 되어?!" 말이 안 이어지잖아!! 💢',
+        wrongMsg: '문법 땡! 같은 무리가 모여 한 팀이 된다는 뜻은 "남자끼리"예요!',
+        wrongSpeech: '땡! 남자끼리 한 팀이 되어 축구를 해요가 맞아요!',
       },
     },
-    correctMsg: '🎉 정답! 같은 무리 "남자"가 함께 모일 때는 👉 "끼리"가 정답! (남자끼리 축구를 해요.)',
-    correctSpeech: '정답! 남자끼리 축구를 해요!',
+    correctMsg: '🎉 정답! 같은 무리 "남자"가 한 팀으로 모일 때는 👉 "끼리"! (남자끼리 한 팀이 되어 축구를 해요.)',
+    correctSpeech: '정답! 남자끼리 한 팀이 되어 축구를 해요!',
   },
   {
     id: 'yeoja',
     noun: '여자',
-    predicate: '춤을 춰요',
+    predicate: '모여서 춤을 춰요',
     correctList: ['끼리'],
     wrongFeedback: {
       처럼: {
-        boardBanner: '팅~!! "여자처럼 춤을 춰요?!" 여학생들끼리 신나게 추는 거야!! 💢',
-        wrongMsg: '문법 땡! 여학생들이 함께 모여 춤춘다는 뜻이므로 "여자끼리 춤을 춰요"가 정답이에요!',
-        wrongSpeech: '땡! 여자끼리 춤을 춰요가 맞아요!',
+        boardBanner: '팅~!! "여자처럼 모여서 춤을 춰요?!" 모여 추는 건 "끼리"!! 💢',
+        wrongMsg: '문법 땡! 여학생들이 함께 "모여서" 춤춘다는 뜻이므로 "여자끼리 모여서 춤을 춰요"가 정답이에요!',
+        wrongSpeech: '땡! 여자끼리 모여서 춤을 춰요가 맞아요!',
       },
       의: {
-        boardBanner: '팅~!! "여자의 춤을 춰요?!" 소유가 아니라 함께하는 무리 "끼리"!! 💢',
-        wrongMsg: '문법 땡! 여럿이 같은 무리로 함께 춘다는 뜻이므로 무리·함께 조사 "끼리"를 써야 해요!',
-        wrongSpeech: '땡! 여자끼리 춤을 춰요가 맞아요!',
+        boardBanner: '팅~!! "여자의 모여서 춤을 춰요?!" 동사 앞엔 "끼리"!! 💢',
+        wrongMsg: '문법 땡! 여럿이 같은 무리로 모여 함께 춘다는 뜻이므로 무리·함께 조사 "끼리"를 써야 해요!',
+        wrongSpeech: '땡! 여자끼리 모여서 춤을 춰요가 맞아요!',
       },
     },
-    correctMsg: '🎉 정답! 같은 무리 "여자"가 함께 어울릴 때는 👉 "끼리"가 정답! (여자끼리 춤을 춰요.)',
-    correctSpeech: '정답! 여자끼리 춤을 춰요!',
+    correctMsg: '🎉 정답! 같은 무리 "여자"가 모여 어울릴 때는 👉 "끼리"! (여자끼리 모여서 춤을 춰요.)',
+    correctSpeech: '정답! 여자끼리 모여서 춤을 춰요!',
   },
   {
     id: 'haksaeng',
-    prefix: '교실에서',
+    prefix: '선생님 없이',
     noun: '학생',
-    predicate: '공부해요',
+    predicate: '모여 공부해요',
     correctList: ['끼리'],
     wrongFeedback: {
       처럼: {
-        boardBanner: '팅~!! "학생처럼 공부해요?!" 학생들끼리 모둠 공부 중!! 💢',
-        wrongMsg: '문법 땡! 교실 안에서 학생들끼리 함께 모여 공부한다는 뜻이므로 "학생끼리"가 정답이에요!',
-        wrongSpeech: '땡! 교실에서 학생끼리 공부해요가 맞아요!',
+        boardBanner: '팅~!! "선생님 없이 학생처럼 모여?!" 학생들끼리 모둠 공부 중!! 💢',
+        wrongMsg: '문법 땡! "선생님 없이" 학생들만 모여 함께 공부한다는 뜻이므로 "학생끼리"가 정답이에요!',
+        wrongSpeech: '땡! 선생님 없이 학생끼리 모여 공부해요가 맞아요!',
       },
       의: {
-        boardBanner: '팅~!! "학생의 공부해요?!" 동사 앞엔 "끼리"!! 💢',
-        wrongMsg: '문법 땡! "공부해요"는 동사이므로 소유 "의" 불가! 여럿이 함께 공부하는 뜻의 "학생끼리"가 정답이에요!',
-        wrongSpeech: '땡! 교실에서 학생끼리 공부해요가 맞아요!',
+        boardBanner: '팅~!! "학생의 모여 공부해요?!" 동사 앞엔 "끼리"!! 💢',
+        wrongMsg: '문법 땡! 동사 앞에는 소유 "의" 불가! 여럿이 모여 공부하는 뜻의 "학생끼리"가 정답이에요!',
+        wrongSpeech: '땡! 선생님 없이 학생끼리 모여 공부해요가 맞아요!',
       },
     },
-    correctMsg: '🔥 보스 호응 정답! 장소 "교실에서" + 학생들끼리 함께 공부 👉 "끼리"! (교실에서 학생끼리 공부해요.)',
-    correctSpeech: '교실에서 학생끼리 공부해요!',
+    correctMsg: '🔥 보스 호응 정답! "선생님 없이" + 학생들만 모여 공부 👉 "끼리"! (선생님 없이 학생끼리 모여 공부해요.)',
+    correctSpeech: '선생님 없이 학생끼리 모여 공부해요!',
   },
 ];
 
@@ -2732,35 +2759,36 @@ export const UNIT_20_ITEMS: MultiParticleQuestionItem<Unit20NounId, Unit20To21Pa
   {
     id: 'seonsaengnim',
     noun: '선생님',
-    predicate: '말씀하세요',
+    predicate: '책을 읽으세요',
     correctList: ['께서'],
     wrongFeedback: {
       께: {
-        boardBanner: '팅~!! "선생님께 말씀하세요?!" 주어 높임은 "께서"!! 💢',
-        wrongMsg: '문법 구별! 선생님이 직접 말씀하시는 주어 자리이므로 대상 조사 "께"가 아니라 주어 높임 "께서"가 와야 해요!',
-        wrongSpeech: '땡! 선생님이 말씀하시는 주어니까 선생님께서가 맞아요!',
+        boardBanner: '팅~!! "선생님께 책을 읽으세요?!" 주어 높임은 "께서"!! 💢',
+        wrongMsg: '문법 구별! 선생님이 직접 책을 읽으시는 주어 자리이므로 대상 조사 "께"는 비문! 주어 높임 "께서"가 정답이에요!',
+        wrongSpeech: '땡! 선생님이 읽으시는 주어니까 선생님께서가 맞아요!',
       },
       야: {
-        boardBanner: '으악!! "선생님야 말씀하세요?!" 선생님한테 반말을?! 🚀',
+        boardBanner: '으악!! "선생님야 책을 읽으세요?!" 선생님한테 반말을?! 🚀',
         wrongMsg: '예절 경보 개그! 선생님께 "야"라고 부르면 대참사! 높임 주어 "께서"를 써야 해요!',
         wrongSpeech: '으악! 선생님한테 야라니 큰일 났어요!',
         isSpaceGag: true,
         boardReplace: '예절 경보!',
       },
     },
-    correctMsg: '★ 높임 주어 정답! 말씀하시는 분("선생님") 뒤에는 👉 "께서"가 정답! (선생님께서 말씀하세요.)',
-    correctSpeech: '정답! 선생님께서 말씀하세요!',
+    correctMsg: '★ 높임 주어 정답! 책을 읽으시는 분("선생님") 뒤에는 👉 "께서"가 정답! (선생님께서 책을 읽으세요.)',
+    correctSpeech: '정답! 선생님께서 책을 읽으세요!',
   },
   {
     id: 'bumonim',
+    prefix: '제가',
     noun: '부모님',
     predicate: '인사해요',
     correctList: ['께'],
     wrongFeedback: {
       께서: {
-        boardBanner: '팅~!! "부모님께서 인사해요?!" 내가 부모님께 드리는 인사잖아!! 💢',
-        wrongMsg: '문법 구별! 부모님이 인사하시는 게 아니라 "내가 부모님에게" 인사하는 대상 자리이므로 "부모님께"가 정답!',
-        wrongSpeech: '땡! 받는 대상 어른 뒤에는 부모님께 인사해요가 맞아요!',
+        boardBanner: '팅~!! "제가 부모님께서 인사해요?!" 주어가 둘이 됐잖아!! 💢',
+        wrongMsg: '문법 구별! 앞에 이미 주어 "제가"가 있어요! 인사를 받는 어른 대상 뒤에는 반드시 "부모님께"가 와야 해요!',
+        wrongSpeech: '땡! 제가 부모님께 인사해요가 맞아요!',
       },
       야: {
         boardBanner: '으악!! "부모님야 인사해요?!" 받침도 있고 반말 큰일!! 🚀',
@@ -2770,19 +2798,20 @@ export const UNIT_20_ITEMS: MultiParticleQuestionItem<Unit20NounId, Unit20To21Pa
         boardReplace: '예절 경보!',
       },
     },
-    correctMsg: '★ 높임 대상 정답! 존경하는 어른("~에게") 뒤에는 👉 "께"가 정답! (부모님께 인사해요.)',
-    correctSpeech: '정답! 부모님께 인사해요!',
+    correctMsg: '★ 높임 대상 정답! 주어 "제가" + 받는 어른("부모님") 뒤에는 👉 "께"! (제가 부모님께 인사해요.)',
+    correctSpeech: '정답! 제가 부모님께 인사해요!',
   },
   {
     id: 'halabeoji',
+    prefix: '제가',
     noun: '할아버지',
     predicate: '편지를 써요',
     correctList: ['께'],
     wrongFeedback: {
       께서: {
-        boardBanner: '팅~!! "할아버지께서 편지를 써요?!" 받는 대상은 "께"!! 💢',
-        wrongMsg: '문법 구별! 내가 할아버지에게 편지를 보내는 "대상"을 높일 때는 "께서"가 아니라 "할아버지께"가 와야 해요!',
-        wrongSpeech: '땡! 편지를 받는 분은 할아버지께가 맞아요!',
+        boardBanner: '팅~!! "제가 할아버지께서 편지를 써요?!" 주어가 둘이야!! 💢',
+        wrongMsg: '문법 구별! 이미 주어 "제가"가 있으므로 편지를 받는 대상 뒤에는 "께서"가 비문! "할아버지께"가 정답이에요!',
+        wrongSpeech: '땡! 제가 할아버지께 편지를 써요가 맞아요!',
       },
       야: {
         boardBanner: '으악!! "할아버지야 편지를 써요?!" 어른께 반말 경보!! 🚀',
@@ -2792,21 +2821,21 @@ export const UNIT_20_ITEMS: MultiParticleQuestionItem<Unit20NounId, Unit20To21Pa
         boardReplace: '예절 경보!',
       },
     },
-    correctMsg: '★ 높임 대상 정답! 편지를 받는 어른("할아버지") 뒤에는 👉 "께"가 정답! (할아버지께 편지를 써요.)',
-    correctSpeech: '정답! 할아버지께 편지를 써요!',
+    correctMsg: '★ 높임 대상 정답! 편지를 받는 어른("할아버지") 뒤에는 👉 "께"! (제가 할아버지께 편지를 써요.)',
+    correctSpeech: '정답! 제가 할아버지께 편지를 써요!',
   },
   {
     id: 'eoreun',
-    prefix: '공손히',
+    prefix: '제가 공손히',
     noun: '어른',
     predicate: '두 손으로 드려요',
     isRedPredicate: true,
     correctList: ['께'],
     wrongFeedback: {
       께서: {
-        boardBanner: '팅~!! "어른께서 두 손으로 드려요?!" 받는 어른 뒤엔 "께"!! 💢',
-        wrongMsg: '문법 구별! 물건을 받는 대상이 어른이므로 주어 "께서"가 아니라 높임 대상 조사 "어른께"가 정답이에요!',
-        wrongSpeech: '땡! 물건을 받으시는 어른 뒤에는 어른께가 맞아요!',
+        boardBanner: '팅~!! "제가 어른께서 드려요?!" 받는 어른 뒤엔 "께"!! 💢',
+        wrongMsg: '문법 구별! 이미 주어 "제가"가 있고 물건을 받는 대상이 어른이므로 높임 대상 조사 "어른께"가 정답이에요!',
+        wrongSpeech: '땡! 제가 공손히 어른께 두 손으로 드려요가 맞아요!',
       },
       야: {
         boardBanner: '으악!! "어른야 두 손으로 드려요?!" 예절 점수가 날아갔다!! 🚀',
@@ -2816,8 +2845,8 @@ export const UNIT_20_ITEMS: MultiParticleQuestionItem<Unit20NounId, Unit20To21Pa
         boardReplace: '예절 경보!',
       },
     },
-    correctMsg: '🔥 보스 높임 호응 정답! 서술어 "드려요" 받는 대상 👉 "께"! (공손히 어른께 두 손으로 드려요.)',
-    correctSpeech: '공손히 어른께 두 손으로 드려요!',
+    correctMsg: '🔥 보스 높임 호응 정답! 주어 "제가" + "드려요" 받는 대상 👉 "께"! (제가 공손히 어른께 두 손으로 드려요.)',
+    correctSpeech: '제가 공손히 어른께 두 손으로 드려요!',
   },
 ];
 
@@ -3181,18 +3210,18 @@ export const UNIT_S4_ITEMS: MultiParticleQuestionItem<SentenceNounId, ParticleCh
   },
   {
     id: 'chingu',
-    prefix: '엄마하고',
+    prefix: '제가',
     noun: '친구',
-    predicate: '가요.',
+    predicate: '선물을 줘요.',
     correctList: ['한테'],
     wrongFeedback: {
-      과: { boardBanner: '', wrongMsg: '', wrongSpeech: '친구에게 다가갈 때는 친구한테가 맞아요.' },
-      랑: { boardBanner: '', wrongMsg: '', wrongSpeech: '앞에 엄마하고가 있으니 친구한테 가요가 맞아요.' },
+      과: { boardBanner: '', wrongMsg: '', wrongSpeech: '선물을 받는 사람에게는 친구한테가 맞아요.' },
+      랑: { boardBanner: '', wrongMsg: '', wrongSpeech: '선물을 받는 대상 사람 뒤에는 친구한테가 맞아요.' },
       으로: { boardBanner: '', wrongMsg: '', wrongSpeech: '사람 대상에게는 친구한테가 맞아요.' },
       로: { boardBanner: '', wrongMsg: '', wrongSpeech: '사람 대상에게는 친구한테가 맞아요.' },
     },
-    correctMsg: '🎉 정답! 엄마하고 친구한테 가요.',
-    correctSpeech: '엄마하고 친구한테 가요.',
+    correctMsg: '🎉 정답! 제가 친구한테 선물을 줘요.',
+    correctSpeech: '제가 친구한테 선물을 줘요.',
   },
   {
     id: 'yeongeo',
@@ -3274,17 +3303,18 @@ export const UNIT_S5_ITEMS: MultiParticleQuestionItem<SentenceNounId, ParticleCh
   },
   {
     id: 'jumal',
+    prefix: '매주',
     noun: '주말',
-    predicate: '사과나 포도를 먹어요.',
+    predicate: '늘 사과나 포도를 먹어요.',
     correctList: ['마다'],
     wrongFeedback: {
-      부터: { boardBanner: '', wrongMsg: '', wrongSpeech: '매번 반복되는 주말에는 주말마다가 맞아요.' },
-      까지: { boardBanner: '', wrongMsg: '', wrongSpeech: '매번 반복되는 주말에는 주말마다가 맞아요.' },
+      부터: { boardBanner: '', wrongMsg: '', wrongSpeech: '매주 반복되는 주말에는 주말마다가 맞아요.' },
+      까지: { boardBanner: '', wrongMsg: '', wrongSpeech: '매주 반복되는 주말에는 주말마다가 맞아요.' },
       이나: { boardBanner: '', wrongMsg: '', wrongSpeech: '매주 반복될 때는 주말마다가 맞아요.' },
       나: { boardBanner: '', wrongMsg: '', wrongSpeech: '매주 반복될 때는 주말마다가 맞아요.' },
     },
-    correctMsg: '🎉 정답! 주말마다 사과나 포도를 먹어요.',
-    correctSpeech: '주말마다 사과나 포도를 먹어요.',
+    correctMsg: '🎉 정답! 매주 주말마다 늘 사과나 포도를 먹어요.',
+    correctSpeech: '매주 주말마다 늘 사과나 포도를 먹어요.',
   },
   {
     id: 'eonje',
@@ -3303,7 +3333,7 @@ export const UNIT_S5_ITEMS: MultiParticleQuestionItem<SentenceNounId, ParticleCh
   },
 ];
 
-// 23단원: 문장 만들기 6 (만, 밖에, 보다)
+// 23단원: 문장 만들기 6 (만, 밖에, 보다) — 같은 명사(너) 연속 배치 방지
 export const UNIT_S6_ITEMS: MultiParticleQuestionItem<SentenceNounId, ParticleChoice>[] = [
   {
     id: 'neo23',
@@ -3319,18 +3349,6 @@ export const UNIT_S6_ITEMS: MultiParticleQuestionItem<SentenceNounId, ParticleCh
     correctSpeech: '나는 너만 보여.',
   },
   {
-    id: 'neo23',
-    noun: '너',
-    predicate: '안 보여.',
-    correctList: ['밖에'],
-    wrongFeedback: {
-      만: { boardBanner: '', wrongMsg: '', wrongSpeech: '뒤에 부정어 안 보여가 있으니 너밖에가 짝꿍이에요.' },
-      보다: { boardBanner: '', wrongMsg: '', wrongSpeech: '안 보여 앞에는 너밖에가 맞아요.' },
-    },
-    correctMsg: '🎉 정답! 너밖에 안 보여.',
-    correctSpeech: '너밖에 안 보여.',
-  },
-  {
     id: 'nugu23',
     prefix: '이 세상',
     noun: '누구',
@@ -3342,6 +3360,19 @@ export const UNIT_S6_ITEMS: MultiParticleQuestionItem<SentenceNounId, ParticleCh
     },
     correctMsg: '🎉 정답! 이 세상 누구보다 널 사랑해.',
     correctSpeech: '이 세상 누구보다 널 사랑해.',
+  },
+  {
+    id: 'neo23',
+    prefix: '내 눈에 보이는 건',
+    noun: '너',
+    predicate: '없어.',
+    correctList: ['밖에'],
+    wrongFeedback: {
+      만: { boardBanner: '', wrongMsg: '', wrongSpeech: '보이는 건 ~ 없어 구문에는 너밖에가 짝꿍이에요.' },
+      보다: { boardBanner: '', wrongMsg: '', wrongSpeech: '부정어 없어 앞에는 너밖에가 맞아요.' },
+    },
+    correctMsg: '🎉 정답! 내 눈에 보이는 건 너밖에 없어.',
+    correctSpeech: '내 눈에 보이는 건 너밖에 없어.',
   },
   {
     id: 'eoje23',
@@ -3357,15 +3388,16 @@ export const UNIT_S6_ITEMS: MultiParticleQuestionItem<SentenceNounId, ParticleCh
   },
   {
     id: 'sarang',
+    prefix: '내가 아는 건',
     noun: '사랑',
-    predicate: '난 몰라.',
+    predicate: '없어.',
     correctList: ['밖에'],
     wrongFeedback: {
-      만: { boardBanner: '', wrongMsg: '', wrongSpeech: '뒤에 부정어 난 몰라가 있으니 사랑밖에가 짝꿍이에요.' },
-      보다: { boardBanner: '', wrongMsg: '', wrongSpeech: '난 몰라 앞에는 사랑밖에가 맞아요.' },
+      만: { boardBanner: '', wrongMsg: '', wrongSpeech: '내가 아는 건 ~ 없어 구문에는 사랑밖에가 짝꿍이에요.' },
+      보다: { boardBanner: '', wrongMsg: '', wrongSpeech: '부정어 없어 앞에는 사랑밖에가 맞아요.' },
     },
-    correctMsg: '🎉 정답! 사랑밖에 난 몰라.',
-    correctSpeech: '사랑밖에 난 몰라.',
+    correctMsg: '🎉 정답! 내가 아는 건 사랑밖에 없어.',
+    correctSpeech: '내가 아는 건 사랑밖에 없어.',
   },
 ];
 
@@ -3400,29 +3432,31 @@ export const UNIT_S7_ITEMS: MultiParticleQuestionItem<SentenceNounId, ParticleCh
   },
   {
     id: 'chingu',
+    prefix: '우리',
     noun: '친구',
-    predicate: '운동장에서 놀아요.',
+    predicate: '모여서 운동장에서 놀아요.',
     correctList: ['끼리'],
     wrongFeedback: {
-      의: { boardBanner: '', wrongMsg: '', wrongSpeech: '여럿이 함께 어울릴 때는 친구끼리가 맞아요.' },
-      을: { boardBanner: '', wrongMsg: '', wrongSpeech: '여럿이 함께 어울릴 때는 친구끼리가 맞아요.' },
-      처럼: { boardBanner: '', wrongMsg: '', wrongSpeech: '여럿이 함께 어울릴 때는 친구끼리가 맞아요.' },
+      의: { boardBanner: '', wrongMsg: '', wrongSpeech: '여럿이 모여 함께 어울릴 때는 친구끼리가 맞아요.' },
+      을: { boardBanner: '', wrongMsg: '', wrongSpeech: '여럿이 모여 함께 어울릴 때는 친구끼리가 맞아요.' },
+      처럼: { boardBanner: '', wrongMsg: '', wrongSpeech: '우리 친구들이 모여 놀 때는 친구끼리가 맞아요.' },
     },
-    correctMsg: '🎉 정답! 친구끼리 운동장에서 놀아요.',
-    correctSpeech: '친구끼리 운동장에서 놀아요.',
+    correctMsg: '🎉 정답! 우리 친구끼리 모여서 운동장에서 놀아요.',
+    correctSpeech: '우리 친구끼리 모여서 운동장에서 놀아요.',
   },
   {
     id: 'haksaeng',
+    prefix: '선생님 없이',
     noun: '학생',
-    predicate: '교실에서 공부해요.',
+    predicate: '모여 교실에서 공부해요.',
     correctList: ['끼리'],
     wrongFeedback: {
-      의: { boardBanner: '', wrongMsg: '', wrongSpeech: '학생들이 함께 공부할 때는 학생끼리가 맞아요.' },
-      을: { boardBanner: '', wrongMsg: '', wrongSpeech: '학생들이 함께 공부할 때는 학생끼리가 맞아요.' },
-      처럼: { boardBanner: '', wrongMsg: '', wrongSpeech: '학생들이 함께 공부할 때는 학생끼리가 맞아요.' },
+      의: { boardBanner: '', wrongMsg: '', wrongSpeech: '학생들이 모여 함께 공부할 때는 학생끼리가 맞아요.' },
+      을: { boardBanner: '', wrongMsg: '', wrongSpeech: '학생들이 모여 함께 공부할 때는 학생끼리가 맞아요.' },
+      처럼: { boardBanner: '', wrongMsg: '', wrongSpeech: '선생님 없이 모여 공부할 때는 학생끼리가 맞아요.' },
     },
-    correctMsg: '🎉 정답! 학생끼리 교실에서 공부해요.',
-    correctSpeech: '학생끼리 교실에서 공부해요.',
+    correctMsg: '🎉 정답! 선생님 없이 학생끼리 모여 교실에서 공부해요.',
+    correctSpeech: '선생님 없이 학생끼리 모여 교실에서 공부해요.',
   },
   {
     id: 'tokki',

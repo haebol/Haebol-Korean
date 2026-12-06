@@ -81,7 +81,7 @@ export const CompactUnitSelectButton: React.FC<CompactUnitSelectButtonProps> = (
     top: '-9999px',
     left: '-9999px',
     visibility: 'hidden',
-    zIndex: 90,
+    zIndex: 140,
   });
 
   const isGridPopover = popoverLayout === 'grid';
@@ -168,7 +168,7 @@ export const CompactUnitSelectButton: React.FC<CompactUnitSelectButtonProps> = (
       maxWidth: `${maxW}px`,
       maxHeight: `${Math.round(maxH)}px`,
       visibility: 'visible',
-      zIndex: 90,
+      zIndex: 140,
     });
   }, [align, isGridPopover, isTwin]);
 

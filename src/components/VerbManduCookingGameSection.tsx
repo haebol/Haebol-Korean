@@ -166,9 +166,18 @@ const SHAKER_PALETTES = [
 const MAX_COOK_STEPS = 5;
 const MAX_BURN_STEPS = 3;
 
+function fisherYatesShuffle<T>(arr: T[]): T[] {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
 function limitToThreeOptions(q: VerbEndingQuestion): VerbEndingQuestion {
   const distractors = q.options.filter((o) => o !== q.correctOption).slice(0, 2);
-  const options = [q.correctOption, ...distractors].sort(() => 0.5 - Math.random());
+  const options = fisherYatesShuffle([q.correctOption, ...distractors]);
   return { ...q, options };
 }
 
@@ -209,7 +218,7 @@ const ShakerBottleGraphic: React.FC<{
       }`}
     >
       {/* Unified Sculpted Pastel Patisserie Magic-Spice Jar Silhouette */}
-      <div className="relative w-[96px] h-[78px] sm:w-[132px] sm:h-[104px] flex items-center justify-center">
+      <div className="relative w-[106px] h-[86px] sm:w-[152px] sm:h-[120px] lg:w-[172px] lg:h-[136px] flex items-center justify-center">
         <svg
           viewBox="0 0 132 104"
           className="w-full h-full overflow-visible drop-shadow-[0_6px_12px_rgba(118,105,168,0.22)]"
@@ -364,8 +373,8 @@ const ShakerBottleGraphic: React.FC<{
         <span
           className={`pointer-events-none absolute inset-x-0 top-[53%] flex items-center justify-center font-black whitespace-nowrap leading-none tracking-tight ${
             isLongLabel
-              ? 'text-[12px] sm:text-[15px]'
-              : 'text-[13.5px] sm:text-[17.5px]'
+              ? 'text-[13px] sm:text-[17px] lg:text-[19px]'
+              : 'text-[15px] sm:text-[20px] lg:text-[22px]'
           } ${disabled ? 'line-through text-slate-400' : ''}`}
           style={{
             color: disabled ? undefined : pal.accent,
@@ -464,27 +473,49 @@ export const VerbManduCookingGameSection: React.FC<VerbManduCookingGameSectionPr
     if (happyTimerRef.current) clearTimeout(happyTimerRef.current);
   }, []);
 
+  const lastCardKeyRef = useRef<string | null>(null);
+
   const pickRandomSlots = useCallback((count: number): FloatingSlot[] => {
     const cornerPool = FLOATING_SLOTS.slice(0, 4);
     if (count <= 4) {
-      return [...cornerPool].sort(() => 0.5 - Math.random()).slice(0, count);
+      return fisherYatesShuffle(cornerPool).slice(0, count);
     }
-    return [...FLOATING_SLOTS].sort(() => 0.5 - Math.random()).slice(0, count);
+    return fisherYatesShuffle(FLOATING_SLOTS).slice(0, count);
   }, []);
 
-  const buildShuffledDeck = useCallback((unitId: VerbUnitType): VerbCardItem[] => {
-    const cards = VERB_CARDS_BY_UNIT[unitId] || VERB_CARDS_BY_UNIT.unit1;
-    const shuffled = [...cards].sort(() => 0.5 - Math.random());
-    if (shuffled.length < 15) {
-      return [...shuffled, ...cards, ...cards].sort(() => 0.5 - Math.random());
-    }
-    return shuffled;
-  }, []);
+  const buildShuffledDeck = useCallback(
+    (unitId: VerbUnitType, excludeFirstKey?: string | null): VerbCardItem[] => {
+      const cards = VERB_CARDS_BY_UNIT[unitId] || VERB_CARDS_BY_UNIT.unit1;
+      if (cards.length <= 1) return [...cards];
+
+      const deck: VerbCardItem[] = [];
+      let prevKey = excludeFirstKey ?? null;
+      const targetLength = Math.max(15, cards.length);
+
+      while (deck.length < targetLength) {
+        let batch = fisherYatesShuffle(cards);
+        if (prevKey && batch[0] && `${batch[0].id}:${batch[0].baseWord}` === prevKey) {
+          const swapIdx = batch.findIndex(
+            (c) => `${c.id}:${c.baseWord}` !== prevKey
+          );
+          if (swapIdx > 0) {
+            [batch[0], batch[swapIdx]] = [batch[swapIdx], batch[0]];
+          }
+        }
+        deck.push(...batch);
+        const last = batch[batch.length - 1];
+        prevKey = last ? `${last.id}:${last.baseWord}` : prevKey;
+      }
+
+      return deck;
+    },
+    []
+  );
 
   const startNewMandu = useCallback(
     (unitId: VerbUnitType, resetScoreAndStreak = false) => {
       clearAllTimers();
-      const deck = buildShuffledDeck(unitId);
+      const deck = buildShuffledDeck(unitId, lastCardKeyRef.current);
 
       setQueue(deck);
       setQueueIdx(0);
@@ -506,6 +537,7 @@ export const VerbManduCookingGameSection: React.FC<VerbManduCookingGameSectionPr
       }
 
       if (deck[0]) {
+        lastCardKeyRef.current = `${deck[0].id}:${deck[0].baseWord}`;
         const q = limitToThreeOptions(buildVerbEndingQuestion(unitId, deck[0]));
         setCurrentQuestion(q);
         setAssignedSlots(pickRandomSlots(q.options.length));
@@ -544,13 +576,14 @@ export const VerbManduCookingGameSection: React.FC<VerbManduCookingGameSectionPr
       let workingQueue = currentQueue;
       let idx = nextIndex;
       if (idx >= workingQueue.length) {
-        workingQueue = buildShuffledDeck(activeUnit);
+        workingQueue = buildShuffledDeck(activeUnit, lastCardKeyRef.current);
         setQueue(workingQueue);
         idx = 0;
       }
       setQueueIdx(idx);
       const nextCard = workingQueue[idx];
       if (nextCard) {
+        lastCardKeyRef.current = `${nextCard.id}:${nextCard.baseWord}`;
         const q = limitToThreeOptions(buildVerbEndingQuestion(activeUnit, nextCard));
         setCurrentQuestion(q);
         setAssignedSlots(pickRandomSlots(q.options.length));
@@ -784,8 +817,8 @@ export const VerbManduCookingGameSection: React.FC<VerbManduCookingGameSectionPr
     burnCount >= MAX_BURN_STEPS ? 1 : burnCount === 2 ? 0.78 : burnCount === 1 ? 0.42 : 0;
   const manduScale =
     manduExpression === 'burnt'
-      ? 0.84
-      : 0.72 + cookedCount * 0.144 + (isFever ? 0.06 : 0);
+      ? 0.88
+      : 0.82 + cookedCount * 0.085 + (isFever ? 0.04 : 0);
 
   const multiplierLabel = streak >= 3 ? '×2 FEVER' : streak === 2 ? '×1.5 COMBO' : null;
 
@@ -793,7 +826,7 @@ export const VerbManduCookingGameSection: React.FC<VerbManduCookingGameSectionPr
     <div className="w-full max-w-4xl lg:max-w-full mx-auto font-korean-gothic select-none">
       {/* MAIN LAVENDER PATISSERIE STEAMER KITCHEN STAGE */}
       <div
-        className={`relative h-[352px] sm:h-[500px] lg:h-[580px] rounded-lg bg-gradient-to-b from-[#F4EEFF] via-[#FBF7FF] to-[#EFE6FF] ${
+        className={`relative h-[396px] sm:h-[520px] lg:h-[580px] rounded-lg bg-gradient-to-b from-[#F4EEFF] via-[#FBF7FF] to-[#EFE6FF] ${
           isFever
             ? 'border-pink-400 shadow-[0_10px_28px_rgba(236,72,153,0.18)]'
             : 'border-[#B3ABD4] shadow-md'
@@ -962,7 +995,7 @@ export const VerbManduCookingGameSection: React.FC<VerbManduCookingGameSectionPr
           </div>
         )}
 
-        <div className="relative z-20 w-full flex-1 lg:flex-none lg:h-[476px] lg:my-auto flex flex-col items-center justify-between gap-0.5 sm:gap-1 pt-1.5 sm:pt-3 lg:pt-0">
+        <div className="relative z-20 w-full flex-1 lg:flex-none lg:h-[536px] lg:my-auto flex flex-col items-center justify-between gap-0.5 sm:gap-1 pt-1.5 sm:pt-3 lg:pt-1">
         {/* TOP SYMMETRIC CORNER INSTRUCTIONS + TOP-CENTER BADGE ALBUM BUTTON + RECIPE WORD CUE */}
         <div className="relative z-20 w-full max-w-[896px] mx-auto flex flex-col gap-0.5 sm:gap-1 shrink-0">
           <div className="w-full grid grid-cols-[1fr_auto_1fr] items-start gap-1.5 sm:gap-4 px-1 pt-0 sm:pt-0.5 pb-0">
@@ -1026,7 +1059,7 @@ export const VerbManduCookingGameSection: React.FC<VerbManduCookingGameSectionPr
 
         {/* FLOATING MAGIC SEASONING SHAKERS ZONE */}
         {currentQuestion && manduStatus === 'none' ? (
-          <div className="relative z-20 w-full min-h-[58px] sm:min-h-[96px] flex items-center justify-center gap-1.5 sm:gap-6 flex-wrap py-0 px-1">
+          <div className="relative z-20 w-full min-h-[82px] sm:min-h-[118px] lg:min-h-[138px] flex items-center justify-center gap-1 sm:gap-6 lg:gap-8 flex-wrap py-0 px-1">
             {currentQuestion.options.map((opt, idx) => {
               const slot = assignedSlots[idx] || FLOATING_SLOTS[idx % FLOATING_SLOTS.length];
               const isWrong = wrongAttempts.includes(opt);
@@ -1211,7 +1244,7 @@ export const VerbManduCookingGameSection: React.FC<VerbManduCookingGameSectionPr
                     : { duration: isFever ? 0.9 : 2.4, repeat: Infinity, ease: 'easeInOut' },
                 rotate: { duration: isFever ? 0.8 : 0.45, repeat: isFever ? Infinity : 0 },
               }}
-              className="relative z-20 -mb-5 sm:-mb-7 origin-bottom"
+              className="relative z-20 -mb-6 sm:-mb-8 lg:-mb-9 origin-bottom"
             >
               {/* Soft magical lavender-pink glow behind growing Mandu */}
               {!isManduBurnt && (
@@ -1225,7 +1258,7 @@ export const VerbManduCookingGameSection: React.FC<VerbManduCookingGameSectionPr
               )}
 
               <svg
-                className="relative z-10 w-14 h-13 sm:w-28 sm:h-26 overflow-visible drop-shadow-[0_4px_8px_rgba(118,105,168,0.2)]"
+                className="relative z-10 w-20 h-[76px] sm:w-36 sm:h-[134px] lg:w-40 lg:h-[148px] overflow-visible drop-shadow-[0_4px_8px_rgba(118,105,168,0.2)]"
                 viewBox="0 0 120 126"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"

@@ -1,4 +1,5 @@
 import express from 'express';
+import http from 'http';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -6,6 +7,53 @@ import { handleCfAdminAuthRequest } from './shared/cfAdminAuth.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+function getCliPort(): number | null {
+  const portFlagIdx = process.argv.indexOf('--port');
+  if (portFlagIdx !== -1 && process.argv[portFlagIdx + 1]) {
+    const cliPort = Number(process.argv[portFlagIdx + 1]);
+    if (Number.isInteger(cliPort) && cliPort > 0) {
+      return cliPort;
+    }
+  }
+  return null;
+}
+
+function getCandidatePorts(isDev: boolean): number[] {
+  const cliPort = getCliPort();
+  if (cliPort !== null) return [cliPort];
+
+  const envPort = Number(process.env.PORT);
+  const defaultAppPort = Number(process.env.DEFAULT_APP_PORT) || 3000;
+
+  if (isDev) {
+    return [Number.isInteger(envPort) && envPort > 0 ? envPort : defaultAppPort];
+  }
+
+  const ports: number[] = [];
+  if (Number.isInteger(envPort) && envPort > 0) {
+    ports.push(envPort);
+  }
+  if (!ports.includes(defaultAppPort)) {
+    ports.push(defaultAppPort);
+  }
+  if (!ports.includes(3000)) {
+    ports.push(3000);
+  }
+  return ports;
+}
+
+function resolveDistPath(): string {
+  const candidates = [
+    path.resolve(__dirname, 'dist'),
+    path.resolve(__dirname, '../dist'),
+    path.resolve(process.cwd(), 'dist'),
+  ];
+  return (
+    candidates.find((dir) => fs.existsSync(path.join(dir, 'index.html'))) ||
+    candidates[0]
+  );
+}
 
 async function loadLocalEnvFiles(): Promise<Record<string, string>> {
   try {
@@ -18,10 +66,11 @@ async function loadLocalEnvFiles(): Promise<Record<string, string>> {
 
 async function startServer() {
   const app = express();
-  const PORT = Number(process.env.PORT) || 3000;
-  const distPath = path.resolve(__dirname, 'dist');
+  const isDev = process.argv.includes('--dev');
+  const candidatePorts = getCandidatePorts(isDev);
+  const primaryPort = candidatePorts[0] || 3000;
+  const distPath = resolveDistPath();
   const indexHtmlPath = path.resolve(distPath, 'index.html');
-  const isDev = process.env.NODE_ENV === 'development';
   const fileEnv = isDev ? await loadLocalEnvFiles() : {};
 
   app.use(express.json({ limit: '16kb' }));
@@ -30,10 +79,10 @@ async function startServer() {
     res.status(200).send('OK');
   });
 
-  // Shared Cloudflare Worker admin auth handler for local dev (/api/admin/auth/*)
+  // Shared Cloudflare Worker admin auth handler (/api/admin/auth/*)
   app.use('/api/admin/auth', async (req, res) => {
     try {
-      const origin = `http://${req.headers.host || `localhost:${PORT}`}`;
+      const origin = `http://${req.headers.host || `localhost:${primaryPort}`}`;
       const fullUrl = new URL(req.originalUrl, origin).toString();
       const headers = new Headers();
 
@@ -111,11 +160,32 @@ async function startServer() {
     mountStaticSpa();
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(
-      `Server running on http://0.0.0.0:${PORT} (mode=${isDev ? 'development' : 'production'})`
-    );
-  });
+  let boundCount = 0;
+  let settledCount = 0;
+
+  for (const port of candidatePorts) {
+    const server = http.createServer(app);
+    server.on('error', (err: NodeJS.ErrnoException) => {
+      settledCount += 1;
+      if (err.code === 'EADDRINUSE' && candidatePorts.length > 1) {
+        console.warn(`Port ${port} is already in use; skipping.`);
+      } else {
+        console.error(`Failed to listen on port ${port}:`, err);
+      }
+      if (settledCount === candidatePorts.length && boundCount === 0) {
+        console.error('Unable to bind any server port.');
+        process.exit(1);
+      }
+    });
+
+    server.listen(port, '0.0.0.0', () => {
+      boundCount += 1;
+      settledCount += 1;
+      console.log(
+        `Server running on http://0.0.0.0:${port} (mode=${isDev ? 'development' : 'production'}, dist=${distPath})`
+      );
+    });
+  }
 }
 
 startServer().catch((err) => {

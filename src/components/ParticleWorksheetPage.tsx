@@ -1139,7 +1139,7 @@ export const ParticleWorksheetPage: React.FC<ParticleWorksheetPageProps> = ({
 
                 {/* Formula Blocks + Translation */}
                 <div className="w-[320px] sm:w-[375px] shrink-0 flex flex-col justify-center gap-1 min-w-0">
-                  <div className={`${formulaTextClass} font-black leading-[1.12] flex items-baseline flex-wrap gap-x-1`}>
+                  <div className={`${formulaTextClass} font-black leading-[1.15] flex items-center flex-wrap gap-x-1`}>
                     {row.blocks.map((block, bIdx) => (
                       <React.Fragment key={bIdx}>
                         {bIdx > 0 && (
@@ -1147,21 +1147,58 @@ export const ParticleWorksheetPage: React.FC<ParticleWorksheetPageProps> = ({
                             +
                           </span>
                         )}
-                        <span className="inline-block whitespace-nowrap">
-                          {block.segments.map((seg, sIdx) => (
-                            <span
-                              key={sIdx}
-                              className="whitespace-pre"
-                              style={{
-                                fontFamily: FONT_HAND,
-                                fontWeight: 900,
-                                WebkitTextStroke: '0.6px currentColor',
-                                color: seg.color,
-                              }}
-                            >
-                              {seg.text}
-                            </span>
-                          ))}
+                        <span className="inline-flex items-center whitespace-nowrap">
+                          {block.segments.map((seg, sIdx) => {
+                            const isRedParticle = seg.color.toUpperCase() === '#E03131';
+                            if (isRedParticle) {
+                              const match = seg.text.match(/^(.*?)([.?!]+)?$/);
+                              const coreParticle = match?.[1] ?? seg.text;
+                              const trailingPunct = match?.[2] ?? '';
+                              const boxWidthClass =
+                                coreParticle.length >= 3
+                                  ? 'w-[2.9em]'
+                                  : coreParticle.length === 2
+                                  ? 'w-[2.15em]'
+                                  : 'w-[1.4em]';
+
+                              return (
+                                <React.Fragment key={sIdx}>
+                                  <span
+                                    aria-label="조사 빈칸"
+                                    className={`inline-block ${boxWidthClass} h-[1.22em] border-[1.8px] border-slate-500 bg-white rounded-[4px] ml-[2px] mr-[1px] align-middle shrink-0`}
+                                  />
+                                  {trailingPunct && (
+                                    <span
+                                      className="whitespace-pre"
+                                      style={{
+                                        fontFamily: FONT_HAND,
+                                        fontWeight: 900,
+                                        WebkitTextStroke: '0.6px currentColor',
+                                        color: '#1E293B',
+                                      }}
+                                    >
+                                      {trailingPunct}
+                                    </span>
+                                  )}
+                                </React.Fragment>
+                              );
+                            }
+
+                            return (
+                              <span
+                                key={sIdx}
+                                className="whitespace-pre"
+                                style={{
+                                  fontFamily: FONT_HAND,
+                                  fontWeight: 900,
+                                  WebkitTextStroke: '0.6px currentColor',
+                                  color: seg.color,
+                                }}
+                              >
+                                {seg.text}
+                              </span>
+                            );
+                          })}
                         </span>
                       </React.Fragment>
                     ))}

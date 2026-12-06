@@ -20,7 +20,6 @@ import {
   BookOpen,
   Video,
   ArrowLeft,
-  Columns3,
   Upload,
   FileJson,
 } from 'lucide-react';
@@ -52,7 +51,15 @@ import {
   ScaledPreviewFrame,
   NaverBlogThumbnailCard,
   SeriesFirstFlashcardCaptureCard,
+  BlogThumbnailCustomization,
+  BlogThumbnailTitleBoldness,
+  BlogThumbnailBgTone,
 } from './AdminCaptureCards';
+import {
+  formatBlogTextForNaver,
+  copyFormattedBlogToClipboard,
+  parseInlineBoldSegments,
+} from '../utils/naverBlogFormatter';
 import { playCutePop } from '../utils/audio';
 import { AdminPrintAndReferenceTab } from './AdminPrintAndReferenceTab';
 import { SummaryShareBlogPanel } from './SummaryShareBlogPanel';
@@ -87,10 +94,17 @@ const VARIABLE_TOKENS = [
   '{{단원번호}}',
   '{{단원명}}',
   '{{대상언어}}',
+  '{{단원소개}}',
+  '{{어휘수}}',
   '{{어휘목록}}',
+  '{{핵심원리제목}}',
   '{{핵심규칙}}',
   '{{예문}}',
   '{{탐정찬스}}',
+  '{{학습지구성요약}}',
+  '{{앱메뉴명}}',
+  '{{관련글추천}}',
+  '{{추천태그}}',
 ];
 
 export const TeacherAdminStudioModal: React.FC<TeacherAdminStudioModalProps> = ({
@@ -144,8 +158,8 @@ export const TeacherAdminStudioModal: React.FC<TeacherAdminStudioModalProps> = (
   const [backupCopyDone, setBackupCopyDone] = useState(false);
 
   // Tool 2: Blog Studio State
-  const [blogSubMode, setBlogSubMode] = useState<'units' | 'summary_share'>('summary_share');
-  const [blogSeries, setBlogSeries] = useState<BlogSeriesType>('classroom');
+  const [blogSubMode, setBlogSubMode] = useState<'units' | 'summary_share'>('units');
+  const [blogSeries, setBlogSeries] = useState<BlogSeriesType>('verb');
   const [classroomChapter, setClassroomChapter] = useState<number>(1);
   const [verbUnit, setVerbUnit] = useState<VerbUnitType>('unit1');
   const [particleUnit, setParticleUnit] = useState<ParticleUnitId>('unit1');
@@ -164,12 +178,27 @@ export const TeacherAdminStudioModal: React.FC<TeacherAdminStudioModalProps> = (
   const [templateSavedNotice, setTemplateSavedNotice] = useState(false);
   const [copiedTitle, setCopiedTitle] = useState(false);
   const [copiedBody, setCopiedBody] = useState(false);
+  const [copiedAll, setCopiedAll] = useState(false);
+  const [copiedBodyPlain, setCopiedBodyPlain] = useState(false);
+  const [copiedTags, setCopiedTags] = useState(false);
+  const [customEditedTitle, setCustomEditedTitle] = useState<string | null>(null);
+  const [customEditedBody, setCustomEditedBody] = useState<string | null>(null);
+
+  // Chalkboard Thumbnail Text & Visual Customization
+  const [thumbKicker, setThumbKicker] = useState('');
+  const [thumbHeadline, setThumbHeadline] = useState('');
+  const [thumbSubline, setThumbSubline] = useState('');
+  const [thumbBadgeNote, setThumbBadgeNote] = useState('');
+  const [thumbTitleBoldness, setThumbTitleBoldness] =
+    useState<BlogThumbnailTitleBoldness>('current');
+  const [thumbBgTone, setThumbBgTone] = useState<BlogThumbnailBgTone>('current');
 
   // Capture Loading States
   const [capturingKey, setCapturingKey] = useState<string | null>(null);
   const [captureError, setCaptureError] = useState<string | null>(null);
 
-  // Off-screen clean capture refs
+  // Section scroll ref & off-screen clean capture refs
+  const thumbSectionRef = useRef<HTMLElement | null>(null);
   const thumbRef = useRef<HTMLDivElement | null>(null);
   const card1Ref = useRef<HTMLDivElement | null>(null);
   const card2Ref = useRef<HTMLDivElement | null>(null);
@@ -432,6 +461,36 @@ export const TeacherAdminStudioModal: React.FC<TeacherAdminStudioModalProps> = (
     return assembleBlogPost(savedTemplate, blogContext);
   }, [savedTemplate, blogContext]);
 
+  // Reset per-unit custom text edits & thumbnail title override when switching selection
+  useEffect(() => {
+    setCustomEditedTitle(null);
+    setCustomEditedBody(null);
+    setThumbKicker('');
+    setThumbHeadline('');
+    setThumbSubline('');
+  }, [blogSeries, activeUnitKey, targetLang, savedTemplate]);
+
+  const effectiveTitleText = customEditedTitle !== null ? customEditedTitle : assembledPost.title;
+  const effectiveBodyText = customEditedBody !== null ? customEditedBody : assembledPost.body;
+
+  const formattedNaverBlog = useMemo(
+    () => formatBlogTextForNaver(effectiveBodyText),
+    [effectiveBodyText]
+  );
+
+  const thumbCustomization: BlogThumbnailCustomization = useMemo(
+    () => ({
+      style: 'chalkboard',
+      kicker: thumbKicker,
+      headline: thumbHeadline,
+      subline: thumbSubline,
+      badgeNote: thumbBadgeNote,
+      titleBoldness: thumbTitleBoldness,
+      bgTone: thumbBgTone,
+    }),
+    [thumbKicker, thumbHeadline, thumbSubline, thumbBadgeNote, thumbTitleBoldness, thumbBgTone]
+  );
+
   const handleSaveTemplate = () => {
     playCutePop();
     saveBlogTemplate(draftTemplate);
@@ -449,15 +508,35 @@ export const TeacherAdminStudioModal: React.FC<TeacherAdminStudioModalProps> = (
     setTimeout(() => setTemplateSavedNotice(false), 2200);
   };
 
-  const handleCopyBlogText = async (which: 'title' | 'body') => {
+  const handleCopyBlogText = async (
+    which: 'title' | 'body_rich' | 'title_and_body' | 'body_plain' | 'tags'
+  ) => {
+    playCutePop();
     try {
-      await navigator.clipboard.writeText(which === 'title' ? assembledPost.title : assembledPost.body);
       if (which === 'title') {
+        await navigator.clipboard.writeText(effectiveTitleText);
         setCopiedTitle(true);
         setTimeout(() => setCopiedTitle(false), 1800);
-      } else {
-        setCopiedBody(true);
-        setTimeout(() => setCopiedBody(false), 1800);
+      } else if (which === 'body_rich') {
+        const res = await copyFormattedBlogToClipboard(effectiveBodyText);
+        if (res.ok) {
+          setCopiedBody(true);
+          setTimeout(() => setCopiedBody(false), 2200);
+        }
+      } else if (which === 'title_and_body') {
+        const res = await copyFormattedBlogToClipboard(effectiveBodyText, effectiveTitleText);
+        if (res.ok) {
+          setCopiedAll(true);
+          setTimeout(() => setCopiedAll(false), 2200);
+        }
+      } else if (which === 'body_plain') {
+        await navigator.clipboard.writeText(formattedNaverBlog.plainText);
+        setCopiedBodyPlain(true);
+        setTimeout(() => setCopiedBodyPlain(false), 1800);
+      } else if (which === 'tags' && blogContext) {
+        await navigator.clipboard.writeText(blogContext.hashtagsText);
+        setCopiedTags(true);
+        setTimeout(() => setCopiedTags(false), 1800);
       }
     } catch {
       // ignore
@@ -512,7 +591,7 @@ export const TeacherAdminStudioModal: React.FC<TeacherAdminStudioModalProps> = (
     }
   };
 
-  const handleBatchCapture4Cards = async () => {
+  const handleBatchCaptureAllCards = async () => {
     if (capturingKey) return;
     setCapturingKey('batch');
     setCaptureError(null);
@@ -1090,8 +1169,8 @@ export const TeacherAdminStudioModal: React.FC<TeacherAdminStudioModalProps> = (
                     : 'border-transparent text-slate-600 hover:text-slate-900'
                 }`}
               >
-                <Columns3 className="w-4 h-4" />
-                <span>단원·공개 관리 (3단)</span>
+                <Unlock className="w-4 h-4" />
+                <span>단원·공개 관리</span>
               </button>
 
               <button
@@ -1311,391 +1390,815 @@ export const TeacherAdminStudioModal: React.FC<TeacherAdminStudioModalProps> = (
               )}
 
               {/* ============================================================ */}
-              {/* TAB 2: 블로그 원고 & 이미지 자동 생산기                           */}
+              {/* TAB 2: 네이버 블로그 홍보 스튜디오 (형제앱 구성 + 4종 자동 캡처)   */}
               {/* ============================================================ */}
-              {activeTab === 'blog' && (
-                <div className="space-y-6">
-                  {/* 1. Series / Post Type Selector Bar */}
-                  <section className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            playCutePop();
-                            setBlogSubMode('summary_share');
-                          }}
-                          className={`px-3.5 py-2 rounded-md text-xs sm:text-sm font-black border cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
-                            blogSubMode === 'summary_share'
-                              ? 'bg-amber-500 text-white border-amber-600 shadow-xs'
-                              : 'bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100'
-                          }`}
-                        >
-                          🎁 ‘총정리표’ 무료 나눔 글 (8개국어)
-                        </button>
+              {activeTab === 'blog' && (() => {
+                const chapterAccent =
+                  blogSeries === 'classroom'
+                    ? '#D94A6B'
+                    : blogSeries === 'verb'
+                    ? '#7C3AED'
+                    : '#059669';
 
-                        {(
-                          [
-                            { id: 'classroom', label: '교실한국어 (25단원)', activeCls: 'bg-[#D94A6B] text-white border-[#D94A6B]' },
-                            { id: 'verb', label: '용언 활용 (30단원)', activeCls: 'bg-[#7E22CE] text-white border-[#7E22CE]' },
-                            { id: 'particle', label: '조사 결합 (30단원)', activeCls: 'bg-emerald-600 text-white border-emerald-600' },
-                          ] as { id: BlogSeriesType; label: string; activeCls: string }[]
-                        ).map((s) => (
-                          <button
-                            key={s.id}
-                            type="button"
-                            onClick={() => handleSelectSeries(s.id)}
-                            className={`px-3.5 py-2 rounded-md text-xs sm:text-sm font-black border cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
-                              blogSubMode === 'units' && blogSeries === s.id
-                                ? s.activeCls
-                                : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
-                            }`}
-                          >
-                            {s.label}
-                          </button>
-                        ))}
-                      </div>
-
-                      {blogSubMode === 'units' && blogSeries === 'classroom' && (
-                        <span className="px-2.5 py-1 rounded-md bg-rose-50 border border-rose-200 text-rose-800 text-[11px] font-bold">
-                          단원별 7개국어 컨셉 자동 로테이션 ({classroomChapter}단원 → {langMeta.flag} {langMeta.labelKo})
-                        </span>
-                      )}
-                    </div>
-
-                    {blogSubMode === 'units' && (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      {/* Unit Dropdown */}
-                      <div className="space-y-1">
-                        <label className="block text-xs font-black text-slate-700">
-                          단원 선택
-                        </label>
-                        {blogSeries === 'classroom' ? (
-                          <select
-                            value={classroomChapter}
-                            onChange={(e) => handleSelectClassroomChapter(Number(e.target.value))}
-                            className="w-full px-3 py-2 rounded-md border border-slate-300 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:border-slate-900"
-                          >
-                            {CHAPTER_LIST.map((c) => (
-                              <option key={c.ch} value={c.ch}>
-                                {c.ch}단원 · {c.icon} {getChapterCircledTitle(c.ch, targetLang)}
-                              </option>
-                            ))}
-                          </select>
-                        ) : blogSeries === 'verb' ? (
-                          <select
-                            value={verbUnit}
-                            onChange={(e) => setVerbUnit(e.target.value as VerbUnitType)}
-                            className="w-full px-3 py-2 rounded-md border border-slate-300 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:border-slate-900"
-                          >
-                            {VERB_UNIT_META.map((u) => (
-                              <option key={u.id} value={u.id}>
-                                {u.num}단원 · {u.label}
-                              </option>
-                            ))}
-                          </select>
-                        ) : (
-                          <select
-                            value={particleUnit}
-                            onChange={(e) => setParticleUnit(e.target.value as ParticleUnitId)}
-                            className="w-full px-3 py-2 rounded-md border border-slate-300 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:border-slate-900"
-                          >
-                            {PARTICLE_UNIT_META.map((u, idx) => (
-                              <option key={u.id} value={u.id}>
-                                {idx + 1}단원 · {u.circled} {u.title}
-                              </option>
-                            ))}
-                          </select>
-                        )}
-                      </div>
-
-                      {/* Language Selector */}
-                      <div className="space-y-1">
-                        <label className="block text-xs font-black text-slate-700">
-                          캡처 · 원고 대상 언어 {blogSeries === 'classroom' ? '(단원 이동 시 자동 순환 · 수동 변경 가능)' : '(선택 가능)'}
-                        </label>
-                        <select
-                          value={targetLang}
-                          onChange={(e) => setTargetLang(e.target.value as SupportedLanguage)}
-                          className="w-full px-3 py-2 rounded-md border border-slate-300 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:border-slate-900"
-                        >
-                          {SUPPORTED_LANGUAGES.map((m) => (
-                            <option key={m.code} value={m.code}>
-                              {m.flag} {m.labelKo} ({m.fullName})
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    </div>
-                    )}
-                  </section>
-
-                  {blogSubMode === 'summary_share' ? (
-                    <SummaryShareBlogPanel />
-                  ) : (
-                    <>
-                  {captureError && (
-                    <div className="px-4 py-2.5 rounded-md bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold flex items-center gap-2">
-                      <AlertCircle className="w-4 h-4 shrink-0" />
-                      <span>{captureError}</span>
-                    </div>
-                  )}
-
-                  {/* 2. 1000x1000 Thumbnail + Summary Grid */}
-                  <section className="grid grid-cols-1 lg:grid-cols-[360px_1fr] gap-5 items-start">
-                    {/* Left: 1:1 Thumbnail Preview */}
-                    <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs space-y-3">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-black text-slate-900">
-                          네이버 블로그 대표이미지 (1000×1000px)
-                        </span>
-                        <span className="text-[11px] font-bold text-slate-400">1:1 정사각형</span>
-                      </div>
-
-                      <div className="rounded-lg border border-slate-200 overflow-hidden bg-slate-50">
-                        <ScaledPreviewFrame targetWidth={1000} fixedHeight={1000}>
-                          <NaverBlogThumbnailCard
-                            series={blogSeries}
-                            unitKey={activeUnitKey}
-                            targetLang={targetLang}
-                          />
-                        </ScaledPreviewFrame>
-                      </div>
-
-                      <button
-                        type="button"
-                        disabled={Boolean(capturingKey)}
-                        onClick={() =>
-                          runCapture('thumb', thumbRef, `${filePrefix}_대표이미지_1000x1000.png`, {
-                            width: 1000,
-                            height: 1000,
-                          })
-                        }
-                        className="w-full py-2.5 px-3 rounded-md bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white text-xs sm:text-sm font-black flex items-center justify-center gap-2 cursor-pointer transition-colors"
-                      >
-                        {capturingKey === 'thumb' ? (
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                        ) : (
-                          <Download className="w-4 h-4" />
-                        )}
-                        <span>📸 대표이미지 PNG 저장</span>
-                      </button>
-                    </div>
-
-                    {/* Right: Blog Template Accordion & Draft Assembly */}
-                    <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-4">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <Sparkles className="w-4 h-4 text-rose-600" />
-                          <h3 className="text-sm sm:text-base font-black text-slate-900">
-                            블로그 제목 & 본문 초안 자동 조립기
+                return (
+                  <div className="max-w-5xl mx-auto space-y-6">
+                    {/* Top Studio Header Card (Matches Sibling App Crisp Framed Box) */}
+                    <section className="bg-white border-2 border-slate-950 p-4 sm:p-5 space-y-4 shadow-[4px_4px_0px_#0F172A]">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex items-center gap-2.5">
+                          <h3 className="text-lg sm:text-xl font-black text-slate-950 tracking-tight">
+                            네이버 블로그 홍보 스튜디오
                           </h3>
                         </div>
 
-                        <button
-                          type="button"
-                          onClick={() => setIsTemplateOpen((prev) => !prev)}
-                          className="px-3 py-1.5 rounded-md border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-black text-slate-800 flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
-                        >
-                          <span>내 기준 초안(템플릿) 설정</span>
-                          <ChevronDown
-                            className={`w-3.5 h-3.5 transition-transform ${
-                              isTemplateOpen ? 'rotate-180' : ''
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              playCutePop();
+                              setBlogSubMode(blogSubMode === 'summary_share' ? 'units' : 'summary_share');
+                            }}
+                            className={`px-3 py-2 border-2 border-slate-950 text-xs font-black cursor-pointer transition-colors whitespace-nowrap ${
+                              blogSubMode === 'summary_share'
+                                ? 'bg-amber-400 text-slate-950'
+                                : 'bg-amber-50 hover:bg-amber-100 text-slate-900'
                             }`}
-                          />
-                        </button>
+                          >
+                            {blogSubMode === 'summary_share' ? '← 단원별 글 작성으로' : '🎁 총정리표 무료 나눔 글'}
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              playCutePop();
+                              setActiveTab('print');
+                            }}
+                            style={{ backgroundColor: chapterAccent }}
+                            className="px-3.5 py-2 border-2 border-slate-950 text-white text-xs font-black flex items-center gap-1.5 cursor-pointer hover:opacity-95 whitespace-nowrap"
+                          >
+                            <Printer className="w-3.5 h-3.5" />
+                            <span>PDF·인쇄</span>
+                          </button>
+                        </div>
                       </div>
 
-                      {/* Collapsible Template Editor */}
-                      {isTemplateOpen && (
-                        <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200 space-y-3">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-xs font-black text-slate-800">
-                              사용 가능한 자동 치환 변수 (복사해 원하는 자리에 넣으세요)
-                            </span>
-                            {templateSavedNotice && (
-                              <span className="text-xs font-black text-emerald-700">
-                                ✓ 템플릿이 저장되었습니다
-                              </span>
-                            )}
+                      {blogSubMode === 'units' && (
+                        <div className="space-y-3">
+                          {/* Crisp 3-Series Selector Strip */}
+                          <div className="grid grid-cols-1 sm:grid-cols-3 border-2 border-slate-950 divide-y-2 sm:divide-y-0 sm:divide-x-2 divide-slate-950">
+                            <button
+                              type="button"
+                              onClick={() => handleSelectSeries('classroom')}
+                              className={`px-3 py-2.5 text-xs sm:text-[13px] font-black cursor-pointer transition-colors text-left ${
+                                blogSeries === 'classroom'
+                                  ? 'bg-[#D94A6B] text-white'
+                                  : 'bg-white text-slate-900 hover:bg-rose-50'
+                              }`}
+                            >
+                              <div>교실한국어</div>
+                              <div className={`text-[11px] font-bold ${blogSeries === 'classroom' ? 'text-rose-100' : 'text-slate-500'}`}>
+                                30단원 · 7개국어 순환
+                              </div>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => handleSelectSeries('verb')}
+                              className={`px-3 py-2.5 text-xs sm:text-[13px] font-black cursor-pointer transition-colors text-left ${
+                                blogSeries === 'verb'
+                                  ? 'bg-[#7C3AED] text-white'
+                                  : 'bg-white text-slate-900 hover:bg-purple-50'
+                              }`}
+                            >
+                              <div>용언 활용</div>
+                              <div className={`text-[11px] font-bold ${blogSeries === 'verb' ? 'text-purple-100' : 'text-slate-500'}`}>
+                                30단원 · 용언 마스터
+                              </div>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => handleSelectSeries('particle')}
+                              className={`px-3 py-2.5 text-xs sm:text-[13px] font-black cursor-pointer transition-colors text-left ${
+                                blogSeries === 'particle'
+                                  ? 'bg-[#059669] text-white'
+                                  : 'bg-white text-slate-900 hover:bg-emerald-50'
+                              }`}
+                            >
+                              <div>조사 결합</div>
+                              <div className={`text-[11px] font-bold ${blogSeries === 'particle' ? 'text-emerald-100' : 'text-slate-500'}`}>
+                                30단원 · 조사 마스터
+                              </div>
+                            </button>
                           </div>
 
-                          <div className="flex flex-wrap gap-1.5">
-                            {VARIABLE_TOKENS.map((tok) => (
-                              <button
-                                key={tok}
-                                type="button"
-                                onClick={() => navigator.clipboard?.writeText(tok)}
-                                title="클릭하여 변수 복사"
-                                className="px-2 py-0.5 rounded-sm bg-white border border-slate-300 hover:border-slate-500 text-[11px] font-bold text-slate-700 cursor-pointer"
+                          {/* Dark Unit Dropdown + Target Language Selector */}
+                          <div className="grid grid-cols-1 md:grid-cols-[1fr_240px] gap-2.5">
+                            {blogSeries === 'classroom' ? (
+                              <select
+                                value={classroomChapter}
+                                onChange={(e) => handleSelectClassroomChapter(Number(e.target.value))}
+                                className="w-full px-3.5 py-2.5 bg-slate-950 text-white border-2 border-slate-950 text-sm font-black focus:outline-none cursor-pointer"
                               >
-                                {tok}
-                              </button>
-                            ))}
-                          </div>
+                                {CHAPTER_LIST.map((c) => (
+                                  <option key={c.ch} value={c.ch}>
+                                    교실한국어 {c.ch}단원 · {c.icon} {getChapterCircledTitle(c.ch, targetLang)}
+                                  </option>
+                                ))}
+                              </select>
+                            ) : blogSeries === 'verb' ? (
+                              <select
+                                value={verbUnit}
+                                onChange={(e) => setVerbUnit(e.target.value as VerbUnitType)}
+                                className="w-full px-3.5 py-2.5 bg-slate-950 text-white border-2 border-slate-950 text-sm font-black focus:outline-none cursor-pointer"
+                              >
+                                {VERB_UNIT_META.map((u) => (
+                                  <option key={u.id} value={u.id}>
+                                    용언 {u.num}단원 · {u.label}
+                                  </option>
+                                ))}
+                              </select>
+                            ) : (
+                              <select
+                                value={particleUnit}
+                                onChange={(e) => setParticleUnit(e.target.value as ParticleUnitId)}
+                                className="w-full px-3.5 py-2.5 bg-slate-950 text-white border-2 border-slate-950 text-sm font-black focus:outline-none cursor-pointer"
+                              >
+                                {PARTICLE_UNIT_META.map((u, idx) => (
+                                  <option key={u.id} value={u.id}>
+                                    조사 {idx + 1}단원 · {u.circled} {u.title} ({u.grammar})
+                                  </option>
+                                ))}
+                              </select>
+                            )}
 
-                          <div className="space-y-1">
-                            <label className="block text-[11px] font-black text-slate-700">
-                              제목 템플릿
-                            </label>
-                            <input
-                              type="text"
-                              value={draftTemplate.titleTemplate}
-                              onChange={(e) =>
-                                setDraftTemplate((prev) => ({ ...prev, titleTemplate: e.target.value }))
-                              }
-                              className="w-full px-3 py-1.5 rounded-md border border-slate-300 bg-white text-xs font-bold text-slate-900"
-                            />
-                          </div>
-
-                          <div className="space-y-1">
-                            <label className="block text-[11px] font-black text-slate-700">
-                              본문 템플릿 (내 말투·문단 구조 저장 시 전 단원에 일괄 반영)
-                            </label>
-                            <textarea
-                              value={draftTemplate.bodyTemplate}
-                              onChange={(e) =>
-                                setDraftTemplate((prev) => ({ ...prev, bodyTemplate: e.target.value }))
-                              }
-                              rows={8}
-                              className="w-full p-2.5 rounded-md border border-slate-300 bg-white text-xs leading-relaxed text-slate-800"
-                            />
-                          </div>
-
-                          <div className="flex flex-wrap items-center justify-end gap-2">
-                            <button
-                              type="button"
-                              onClick={handleResetTemplate}
-                              className="px-3 py-1.5 rounded-md border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 flex items-center gap-1 cursor-pointer"
+                            <select
+                              value={targetLang}
+                              onChange={(e) => setTargetLang(e.target.value as SupportedLanguage)}
+                              aria-label="캡처 및 원고 대상 언어"
+                              className="w-full px-3 py-2.5 bg-white text-slate-950 border-2 border-slate-950 text-sm font-black focus:outline-none cursor-pointer"
                             >
-                              <RotateCcw className="w-3.5 h-3.5" />
-                              <span>기본값 복원</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={handleSaveTemplate}
-                              className="px-3.5 py-1.5 rounded-md bg-slate-900 hover:bg-slate-800 text-white text-xs font-black cursor-pointer"
-                            >
-                              💾 내 템플릿 저장 및 반영
-                            </button>
+                              {SUPPORTED_LANGUAGES.map((m) => (
+                                <option key={m.code} value={m.code}>
+                                  {m.flag} {m.labelKo} ({m.nativeName})
+                                </option>
+                              ))}
+                            </select>
                           </div>
                         </div>
                       )}
+                    </section>
 
-                      {/* Assembled Blog Title */}
-                      <div className="space-y-1.5">
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs font-black text-slate-700">자동 생성된 블로그 제목</span>
-                          <button
-                            type="button"
-                            onClick={() => handleCopyBlogText('title')}
-                            className="px-2.5 py-1 rounded-md bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-black flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
-                          >
-                            {copiedTitle ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
-                            <span>{copiedTitle ? '복사됨!' : '제목 복사'}</span>
-                          </button>
-                        </div>
-                        <input
-                          readOnly
-                          value={assembledPost.title}
-                          className="w-full px-3 py-2 rounded-md border border-slate-200 bg-slate-50 text-xs sm:text-sm font-bold text-slate-900"
-                        />
-                      </div>
-
-                      {/* Assembled Blog Body */}
-                      <div className="space-y-1.5">
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs font-black text-slate-700">
-                            자동 생성된 블로그 본문 (마크다운 기호 없는 순수 텍스트)
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => handleCopyBlogText('body')}
-                            className="px-3 py-1 rounded-md bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-black flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
-                          >
-                            {copiedBody ? <Check className="w-3 h-3 text-white" /> : <Copy className="w-3 h-3" />}
-                            <span>{copiedBody ? '본문 복사 완료!' : '본문 전체 복사'}</span>
-                          </button>
-                        </div>
-                        <textarea
-                          readOnly
-                          value={assembledPost.body}
-                          rows={12}
-                          className="w-full p-3 rounded-md border border-slate-200 bg-slate-50 text-xs leading-relaxed text-slate-800"
-                        />
-                      </div>
-                    </div>
-                  </section>
-
-                  {/* 3. 4 Series-Specific Clean Capture Cards */}
-                  <section className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div>
-                        <h3 className="text-sm sm:text-base font-black text-slate-900">
-                          시리즈별 실제 앱 화면 · 학습지 자동 캡처 카드 (4종)
-                        </h3>
-                        <p className="text-xs text-slate-500 mt-0.5">
-                          저장 버튼 UI가 제외된 깨끗한 원본 해상도 PNG로 저장됩니다.
-                        </p>
-                      </div>
-
-                      <button
-                        type="button"
-                        disabled={Boolean(capturingKey)}
-                        onClick={handleBatchCapture4Cards}
-                        className="px-3.5 py-2 rounded-md bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white text-xs font-black flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
-                      >
-                        {capturingKey === 'batch' ? (
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        ) : (
-                          <Download className="w-3.5 h-3.5" />
+                    {blogSubMode === 'summary_share' ? (
+                      <SummaryShareBlogPanel />
+                    ) : (
+                      <>
+                        {captureError && (
+                          <div className="px-4 py-2.5 border-2 border-rose-600 bg-rose-50 text-rose-900 text-xs font-black flex items-center gap-2">
+                            <AlertCircle className="w-4 h-4 shrink-0" />
+                            <span>{captureError}</span>
+                          </div>
                         )}
-                        <span>📦 4종 카드 모두 PNG 저장</span>
-                      </button>
-                    </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {captureSpecs.map((spec) => (
-                        <div
-                          key={spec.key}
-                          className="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 flex flex-col justify-between gap-3"
+                        {/* ====================================================== */}
+                        {/* SECTION 1: 1. 1:1 대표이미지 (형제앱 스타일 + 2가지 버전) */}
+                        {/* ====================================================== */}
+                        <section
+                          ref={thumbSectionRef}
+                          className="bg-white border-2 border-slate-950 p-4 sm:p-6 space-y-5 shadow-[4px_4px_0px_#0F172A]"
                         >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-black text-slate-800 truncate">
-                              {spec.title}
-                            </span>
+                          <div className="flex flex-wrap items-center justify-between gap-3">
+                            <h3 className="text-base sm:text-lg font-black text-slate-950">
+                              1. 1:1 대표이미지 ({blogContext?.unitNumberLabel})
+                            </h3>
+
+                            {/* Action Buttons (Matches Sibling App Screenshot 2) */}
+                            <div className="flex flex-wrap items-center gap-2">
+                              <button
+                                type="button"
+                                disabled={Boolean(capturingKey)}
+                                onClick={() =>
+                                  runCapture('thumb', thumbRef, `${filePrefix}_대표이미지_1000x1000.png`, {
+                                    width: 1000,
+                                    height: 1000,
+                                  })
+                                }
+                                className="px-3.5 py-2 bg-slate-950 hover:bg-slate-800 disabled:opacity-50 text-white border-2 border-slate-950 text-xs font-black flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                              >
+                                {capturingKey === 'thumb' ? (
+                                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                ) : (
+                                  <ImageIcon className="w-3.5 h-3.5" />
+                                )}
+                                <span>{blogContext?.unitNumberLabel} 대표 PNG 저장</span>
+                              </button>
+
+                              <button
+                                type="button"
+                                disabled={Boolean(capturingKey)}
+                                onClick={handleBatchCaptureAllCards}
+                                style={{ backgroundColor: chapterAccent }}
+                                className="px-3.5 py-2 hover:opacity-95 disabled:opacity-50 text-white border-2 border-slate-950 text-xs font-black flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                              >
+                                {capturingKey === 'batch' ? (
+                                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                ) : (
+                                  <Download className="w-3.5 h-3.5" />
+                                )}
+                                <span>4종 카드 모두 PNG</span>
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* 1:1 Preview + Customizer Side-by-Side (Stacked on Mobile like Screenshot 4) */}
+                          <div className="grid grid-cols-1 lg:grid-cols-[440px_1fr] gap-5 items-start">
+                            <div className="bg-slate-100 border-2 border-slate-300 p-3 space-y-2">
+                              <div className="border-2 border-slate-950 bg-white overflow-hidden">
+                                <ScaledPreviewFrame targetWidth={1000} fixedHeight={1000}>
+                                  <NaverBlogThumbnailCard
+                                    series={blogSeries}
+                                    unitKey={activeUnitKey}
+                                    targetLang={targetLang}
+                                    customization={thumbCustomization}
+                                  />
+                                </ScaledPreviewFrame>
+                              </div>
+                              <p className="text-center text-xs font-bold text-slate-500">
+                                1:1 정사각형 미리보기 (저장 시 1000×1000px PNG)
+                              </p>
+                            </div>
+
+                            {/* Crisp Thumbnail Text Customizer Card (Exact Match to Screenshot 4) */}
+                            <div className="border-2 border-slate-950 bg-white p-4 space-y-3.5">
+                              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200">
+                                <span className="text-sm font-black text-slate-950">
+                                  {blogContext?.unitNumberLabel} 대표이미지 문구 커스텀
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    playCutePop();
+                                    setThumbKicker('');
+                                    setThumbHeadline('');
+                                    setThumbSubline('');
+                                    setThumbBadgeNote('');
+                                    setThumbTitleBoldness('current');
+                                    setThumbBgTone('current');
+                                  }}
+                                  className="px-2.5 py-1.5 border border-slate-900 bg-white hover:bg-slate-100 text-xs font-black text-slate-900 flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                                >
+                                  <RotateCcw className="w-3 h-3" />
+                                  <span>자동추천 복원</span>
+                                </button>
+                              </div>
+
+                              {/* 메인 타이틀 진하기 (3단계) */}
+                              <div className="space-y-1.5">
+                                <label className="block text-xs font-black text-slate-700">
+                                  메인 타이틀 글씨 진하기
+                                </label>
+                                <div className="grid grid-cols-3 gap-1.5">
+                                  {(
+                                    [
+                                      { id: 'current', label: '현재' },
+                                      { id: 'bold', label: '더 진함' },
+                                      { id: 'extraBold', label: '더더 진함' },
+                                    ] as const
+                                  ).map((opt) => (
+                                    <button
+                                      key={opt.id}
+                                      type="button"
+                                      onClick={() => {
+                                        playCutePop();
+                                        setThumbTitleBoldness(opt.id);
+                                      }}
+                                      className={`py-1.5 px-2 border-2 text-xs font-black transition-colors cursor-pointer ${
+                                        thumbTitleBoldness === opt.id
+                                          ? 'border-slate-950 bg-slate-950 text-white'
+                                          : 'border-slate-300 bg-white hover:border-slate-900 text-slate-800'
+                                      }`}
+                                    >
+                                      {opt.label}
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
+
+                              {/* 칠판 배경 색상 톤 (챕터별 대표컬러 3단계) */}
+                              <div className="space-y-1.5">
+                                <label className="block text-xs font-black text-slate-700">
+                                  배경 색상 톤 (챕터 대표컬러)
+                                </label>
+                                <div className="grid grid-cols-3 gap-1.5">
+                                  {(
+                                    [
+                                      {
+                                        id: 'current',
+                                        label: '현재',
+                                        swatch:
+                                          blogSeries === 'classroom'
+                                            ? '#B5385E'
+                                            : blogSeries === 'verb'
+                                            ? '#564E78'
+                                            : '#2C584F',
+                                      },
+                                      {
+                                        id: 'pastel',
+                                        label: '옅은 파스텔',
+                                        swatch:
+                                          blogSeries === 'classroom'
+                                            ? '#D96B8D'
+                                            : blogSeries === 'verb'
+                                            ? '#8678B0'
+                                            : '#569083',
+                                      },
+                                      {
+                                        id: 'extraLight',
+                                        label: '더더 옅음',
+                                        swatch:
+                                          blogSeries === 'classroom'
+                                            ? '#EB98B1'
+                                            : blogSeries === 'verb'
+                                            ? '#ACA1D2'
+                                            : '#83BEB1',
+                                      },
+                                    ] as const
+                                  ).map((opt) => (
+                                    <button
+                                      key={opt.id}
+                                      type="button"
+                                      onClick={() => {
+                                        playCutePop();
+                                        setThumbBgTone(opt.id);
+                                      }}
+                                      className={`py-1.5 px-2 border-2 text-xs font-black flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                                        thumbBgTone === opt.id
+                                          ? 'border-slate-950 bg-slate-950 text-white'
+                                          : 'border-slate-300 bg-white hover:border-slate-900 text-slate-800'
+                                      }`}
+                                    >
+                                      <span
+                                        className="w-3 h-3 rounded-full border border-white/80 shrink-0"
+                                        style={{ backgroundColor: opt.swatch }}
+                                      />
+                                      <span className="truncate">{opt.label}</span>
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
+
+                              <div className="space-y-1">
+                                <label className="block text-xs font-black text-slate-700">
+                                  상단 컬러 배지 (비우면 시리즈·단원 자동)
+                                </label>
+                                <input
+                                  type="text"
+                                  value={thumbKicker}
+                                  onChange={(e) => setThumbKicker(e.target.value)}
+                                  placeholder={`${blogContext?.seriesName || '용언 활용'} · ${blogContext?.unitNumberLabel || '1단원'}`}
+                                  className="w-full px-3 py-2 border-2 border-slate-900 text-sm font-bold text-slate-950 focus:outline-none"
+                                />
+                              </div>
+
+                              <div className="space-y-1">
+                                <label className="block text-xs font-black text-slate-700">
+                                  메인 타이틀 (엔터로 1~2줄 크게)
+                                </label>
+                                <textarea
+                                  rows={2}
+                                  value={thumbHeadline}
+                                  onChange={(e) => setThumbHeadline(e.target.value)}
+                                  placeholder={blogContext?.unitTitle || '단원 제목 자동 적용'}
+                                  className="w-full px-3 py-2 border-2 border-slate-900 text-sm font-bold text-slate-950 focus:outline-none resize-none"
+                                />
+                              </div>
+
+                              <div className="space-y-1">
+                                <label className="block text-xs font-black text-slate-700">
+                                  보조 설명 문구
+                                </label>
+                                <input
+                                  type="text"
+                                  value={thumbSubline}
+                                  onChange={(e) => setThumbSubline(e.target.value)}
+                                  placeholder="예: 무료 학습지 PDF & 원어민 음성"
+                                  className="w-full px-3 py-2 border-2 border-slate-900 text-sm font-bold text-slate-950 focus:outline-none"
+                                />
+                              </div>
+
+                              <div className="space-y-1">
+                                <label className="block text-xs font-black text-slate-700">
+                                  하단 말풍선 · 강조 문구
+                                </label>
+                                <input
+                                  type="text"
+                                  value={thumbBadgeNote}
+                                  onChange={(e) => setThumbBadgeNote(e.target.value)}
+                                  placeholder="플래시카드 · 학습지 PDF 무료!"
+                                  className="w-full px-3 py-2 border-2 border-slate-900 text-sm font-bold text-slate-950 focus:outline-none"
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        </section>
+
+                        {/* ====================================================== */}
+                        {/* SECTION 2: 2. 블로그 제목 · 본문 원고 & 네이버 서식 복사 */}
+                        {/* ====================================================== */}
+                        <section className="bg-white border-2 border-slate-950 p-4 sm:p-6 space-y-5 shadow-[4px_4px_0px_#0F172A]">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <h3 className="text-base sm:text-lg font-black text-slate-950">
+                              2. 블로그 제목 · 본문 원고 ({blogContext?.unitNumberLabel})
+                            </h3>
+
                             <button
                               type="button"
-                              disabled={Boolean(capturingKey)}
-                              onClick={() =>
-                                runCapture(spec.key, spec.ref, spec.fileName, {
-                                  width: spec.targetWidth,
-                                })
-                              }
-                              className="px-2.5 py-1.5 rounded-md bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white text-[11px] font-black flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
+                              onClick={() => setIsTemplateOpen((prev) => !prev)}
+                              className="px-3 py-1.5 border-2 border-slate-900 bg-slate-50 hover:bg-slate-100 text-xs font-black text-slate-900 flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                             >
-                              {capturingKey === spec.key ? (
-                                <Loader2 className="w-3 h-3 animate-spin" />
-                              ) : (
-                                <Download className="w-3 h-3" />
-                              )}
-                              <span>PNG 저장</span>
+                              <span>공통 초안 템플릿 편집</span>
+                              <ChevronDown
+                                className={`w-3.5 h-3.5 transition-transform ${
+                                  isTemplateOpen ? 'rotate-180' : ''
+                                }`}
+                              />
                             </button>
                           </div>
 
-                          <div className="rounded-lg border border-slate-200 bg-white p-2 overflow-hidden">
-                            <ScaledPreviewFrame targetWidth={spec.targetWidth}>
-                              {spec.node}
-                            </ScaledPreviewFrame>
+                          {/* Collapsible Global Template Editor */}
+                          {isTemplateOpen && (
+                            <div className="p-4 bg-slate-50 border-2 border-slate-900 space-y-3">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="text-xs font-black text-slate-900">
+                                  자동 치환 변수 (🌙 소제목=19·굵게 / ### 소소제목=15·굵게 / **강조**=굵게)
+                                </span>
+                                {templateSavedNotice && (
+                                  <span className="text-xs font-black text-emerald-700">
+                                    ✓ 템플릿이 저장되었습니다
+                                  </span>
+                                )}
+                              </div>
+
+                              <div className="flex flex-wrap gap-1.5">
+                                {VARIABLE_TOKENS.map((tok) => (
+                                  <button
+                                    key={tok}
+                                    type="button"
+                                    onClick={() => navigator.clipboard?.writeText(tok)}
+                                    title="클릭하여 변수 복사"
+                                    className="px-2 py-0.5 bg-white border border-slate-400 hover:border-slate-900 text-[11px] font-bold text-slate-800 cursor-pointer"
+                                  >
+                                    {tok}
+                                  </button>
+                                ))}
+                              </div>
+
+                              <div className="space-y-1">
+                                <label className="block text-[11px] font-black text-slate-700">
+                                  공통 제목 템플릿
+                                </label>
+                                <input
+                                  type="text"
+                                  value={draftTemplate.titleTemplate}
+                                  onChange={(e) =>
+                                    setDraftTemplate((prev) => ({ ...prev, titleTemplate: e.target.value }))
+                                  }
+                                  className="w-full px-3 py-1.5 border border-slate-400 bg-white text-xs font-bold text-slate-900"
+                                />
+                              </div>
+
+                              <div className="space-y-1">
+                                <label className="block text-[11px] font-black text-slate-700">
+                                  공통 본문 템플릿 (저장 시 전 단원에 일괄 반영)
+                                </label>
+                                <textarea
+                                  value={draftTemplate.bodyTemplate}
+                                  onChange={(e) =>
+                                    setDraftTemplate((prev) => ({ ...prev, bodyTemplate: e.target.value }))
+                                  }
+                                  rows={9}
+                                  className="w-full p-2.5 border border-slate-400 bg-white text-xs leading-relaxed text-slate-800"
+                                />
+                              </div>
+
+                              <div className="flex flex-wrap items-center justify-end gap-2">
+                                <button
+                                  type="button"
+                                  onClick={handleResetTemplate}
+                                  className="px-3 py-1.5 border border-slate-900 bg-white hover:bg-slate-100 text-xs font-black text-slate-800 flex items-center gap-1 cursor-pointer"
+                                >
+                                  <RotateCcw className="w-3.5 h-3.5" />
+                                  <span>기본값 복원</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={handleSaveTemplate}
+                                  className="px-3.5 py-1.5 bg-slate-950 hover:bg-slate-800 text-white text-xs font-black cursor-pointer"
+                                >
+                                  내 템플릿 저장 및 반영
+                                </button>
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Blog Title Block (Matches Screenshot 5) */}
+                          <div className="space-y-2">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-sm font-black text-slate-900">블로그 제목</span>
+                              <button
+                                type="button"
+                                onClick={() => handleCopyBlogText('title')}
+                                className="px-3 py-1.5 border-2 border-slate-950 bg-white hover:bg-slate-100 text-slate-950 text-xs font-black flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                              >
+                                {copiedTitle ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                                <span>{copiedTitle ? '제목 복사됨!' : '제목 복사'}</span>
+                              </button>
+                            </div>
+                            <input
+                              type="text"
+                              value={effectiveTitleText}
+                              onChange={(e) => setCustomEditedTitle(e.target.value)}
+                              className="w-full px-3.5 py-3 border-2 border-slate-950 bg-white text-sm sm:text-base font-black text-slate-950 focus:outline-none"
+                            />
                           </div>
-                        </div>
-                      ))}
-                    </div>
-                  </section>
-                    </>
-                  )}
-                </div>
-              )}
+
+                          {/* Blog Body Controls (Exact Match to Screenshot 5) */}
+                          <div className="space-y-3">
+                            <div className="space-y-2">
+                              <div className="text-xs sm:text-sm font-black text-slate-900">
+                                블로그 본문 (소제목 19px·굵게 / 소소제목 15px·굵게 / 본문 15px / 소제목 1줄·문단 2줄 간격 · 🌙, ###, ** 자동 서식 변환)
+                              </div>
+
+                              <div className="flex flex-wrap items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => handleCopyBlogText('body_rich')}
+                                  className="px-3.5 py-2 border-2 border-slate-950 bg-white hover:bg-slate-100 text-slate-950 text-xs sm:text-sm font-black flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                                >
+                                  {copiedBody ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
+                                  <span>{copiedBody ? '서식 복사 완료!' : '본문복사'}</span>
+                                </button>
+
+                                <button
+                                  type="button"
+                                  onClick={() => handleCopyBlogText('title_and_body')}
+                                  className="px-4 py-2 border-2 border-slate-950 bg-slate-950 hover:bg-slate-800 text-white text-xs sm:text-sm font-black flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                                >
+                                  {copiedAll ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+                                  <span>{copiedAll ? '제목+본문 복사 완료!' : '제목+본문 한번에 복사'}</span>
+                                </button>
+
+                                <button
+                                  type="button"
+                                  onClick={() => handleCopyBlogText('body_plain')}
+                                  className="px-3 py-2 border border-slate-400 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                                >
+                                  {copiedBodyPlain ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                                  <span>{copiedBodyPlain ? '복사됨' : '텍스트만'}</span>
+                                </button>
+
+                                {(customEditedBody !== null || customEditedTitle !== null) && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setCustomEditedTitle(null);
+                                      setCustomEditedBody(null);
+                                    }}
+                                    className="px-3 py-2 border border-slate-400 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                                  >
+                                    <RotateCcw className="w-3.5 h-3.5" />
+                                    <span>자동 초안 복원</span>
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+
+                            {/* Side-by-Side Editor + Live Naver Paste Preview (Screenshots 5 & 1) */}
+                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                              <div className="space-y-1.5">
+                                <div className="text-xs font-bold text-slate-600">
+                                  원고 편집 (🌙 소제목, ### 소소제목, **강조** 입력 가능)
+                                </div>
+                                <textarea
+                                  value={effectiveBodyText}
+                                  onChange={(e) => setCustomEditedBody(e.target.value)}
+                                  rows={18}
+                                  className="w-full p-3.5 border-2 border-slate-950 bg-white text-[13.5px] leading-relaxed text-slate-900 focus:outline-none resize-y"
+                                />
+                              </div>
+
+                              <div className="space-y-1.5">
+                                <div style={{ color: chapterAccent }} className="text-xs font-black">
+                                  네이버 블로그 붙여넣기 미리보기 (19px 소제목 · 15px 소소제목/본문 · 1줄/2줄 간격)
+                                </div>
+                                <div className="w-full h-[440px] overflow-y-auto p-5 border-2 border-slate-950 bg-white text-[#222222]">
+                                  {formattedNaverBlog.blocks.map((block, bIdx) => (
+                                    <React.Fragment key={bIdx}>
+                                      {bIdx > 0 && block.gapBefore === 1 && (
+                                        <div className="h-[27px]" aria-hidden="true" />
+                                      )}
+                                      {bIdx > 0 && block.gapBefore === 2 && (
+                                        <div className="h-[54px]" aria-hidden="true" />
+                                      )}
+                                      {block.kind === 'h2' ? (
+                                        <p
+                                          style={{ fontSize: '19px', fontWeight: 700, lineHeight: 1.65 }}
+                                          className="text-[#111111]"
+                                        >
+                                          {block.lines.join(' ')}
+                                        </p>
+                                      ) : block.kind === 'h3' ? (
+                                        <p
+                                          style={{ fontSize: '15px', fontWeight: 700, lineHeight: 1.8 }}
+                                          className="text-slate-950"
+                                        >
+                                          {block.lines.join(' ')}
+                                        </p>
+                                      ) : (
+                                        <div>
+                                          {block.lines.map((line, lIdx) => (
+                                            <p
+                                              key={lIdx}
+                                              style={{ fontSize: '15px', fontWeight: 400, lineHeight: 1.8 }}
+                                              className="text-[#222222]"
+                                            >
+                                              {parseInlineBoldSegments(line).map((seg, sIdx) =>
+                                                seg.bold ? (
+                                                  <strong key={sIdx} className="font-bold text-slate-950">
+                                                    {seg.text}
+                                                  </strong>
+                                                ) : (
+                                                  <React.Fragment key={sIdx}>{seg.text}</React.Fragment>
+                                                )
+                                              )}
+                                            </p>
+                                          ))}
+                                        </div>
+                                      )}
+                                    </React.Fragment>
+                                  ))}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Auto-generated Naver Blog Hashtags */}
+                          {blogContext && (
+                            <div className="pt-3 border-t border-slate-200 space-y-1.5">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs font-black text-slate-900">
+                                  네이버 블로그 추천 태그
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => handleCopyBlogText('tags')}
+                                  className="px-2.5 py-1 border border-slate-900 bg-white hover:bg-slate-100 text-slate-900 text-xs font-black flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                                >
+                                  {copiedTags ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+                                  <span>{copiedTags ? '태그 복사됨!' : '태그 복사'}</span>
+                                </button>
+                              </div>
+                              <div className="px-3 py-2 bg-slate-50 border border-slate-300 text-xs font-bold text-slate-700 break-words">
+                                {blogContext.hashtagsText}
+                              </div>
+                            </div>
+                          )}
+                        </section>
+
+                        {/* ====================================================== */}
+                        {/* SECTION 3: 3. 단원별 자동 캡처 PNG 4종 & 지도 가이드      */}
+                        {/* ====================================================== */}
+                        <section className="bg-white border-2 border-slate-950 p-4 sm:p-6 space-y-5 shadow-[4px_4px_0px_#0F172A]">
+                          <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div>
+                              <h3 className="text-base sm:text-lg font-black text-slate-950">
+                                3. 단원별 자동 캡처 PNG (4종) & 지도 가이드
+                              </h3>
+                              <p className="text-xs font-bold text-slate-500 mt-0.5">
+                                플래시카드 · 핵심 팁 · 탐정찬스 · 인쇄용 학습지를 버튼 없이 깨끗한 PNG로 바로 저장하세요.
+                              </p>
+                            </div>
+
+                            <button
+                              type="button"
+                              disabled={Boolean(capturingKey)}
+                              onClick={handleBatchCaptureAllCards}
+                              style={{ backgroundColor: chapterAccent }}
+                              className="px-4 py-2 border-2 border-slate-950 text-white text-xs font-black flex items-center gap-1.5 cursor-pointer hover:opacity-95 disabled:opacity-50 whitespace-nowrap"
+                            >
+                              {capturingKey === 'batch' ? (
+                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                              ) : (
+                                <Download className="w-3.5 h-3.5" />
+                              )}
+                              <span>4종 카드 모두 PNG 저장</span>
+                            </button>
+                          </div>
+
+                          {/* Sibling-App Style Chapter Teaching Guide Header + 2 Callout Boxes (Screenshot 3) */}
+                          {blogContext && (
+                            <div className="border-2 border-slate-950 p-4 space-y-4 bg-white">
+                              <div className="flex flex-wrap items-center justify-between gap-3">
+                                <div className="flex items-center gap-3">
+                                  <span
+                                    style={{ backgroundColor: chapterAccent }}
+                                    className="px-3 py-1.5 border-2 border-slate-950 text-white text-xs font-black whitespace-nowrap"
+                                  >
+                                    {blogContext.unitNumberLabel}
+                                  </span>
+                                  <div className="text-sm sm:text-base font-black text-slate-950">
+                                    {blogContext.seriesName} · {blogContext.unitTitle}
+                                  </div>
+                                </div>
+
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      thumbSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                                    }
+                                    style={{ borderColor: chapterAccent, color: chapterAccent }}
+                                    className="px-3 py-1.5 border-2 bg-white hover:bg-slate-50 text-xs font-black cursor-pointer whitespace-nowrap"
+                                  >
+                                    대표이미지 편집
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleCopyBlogText('title_and_body')}
+                                    className="px-3 py-1.5 border-2 border-slate-950 bg-white hover:bg-slate-100 text-slate-950 text-xs font-black flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                                  >
+                                    <Copy className="w-3.5 h-3.5" />
+                                    <span>이 단원 글 복사</span>
+                                  </button>
+                                </div>
+                              </div>
+
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div className="p-3.5 border-2 border-slate-900 bg-[#FFFDF2] space-y-1.5">
+                                  <div className="text-xs sm:text-sm font-black text-slate-950">
+                                    ☆ 학생이 겪는 어려움
+                                  </div>
+                                  <p className="text-xs sm:text-[13px] font-medium text-slate-800 leading-relaxed">
+                                    {blogContext.learnerDifficulty}
+                                  </p>
+                                </div>
+
+                                <div className="p-3.5 border-2 border-slate-900 bg-[#F8F5FF] space-y-1.5">
+                                  <div style={{ color: chapterAccent }} className="text-xs sm:text-sm font-black">
+                                    수업에서 던진 핵심 발문 · 지도 포인트
+                                  </div>
+                                  <p className="text-xs sm:text-[13px] font-medium text-slate-800 leading-relaxed">
+                                    {blogContext.classroomKeyQuestion}
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Unique Korean App 5-Card Auto Capture Grid */}
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            {captureSpecs.map((spec) => (
+                              <div
+                                key={spec.key}
+                                className="border-2 border-slate-950 bg-slate-50 p-3.5 flex flex-col justify-between gap-3"
+                              >
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="text-xs font-black text-slate-950 truncate">
+                                    {spec.title}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    disabled={Boolean(capturingKey)}
+                                    onClick={() =>
+                                      runCapture(spec.key, spec.ref, spec.fileName, {
+                                        width: spec.targetWidth,
+                                      })
+                                    }
+                                    className="px-2.5 py-1.5 border border-slate-950 bg-slate-950 hover:bg-slate-800 disabled:opacity-50 text-white text-[11px] font-black flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
+                                  >
+                                    {capturingKey === spec.key ? (
+                                      <Loader2 className="w-3 h-3 animate-spin" />
+                                    ) : (
+                                      <Download className="w-3 h-3" />
+                                    )}
+                                    <span>PNG 저장</span>
+                                  </button>
+                                </div>
+
+                                <div className="border border-slate-300 bg-white p-2 overflow-hidden">
+                                  <ScaledPreviewFrame targetWidth={spec.targetWidth}>
+                                    {spec.node}
+                                  </ScaledPreviewFrame>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </section>
+                      </>
+                    )}
+                  </div>
+                );
+              })()}
 
               {/* ============================================================ */}
               {/* TAB 3: 메뉴 소개 표지 자료실                                      */}
@@ -1728,6 +2231,7 @@ export const TeacherAdminStudioModal: React.FC<TeacherAdminStudioModalProps> = (
               series={blogSeries}
               unitKey={activeUnitKey}
               targetLang={targetLang}
+              customization={thumbCustomization}
             />
           </div>
 
