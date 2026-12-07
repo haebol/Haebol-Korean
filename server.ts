@@ -9,11 +9,18 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 function getCliPort(): number | null {
-  const portFlagIdx = process.argv.indexOf('--port');
-  if (portFlagIdx !== -1 && process.argv[portFlagIdx + 1]) {
-    const cliPort = Number(process.argv[portFlagIdx + 1]);
-    if (Number.isInteger(cliPort) && cliPort > 0) {
-      return cliPort;
+  for (let i = 0; i < process.argv.length; i += 1) {
+    const arg = process.argv[i];
+    if (arg === '--port' && process.argv[i + 1]) {
+      const cliPort = Number(process.argv[i + 1]);
+      if (Number.isInteger(cliPort) && cliPort > 0) {
+        return cliPort;
+      }
+    } else if (arg.startsWith('--port=')) {
+      const cliPort = Number(arg.slice('--port='.length));
+      if (Number.isInteger(cliPort) && cliPort > 0) {
+        return cliPort;
+      }
     }
   }
   return null;
@@ -162,6 +169,7 @@ async function startServer() {
 
   let boundCount = 0;
   let settledCount = 0;
+  const activeServers: http.Server[] = [];
 
   for (const port of candidatePorts) {
     const server = http.createServer(app);
@@ -181,11 +189,21 @@ async function startServer() {
     server.listen(port, '0.0.0.0', () => {
       boundCount += 1;
       settledCount += 1;
+      activeServers.push(server);
       console.log(
         `Server running on http://0.0.0.0:${port} (mode=${isDev ? 'development' : 'production'}, dist=${distPath})`
       );
     });
   }
+
+  const shutdown = () => {
+    for (const server of activeServers) {
+      server.close();
+    }
+    process.exit(0);
+  };
+  process.once('SIGTERM', shutdown);
+  process.once('SIGINT', shutdown);
 }
 
 startServer().catch((err) => {
