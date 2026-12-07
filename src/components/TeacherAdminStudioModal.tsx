@@ -166,6 +166,7 @@ export const TeacherAdminStudioModal: React.FC<TeacherAdminStudioModalProps> = (
   const [targetLang, setTargetLang] = useState<SupportedLanguage>(() =>
     getClassroomRotatedLang(1)
   );
+  const [blogTipLangMode, setBlogTipLangMode] = useState<'ko' | 'target'>('ko');
 
   // Template Accordion & Persistence
   const [isTemplateOpen, setIsTemplateOpen] = useState(false);
@@ -719,6 +720,7 @@ export const TeacherAdminStudioModal: React.FC<TeacherAdminStudioModalProps> = (
             node: (
               <VerbConjugationWorksheetPage
                 lang={targetLang}
+                tipLang={blogTipLangMode === 'ko' ? 'ko' : targetLang}
                 unit={verbUnit}
                 interactiveAudio={false}
                 renderOnly="tip"
@@ -749,6 +751,7 @@ export const TeacherAdminStudioModal: React.FC<TeacherAdminStudioModalProps> = (
             node: (
               <VerbConjugationWorksheetPage
                 lang={targetLang}
+                tipLang={blogTipLangMode === 'ko' ? 'ko' : targetLang}
                 unit={verbUnit}
                 interactiveAudio={false}
               />
@@ -779,6 +782,7 @@ export const TeacherAdminStudioModal: React.FC<TeacherAdminStudioModalProps> = (
             node: (
               <ParticleWorksheetPage
                 lang={targetLang}
+                tipLang={blogTipLangMode === 'ko' ? 'ko' : targetLang}
                 unit={particleUnit}
                 interactiveAudio={false}
                 renderOnly="tip"
@@ -809,6 +813,7 @@ export const TeacherAdminStudioModal: React.FC<TeacherAdminStudioModalProps> = (
             node: (
               <ParticleWorksheetPage
                 lang={targetLang}
+                tipLang={blogTipLangMode === 'ko' ? 'ko' : targetLang}
                 unit={particleUnit}
                 interactiveAudio={false}
               />
@@ -1545,6 +1550,35 @@ export const TeacherAdminStudioModal: React.FC<TeacherAdminStudioModalProps> = (
                               ))}
                             </select>
                           </div>
+                          {blogSeries !== 'classroom' && (
+                            <div className="flex flex-wrap items-center gap-2 pt-1">
+                              <span className="text-xs font-black text-slate-700">
+                                해볼쌤 팁 언어:
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => setBlogTipLangMode('ko')}
+                                className={`px-2.5 py-1 text-xs font-black border-2 transition-colors cursor-pointer ${
+                                  blogTipLangMode === 'ko'
+                                    ? 'bg-slate-950 text-white border-slate-950'
+                                    : 'bg-white text-slate-700 border-slate-300 hover:border-slate-950'
+                                }`}
+                              >
+                                한국어 원문
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setBlogTipLangMode('target')}
+                                className={`px-2.5 py-1 text-xs font-black border-2 transition-colors cursor-pointer ${
+                                  blogTipLangMode === 'target'
+                                    ? 'bg-slate-950 text-white border-slate-950'
+                                    : 'bg-white text-slate-700 border-slate-300 hover:border-slate-950'
+                                }`}
+                              >
+                                선택 외국어 ({getLanguageMeta(targetLang).labelKo})
+                              </button>
+                            </div>
+                          )}
                         </div>
                       )}
                     </section>

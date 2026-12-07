@@ -123,7 +123,6 @@ export default function App() {
     Boolean(isAdminTabOpen() && loadStoredAdminToken())
   );
   const [adminToken, setAdminToken] = useState<string | null>(null);
-  const isTeacherAuthed = Boolean(adminToken);
 
   const handleAdminTokenChange = (nextToken: string | null) => {
     if (nextToken) {
@@ -240,9 +239,6 @@ export default function App() {
 
   const handleSelectTrack = (track: LearningTrack) => {
     if (track === 'exam' || track === 'play') {
-      setActiveMethod('worksheet');
-      setWorksheetFocusTrigger((prev) => prev + 1);
-      setActiveTrack(track);
       return;
     }
     setLastMainTrack(track);
@@ -686,7 +682,7 @@ export default function App() {
                 selectedParticleUnitIndex={selectedParticleUnitIndex >= 0 ? selectedParticleUnitIndex : 0}
                 activeMethod={activeMethod}
                 onSelectMethod={handleSelectMethod}
-                isTeacherAuthed={isTeacherAuthed}
+                isTeacherAuthed={false}
                 headerPrintTrigger={headerPrintTrigger}
                 webPrintRequest={webPrintRequest}
                 coverTocTrigger={coverTocTrigger}

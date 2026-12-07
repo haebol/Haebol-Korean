@@ -460,9 +460,26 @@ export const StudySection: React.FC<StudySectionProps> = ({
     }
   }, [isExamPlayLocked, sectionType, studyMode]);
 
-  // 1~3개 다국어 커스텀 선택 상태 (그림카드, 쓰기학습지, 테스트지 공통 - 기본 영어, 베트남어 2개 선택)
-  const [customSelectedLangs, setCustomSelectedLangs] = useState<SupportedLanguage[]>(['en', 'vi']);
+  const getDefaultClassroomLangs = (targetUiLang?: string): SupportedLanguage[] => {
+    const supportedNonEn: SupportedLanguage[] = ['vi', 'bn', 'zh', 'ru', 'ja', 'mn'];
+    if (!targetUiLang || targetUiLang === 'ko') return ['en', 'vi'];
+    if (targetUiLang === 'en') return ['en'];
+    if (supportedNonEn.includes(targetUiLang as SupportedLanguage)) {
+      return ['en', targetUiLang as SupportedLanguage];
+    }
+    return ['en', 'vi'];
+  };
+
+  // 1~3개 다국어 커스텀 선택 상태 (그림카드, 쓰기학습지, 테스트지 공통 - 전체 언어 연동: 영어 1개 + 선택 언어 1개)
+  const [customSelectedLangs, setCustomSelectedLangs] = useState<SupportedLanguage[]>(() =>
+    getDefaultClassroomLangs(uiLang)
+  );
   const [isCustomLangOpen, setIsCustomLangOpen] = useState(false);
+
+  // 전체 언어(uiLang) 변경 시 교실한국어 학습지 내 언어도 자동 동기화 (예: 일본어 → 영어 + 일본어)
+  useEffect(() => {
+    setCustomSelectedLangs(getDefaultClassroomLangs(uiLang));
+  }, [uiLang]);
 
   // FIFO auto-rotation language toggle (최대 3개 대기열 순환, 최소 1개 유지)
   const handleToggleCustomLang = (code: SupportedLanguage) => {
@@ -4332,7 +4349,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
                         }`}
                       >
                         <MobileScaledWorksheetWrapper desktopWidth={1040}>
-                          <VerbConjugationWorksheetPage unit={u.id} lang={lang} />
+                          <VerbConjugationWorksheetPage unit={u.id} lang={lang} tipLang={uiLang} />
                         </MobileScaledWorksheetWrapper>
                       </div>
                     );
@@ -4363,7 +4380,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
                         }`}
                       >
                         <MobileScaledWorksheetWrapper desktopWidth={1040}>
-                          <ParticleWorksheetPage unit={u.id} lang={lang} />
+                          <ParticleWorksheetPage unit={u.id} lang={lang} tipLang={uiLang} />
                         </MobileScaledWorksheetWrapper>
                       </div>
                     );

@@ -1,5 +1,13 @@
 import React from 'react';
-import { SupportedLanguage } from '../types';
+import { SupportedLanguage, getLanguageMeta } from '../types';
+import { UiLanguage } from '../i18n/uiTranslations';
+import { VERB_TEACHER_TIP_TRANSLATIONS } from '../data/verbTeacherTipTranslations';
+import {
+  renderColoredTipText,
+  TEACHER_TIP_PREFIX,
+  VERB_EXAMPLE_TAGS,
+  VerbExampleTagKey,
+} from '../utils/renderColoredTipText';
 import { speakKorean, playCutePop } from '../utils/audio';
 import {
   BADA_YO_NOTEBOOK_SVG,
@@ -1173,6 +1181,7 @@ interface VerbConjugationWorksheetPageProps {
   className?: string;
   interactiveAudio?: boolean;
   renderOnly?: 'detective' | 'tip';
+  tipLang?: UiLanguage;
 }
 
 export const VerbConjugationWorksheetPage: React.FC<VerbConjugationWorksheetPageProps> = ({
@@ -1181,7 +1190,264 @@ export const VerbConjugationWorksheetPage: React.FC<VerbConjugationWorksheetPage
   className = '',
   interactiveAudio = true,
   renderOnly,
+  tipLang,
 }) => {
+  const resolvedTipLang: UiLanguage = tipLang ?? lang;
+  const tipLangMeta = resolvedTipLang === 'ko' ? null : getLanguageMeta(resolvedTipLang);
+  const tTag = (key: VerbExampleTagKey) => VERB_EXAMPLE_TAGS[key][resolvedTipLang];
+  const localizedVerbTip =
+    resolvedTipLang === 'ko'
+      ? null
+      : VERB_TEACHER_TIP_TRANSLATIONS[unit]?.[resolvedTipLang] ||
+        VERB_TEACHER_TIP_TRANSLATIONS[unit]?.en ||
+        null;
+  const renderVerbTipExamples = () => {
+    switch (unit) {
+      case 'unit30':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>안다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>안</span><span style={{ color: '#E03131', fontWeight: 800 }}>아 봤어요</span></span>
+            <span>춤추다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>춤</span><span style={{ color: '#9333EA', fontWeight: 800 }}>춰</span> <span style={{ color: '#E03131', fontWeight: 800 }}>봤어요</span> {tTag('vowelContraction')}</span>
+            <span>묻다 → <span style={{ color: '#9333EA', fontWeight: 800 }}>물</span><span style={{ color: '#E03131', fontWeight: 800 }}>어봤어요</span> {tTag('digeutSingleWord')}</span>
+          </div>
+        );
+      case 'unit29':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>양치하다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>양치</span><span style={{ color: '#E03131', fontWeight: 800 }}>하기 전에</span></span>
+            <span>모으다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>모</span><span style={{ color: '#9333EA', fontWeight: 800 }}>은</span> <span style={{ color: '#E03131', fontWeight: 800 }}>후에</span> {tTag('noBatchimN')}</span>
+            <span>섞다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>섞</span><span style={{ color: '#E03131', fontWeight: 800 }}>은 후에</span></span>
+          </div>
+        );
+      case 'unit28':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>구경하다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>구경</span><span style={{ color: '#E03131', fontWeight: 800 }}>하러 가요</span></span>
+            <span>반납하다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>반납</span><span style={{ color: '#E03131', fontWeight: 800 }}>하러 와요</span></span>
+            <span>심다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>심</span><span style={{ color: '#E03131', fontWeight: 800 }}>으러 가요</span></span>
+          </div>
+        );
+      case 'unit27':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>발표하다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>발표</span><span style={{ color: '#E03131', fontWeight: 800 }}>할 때</span></span>
+            <span>졸리다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>졸</span><span style={{ color: '#9333EA', fontWeight: 800 }}>릴</span> <span style={{ color: '#E03131', fontWeight: 800 }}>때</span></span>
+            <span>벗다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>벗</span><span style={{ color: '#E03131', fontWeight: 800 }}>을 때</span></span>
+          </div>
+        );
+      case 'unit26':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>그렇다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>그</span><span style={{ color: '#9333EA', fontWeight: 800 }}>러</span><span style={{ color: '#E03131', fontWeight: 800 }}>면</span> {tTag('hieutIrreg')}</span>
+            <span>힘들다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>힘들</span><span style={{ color: '#E03131', fontWeight: 800 }}>면</span> {tTag('rieulKeep')}</span>
+            <span>작다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>작</span><span style={{ color: '#E03131', fontWeight: 800 }}>으면</span></span>
+          </div>
+        );
+      case 'unit25':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>배고프다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>배고</span><span style={{ color: '#9333EA', fontWeight: 800 }}>파</span><span style={{ color: '#E03131', fontWeight: 800 }}>서</span> {tTag('euDrop')}</span>
+            <span>덥다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>더</span><span style={{ color: '#9333EA', fontWeight: 800 }}>워</span><span style={{ color: '#E03131', fontWeight: 800 }}>서</span> {tTag('bieupIrreg')}</span>
+            <span>빠르다 → <span style={{ color: '#9333EA', fontWeight: 800 }}>빨라</span><span style={{ color: '#E03131', fontWeight: 800 }}>서</span> {tTag('reuIrreg')}</span>
+          </div>
+        );
+      case 'unit24':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>어렵다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>어렵</span><span style={{ color: '#E03131', fontWeight: 800 }}>지만</span></span>
+            <span>무겁다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>무겁</span><span style={{ color: '#E03131', fontWeight: 800 }}>지만</span></span>
+            <span>멀다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>멀</span><span style={{ color: '#E03131', fontWeight: 800 }}>지만</span> {tTag('noChange')}</span>
+          </div>
+        );
+      case 'unit23':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>세수하다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>세수</span><span style={{ color: '#E03131', fontWeight: 800 }}>하고</span></span>
+            <span>펴다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>펴</span><span style={{ color: '#E03131', fontWeight: 800 }}>고</span></span>
+            <span>챙기다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>챙기</span><span style={{ color: '#E03131', fontWeight: 800 }}>고</span></span>
+          </div>
+        );
+      case 'unit22':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>나누다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>나</span><span style={{ color: '#9333EA', fontWeight: 800 }}>눌</span><span style={{ color: '#E03131', fontWeight: 800 }}>까요?</span></span>
+            <span>더하다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>더</span><span style={{ color: '#E03131', fontWeight: 800 }}>할까요?</span></span>
+            <span>빼다 → <span style={{ color: '#9333EA', fontWeight: 800 }}>뺄</span><span style={{ color: '#E03131', fontWeight: 800 }}>까요?</span></span>
+          </div>
+        );
+      case 'unit21':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>건너다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>건</span><span style={{ color: '#9333EA', fontWeight: 800 }}>널</span> <span style={{ color: '#E03131', fontWeight: 800 }}>수 있어요</span></span>
+            <span>날다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>날</span> <span style={{ color: '#E03131', fontWeight: 800 }}>수 있어요</span> {tTag('rieulKeep')}</span>
+            <span>밟다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>밟</span><span style={{ color: '#E03131', fontWeight: 800 }}>을 수 없어요</span></span>
+          </div>
+        );
+      case 'unit20':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>조심하다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>조심</span><span style={{ color: '#E03131', fontWeight: 800 }}>해야 돼요</span></span>
+            <span>지키다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>지</span><span style={{ color: '#9333EA', fontWeight: 800 }}>켜</span><span style={{ color: '#E03131', fontWeight: 800 }}>야 돼요</span> {tTag('vowelContraction')}</span>
+            <span>바르다 → <span style={{ color: '#9333EA', fontWeight: 800 }}>발라</span><span style={{ color: '#E03131', fontWeight: 800 }}>야 돼요</span> {tTag('reuIrreg')}</span>
+          </div>
+        );
+      case 'unit19':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>들어가다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>들어가</span><span style={{ color: '#E03131', fontWeight: 800 }}>도 돼요?</span></span>
+            <span>빌리다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>빌</span><span style={{ color: '#9333EA', fontWeight: 800 }}>려</span><span style={{ color: '#E03131', fontWeight: 800 }}>도 돼요?</span> {tTag('vowelContraction')}</span>
+            <span>움직이다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>움직</span><span style={{ color: '#9333EA', fontWeight: 800 }}>여</span><span style={{ color: '#E03131', fontWeight: 800 }}>도 돼요?</span> {tTag('vowelContraction')}</span>
+          </div>
+        );
+      case 'unit18':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>기다리다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>기다</span><span style={{ color: '#9333EA', fontWeight: 800 }}>려</span> <span style={{ color: '#E03131', fontWeight: 800 }}>주세요</span> {tTag('vowelContraction')}</span>
+            <span>깎다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>깎</span><span style={{ color: '#E03131', fontWeight: 800 }}>아 주세요</span></span>
+            <span>끄다 → <span style={{ color: '#9333EA', fontWeight: 800 }}>꺼</span> <span style={{ color: '#E03131', fontWeight: 800 }}>주세요</span> {tTag('euDrop')}</span>
+          </div>
+        );
+      case 'unit17':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>가져오다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>가져</span><span style={{ color: '#9333EA', fontWeight: 800 }}>올</span> <span style={{ color: '#E03131', fontWeight: 800 }}>거예요</span></span>
+            <span>살다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>살</span> <span style={{ color: '#E03131', fontWeight: 800 }}>거예요</span> {tTag('rieulKeep')}</span>
+            <span>놓다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>놓</span><span style={{ color: '#E03131', fontWeight: 800 }}>을 거예요</span></span>
+          </div>
+        );
+      case 'unit16':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>뛰다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>뛰</span><span style={{ color: '#E03131', fontWeight: 800 }}>지 마세요</span></span>
+            <span>떠들다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>떠들</span><span style={{ color: '#E03131', fontWeight: 800 }}>지 마세요</span></span>
+            <span>버리다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>버리</span><span style={{ color: '#E03131', fontWeight: 800 }}>지 마세요</span></span>
+          </div>
+        );
+      case 'unit15':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>서다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>서</span><span style={{ color: '#E03131', fontWeight: 800 }}>세요</span></span>
+            <span>걷다 → <span style={{ color: '#9333EA', fontWeight: 800 }}>걸</span><span style={{ color: '#E03131', fontWeight: 800 }}>으세요</span> {tTag('digeutIrreg')}</span>
+            <span>풀다 → <span style={{ color: '#9333EA', fontWeight: 800 }}>푸</span><span style={{ color: '#E03131', fontWeight: 800 }}>세요</span> {tTag('rieulDrop')}</span>
+          </div>
+        );
+      case 'unit14':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>일하다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>일</span><span style={{ color: '#E03131', fontWeight: 800 }}>하고 있어요</span></span>
+            <span>짓다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>짓</span><span style={{ color: '#E03131', fontWeight: 800 }}>고 있어요</span></span>
+            <span>물어보다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>물어보</span><span style={{ color: '#E03131', fontWeight: 800 }}>고 있어요</span></span>
+          </div>
+        );
+      case 'unit13':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>배우다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>배우</span><span style={{ color: '#E03131', fontWeight: 800 }}>고 싶어요</span></span>
+            <span>만나다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>만나</span><span style={{ color: '#E03131', fontWeight: 800 }}>고 싶어요</span></span>
+            <span>잘하다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>잘</span><span style={{ color: '#E03131', fontWeight: 800 }}>하고 싶어요</span></span>
+          </div>
+        );
+      case 'unit12':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>게임하다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>게임</span> <span style={{ color: '#16A34A', fontWeight: 800 }}>안</span> <span style={{ color: '#E03131', fontWeight: 800 }}>해요</span>{tTag('will')}</span>
+            <span>줄넘기하다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>줄넘기</span> <span style={{ color: '#16A34A', fontWeight: 800 }}>못</span> <span style={{ color: '#E03131', fontWeight: 800 }}>해요</span>{tTag('ability')}</span>
+            <span>운전하다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>운전</span> <span style={{ color: '#16A34A', fontWeight: 800 }}>못</span> <span style={{ color: '#E03131', fontWeight: 800 }}>해요</span>{tTag('situation')}</span>
+          </div>
+        );
+      case 'unit11':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>남기다 → <span style={{ color: '#16A34A', fontWeight: 800 }}>안</span> <span style={{ color: '#1E293B', fontWeight: 800 }}>남</span><span style={{ color: '#9333EA', fontWeight: 800 }}>겨</span><span style={{ color: '#E03131', fontWeight: 800 }}>요</span>{tTag('will')}</span>
+            <span>던지다 → <span style={{ color: '#16A34A', fontWeight: 800 }}>못</span> <span style={{ color: '#1E293B', fontWeight: 800 }}>던</span><span style={{ color: '#9333EA', fontWeight: 800 }}>져</span><span style={{ color: '#E03131', fontWeight: 800 }}>요</span>{tTag('ability')}</span>
+            <span>참다 → <span style={{ color: '#16A34A', fontWeight: 800 }}>못</span> <span style={{ color: '#1E293B', fontWeight: 800 }}>참</span><span style={{ color: '#E03131', fontWeight: 800 }}>아요</span>{tTag('situation')}</span>
+          </div>
+        );
+      case 'unit10':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>그리다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>그</span><span style={{ color: '#9333EA', fontWeight: 800 }}>렸</span><span style={{ color: '#E03131', fontWeight: 800 }}>어요</span> {tTag('vowelContraction')}</span>
+            <span>까맣다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>까</span><span style={{ color: '#9333EA', fontWeight: 800 }}>맸</span><span style={{ color: '#E03131', fontWeight: 800 }}>어요</span> {tTag('hieutIrreg')}</span>
+            <span>춥다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>추</span><span style={{ color: '#9333EA', fontWeight: 800 }}>웠</span><span style={{ color: '#E03131', fontWeight: 800 }}>어요</span> {tTag('bieupIrreg')}</span>
+          </div>
+        );
+      case 'unit9':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>타다 → <span style={{ color: '#9333EA', fontWeight: 800 }}>탔</span><span style={{ color: '#E03131', fontWeight: 800 }}>어요</span> {tTag('aDrop')}</span>
+            <span>모르다 → <span style={{ color: '#9333EA', fontWeight: 800 }}>몰랐</span><span style={{ color: '#E03131', fontWeight: 800 }}>어요</span> {tTag('reuIrreg')}</span>
+            <span>낫다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>나</span><span style={{ color: '#9333EA', fontWeight: 800 }}>았</span><span style={{ color: '#E03131', fontWeight: 800 }}>어요</span> {tTag('siotDrop')}</span>
+          </div>
+        );
+      case 'unit8':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>시작하다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>시작</span><span style={{ color: '#E03131', fontWeight: 800 }}>했어요</span></span>
+            <span>대답하다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>대답</span><span style={{ color: '#E03131', fontWeight: 800 }}>했어요</span></span>
+            <span>양보하다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>양보</span><span style={{ color: '#E03131', fontWeight: 800 }}>했어요</span></span>
+          </div>
+        );
+      case 'unit7':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>신다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>신</span><span style={{ color: '#E03131', fontWeight: 800 }}>었어요</span></span>
+            <span>웃다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>웃</span><span style={{ color: '#E03131', fontWeight: 800 }}>었어요</span></span>
+            <span>만들다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>만들</span><span style={{ color: '#E03131', fontWeight: 800 }}>었어요</span></span>
+          </div>
+        );
+      case 'unit6':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>닦다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>닦</span><span style={{ color: '#E03131', fontWeight: 800 }}>았어요</span></span>
+            <span>앉다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>앉</span><span style={{ color: '#E03131', fontWeight: 800 }}>았어요</span></span>
+            <span>좋다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>좋</span><span style={{ color: '#E03131', fontWeight: 800 }}>았어요</span></span>
+          </div>
+        );
+      case 'unit5':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>주다 → <span style={{ color: '#9333EA', fontWeight: 800 }}>줘</span><span style={{ color: '#E03131', fontWeight: 800 }}>요</span> {tTag('vowelContraction')}</span>
+            <span>쓰다 → <span style={{ color: '#9333EA', fontWeight: 800 }}>써</span><span style={{ color: '#E03131', fontWeight: 800 }}>요</span> {tTag('euDrop')}</span>
+            <span>듣다 → <span style={{ color: '#9333EA', fontWeight: 800 }}>들</span><span style={{ color: '#E03131', fontWeight: 800 }}>어요</span> {tTag('digeutIrreg')}</span>
+            <span>부르다 → <span style={{ color: '#9333EA', fontWeight: 800 }}>불러</span><span style={{ color: '#E03131', fontWeight: 800 }}>요</span> {tTag('reuIrreg')}</span>
+          </div>
+        );
+      case 'unit4':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>오다 → <span style={{ color: '#9333EA', fontWeight: 800 }}>와</span><span style={{ color: '#E03131', fontWeight: 800 }}>요</span> {tTag('vowelContraction')}</span>
+            <span>가다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>가</span><span style={{ color: '#E03131', fontWeight: 800 }}>요</span> {tTag('aDrop')}</span>
+            <span>아프다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>아</span><span style={{ color: '#9333EA', fontWeight: 800 }}>파</span><span style={{ color: '#E03131', fontWeight: 800 }}>요</span> {tTag('euDrop')}</span>
+            <span>돕다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>도</span><span style={{ color: '#9333EA', fontWeight: 800 }}>와</span><span style={{ color: '#E03131', fontWeight: 800 }}>요</span> {tTag('bieupIrreg')}</span>
+          </div>
+        );
+      case 'unit3':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>공부하다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>공부</span><span style={{ color: '#E03131', fontWeight: 800 }}>해요</span></span>
+            <span>청소하다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>청소</span><span style={{ color: '#E03131', fontWeight: 800 }}>해요</span></span>
+            <span>숙제하다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>숙제</span><span style={{ color: '#E03131', fontWeight: 800 }}>해요</span></span>
+          </div>
+        );
+      case 'unit2':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>먹다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>먹</span><span style={{ color: '#E03131', fontWeight: 800 }}>어요</span></span>
+            <span>씻다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>씻</span><span style={{ color: '#E03131', fontWeight: 800 }}>어요</span></span>
+            <span>열다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>열</span><span style={{ color: '#E03131', fontWeight: 800 }}>어요</span></span>
+          </div>
+        );
+      case 'unit1':
+      default:
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>받다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>받</span><span style={{ color: '#E03131', fontWeight: 800 }}>아요</span></span>
+            <span>찾다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>찾</span><span style={{ color: '#E03131', fontWeight: 800 }}>아요</span></span>
+            <span>놀다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>놀</span><span style={{ color: '#E03131', fontWeight: 800 }}>아요</span></span>
+          </div>
+        );
+    }
+  };
   const getItems = () => {
     switch (unit) {
       case 'unit30': return VERB_UNIT_30_WORKSHEET_ITEMS;
@@ -1519,17 +1785,17 @@ export const VerbConjugationWorksheetPage: React.FC<VerbConjugationWorksheetPage
             <div className={renderOnly ? 'space-y-1.5 text-slate-800 text-[14px] sm:text-[15px] leading-relaxed break-keep' : 'pl-4 sm:pl-5 space-y-1 text-slate-800 text-[12px] sm:text-[13px] leading-snug break-keep'}>
               {unit === 'unit30' ? (
                 <>
-                  <p className="font-normal text-slate-800">‘다’의 앞 글자를 봐요.</p>
-                  <p className="font-normal text-slate-800"><span style={{ color: '#D97706', fontWeight: 800 }}>ㅏ, ㅗ</span> 있어요? 그럼 <span style={{ color: '#E03131', fontWeight: 800 }}>[아 봤어요]</span>!</p>
-                  <p className="font-normal text-slate-800"><span style={{ color: '#D97706', fontWeight: 800 }}>ㅏ, ㅗ</span> 없어요? 그럼 <span style={{ color: '#E03131', fontWeight: 800 }}>[어 봤어요]</span>!</p>
-                  <p className="font-normal text-slate-800 pt-0.5">‘하다’는 <span style={{ color: '#E03131', fontWeight: 800 }}>[해 봤어요]</span>를 가져와!!</p>
+                  <p className="font-normal text-slate-800">해 본 경험! ‘다’ 앞 글자를 봐!</p>
+                  <p className="font-normal text-slate-800"><span style={{ color: '#D97706', fontWeight: 800 }}>ㅏ, ㅗ</span> 있어? <span style={{ color: '#E03131', fontWeight: 800 }}>[아 봤어요]</span>! 없어? <span style={{ color: '#E03131', fontWeight: 800 }}>[어 봤어요]</span>!</p>
+                  <p className="font-normal text-slate-800">‘하다’는 <span style={{ color: '#E03131', fontWeight: 800 }}>[해 봤어요]</span>를 가져와!!</p>
+                  <p className="font-normal text-slate-800 pt-0.5"><span style={{ color: '#9333EA', fontWeight: 800 }}>모음 축약·‘묻다→물어’ 변신도 주의해! ★</span></p>
                 </>
               ) : unit === 'unit29' ? (
                 <>
-                  <p className="font-normal text-slate-800">행동의 순서를 말해요.</p>
-                  <p className="font-normal text-slate-800">하기 앞서서는 <span style={{ color: '#E03131', fontWeight: 800 }}>[-기 전에]</span>!</p>
-                  <p className="font-normal text-slate-800">마치고 나선 받침 확인!</p>
-                  <p className="font-normal text-slate-800 pt-0.5">없으면 <span style={{ color: '#E03131', fontWeight: 800 }}>[-ㄴ 후에]</span>, 있으면 <span style={{ color: '#E03131', fontWeight: 800 }}>[-은 후에]</span>!</p>
+                  <p className="font-normal text-slate-800">행동의 순서를 말할 때!</p>
+                  <p className="font-normal text-slate-800">하기 앞서서는 ‘다’ 빼고 <span style={{ color: '#E03131', fontWeight: 800 }}>[-기 전에]</span>!</p>
+                  <p className="font-normal text-slate-800">마치고 나선 받침 X·<span style={{ color: '#D97706', fontWeight: 800 }}>‘ㄹ’ 탈락</span> → <span style={{ color: '#E03131', fontWeight: 800 }}>[-ㄴ 후에]</span>!</p>
+                  <p className="font-normal text-slate-800 pt-0.5">다른 받침 있으면 <span style={{ color: '#E03131', fontWeight: 800 }}>[-은 후에]</span>를 가져와!!</p>
                 </>
               ) : unit === 'unit28' ? (
                 <>
@@ -1540,80 +1806,80 @@ export const VerbConjugationWorksheetPage: React.FC<VerbConjugationWorksheetPage
                 </>
               ) : unit === 'unit27' ? (
                 <>
-                  <p className="font-normal text-slate-800">어떤 일이 일어나는 순간이나 시간!</p>
-                  <p className="font-normal text-slate-800">받침 없거나 <span style={{ color: '#D97706', fontWeight: 800 }}>‘ㄹ’</span>이면? <span style={{ color: '#E03131', fontWeight: 800 }}>[ㄹ 때]</span>!</p>
-                  <p className="font-normal text-slate-800">‘ㄹ’ 제외 받침이 있으면?</p>
-                  <p className="font-normal text-slate-800 pt-0.5"><span style={{ color: '#E03131', fontWeight: 800 }}>[을 때]</span>를 가져와!!</p>
+                  <p className="font-normal text-slate-800">때나 순간을 말할 때! ‘다’ 앞 받침을 봐!</p>
+                  <p className="font-normal text-slate-800">받침 없으면 <span style={{ color: '#E03131', fontWeight: 800 }}>[ㄹ 때]</span>!</p>
+                  <p className="font-normal text-slate-800"><span style={{ color: '#D97706', fontWeight: 800 }}>‘ㄹ’</span> 받침은 그대로 두고 <span style={{ color: '#E03131', fontWeight: 800 }}>[때]</span>!</p>
+                  <p className="font-normal text-slate-800 pt-0.5">다른 받침 있으면 <span style={{ color: '#E03131', fontWeight: 800 }}>[을 때]</span>를 가져와!!</p>
                 </>
               ) : unit === 'unit26' ? (
                 <>
-                  <p className="font-normal text-slate-800">어떤 조건이나 가정을 말할 때!</p>
-                  <p className="font-normal text-slate-800">받침 없거나 <span style={{ color: '#D97706', fontWeight: 800 }}>‘ㄹ’</span>이면? <span style={{ color: '#E03131', fontWeight: 800 }}>[면]</span>!</p>
-                  <p className="font-normal text-slate-800">‘ㄹ’ 제외 받침이 있으면?</p>
-                  <p className="font-normal text-slate-800 pt-0.5"><span style={{ color: '#E03131', fontWeight: 800 }}>[으면]</span>을 가져와!!</p>
+                  <p className="font-normal text-slate-800">조건을 말할 때! ‘다’ 앞 받침을 봐!</p>
+                  <p className="font-normal text-slate-800">받침 없거나 <span style={{ color: '#D97706', fontWeight: 800 }}>‘ㄹ’</span> 받침이면 <span style={{ color: '#E03131', fontWeight: 800 }}>[면]</span>!</p>
+                  <p className="font-normal text-slate-800">다른 받침 있으면 <span style={{ color: '#E03131', fontWeight: 800 }}>[으면]</span>을 가져와!!</p>
+                  <p className="font-normal text-slate-800 pt-0.5"><span style={{ color: '#9333EA', fontWeight: 800 }}>‘그렇다→그러면’처럼 ‘ㅎ’은 빠지기도 해! ★</span></p>
                 </>
               ) : unit === 'unit25' ? (
                 <>
-                  <p className="font-normal text-slate-800">‘다’의 앞 글자를 봐요.</p>
-                  <p className="font-normal text-slate-800"><span style={{ color: '#D97706', fontWeight: 800 }}>ㅏ, ㅗ</span> 있어요? 그럼 <span style={{ color: '#E03131', fontWeight: 800 }}>[아서]</span>!</p>
-                  <p className="font-normal text-slate-800"><span style={{ color: '#D97706', fontWeight: 800 }}>ㅏ, ㅗ</span> 없어요? 그럼 <span style={{ color: '#E03131', fontWeight: 800 }}>[어서]</span>!</p>
-                  <p className="font-normal text-slate-800 pt-0.5">‘하다’는 <span style={{ color: '#E03131', fontWeight: 800 }}>[해서]</span>를 가져와!!</p>
+                  <p className="font-normal text-slate-800">이유를 말할 때! ‘다’ 앞 글자를 봐!</p>
+                  <p className="font-normal text-slate-800"><span style={{ color: '#D97706', fontWeight: 800 }}>ㅏ, ㅗ</span> 있어? <span style={{ color: '#E03131', fontWeight: 800 }}>[아서]</span>! 없어? <span style={{ color: '#E03131', fontWeight: 800 }}>[어서]</span>! (‘하다’→<span style={{ color: '#E03131', fontWeight: 800 }}>[해서]</span>)</p>
+                  <p className="font-normal text-slate-800">‘ㅡ’ 탈락·‘르’는 앞 글자 모음을 확인해!</p>
+                  <p className="font-normal text-slate-800 pt-0.5"><span style={{ color: '#9333EA', fontWeight: 800 }}>받침이나 모음이 살짝 변신하기도 해! ★</span></p>
                 </>
               ) : unit === 'unit24' ? (
                 <>
                   <p className="font-normal text-slate-800">‘다’ 앞의 받침? 안 봐도 돼!</p>
                   <p className="font-normal text-slate-800">앞뒤 내용이 서로 반대될 땐?</p>
-                  <p className="font-normal text-slate-800">ㅂ·ㄹ 불규칙도 변신 없이!</p>
-                  <p className="font-normal text-slate-800 pt-0.5">어간 뒤에 <span style={{ color: '#E03131', fontWeight: 800 }}>[-지만]</span>을 붙여!!</p>
+                  <p className="font-normal text-slate-800">‘ㅂ’·‘ㄹ’ 받침도 변신 없이 ‘다’만 빼고,</p>
+                  <p className="font-normal text-slate-800 pt-0.5">모양 그대로 <span style={{ color: '#E03131', fontWeight: 800 }}>[-지만]</span>을 붙여!!</p>
                 </>
               ) : unit === 'unit23' ? (
                 <>
                   <p className="font-normal text-slate-800">‘다’ 앞의 받침? 안 봐도 돼!</p>
-                  <p className="font-normal text-slate-800">두 행동을 순서대로 잇거나</p>
-                  <p className="font-normal text-slate-800">여러 가지를 함께 나열할 땐?</p>
-                  <p className="font-normal text-slate-800 pt-0.5">어간 뒤에 <span style={{ color: '#E03131', fontWeight: 800 }}>[-고]</span>를 붙여!!</p>
+                  <p className="font-normal text-slate-800">두 행동을 차례로 잇거나 나열할 땐?</p>
+                  <p className="font-normal text-slate-800">‘다’ 빼고 모양 그대로,</p>
+                  <p className="font-normal text-slate-800 pt-0.5">뒤에 <span style={{ color: '#E03131', fontWeight: 800 }}>[-고]</span>를 붙여!!</p>
                 </>
               ) : unit === 'unit22' ? (
                 <>
-                  <p className="font-normal text-slate-800">상대의 생각이나 제안을 물을 때!</p>
-                  <p className="font-normal text-slate-800">받침 없거나 <span style={{ color: '#D97706', fontWeight: 800 }}>‘ㄹ’</span>이면? <span style={{ color: '#E03131', fontWeight: 800 }}>[ㄹ까요?]</span>!</p>
-                  <p className="font-normal text-slate-800">‘ㄹ’ 제외 받침이 있으면?</p>
-                  <p className="font-normal text-slate-800 pt-0.5"><span style={{ color: '#E03131', fontWeight: 800 }}>[을까요?]</span>를 가져와!!</p>
+                  <p className="font-normal text-slate-800">함께 하자고 물을 때! ‘다’ 앞 받침을 봐!</p>
+                  <p className="font-normal text-slate-800">받침 없으면 <span style={{ color: '#E03131', fontWeight: 800 }}>[ㄹ까요?]</span>!</p>
+                  <p className="font-normal text-slate-800"><span style={{ color: '#D97706', fontWeight: 800 }}>‘ㄹ’</span> 받침은 그대로 두고 <span style={{ color: '#E03131', fontWeight: 800 }}>[까요?]</span>!</p>
+                  <p className="font-normal text-slate-800 pt-0.5">다른 받침 있으면 <span style={{ color: '#E03131', fontWeight: 800 }}>[을까요?]</span>를 가져와!!</p>
                 </>
               ) : unit === 'unit21' ? (
                 <>
-                  <p className="font-normal text-slate-800">‘다’의 앞 글자를 봐요.</p>
-                  <p className="font-normal text-slate-800">받침 없거나 <span style={{ color: '#D97706', fontWeight: 800 }}>‘ㄹ’</span>? <span style={{ color: '#E03131', fontWeight: 800 }}>[ㄹ 수 있어요]</span>!</p>
-                  <p className="font-normal text-slate-800">다른 받침 있으면? <span style={{ color: '#E03131', fontWeight: 800 }}>[을 수 있어요]</span>!</p>
-                  <p className="font-normal text-slate-800 pt-0.5">못 할 땐 <span style={{ color: '#E03131', fontWeight: 800 }}>[없어요]</span>로 바꿔요!</p>
+                  <p className="font-normal text-slate-800">‘다’ 앞 받침을 봐! (할 수 있니?)</p>
+                  <p className="font-normal text-slate-800">받침 없으면 <span style={{ color: '#E03131', fontWeight: 800 }}>[ㄹ 수 있어요]</span>! (<span style={{ color: '#D97706', fontWeight: 800 }}>‘ㄹ’</span>은 그대로!)</p>
+                  <p className="font-normal text-slate-800">다른 받침 있으면 <span style={{ color: '#E03131', fontWeight: 800 }}>[을 수 있어요]</span>를 가져와!!</p>
+                  <p className="font-normal text-slate-800 pt-0.5">못 할 땐 <span style={{ color: '#E03131', fontWeight: 800 }}>[없어요]</span>로 바꿔!!</p>
                 </>
               ) : unit === 'unit20' ? (
                 <>
-                  <p className="font-normal text-slate-800">‘다’의 앞 글자를 봐요.</p>
-                  <p className="font-normal text-slate-800"><span style={{ color: '#D97706', fontWeight: 800 }}>ㅏ, ㅗ</span> 있어요? <span style={{ color: '#E03131', fontWeight: 800 }}>[아야 돼요]</span>!</p>
-                  <p className="font-normal text-slate-800"><span style={{ color: '#D97706', fontWeight: 800 }}>ㅏ, ㅗ</span> 없어요? <span style={{ color: '#E03131', fontWeight: 800 }}>[어야 돼요]</span>!</p>
-                  <p className="font-normal text-slate-800 pt-0.5">‘하다’는 <span style={{ color: '#E03131', fontWeight: 800 }}>[해야 돼요]</span>를 가져와!!</p>
+                  <p className="font-normal text-slate-800">‘다’ 앞 글자를 봐! (꼭 해야 할 때)</p>
+                  <p className="font-normal text-slate-800"><span style={{ color: '#D97706', fontWeight: 800 }}>ㅏ, ㅗ</span> 있어? <span style={{ color: '#E03131', fontWeight: 800 }}>[아야 돼요]</span>! 없어? <span style={{ color: '#E03131', fontWeight: 800 }}>[어야 돼요]</span>!</p>
+                  <p className="font-normal text-slate-800">‘하다’는 <span style={{ color: '#E03131', fontWeight: 800 }}>[해야 돼요]</span>를 가져와!!</p>
+                  <p className="font-normal text-slate-800 pt-0.5"><span style={{ color: '#9333EA', fontWeight: 800 }}>‘르’는 앞 모음 확인! 모음 변신도 주의해! ★</span></p>
                 </>
               ) : unit === 'unit19' ? (
                 <>
-                  <p className="font-normal text-slate-800">‘다’의 앞 글자를 봐요.</p>
-                  <p className="font-normal text-slate-800"><span style={{ color: '#D97706', fontWeight: 800 }}>ㅏ, ㅗ</span> 있어요? <span style={{ color: '#E03131', fontWeight: 800 }}>[아도 돼요?]</span>!</p>
-                  <p className="font-normal text-slate-800"><span style={{ color: '#D97706', fontWeight: 800 }}>ㅏ, ㅗ</span> 없어요? <span style={{ color: '#E03131', fontWeight: 800 }}>[어도 돼요?]</span>!</p>
-                  <p className="font-normal text-slate-800 pt-0.5">‘하다’는 <span style={{ color: '#E03131', fontWeight: 800 }}>[해도 돼요?]</span>를 가져와!!</p>
+                  <p className="font-normal text-slate-800">‘다’ 앞 글자를 봐! (허락을 물을 때)</p>
+                  <p className="font-normal text-slate-800"><span style={{ color: '#D97706', fontWeight: 800 }}>ㅏ, ㅗ</span> 있어? <span style={{ color: '#E03131', fontWeight: 800 }}>[아도 돼요?]</span> 없어? <span style={{ color: '#E03131', fontWeight: 800 }}>[어도 돼요?]</span></p>
+                  <p className="font-normal text-slate-800">‘하다’는 <span style={{ color: '#E03131', fontWeight: 800 }}>[해도 돼요?]</span>를 가져와!!</p>
+                  <p className="font-normal text-slate-800 pt-0.5"><span style={{ color: '#9333EA', fontWeight: 800 }}>같은 ‘ㅏ’가 겹치거나 모음이 줄기도 해! ★</span></p>
                 </>
               ) : unit === 'unit18' ? (
                 <>
-                  <p className="font-normal text-slate-800">‘다’의 앞 글자를 봐요.</p>
-                  <p className="font-normal text-slate-800"><span style={{ color: '#D97706', fontWeight: 800 }}>ㅏ, ㅗ</span> 있어요? <span style={{ color: '#E03131', fontWeight: 800 }}>[아 주세요]</span>!</p>
-                  <p className="font-normal text-slate-800"><span style={{ color: '#D97706', fontWeight: 800 }}>ㅏ, ㅗ</span> 없어요? <span style={{ color: '#E03131', fontWeight: 800 }}>[어 주세요]</span>!</p>
-                  <p className="font-normal text-slate-800 pt-0.5">‘하다’는 <span style={{ color: '#E03131', fontWeight: 800 }}>[해 주세요]</span>를 가져와!!</p>
+                  <p className="font-normal text-slate-800">‘다’ 앞 글자를 봐! (부탁할 때)</p>
+                  <p className="font-normal text-slate-800"><span style={{ color: '#D97706', fontWeight: 800 }}>ㅏ, ㅗ</span> 있어? <span style={{ color: '#E03131', fontWeight: 800 }}>[아 주세요]</span>! 없어? <span style={{ color: '#E03131', fontWeight: 800 }}>[어 주세요]</span>!</p>
+                  <p className="font-normal text-slate-800">‘하다’는 <span style={{ color: '#E03131', fontWeight: 800 }}>[해 주세요]</span>를 가져와!!</p>
+                  <p className="font-normal text-slate-800 pt-0.5"><span style={{ color: '#9333EA', fontWeight: 800 }}>모음이 줄거나 ‘ㅡ’가 빠지기도 해! ★</span></p>
                 </>
               ) : unit === 'unit17' ? (
                 <>
-                  <p className="font-normal text-slate-800">‘다’의 앞 글자를 봐요.</p>
-                  <p className="font-normal text-slate-800">받침 없거나 <span style={{ color: '#D97706', fontWeight: 800 }}>‘ㄹ’</span>이면? <span style={{ color: '#E03131', fontWeight: 800 }}>[ㄹ 거예요]</span>!</p>
-                  <p className="font-normal text-slate-800">‘ㄹ’ 제외 받침이 있으면?</p>
-                  <p className="font-normal text-slate-800 pt-0.5"><span style={{ color: '#E03131', fontWeight: 800 }}>[을 거예요]</span>를 가져와!!</p>
+                  <p className="font-normal text-slate-800">앞으로 할 일! ‘다’ 앞 받침을 봐!</p>
+                  <p className="font-normal text-slate-800">받침 없으면 <span style={{ color: '#E03131', fontWeight: 800 }}>[ㄹ 거예요]</span>!</p>
+                  <p className="font-normal text-slate-800"><span style={{ color: '#D97706', fontWeight: 800 }}>‘ㄹ’</span> 받침은 그대로 두고 <span style={{ color: '#E03131', fontWeight: 800 }}>[거예요]</span>!</p>
+                  <p className="font-normal text-slate-800 pt-0.5">다른 받침 있으면 <span style={{ color: '#E03131', fontWeight: 800 }}>[을 거예요]</span>를 가져와!!</p>
                 </>
               ) : unit === 'unit16' ? (
                 <>
@@ -1624,10 +1890,10 @@ export const VerbConjugationWorksheetPage: React.FC<VerbConjugationWorksheetPage
                 </>
               ) : unit === 'unit15' ? (
                 <>
-                  <p className="font-normal text-slate-800">‘다’의 앞 글자를 봐요.</p>
-                  <p className="font-normal text-slate-800">받침 없거나 <span style={{ color: '#D97706', fontWeight: 800 }}>‘ㄹ’</span>이면? <span style={{ color: '#E03131', fontWeight: 800 }}>[세요]</span>!</p>
-                  <p className="font-normal text-slate-800">‘ㄹ’ 제외 받침이 있으면?</p>
-                  <p className="font-normal text-slate-800 pt-0.5"><span style={{ color: '#E03131', fontWeight: 800 }}>[으세요]</span>를 가져와!!</p>
+                  <p className="font-normal text-slate-800">‘다’ 앞 글자의 받침을 봐!</p>
+                  <p className="font-normal text-slate-800">받침 없으면 <span style={{ color: '#E03131', fontWeight: 800 }}>[세요]</span>! <span style={{ color: '#D97706', fontWeight: 800 }}>‘ㄹ’</span>은 빼고 <span style={{ color: '#E03131', fontWeight: 800 }}>[세요]</span>!</p>
+                  <p className="font-normal text-slate-800">다른 받침이 있으면 <span style={{ color: '#E03131', fontWeight: 800 }}>[으세요]</span>를 가져와!!</p>
+                  <p className="font-normal text-slate-800 pt-0.5"><span style={{ color: '#9333EA', fontWeight: 800 }}>‘걷다→걸으세요’처럼 받침 변신도 주의해! ★</span></p>
                 </>
               ) : unit === 'unit14' ? (
                 <>
@@ -1661,15 +1927,15 @@ export const VerbConjugationWorksheetPage: React.FC<VerbConjugationWorksheetPage
                 <>
                   <p className="font-normal text-slate-800">과거 일! ‘다’ 앞 글자를 봐!</p>
                   <p className="font-normal text-slate-800"><span style={{ color: '#D97706', fontWeight: 800 }}>ㅏ, ㅗ</span> 없어? 그럼 <span style={{ color: '#E03131', fontWeight: 800 }}>[었어요]</span>!</p>
-                  <p className="font-normal text-slate-800">근데 모음이 합쳐지거나 ‘ㅡ’가 빠지고,</p>
-                  <p className="font-normal text-slate-800 pt-0.5"><span style={{ color: '#9333EA', fontWeight: 800 }}>모양이 살짝 바뀌기도 해! ★</span></p>
+                  <p className="font-normal text-slate-800">모음이 합쳐지거나 ‘ㅡ’·받침이 변신해!</p>
+                  <p className="font-normal text-slate-800 pt-0.5"><span style={{ color: '#9333EA', fontWeight: 800 }}>‘까맣다→까맸어요’처럼 ‘ㅎ’은 특별 변신! ★</span></p>
                 </>
               ) : unit === 'unit9' ? (
                 <>
                   <p className="font-normal text-slate-800">과거 일! ‘다’ 앞 글자를 봐!</p>
                   <p className="font-normal text-slate-800"><span style={{ color: '#D97706', fontWeight: 800 }}>ㅏ, ㅗ</span> 있어? 그럼 <span style={{ color: '#E03131', fontWeight: 800 }}>[았어요]</span>!</p>
-                  <p className="font-normal text-slate-800">근데 글자가 합쳐지거나,</p>
-                  <p className="font-normal text-slate-800 pt-0.5"><span style={{ color: '#9333EA', fontWeight: 800 }}>‘르’나 받침이 살짝 바뀌기도 해! ★</span></p>
+                  <p className="font-normal text-slate-800">‘르’는 앞 글자 모음을 보고 변신해!</p>
+                  <p className="font-normal text-slate-800 pt-0.5"><span style={{ color: '#9333EA', fontWeight: 800 }}>같은 모음이 합쳐지거나 받침이 빠지기도 해! ★</span></p>
                 </>
               ) : unit === 'unit8' ? (
                 <>
@@ -1703,8 +1969,8 @@ export const VerbConjugationWorksheetPage: React.FC<VerbConjugationWorksheetPage
                 <>
                   <p className="font-normal text-slate-800">‘다’ 앞 글자를 봐!</p>
                   <p className="font-normal text-slate-800"><span style={{ color: '#D97706', fontWeight: 800 }}>ㅏ, ㅗ</span> 있어? 그럼 <span style={{ color: '#E03131', fontWeight: 800 }}>[아요]</span>!</p>
-                  <p className="font-normal text-slate-800">근데 모음이 만나 합체하거나,</p>
-                  <p className="font-normal text-slate-800 pt-0.5"><span style={{ color: '#9333EA', fontWeight: 800 }}>글자 모양이 살짝 바뀌기도 해! ★</span></p>
+                  <p className="font-normal text-slate-800">‘ㅡ’가 빠질 땐 앞 글자 모음을 확인해!</p>
+                  <p className="font-normal text-slate-800 pt-0.5"><span style={{ color: '#9333EA', fontWeight: 800 }}>모음이 합쳐지거나 받침이 바뀌기도 해! ★</span></p>
                 </>
               ) : unit === 'unit3' ? (
                 <>
@@ -1737,79 +2003,90 @@ export const VerbConjugationWorksheetPage: React.FC<VerbConjugationWorksheetPage
           <div className={renderOnly ? 'flex flex-col justify-start gap-2 min-w-0' : 'pl-1 sm:pl-2 flex flex-col justify-start gap-1 min-w-0'}>
             <div className={renderOnly ? 'flex items-center gap-2.5 pb-2.5 mb-1 border-b border-purple-200 text-slate-900' : 'flex items-center gap-1.5 text-slate-900'}>
               <ManduMascot size="xs" interactive={false} />
-              <span className={renderOnly ? 'font-black text-lg text-slate-950 tracking-tight' : 'font-black text-[15px] sm:text-[16px] text-slate-950 tracking-tight'}>
+              <span className={`${renderOnly ? 'font-black text-lg text-slate-950 tracking-tight' : 'font-black text-[15px] sm:text-[16px] text-slate-950 tracking-tight'} ${tipLangMeta?.fontClass || ''}`}>
+                {TEACHER_TIP_PREFIX[resolvedTipLang]} |{' '}
                 {unit === 'unit30'
-                  ? '해볼쌤 팁 | -아 봤어요, -어 봤어요, -해 봤어요'
+                  ? '-아 봤어요, -어 봤어요, -해 봤어요'
                   : unit === 'unit29'
-                  ? '해볼쌤 팁 | -기 전에, -ㄴ 후에, -은 후에'
+                  ? '-기 전에, -ㄴ 후에, -은 후에'
                   : unit === 'unit28'
-                  ? '해볼쌤 팁 | -러(으러) 가요, -러(으러) 와요'
+                  ? '-러(으러) 가요, -러(으러) 와요'
                   : unit === 'unit27'
-                  ? '해볼쌤 팁 | -ㄹ 때, -을 때'
+                  ? '-ㄹ 때, -을 때'
                   : unit === 'unit26'
-                  ? '해볼쌤 팁 | -면, -으면'
+                  ? '-면, -으면'
                   : unit === 'unit25'
-                  ? '해볼쌤 팁 | -아서, -어서, -해서'
+                  ? '-아서, -어서, -해서'
                   : unit === 'unit24'
-                  ? '해볼쌤 팁 | -지만'
+                  ? '-지만'
                   : unit === 'unit23'
-                  ? '해볼쌤 팁 | -고'
+                  ? '-고'
                   : unit === 'unit22'
-                  ? '해볼쌤 팁 | -ㄹ까요?, -을까요?'
+                  ? '-ㄹ까요?, -을까요?'
                   : unit === 'unit21'
-                  ? '해볼쌤 팁 | -ㄹ(을) 수 있어요, -ㄹ(을) 수 없어요'
+                  ? '-ㄹ(을) 수 있어요, -ㄹ(을) 수 없어요'
                   : unit === 'unit20'
-                  ? '해볼쌤 팁 | -아야 돼요, -어야 돼요, -해야 돼요'
+                  ? '-아야 돼요, -어야 돼요, -해야 돼요'
                   : unit === 'unit19'
-                  ? '해볼쌤 팁 | -아도 돼요?, -어도 돼요?, -해도 돼요?'
+                  ? '-아도 돼요?, -어도 돼요?, -해도 돼요?'
                   : unit === 'unit18'
-                  ? '해볼쌤 팁 | -아 주세요, -어 주세요, -해 주세요'
+                  ? '-아 주세요, -어 주세요, -해 주세요'
                   : unit === 'unit17'
-                  ? '해볼쌤 팁 | -ㄹ 거예요, -을 거예요'
+                  ? '-ㄹ 거예요, -을 거예요'
                   : unit === 'unit16'
-                  ? '해볼쌤 팁 | -지 마세요'
+                  ? '-지 마세요'
                   : unit === 'unit15'
-                  ? '해볼쌤 팁 | -세요, -으세요'
+                  ? '-세요, -으세요'
                   : unit === 'unit14'
-                  ? '해볼쌤 팁 | -고 있어요'
+                  ? '-고 있어요'
                   : unit === 'unit13'
-                  ? '해볼쌤 팁 | -고 싶어요'
+                  ? '-고 싶어요'
                   : unit === 'unit12'
-                  ? '해볼쌤 팁 | [명사] 안 해요, [명사] 못 해요'
+                  ? '[명사] 안 해요, [명사] 못 해요'
                   : unit === 'unit11'
-                  ? '해볼쌤 팁 | 안 [용언], 못 [용언]'
+                  ? '안 [용언], 못 [용언]'
                   : unit === 'unit10'
-                  ? '해볼쌤 팁 | -었어요 ★'
+                  ? '-었어요 ★'
                   : unit === 'unit9'
-                  ? '해볼쌤 팁 | -았어요 ★'
+                  ? '-았어요 ★'
                   : unit === 'unit8'
-                  ? '해볼쌤 팁 | -했어요'
+                  ? '-했어요'
                   : unit === 'unit7'
-                  ? '해볼쌤 팁 | -었어요'
+                  ? '-었어요'
                   : unit === 'unit6'
-                  ? '해볼쌤 팁 | -았어요'
+                  ? '-았어요'
                   : unit === 'unit5'
-                  ? '해볼쌤 팁 | -어요 ★'
+                  ? '-어요 ★'
                   : unit === 'unit4'
-                  ? '해볼쌤 팁 | -아요 ★'
+                  ? '-아요 ★'
                   : unit === 'unit3'
-                  ? '해볼쌤 팁 | -해요'
+                  ? '-해요'
                   : unit === 'unit2'
-                  ? '해볼쌤 팁 | -어요'
-                  : '해볼쌤 팁 | -아요'}
+                  ? '-어요'
+                  : '-아요'}
               </span>
             </div>
 
-            <div className={renderOnly ? 'space-y-2 text-slate-800 text-[13.5px] sm:text-[14.5px] leading-relaxed break-keep' : 'pl-8 sm:pl-9 pr-4 sm:pr-8 space-y-1 text-slate-800 text-[12.5px] sm:text-[13.5px] leading-snug break-keep'}>
-              {unit === 'unit30' ? (
+            <div className={`${renderOnly ? 'space-y-2 text-slate-800 text-[13.5px] sm:text-[14.5px] leading-relaxed' : 'pl-8 sm:pl-9 pr-4 sm:pr-8 space-y-1 text-slate-800 text-[12.5px] sm:text-[13.5px] leading-snug'} ${resolvedTipLang === 'ko' ? 'break-keep' : 'break-words'} ${tipLangMeta?.fontClass || ''}`}>
+              {localizedVerbTip ? (
                 <>
                   <p className="font-normal text-slate-800">
-                    어간 끝 모음이 ‘ㅏ, ㅗ’면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-아 봤어요’</span>, 아니면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-어 봤어요’</span>, ‘하다’는 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-해 봤어요’</span>를 써요.
+                    {renderColoredTipText(localizedVerbTip.rule)}
+                  </p>
+                  {renderVerbTipExamples()}
+                  <p className="font-normal text-slate-700 text-[11px] sm:text-[12px]">
+                    {renderColoredTipText(localizedVerbTip.note)}
+                  </p>
+                </>
+              ) : unit === 'unit30' ? (
+                <>
+                  <p className="font-normal text-slate-800">
+                    어간 끝 모음이 <span style={{ color: '#D97706', fontWeight: 800 }}>‘ㅏ, ㅗ’</span>면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-아 봤어요’</span>, <span style={{ color: '#D97706', fontWeight: 800 }}>아니면</span> <span style={{ color: '#E03131', fontWeight: 800 }}>‘-어 봤어요’</span>, <span style={{ color: '#D97706', fontWeight: 800 }}>‘하다’</span>는 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-해 봤어요’</span>를 써요.
                   </p>
                   <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
                     <span>안다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>안</span><span style={{ color: '#E03131', fontWeight: 800 }}>아 봤어요</span></span>
-                    <span>춤추다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>춤</span><span style={{ color: '#9333EA', fontWeight: 800 }}>춰</span> <span style={{ color: '#E03131', fontWeight: 800 }}>봤어요</span> (축약)</span>
-                    <span>묻다 → <span style={{ color: '#9333EA', fontWeight: 800 }}>물</span><span style={{ color: '#E03131', fontWeight: 800 }}>어봤어요</span> (ㄷ 불규칙)</span>
+                    <span>춤추다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>춤</span><span style={{ color: '#9333EA', fontWeight: 800 }}>춰</span> <span style={{ color: '#E03131', fontWeight: 800 }}>봤어요</span> (모음 축약)</span>
+                    <span>묻다 → <span style={{ color: '#9333EA', fontWeight: 800 }}>물</span><span style={{ color: '#E03131', fontWeight: 800 }}>어봤어요</span> (ㄷ 불규칙·한 단어)</span>
                   </div>
                   <p className="font-normal text-slate-700 text-[11px] sm:text-[12px]">
                     과거에 어떤 일을 직접 시도하거나 경험해 본 적이 있음을 말할 때 써요.
@@ -1818,11 +2095,11 @@ export const VerbConjugationWorksheetPage: React.FC<VerbConjugationWorksheetPage
               ) : unit === 'unit29' ? (
                 <>
                   <p className="font-normal text-slate-800">
-                    먼저 하는 일 앞에는 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-기 전에’</span>, 앞의 일을 마친 뒤에는 받침 없으면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-ㄴ 후에’</span>, 받침 있으면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-은 후에’</span>를 써요.
+                    먼저 하는 일 앞에는 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-기 전에’</span>, 마친 뒤에는 <span style={{ color: '#D97706', fontWeight: 800 }}>받침 없거나 ‘ㄹ’ 탈락</span>이면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-ㄴ 후에’</span>, <span style={{ color: '#D97706', fontWeight: 800 }}>그 외 받침</span>이면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-은 후에’</span>를 써요.
                   </p>
                   <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
                     <span>양치하다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>양치</span><span style={{ color: '#E03131', fontWeight: 800 }}>하기 전에</span></span>
-                    <span>모으다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>모</span><span style={{ color: '#9333EA', fontWeight: 800 }}>은</span> <span style={{ color: '#E03131', fontWeight: 800 }}>후에</span></span>
+                    <span>모으다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>모</span><span style={{ color: '#9333EA', fontWeight: 800 }}>은</span> <span style={{ color: '#E03131', fontWeight: 800 }}>후에</span> (받침 X → ‘-ㄴ’)</span>
                     <span>섞다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>섞</span><span style={{ color: '#E03131', fontWeight: 800 }}>은 후에</span></span>
                   </div>
                   <p className="font-normal text-slate-700 text-[11px] sm:text-[12px]">
@@ -1832,7 +2109,7 @@ export const VerbConjugationWorksheetPage: React.FC<VerbConjugationWorksheetPage
               ) : unit === 'unit28' ? (
                 <>
                   <p className="font-normal text-slate-800">
-                    받침이 없거나 ‘ㄹ’ 받침이면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-러 가요/와요’</span>, ‘ㄹ’ 제외 자음 받침이면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-으러 가요/와요’</span>를 써요.
+                    <span style={{ color: '#D97706', fontWeight: 800 }}>받침이 없거나 ‘ㄹ’ 받침</span>이면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-러 가요/와요’</span>, <span style={{ color: '#D97706', fontWeight: 800 }}>‘ㄹ’ 제외 받침</span>이면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-으러 가요/와요’</span>를 써요.
                   </p>
                   <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
                     <span>구경하다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>구경</span><span style={{ color: '#E03131', fontWeight: 800 }}>하러 가요</span></span>
@@ -1846,7 +2123,7 @@ export const VerbConjugationWorksheetPage: React.FC<VerbConjugationWorksheetPage
               ) : unit === 'unit27' ? (
                 <>
                   <p className="font-normal text-slate-800">
-                    어간 끝에 받침이 없거나 ‘ㄹ’ 받침이면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-ㄹ 때’</span>, ‘ㄹ’ 제외 자음 받침이면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-을 때’</span>를 써요.
+                    <span style={{ color: '#D97706', fontWeight: 800 }}>받침이 없으면</span> <span style={{ color: '#E03131', fontWeight: 800 }}>‘-ㄹ 때’</span>, <span style={{ color: '#D97706', fontWeight: 800 }}>‘ㄹ’ 받침은 그대로</span> <span style={{ color: '#E03131', fontWeight: 800 }}>‘때’</span>, <span style={{ color: '#D97706', fontWeight: 800 }}>그 외 받침</span>이면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-을 때’</span>를 써요.
                   </p>
                   <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
                     <span>발표하다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>발표</span><span style={{ color: '#E03131', fontWeight: 800 }}>할 때</span></span>
@@ -1860,7 +2137,7 @@ export const VerbConjugationWorksheetPage: React.FC<VerbConjugationWorksheetPage
               ) : unit === 'unit26' ? (
                 <>
                   <p className="font-normal text-slate-800">
-                    어간 끝에 받침이 없거나 ‘ㄹ’ 받침이면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-면’</span>, 그 외 자음 받침이면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-으면’</span>을 써요. (‘그렇다’는 ㅎ·으 탈락!)
+                    <span style={{ color: '#D97706', fontWeight: 800 }}>받침이 없거나 ‘ㄹ’ 받침</span>이면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-면’</span>, <span style={{ color: '#D97706', fontWeight: 800 }}>그 외 받침</span>이면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-으면’</span>을 써요. (‘그렇다’는 ㅎ·으 탈락!)
                   </p>
                   <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
                     <span>그렇다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>그</span><span style={{ color: '#9333EA', fontWeight: 800 }}>러</span><span style={{ color: '#E03131', fontWeight: 800 }}>면</span> (ㅎ 불규칙)</span>
@@ -1874,10 +2151,10 @@ export const VerbConjugationWorksheetPage: React.FC<VerbConjugationWorksheetPage
               ) : unit === 'unit25' ? (
                 <>
                   <p className="font-normal text-slate-800">
-                    어간 끝 모음이 ‘ㅏ, ㅗ’면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-아서’</span>, 아니면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-어서’</span>, ‘하다’는 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-해서’</span>로 이유를 말해요.
+                    어간 끝 모음이 <span style={{ color: '#D97706', fontWeight: 800 }}>‘ㅏ, ㅗ’</span>면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-아서’</span>, <span style={{ color: '#D97706', fontWeight: 800 }}>아니면</span> <span style={{ color: '#E03131', fontWeight: 800 }}>‘-어서’</span>, <span style={{ color: '#D97706', fontWeight: 800 }}>‘하다’</span>는 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-해서’</span>로 이유를 말해요.
                   </p>
                   <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
-                    <span>배고프다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>배고</span><span style={{ color: '#9333EA', fontWeight: 800 }}>파</span><span style={{ color: '#E03131', fontWeight: 800 }}>서</span> (ㅡ 탈락)</span>
+                    <span>배고프다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>배고</span><span style={{ color: '#9333EA', fontWeight: 800 }}>파</span><span style={{ color: '#E03131', fontWeight: 800 }}>서</span> (‘ㅡ’ 탈락)</span>
                     <span>덥다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>더</span><span style={{ color: '#9333EA', fontWeight: 800 }}>워</span><span style={{ color: '#E03131', fontWeight: 800 }}>서</span> (ㅂ 불규칙)</span>
                     <span>빠르다 → <span style={{ color: '#9333EA', fontWeight: 800 }}>빨라</span><span style={{ color: '#E03131', fontWeight: 800 }}>서</span> (르 불규칙)</span>
                   </div>
@@ -1888,7 +2165,7 @@ export const VerbConjugationWorksheetPage: React.FC<VerbConjugationWorksheetPage
               ) : unit === 'unit24' ? (
                 <>
                   <p className="font-normal text-slate-800">
-                    어간의 받침이나 모음 종류에 관계없이 어간 모양 그대로 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-지만’</span>을 붙여요.
+                    <span style={{ color: '#D97706', fontWeight: 800 }}>받침이나 모음 종류에 관계없이</span> 어간 모양 그대로 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-지만’</span>을 붙여요.
                   </p>
                   <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
                     <span>어렵다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>어렵</span><span style={{ color: '#E03131', fontWeight: 800 }}>지만</span></span>
@@ -1902,7 +2179,7 @@ export const VerbConjugationWorksheetPage: React.FC<VerbConjugationWorksheetPage
               ) : unit === 'unit23' ? (
                 <>
                   <p className="font-normal text-slate-800">
-                    어간 끝의 받침이나 모음에 상관없이 어간 뒤에 그대로 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-고’</span>를 붙여 연결해요.
+                    <span style={{ color: '#D97706', fontWeight: 800 }}>받침이나 모음에 상관없이</span> 어간 뒤에 그대로 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-고’</span>를 붙여 연결해요.
                   </p>
                   <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
                     <span>세수하다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>세수</span><span style={{ color: '#E03131', fontWeight: 800 }}>하고</span></span>
@@ -1916,7 +2193,7 @@ export const VerbConjugationWorksheetPage: React.FC<VerbConjugationWorksheetPage
               ) : unit === 'unit22' ? (
                 <>
                   <p className="font-normal text-slate-800">
-                    어간 끝에 받침이 없거나 ‘ㄹ’ 받침이면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-ㄹ까요?’</span>, ‘ㄹ’ 제외 자음 받침이면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-을까요?’</span>를 써요.
+                    <span style={{ color: '#D97706', fontWeight: 800 }}>받침이 없으면</span> <span style={{ color: '#E03131', fontWeight: 800 }}>‘-ㄹ까요?’</span>, <span style={{ color: '#D97706', fontWeight: 800 }}>‘ㄹ’ 받침은 그대로</span> <span style={{ color: '#E03131', fontWeight: 800 }}>‘까요?’</span>, <span style={{ color: '#D97706', fontWeight: 800 }}>그 외 받침</span>이면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-을까요?’</span>를 써요.
                   </p>
                   <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
                     <span>나누다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>나</span><span style={{ color: '#9333EA', fontWeight: 800 }}>눌</span><span style={{ color: '#E03131', fontWeight: 800 }}>까요?</span></span>
@@ -1930,7 +2207,7 @@ export const VerbConjugationWorksheetPage: React.FC<VerbConjugationWorksheetPage
               ) : unit === 'unit21' ? (
                 <>
                   <p className="font-normal text-slate-800">
-                    받침이 없거나 ‘ㄹ’ 받침이면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-ㄹ 수 있어요’</span>, ‘ㄹ’ 제외 자음 받침이면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-을 수 있어요’</span>를 써요.
+                    <span style={{ color: '#D97706', fontWeight: 800 }}>받침이 없으면</span> <span style={{ color: '#E03131', fontWeight: 800 }}>‘-ㄹ 수 있어요’</span>, <span style={{ color: '#D97706', fontWeight: 800 }}>‘ㄹ’ 받침은 그대로</span> <span style={{ color: '#E03131', fontWeight: 800 }}>‘수 있어요’</span>, <span style={{ color: '#D97706', fontWeight: 800 }}>그 외 받침</span>이면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-을 수 있어요’</span>를 써요.
                   </p>
                   <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
                     <span>건너다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>건</span><span style={{ color: '#9333EA', fontWeight: 800 }}>널</span> <span style={{ color: '#E03131', fontWeight: 800 }}>수 있어요</span></span>
@@ -1944,7 +2221,7 @@ export const VerbConjugationWorksheetPage: React.FC<VerbConjugationWorksheetPage
               ) : unit === 'unit20' ? (
                 <>
                   <p className="font-normal text-slate-800">
-                    어간 끝 모음이 ‘ㅏ, ㅗ’면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-아야 돼요’</span>, 아니면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-어야 돼요’</span>, ‘하다’는 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-해야 돼요’</span>를 써요.
+                    어간 끝 모음이 <span style={{ color: '#D97706', fontWeight: 800 }}>‘ㅏ, ㅗ’</span>면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-아야 돼요’</span>, <span style={{ color: '#D97706', fontWeight: 800 }}>아니면</span> <span style={{ color: '#E03131', fontWeight: 800 }}>‘-어야 돼요’</span>, <span style={{ color: '#D97706', fontWeight: 800 }}>‘하다’</span>는 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-해야 돼요’</span>를 써요.
                   </p>
                   <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
                     <span>조심하다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>조심</span><span style={{ color: '#E03131', fontWeight: 800 }}>해야 돼요</span></span>
@@ -1958,12 +2235,12 @@ export const VerbConjugationWorksheetPage: React.FC<VerbConjugationWorksheetPage
               ) : unit === 'unit19' ? (
                 <>
                   <p className="font-normal text-slate-800">
-                    어간 끝 모음이 ‘ㅏ, ㅗ’면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-아도 돼요?’</span>, 아니면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-어도 돼요?’</span>, ‘하다’는 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-해도 돼요?’</span>로 허락을 구해요.
+                    어간 끝 모음이 <span style={{ color: '#D97706', fontWeight: 800 }}>‘ㅏ, ㅗ’</span>면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-아도 돼요?’</span>, <span style={{ color: '#D97706', fontWeight: 800 }}>아니면</span> <span style={{ color: '#E03131', fontWeight: 800 }}>‘-어도 돼요?’</span>, <span style={{ color: '#D97706', fontWeight: 800 }}>‘하다’</span>는 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-해도 돼요?’</span>로 허락을 구해요.
                   </p>
                   <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
                     <span>들어가다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>들어가</span><span style={{ color: '#E03131', fontWeight: 800 }}>도 돼요?</span></span>
                     <span>빌리다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>빌</span><span style={{ color: '#9333EA', fontWeight: 800 }}>려</span><span style={{ color: '#E03131', fontWeight: 800 }}>도 돼요?</span> (모음 축약)</span>
-                    <span>움직이다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>움직</span><span style={{ color: '#9333EA', fontWeight: 800 }}>여</span><span style={{ color: '#E03131', fontWeight: 800 }}>도 돼요?</span></span>
+                    <span>움직이다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>움직</span><span style={{ color: '#9333EA', fontWeight: 800 }}>여</span><span style={{ color: '#E03131', fontWeight: 800 }}>도 돼요?</span> (모음 축약)</span>
                   </div>
                   <p className="font-normal text-slate-700 text-[11px] sm:text-[12px]">
                     어떤 행동을 해도 괜찮은지 상대방에게 공손하게 허락을 물어볼 때 사용해요.
@@ -1972,12 +2249,12 @@ export const VerbConjugationWorksheetPage: React.FC<VerbConjugationWorksheetPage
               ) : unit === 'unit18' ? (
                 <>
                   <p className="font-normal text-slate-800">
-                    어간 끝 모음이 ‘ㅏ, ㅗ’면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-아 주세요’</span>, 아니면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-어 주세요’</span>, ‘하다’는 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-해 주세요’</span>를 써요.
+                    어간 끝 모음이 <span style={{ color: '#D97706', fontWeight: 800 }}>‘ㅏ, ㅗ’</span>면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-아 주세요’</span>, <span style={{ color: '#D97706', fontWeight: 800 }}>아니면</span> <span style={{ color: '#E03131', fontWeight: 800 }}>‘-어 주세요’</span>, <span style={{ color: '#D97706', fontWeight: 800 }}>‘하다’</span>는 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-해 주세요’</span>를 써요.
                   </p>
                   <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
-                    <span>기다리다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>기다</span><span style={{ color: '#9333EA', fontWeight: 800 }}>려</span> <span style={{ color: '#E03131', fontWeight: 800 }}>주세요</span></span>
+                    <span>기다리다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>기다</span><span style={{ color: '#9333EA', fontWeight: 800 }}>려</span> <span style={{ color: '#E03131', fontWeight: 800 }}>주세요</span> (모음 축약)</span>
                     <span>깎다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>깎</span><span style={{ color: '#E03131', fontWeight: 800 }}>아 주세요</span></span>
-                    <span>끄다 → <span style={{ color: '#9333EA', fontWeight: 800 }}>꺼</span> <span style={{ color: '#E03131', fontWeight: 800 }}>주세요</span> (ㅡ 탈락)</span>
+                    <span>끄다 → <span style={{ color: '#9333EA', fontWeight: 800 }}>꺼</span> <span style={{ color: '#E03131', fontWeight: 800 }}>주세요</span> (‘ㅡ’ 탈락)</span>
                   </div>
                   <p className="font-normal text-slate-700 text-[11px] sm:text-[12px]">
                     다른 사람에게 어떤 행동을 해 달라고 공손하게 부탁하거나 도움을 요청할 때 써요.
@@ -1986,7 +2263,7 @@ export const VerbConjugationWorksheetPage: React.FC<VerbConjugationWorksheetPage
               ) : unit === 'unit17' ? (
                 <>
                   <p className="font-normal text-slate-800">
-                    받침이 없거나 ‘ㄹ’ 받침이면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-ㄹ 거예요’</span>, 그 외 자음 받침이면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-을 거예요’</span>를 써요.
+                    <span style={{ color: '#D97706', fontWeight: 800 }}>받침이 없으면</span> <span style={{ color: '#E03131', fontWeight: 800 }}>‘-ㄹ 거예요’</span>, <span style={{ color: '#D97706', fontWeight: 800 }}>‘ㄹ’ 받침은 그대로</span> <span style={{ color: '#E03131', fontWeight: 800 }}>‘거예요’</span>, <span style={{ color: '#D97706', fontWeight: 800 }}>그 외 받침</span>이면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-을 거예요’</span>를 써요.
                   </p>
                   <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
                     <span>가져오다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>가져</span><span style={{ color: '#9333EA', fontWeight: 800 }}>올</span> <span style={{ color: '#E03131', fontWeight: 800 }}>거예요</span></span>
@@ -2000,7 +2277,7 @@ export const VerbConjugationWorksheetPage: React.FC<VerbConjugationWorksheetPage
               ) : unit === 'unit16' ? (
                 <>
                   <p className="font-normal text-slate-800">
-                    동사 어간 뒤에 받침 유무에 상관없이 그대로 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-지 마세요’</span>를 붙여요.
+                    동사 어간 뒤에 <span style={{ color: '#D97706', fontWeight: 800 }}>받침 유무에 상관없이</span> 그대로 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-지 마세요’</span>를 붙여요.
                   </p>
                   <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
                     <span>뛰다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>뛰</span><span style={{ color: '#E03131', fontWeight: 800 }}>지 마세요</span></span>
@@ -2014,12 +2291,12 @@ export const VerbConjugationWorksheetPage: React.FC<VerbConjugationWorksheetPage
               ) : unit === 'unit15' ? (
                 <>
                   <p className="font-normal text-slate-800">
-                    받침이 없거나 ‘ㄹ’ 받침이면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-세요’</span>, ‘ㄹ’ 제외 받침이 있으면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-으세요’</span>를 써요.
+                    <span style={{ color: '#D97706', fontWeight: 800 }}>받침이 없거나 ‘ㄹ’ 받침 탈락</span>이면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-세요’</span>, <span style={{ color: '#D97706', fontWeight: 800 }}>‘ㄹ’ 제외 받침</span>이 있으면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-으세요’</span>를 써요.
                   </p>
                   <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
                     <span>서다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>서</span><span style={{ color: '#E03131', fontWeight: 800 }}>세요</span></span>
                     <span>걷다 → <span style={{ color: '#9333EA', fontWeight: 800 }}>걸</span><span style={{ color: '#E03131', fontWeight: 800 }}>으세요</span> (ㄷ 불규칙)</span>
-                    <span>풀다 → <span style={{ color: '#9333EA', fontWeight: 800 }}>푸</span><span style={{ color: '#E03131', fontWeight: 800 }}>세요</span> (ㄹ 탈락)</span>
+                    <span>풀다 → <span style={{ color: '#9333EA', fontWeight: 800 }}>푸</span><span style={{ color: '#E03131', fontWeight: 800 }}>세요</span> (‘ㄹ’ 탈락)</span>
                   </div>
                   <p className="font-normal text-slate-700 text-[11px] sm:text-[12px]">
                     상대방에게 어떤 행동을 정중하게 요청하거나 안내할 때 써요.
@@ -2028,7 +2305,7 @@ export const VerbConjugationWorksheetPage: React.FC<VerbConjugationWorksheetPage
               ) : unit === 'unit14' ? (
                 <>
                   <p className="font-normal text-slate-800">
-                    동사 어간 뒤에 받침 유무에 상관없이 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-고 있어요’</span>를 붙여 지금 하는 중임을 말해요.
+                    동사 어간 뒤에 <span style={{ color: '#D97706', fontWeight: 800 }}>받침 유무에 상관없이</span> <span style={{ color: '#E03131', fontWeight: 800 }}>‘-고 있어요’</span>를 붙여 지금 하는 중임을 말해요.
                   </p>
                   <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
                     <span>일하다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>일</span><span style={{ color: '#E03131', fontWeight: 800 }}>하고 있어요</span></span>
@@ -2042,7 +2319,7 @@ export const VerbConjugationWorksheetPage: React.FC<VerbConjugationWorksheetPage
               ) : unit === 'unit13' ? (
                 <>
                   <p className="font-normal text-slate-800">
-                    동사 어간 뒤에 받침 유무에 상관없이 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-고 싶어요’</span>를 붙여 바라는 마음을 말해요.
+                    동사 어간 뒤에 <span style={{ color: '#D97706', fontWeight: 800 }}>받침 유무에 상관없이</span> <span style={{ color: '#E03131', fontWeight: 800 }}>‘-고 싶어요’</span>를 붙여 바라는 마음을 말해요.
                   </p>
                   <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
                     <span>배우다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>배우</span><span style={{ color: '#E03131', fontWeight: 800 }}>고 싶어요</span></span>
@@ -2056,7 +2333,7 @@ export const VerbConjugationWorksheetPage: React.FC<VerbConjugationWorksheetPage
               ) : unit === 'unit12' ? (
                 <>
                   <p className="font-normal text-slate-800">
-                    ‘[명사] + 하다’ 동사는 <span style={{ color: '#16A34A', fontWeight: 800 }}>‘안/못’</span>이 명사와 <span style={{ color: '#E03131', fontWeight: 800 }}>‘해요’</span> 사이에 들어가요.
+                    <span style={{ color: '#D97706', fontWeight: 800 }}>‘[명사] + 하다’ 동사</span>는 <span style={{ color: '#16A34A', fontWeight: 800 }}>‘안/못’</span>이 명사와 <span style={{ color: '#E03131', fontWeight: 800 }}>‘해요’</span> 사이에 들어가요.
                   </p>
                   <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
                     <span>게임하다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>게임</span> <span style={{ color: '#16A34A', fontWeight: 800 }}>안</span> <span style={{ color: '#E03131', fontWeight: 800 }}>해요</span>(의지)</span>
@@ -2070,32 +2347,30 @@ export const VerbConjugationWorksheetPage: React.FC<VerbConjugationWorksheetPage
               ) : unit === 'unit11' ? (
                 <>
                   <p className="font-normal text-slate-800">
-                    내 의지로 하지 않을 때는 <span style={{ color: '#16A34A', fontWeight: 800 }}>‘안 + [용언]’</span>, 능력이 부족하거나 상황상 못 할 때는 <span style={{ color: '#16A34A', fontWeight: 800 }}>‘못 + [용언]’</span>을 써요.
+                    <span style={{ color: '#D97706', fontWeight: 800 }}>내 의지</span>로 하지 않을 때는 <span style={{ color: '#16A34A', fontWeight: 800 }}>‘안 + [용언]’</span>, <span style={{ color: '#D97706', fontWeight: 800 }}>능력·상황</span>상 못 할 때는 <span style={{ color: '#16A34A', fontWeight: 800 }}>‘못 + [용언]’</span>을 써요.
                   </p>
                   <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
                     <span>
-                      예: <span style={{ color: '#16A34A', fontWeight: 800 }}>안</span> <span style={{ color: '#1E293B', fontWeight: 800 }}>남</span><span style={{ color: '#9333EA', fontWeight: 800 }}>겨</span><span style={{ color: '#E03131', fontWeight: 800 }}>요</span>(의지)
+                      남기다 → <span style={{ color: '#16A34A', fontWeight: 800 }}>안</span> <span style={{ color: '#1E293B', fontWeight: 800 }}>남</span><span style={{ color: '#9333EA', fontWeight: 800 }}>겨</span><span style={{ color: '#E03131', fontWeight: 800 }}>요</span>(의지)
                     </span>
                     <span>
-                      <span style={{ color: '#16A34A', fontWeight: 800 }}>못</span> <span style={{ color: '#1E293B', fontWeight: 800 }}>던</span><span style={{ color: '#9333EA', fontWeight: 800 }}>져</span><span style={{ color: '#E03131', fontWeight: 800 }}>요</span>(능력)
+                      던지다 → <span style={{ color: '#16A34A', fontWeight: 800 }}>못</span> <span style={{ color: '#1E293B', fontWeight: 800 }}>던</span><span style={{ color: '#9333EA', fontWeight: 800 }}>져</span><span style={{ color: '#E03131', fontWeight: 800 }}>요</span>(능력)
                     </span>
                     <span>
-                      <span style={{ color: '#16A34A', fontWeight: 800 }}>못</span> <span style={{ color: '#1E293B', fontWeight: 800 }}>참</span><span style={{ color: '#E03131', fontWeight: 800 }}>아요</span>(상황)
+                      참다 → <span style={{ color: '#16A34A', fontWeight: 800 }}>못</span> <span style={{ color: '#1E293B', fontWeight: 800 }}>참</span><span style={{ color: '#E03131', fontWeight: 800 }}>아요</span>(상황)
                     </span>
                   </div>
                   <p className="font-normal text-slate-700 text-[11px] sm:text-[12px]">
-                    {lang !== 'ko' && VERB_UNIT_11_DATA.haebolTip[lang]
-                      ? VERB_UNIT_11_DATA.haebolTip[lang]
-                      : '단순 부정(안)과 상황/능력 부정(못)의 차이를 구별하여 표현해요.'}
+                    단순 부정(안)과 상황·능력 부정(못)의 차이를 구별하여 표현해요.
                   </p>
                 </>
               ) : unit === 'unit10' ? (
                 <>
                   <p className="font-normal text-slate-800">
-                    과거형 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-었어요’</span>를 만날 때 모음이 합쳐지거나 ‘ㅡ’ 탈락, 받침 ‘ㅎ·ㅂ’이 변하기도 해요.
+                    과거형 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-았/었어요’</span>를 만날 때 <span style={{ color: '#D97706', fontWeight: 800 }}>모음 축약·‘ㅡ’ 탈락·받침 ‘ㅎ·ㅂ’ 변신</span>이 일어나요.
                   </p>
                   <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
-                    <span>그리다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>그</span><span style={{ color: '#9333EA', fontWeight: 800 }}>렸</span><span style={{ color: '#E03131', fontWeight: 800 }}>어요</span> (축약)</span>
+                    <span>그리다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>그</span><span style={{ color: '#9333EA', fontWeight: 800 }}>렸</span><span style={{ color: '#E03131', fontWeight: 800 }}>어요</span> (모음 축약)</span>
                     <span>까맣다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>까</span><span style={{ color: '#9333EA', fontWeight: 800 }}>맸</span><span style={{ color: '#E03131', fontWeight: 800 }}>어요</span> (ㅎ 불규칙)</span>
                     <span>춥다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>추</span><span style={{ color: '#9333EA', fontWeight: 800 }}>웠</span><span style={{ color: '#E03131', fontWeight: 800 }}>어요</span> (ㅂ 불규칙)</span>
                   </div>
@@ -2106,21 +2381,21 @@ export const VerbConjugationWorksheetPage: React.FC<VerbConjugationWorksheetPage
               ) : unit === 'unit9' ? (
                 <>
                   <p className="font-normal text-slate-800">
-                    과거형 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-았어요’</span>를 만날 때 같은 모음 ‘ㅏ’가 합쳐지거나, ‘르→ㄹ라’, 받침 ‘ㅅ’ 탈락이 일어나요.
+                    과거형 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-았어요’</span>를 만날 때 <span style={{ color: '#D97706', fontWeight: 800 }}>같은 모음 ‘ㅏ’ 탈락·르 불규칙·받침 ‘ㅅ’ 탈락</span>이 일어나요.
                   </p>
                   <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
-                    <span>타다 → <span style={{ color: '#9333EA', fontWeight: 800 }}>탔</span><span style={{ color: '#E03131', fontWeight: 800 }}>어요</span> (모음 합체)</span>
-                    <span>모르다 → <span style={{ color: '#9333EA', fontWeight: 800 }}>몰랐</span><span style={{ color: '#E03131', fontWeight: 800 }}>어요</span> (르→ㄹ라 변신)</span>
+                    <span>타다 → <span style={{ color: '#9333EA', fontWeight: 800 }}>탔</span><span style={{ color: '#E03131', fontWeight: 800 }}>어요</span> (‘ㅏ’ 탈락)</span>
+                    <span>모르다 → <span style={{ color: '#9333EA', fontWeight: 800 }}>몰랐</span><span style={{ color: '#E03131', fontWeight: 800 }}>어요</span> (르 불규칙)</span>
                     <span>낫다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>나</span><span style={{ color: '#9333EA', fontWeight: 800 }}>았</span><span style={{ color: '#E03131', fontWeight: 800 }}>어요</span> (‘ㅅ’ 탈락)</span>
                   </div>
                   <p className="font-normal text-slate-700 text-[11px] sm:text-[12px]">
-                    보라색 글자처럼 모음이 합쳐지거나 ‘르/ㅅ’이 바뀌는 특별한 과거 변화를 눈여겨보세요.
+                    보라색 글자처럼 모음이 합쳐지거나 ‘르·ㅅ’이 바뀌는 특별한 과거 변화를 눈여겨보세요.
                   </p>
                 </>
               ) : unit === 'unit8' ? (
                 <>
                   <p className="font-normal text-slate-800">
-                    ‘하다’가 붙은 단어가 이미 끝난 일을 나타낼 때는 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-했어요’</span>를 써요.
+                    <span style={{ color: '#D97706', fontWeight: 800 }}>‘-하다’</span>가 붙은 단어가 이미 끝난 일을 나타낼 때는 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-했어요’</span>를 써요.
                   </p>
                   <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
                     <span>시작하다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>시작</span><span style={{ color: '#E03131', fontWeight: 800 }}>했어요</span></span>
@@ -2162,13 +2437,13 @@ export const VerbConjugationWorksheetPage: React.FC<VerbConjugationWorksheetPage
               ) : unit === 'unit5' ? (
                 <>
                   <p className="font-normal text-slate-800">
-                    <span style={{ color: '#E03131', fontWeight: 800 }}>‘-어요’</span>를 붙일 때 모음이 줄어들거나(‘우+어→워’), ‘ㅡ’ 탈락, 받침 ‘ㄷ→ㄹ’, ‘르→ㄹ러’ 변신이 일어나요.
+                    <span style={{ color: '#E03131', fontWeight: 800 }}>‘-어요’</span>를 붙일 때 <span style={{ color: '#D97706', fontWeight: 800 }}>모음 축약(‘우+어→워’)·‘ㅡ’ 탈락·ㄷ·르 불규칙</span>이 일어나요.
                   </p>
                   <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
-                    <span>주다 → <span style={{ color: '#9333EA', fontWeight: 800 }}>줘</span><span style={{ color: '#E03131', fontWeight: 800 }}>요</span> (축약)</span>
+                    <span>주다 → <span style={{ color: '#9333EA', fontWeight: 800 }}>줘</span><span style={{ color: '#E03131', fontWeight: 800 }}>요</span> (모음 축약)</span>
                     <span>쓰다 → <span style={{ color: '#9333EA', fontWeight: 800 }}>써</span><span style={{ color: '#E03131', fontWeight: 800 }}>요</span> (‘ㅡ’ 탈락)</span>
-                    <span>듣다 → <span style={{ color: '#9333EA', fontWeight: 800 }}>들</span><span style={{ color: '#E03131', fontWeight: 800 }}>어요</span> (ㄷ→ㄹ)</span>
-                    <span>부르다 → <span style={{ color: '#9333EA', fontWeight: 800 }}>불러</span><span style={{ color: '#E03131', fontWeight: 800 }}>요</span> (르→ㄹ러)</span>
+                    <span>듣다 → <span style={{ color: '#9333EA', fontWeight: 800 }}>들</span><span style={{ color: '#E03131', fontWeight: 800 }}>어요</span> (ㄷ 불규칙)</span>
+                    <span>부르다 → <span style={{ color: '#9333EA', fontWeight: 800 }}>불러</span><span style={{ color: '#E03131', fontWeight: 800 }}>요</span> (르 불규칙)</span>
                   </div>
                   <p className="font-normal text-slate-700 text-[11px] sm:text-[12px]">
                     보라색으로 바뀐 글자를 눈으로 짚어 보며 소리 내어 익혀 보세요.
@@ -2177,13 +2452,13 @@ export const VerbConjugationWorksheetPage: React.FC<VerbConjugationWorksheetPage
               ) : unit === 'unit4' ? (
                 <>
                   <p className="font-normal text-slate-800">
-                    <span style={{ color: '#E03131', fontWeight: 800 }}>‘-아요’</span>를 붙일 때 모음이 합쳐지거나(‘오+아→와’), ‘ㅡ’ 탈락, 받침 ‘ㅂ→우(와)’ 변신이 일어나요.
+                    <span style={{ color: '#E03131', fontWeight: 800 }}>‘-아요’</span>를 붙일 때 <span style={{ color: '#D97706', fontWeight: 800 }}>모음 축약(‘오+아→와’)·‘ㅏ/ㅡ’ 탈락·ㅂ 불규칙(‘ㅂ→오’)</span>이 일어나요.
                   </p>
                   <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
-                    <span>오다 → <span style={{ color: '#9333EA', fontWeight: 800 }}>와</span><span style={{ color: '#E03131', fontWeight: 800 }}>요</span> (축약)</span>
-                    <span>가다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>가</span><span style={{ color: '#E03131', fontWeight: 800 }}>요</span> (탈락)</span>
+                    <span>오다 → <span style={{ color: '#9333EA', fontWeight: 800 }}>와</span><span style={{ color: '#E03131', fontWeight: 800 }}>요</span> (모음 축약)</span>
+                    <span>가다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>가</span><span style={{ color: '#E03131', fontWeight: 800 }}>요</span> (‘ㅏ’ 탈락)</span>
                     <span>아프다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>아</span><span style={{ color: '#9333EA', fontWeight: 800 }}>파</span><span style={{ color: '#E03131', fontWeight: 800 }}>요</span> (‘ㅡ’ 탈락)</span>
-                    <span>돕다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>도</span><span style={{ color: '#9333EA', fontWeight: 800 }}>와</span><span style={{ color: '#E03131', fontWeight: 800 }}>요</span> (ㅂ→와)</span>
+                    <span>돕다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>도</span><span style={{ color: '#9333EA', fontWeight: 800 }}>와</span><span style={{ color: '#E03131', fontWeight: 800 }}>요</span> (ㅂ 불규칙)</span>
                   </div>
                   <p className="font-normal text-slate-700 text-[11px] sm:text-[12px]">
                     소리 내어 빠르게 읽으면 자연스럽게 줄어드는 모습을 보라색과 함께 익혀 보세요.
@@ -2224,8 +2499,8 @@ export const VerbConjugationWorksheetPage: React.FC<VerbConjugationWorksheetPage
                   </p>
                   <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
                     <span>받다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>받</span><span style={{ color: '#E03131', fontWeight: 800 }}>아요</span></span>
+                    <span>찾다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>찾</span><span style={{ color: '#E03131', fontWeight: 800 }}>아요</span></span>
                     <span>놀다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>놀</span><span style={{ color: '#E03131', fontWeight: 800 }}>아요</span></span>
-                    <span>좋다 → <span style={{ color: '#1E293B', fontWeight: 800 }}>좋</span><span style={{ color: '#E03131', fontWeight: 800 }}>아요</span></span>
                   </div>
                   <p className="font-normal text-slate-700 text-[11px] sm:text-[12px] leading-relaxed pr-4 sm:pr-10 break-keep">
                     ‘-어1’는 동사나 형용사, ‘이다, 아니다′ 뒤에 붙어 생각을 말하거나 설명할 때 사용하는 종결어미이다.

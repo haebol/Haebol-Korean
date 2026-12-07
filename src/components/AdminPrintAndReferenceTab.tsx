@@ -1078,7 +1078,7 @@ export const AdminPrintAndReferenceTab: React.FC<{
           key: `verb-${u.id}`,
           label: `${u.circled} ${u.grammar}`,
           targetWidth: 1040,
-          render: () => <VerbConjugationWorksheetPage unit={u.id} lang={effectiveLearnerLang} />,
+          render: () => <VerbConjugationWorksheetPage unit={u.id} lang={effectiveLearnerLang} tipLang={singleLang} />,
         }));
       }
       case 'particle_combo': {
@@ -1090,7 +1090,7 @@ export const AdminPrintAndReferenceTab: React.FC<{
           key: `pcombo-${u.id}`,
           label: `${u.circled} ${u.title}`,
           targetWidth: 1040,
-          render: () => <ParticleWorksheetPage unit={u.id} lang={effectiveLearnerLang} />,
+          render: () => <ParticleWorksheetPage unit={u.id} lang={effectiveLearnerLang} tipLang={singleLang} />,
         }));
       }
       case 'particle_sentence': {
@@ -1102,7 +1102,7 @@ export const AdminPrintAndReferenceTab: React.FC<{
           key: `psent-${u.id}`,
           label: `${u.circled} ${u.title}`,
           targetWidth: 1040,
-          render: () => <ParticleWorksheetPage unit={u.id} lang={effectiveLearnerLang} />,
+          render: () => <ParticleWorksheetPage unit={u.id} lang={effectiveLearnerLang} tipLang={singleLang} />,
         }));
       }
       case 'summary_all':

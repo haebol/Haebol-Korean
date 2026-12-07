@@ -1,5 +1,13 @@
 import React from 'react';
-import { SupportedLanguage } from '../types';
+import { SupportedLanguage, getLanguageMeta } from '../types';
+import { UiLanguage } from '../i18n/uiTranslations';
+import { PARTICLE_TEACHER_TIP_TRANSLATIONS } from '../data/particleTeacherTipTranslations';
+import {
+  renderColoredTipText,
+  TEACHER_TIP_PREFIX,
+  PARTICLE_EXAMPLE_LABELS,
+  ParticleExampleLabelKey,
+} from '../utils/renderColoredTipText';
 import { speakKorean, playCutePop } from '../utils/audio';
 import { ManduMascot } from './ManduMascot';
 import {
@@ -21,6 +29,7 @@ interface ParticleWorksheetPageProps {
   className?: string;
   interactiveAudio?: boolean;
   renderOnly?: 'detective' | 'tip';
+  tipLang?: UiLanguage;
 }
 
 const FONT_HAND = "'Hakgyoansim Badasseugi', '학교안심 받아쓰기', '학교알림받아쓰기', 'KyoboHand', sans-serif";
@@ -31,8 +40,22 @@ export const ParticleWorksheetPage: React.FC<ParticleWorksheetPageProps> = ({
   className = '',
   interactiveAudio = true,
   renderOnly,
+  tipLang,
 }) => {
+  const resolvedTipLang: UiLanguage = tipLang ?? lang;
+  const tipLangMeta = resolvedTipLang === 'ko' ? null : getLanguageMeta(resolvedTipLang);
+  const pLabel = (key: ParticleExampleLabelKey) => PARTICLE_EXAMPLE_LABELS[key][resolvedTipLang];
+  const localizedParticleTip =
+    resolvedTipLang === 'ko'
+      ? null
+      : PARTICLE_TEACHER_TIP_TRANSLATIONS[unit]?.[resolvedTipLang] ||
+        PARTICLE_TEACHER_TIP_TRANSLATIONS[unit]?.en ||
+        null;
   const unitMeta = PARTICLE_UNIT_META.find((m) => m.id === unit) || PARTICLE_UNIT_META[0];
+  const localizedTipHeaderTitle = unitMeta.tipHeaderTitle.replace(
+    '해볼쌤 팁',
+    TEACHER_TIP_PREFIX[resolvedTipLang]
+  );
   const colsItems: ParticleColsItem[] = PARTICLE_COLS_BY_UNIT[unit] || [];
   const rowsItems: ParticleRowsItem[] = PARTICLE_ROWS_BY_UNIT[unit] || [];
 
@@ -61,7 +84,7 @@ export const ParticleWorksheetPage: React.FC<ParticleWorksheetPageProps> = ({
               <span style={{ color: '#D97706', fontWeight: 800 }}>받침</span>이 없어? 그럼 <span style={{ color: '#E03131', fontWeight: 800 }}>[예요]</span>를 가져와!
             </p>
             <p className="font-normal text-slate-700 text-[12px] sm:text-[13px] pt-0.5">
-              ※ (친구예요 ○ / 친구에요 ×)
+              ※ (의자예요 ○ / 의자에요 ×)
             </p>
           </>
         );
@@ -83,15 +106,15 @@ export const ParticleWorksheetPage: React.FC<ParticleWorksheetPageProps> = ({
       case 'unit5':
         return (
           <>
-            <p className="font-normal text-slate-800">‘나·너·저·누구·이것’의 끝을 봐!</p>
+            <p className="font-normal text-slate-800">‘나·너·저·누구·이것’ 뒤에 <span style={{ color: '#D97706', fontWeight: 800 }}>[이/가]</span>가 올 때를 봐!</p>
             <p className="font-normal text-slate-800">
-              뒤에 <span style={{ color: '#D97706', fontWeight: 800 }}>[이/가]</span>가 오면 모양이 변신해!
+              ‘나·너·저·누구+가’ → <span style={{ color: '#9333EA', fontWeight: 800 }}>[내가·네가·제가·누가]</span>로 변신해!
             </p>
             <p className="font-normal text-slate-800">
-              <span style={{ color: '#9333EA', fontWeight: 800 }}>[내가·네가·제가·누가·이게]</span>를 가져와!
+              ‘이것+이’는 말할 때 줄여서 <span style={{ color: '#9333EA', fontWeight: 800 }}>[이게]</span>를 가져와!
             </p>
             <p className="font-normal text-slate-700 text-[12px] sm:text-[13px] pt-0.5">
-              ※ <span style={{ color: '#9333EA', fontWeight: 800 }}>★</span> ‘나가·저가·누구가’는 안 돼요!
+              ※ <span style={{ color: '#9333EA', fontWeight: 800 }}>★</span> ‘나가·너가·저가·누구가’는 안 돼!
             </p>
           </>
         );
@@ -103,10 +126,10 @@ export const ParticleWorksheetPage: React.FC<ParticleWorksheetPageProps> = ({
               <span style={{ color: '#D97706', fontWeight: 800 }}>받침</span>이 있어? 그럼 <span style={{ color: '#E03131', fontWeight: 800 }}>[을]</span>을 가져와!
             </p>
             <p className="font-normal text-slate-800">
-              <span style={{ color: '#D97706', fontWeight: 800 }}>받침</span>이 없어? 그럼 <span style={{ color: '#E03131', fontWeight: 800 }}>[를]</span>를 가져와!
+              <span style={{ color: '#D97706', fontWeight: 800 }}>받침</span>이 없어? 그럼 <span style={{ color: '#E03131', fontWeight: 800 }}>[를]</span>을 가져와!
             </p>
             <p className="font-normal text-slate-700 text-[12px] sm:text-[13px] pt-0.5">
-              ※ 말할 땐 ‘무엇을 → 뭐를·뭘’로 줄여 써요!
+              ※ 말할 땐 ‘무엇을 → 뭐를·뭘’로 줄여 써!
             </p>
           </>
         );
@@ -121,7 +144,7 @@ export const ParticleWorksheetPage: React.FC<ParticleWorksheetPageProps> = ({
               <span style={{ color: '#D97706', fontWeight: 800 }}>받침</span>이 없어도 <span style={{ color: '#E03131', fontWeight: 800 }}>[에]</span>를 가져와!
             </p>
             <p className="font-normal text-slate-700 text-[12px] sm:text-[13px] pt-0.5">
-              ※ 있는 곳·가는 곳·시간에 모두 [에]를 써요!
+              ※ 있는 곳·가는 곳·때(아침·점심)에 써! (오늘·내일·어제엔 ×)
             </p>
           </>
         );
@@ -136,7 +159,7 @@ export const ParticleWorksheetPage: React.FC<ParticleWorksheetPageProps> = ({
               <span style={{ color: '#D97706', fontWeight: 800 }}>받침</span>이 없어도 <span style={{ color: '#E03131', fontWeight: 800 }}>[에서]</span>를 가져와!
             </p>
             <p className="font-normal text-slate-700 text-[12px] sm:text-[13px] pt-0.5">
-              ※ 행동 장소와 ‘어느 나라에서 왔어요?’(출신)에 써요!
+              ※ 행동 장소와 ‘어느 나라에서 왔어요?’(출신)에 써!
             </p>
           </>
         );
@@ -151,7 +174,7 @@ export const ParticleWorksheetPage: React.FC<ParticleWorksheetPageProps> = ({
               <span style={{ color: '#D97706', fontWeight: 800 }}>받침</span>이 없어도 <span style={{ color: '#E03131', fontWeight: 800 }}>[도]</span>를 가져와!
             </p>
             <p className="font-normal text-slate-700 text-[12px] sm:text-[13px] pt-0.5">
-              ※ ‘은/는, 이/가, 을/를’ 자리에 [도]가 쏙 들어가요!
+              ※ ‘은/는, 이/가, 을/를’ 자리에 [도]가 쏙 들어가!
             </p>
           </>
         );
@@ -166,7 +189,7 @@ export const ParticleWorksheetPage: React.FC<ParticleWorksheetPageProps> = ({
               받침 상관없이 두루 붙이려면 <span style={{ color: '#E03131', fontWeight: 800 }}>[하고]</span>를 가져와!
             </p>
             <p className="font-normal text-slate-700 text-[12px] sm:text-[13px] pt-0.5">
-              ※ 둘 이상을 나열하거나 함께할 때 써요!
+              ※ 둘 이상을 나열하거나 함께할 때 써!
             </p>
           </>
         );
@@ -175,20 +198,20 @@ export const ParticleWorksheetPage: React.FC<ParticleWorksheetPageProps> = ({
           <>
             <p className="font-normal text-slate-800">명사 마지막 글자의 끝을 봐!</p>
             <p className="font-normal text-slate-800">
-              <span style={{ color: '#D97706', fontWeight: 800 }}>받침</span>이 있어? 그럼 <span style={{ color: '#E03131', fontWeight: 800 }}>[으로]</span>를 가져와!
+              <span style={{ color: '#D97706', fontWeight: 800 }}>‘ㄹ’ 빼고 받침</span>이 있어? 그럼 <span style={{ color: '#E03131', fontWeight: 800 }}>[으로]</span>를 가져와!
             </p>
             <p className="font-normal text-slate-800">
               <span style={{ color: '#D97706', fontWeight: 800 }}>받침</span>이 없거나 <span style={{ color: '#D97706', fontWeight: 800 }}>‘ㄹ’</span> 받침? 그럼 <span style={{ color: '#E03131', fontWeight: 800 }}>[로]</span>를 가져와!
             </p>
             <p className="font-normal text-slate-700 text-[12px] sm:text-[13px] pt-0.5">
-              ※ ‘연필로·교실로’처럼 ‘ㄹ’ 받침 뒤엔 꼭 [로]예요!
+              ※ ‘연필로’처럼 ‘ㄹ’ 받침 뒤엔 꼭 [로]야!
             </p>
           </>
         );
       case 'unit14':
         return (
           <>
-            <p className="font-normal text-slate-800">명사 마지막 글자의 끝을 봐!</p>
+            <p className="font-normal text-slate-800">사람이나 동물에게 말하거나 줄 때를 봐!</p>
             <p className="font-normal text-slate-800">
               <span style={{ color: '#D97706', fontWeight: 800 }}>받침</span>이 있어도 <span style={{ color: '#E03131', fontWeight: 800 }}>[에게 / 한테]</span>를 가져와!
             </p>
@@ -196,22 +219,22 @@ export const ParticleWorksheetPage: React.FC<ParticleWorksheetPageProps> = ({
               <span style={{ color: '#D97706', fontWeight: 800 }}>받침</span>이 없어도 <span style={{ color: '#E03131', fontWeight: 800 }}>[에게 / 한테]</span>를 가져와!
             </p>
             <p className="font-normal text-slate-700 text-[12px] sm:text-[13px] pt-0.5">
-              ※ ‘에게’는 글·말, ‘한테’는 말할 때! 어른껜 ‘께’도 써요!
+              ※ ‘에게’는 글·말, ‘한테’는 말할 때! 어른껜 ‘께’를 써!
             </p>
           </>
         );
       case 'unit16':
         return (
           <>
-            <p className="font-normal text-slate-800">시간이나 거리의 시작과 끝을 봐!</p>
+            <p className="font-normal text-slate-800">시간이나 순서의 시작과 끝을 봐!</p>
             <p className="font-normal text-slate-800">
-              시작하는 곳·시간엔 <span style={{ color: '#E03131', fontWeight: 800 }}>[부터]</span>를 가져와!
+              시작할 땐 받침 상관없이 <span style={{ color: '#E03131', fontWeight: 800 }}>[부터]</span>를 가져와!
             </p>
             <p className="font-normal text-slate-800">
-              끝나는 시간·도착점엔 <span style={{ color: '#E03131', fontWeight: 800 }}>[까지]</span>를 가져와!
+              끝나는 시간·도착점·순서엔 <span style={{ color: '#E03131', fontWeight: 800 }}>[까지]</span>를 가져와!
             </p>
             <p className="font-normal text-slate-700 text-[12px] sm:text-[13px] pt-0.5">
-              ※ ‘아침부터 저녁까지’처럼 짝꿍으로 잘 써요!
+              ※ ‘아침부터 저녁까지’처럼 짝꿍으로 잘 써!
             </p>
           </>
         );
@@ -226,7 +249,7 @@ export const ParticleWorksheetPage: React.FC<ParticleWorksheetPageProps> = ({
               <span style={{ color: '#D97706', fontWeight: 800 }}>받침</span>이 없어? 그럼 <span style={{ color: '#E03131', fontWeight: 800 }}>[나]</span>를 가져와!
             </p>
             <p className="font-normal text-slate-700 text-[12px] sm:text-[13px] pt-0.5">
-              ※ 여러 개 중에서 하나를 고를 때(선택) 써요!
+              ※ 여러 개 중에서 하나를 고를 때(선택) 써!
             </p>
           </>
         );
@@ -235,13 +258,13 @@ export const ParticleWorksheetPage: React.FC<ParticleWorksheetPageProps> = ({
           <>
             <p className="font-normal text-slate-800">빠짐없이 반복되거나 나누는 말을 봐!</p>
             <p className="font-normal text-slate-800">
-              매번 반복될 땐 받침 무관 <span style={{ color: '#E03131', fontWeight: 800 }}>[마다]</span>를 가져와!
+              매번 반복될 땐 받침 상관없이 <span style={{ color: '#E03131', fontWeight: 800 }}>[마다]</span>를 가져와!
             </p>
             <p className="font-normal text-slate-800">
               수량을 나누어 말할 땐 <span style={{ color: '#E03131', fontWeight: 800 }}>[-씩]</span>을 붙여 봐!
             </p>
             <p className="font-normal text-slate-700 text-[12px] sm:text-[13px] pt-0.5">
-              ※ ‘날마다(=매일)’, ‘하나씩·조금씩’처럼 써요!
+              ※ ‘날마다(=매일)’, ‘하나씩·조금씩’처럼 써!
             </p>
           </>
         );
@@ -256,7 +279,7 @@ export const ParticleWorksheetPage: React.FC<ParticleWorksheetPageProps> = ({
               <span style={{ color: '#D97706', fontWeight: 800 }}>받침</span>이 없어도 <span style={{ color: '#E03131', fontWeight: 800 }}>[만]</span>을 가져와!
             </p>
             <p className="font-normal text-slate-700 text-[12px] sm:text-[13px] pt-0.5">
-              ※ ‘은/는, 이/가, 을/를’ 자리에 [만]을 바로 써요!
+              ※ ‘은/는, 이/가, 을/를’ 자리에 [만]을 바로 써!
             </p>
           </>
         );
@@ -286,7 +309,7 @@ export const ParticleWorksheetPage: React.FC<ParticleWorksheetPageProps> = ({
               <span style={{ color: '#D97706', fontWeight: 800 }}>받침</span>이 없어도 <span style={{ color: '#E03131', fontWeight: 800 }}>[보다]</span>를 가져와!
             </p>
             <p className="font-normal text-slate-700 text-[12px] sm:text-[13px] pt-0.5">
-              ※ 비교하는 기준 명사 바로 뒤에 [보다]를 붙여요!
+              ※ 비교하는 기준 명사 바로 뒤에 [보다]를 붙여!
             </p>
           </>
         );
@@ -301,7 +324,7 @@ export const ParticleWorksheetPage: React.FC<ParticleWorksheetPageProps> = ({
               <span style={{ color: '#D97706', fontWeight: 800 }}>받침</span>이 없어도 <span style={{ color: '#E03131', fontWeight: 800 }}>[처럼 / 같이]</span>를 가져와!
             </p>
             <p className="font-normal text-slate-700 text-[12px] sm:text-[13px] pt-0.5">
-              ※ ‘토끼같이, 구름같이, 별처럼’ 비유 조사일 땐 항상 붙여 써요!
+              ※ ‘토끼같이, 구름같이, 별처럼’ 비유 조사일 땐 꼭 붙여 써!
             </p>
           </>
         );
@@ -310,13 +333,13 @@ export const ParticleWorksheetPage: React.FC<ParticleWorksheetPageProps> = ({
           <>
             <p className="font-normal text-slate-800">누구의 물건인지 앞말의 끝을 봐!</p>
             <p className="font-normal text-slate-800">
-              일반 명사엔 <span style={{ color: '#E03131', fontWeight: 800 }}>[의]</span> (발음은 [에]로도 해요)!
+              일반 명사엔 <span style={{ color: '#E03131', fontWeight: 800 }}>[의]</span> (발음은 [에]로도 해)!
             </p>
             <p className="font-normal text-slate-800">
-              ‘나·너·저+의’는 <span style={{ color: '#9333EA', fontWeight: 800 }}>[내·네·제]</span>로 변신해!
+              ‘나·너·저+의’는 줄여서 <span style={{ color: '#9333EA', fontWeight: 800 }}>[내·네·제]</span>로 변신해!
             </p>
             <p className="font-normal text-slate-700 text-[12px] sm:text-[13px] pt-0.5">
-              ※ <span style={{ color: '#9333EA', fontWeight: 800 }}>★</span> ‘나의 책 → 내 책’, ‘저의 우산 → 제 우산’!
+              ※ <span style={{ color: '#9333EA', fontWeight: 800 }}>★</span> ‘나의 연필 → 내 연필’, ‘저의 우산 → 제 우산’!
             </p>
           </>
         );
@@ -331,7 +354,7 @@ export const ParticleWorksheetPage: React.FC<ParticleWorksheetPageProps> = ({
               <span style={{ color: '#D97706', fontWeight: 800 }}>받침</span>이 없어도 <span style={{ color: '#E03131', fontWeight: 800 }}>[끼리]</span>를 가져와!
             </p>
             <p className="font-normal text-slate-700 text-[12px] sm:text-[13px] pt-0.5">
-              ※ ‘친구끼리, 우리끼리’처럼 무리·함께의 뜻이에요!
+              ※ ‘친구끼리, 우리끼리’처럼 무리·함께의 뜻이야!
             </p>
           </>
         );
@@ -343,10 +366,10 @@ export const ParticleWorksheetPage: React.FC<ParticleWorksheetPageProps> = ({
               어른이 행동할 땐(주어) <span style={{ color: '#E03131', fontWeight: 800 }}>[께서]</span>를 가져와!
             </p>
             <p className="font-normal text-slate-800">
-              어른에게 드릴 땐(대상) <span style={{ color: '#E03131', fontWeight: 800 }}>[께]</span>를 가져와!
+              어른에게 말하거나 드릴 땐(대상) <span style={{ color: '#E03131', fontWeight: 800 }}>[께]</span>를 가져와!
             </p>
             <p className="font-normal text-slate-700 text-[12px] sm:text-[13px] pt-0.5">
-              ※ 어른 뒤엔 ‘이/가 → 께서’, ‘에게/한테 → 께’예요!
+              ※ 어른 뒤엔 ‘이/가 → 께서’, ‘에게/한테 → 께’야!
             </p>
           </>
         );
@@ -361,7 +384,7 @@ export const ParticleWorksheetPage: React.FC<ParticleWorksheetPageProps> = ({
               <span style={{ color: '#D97706', fontWeight: 800 }}>받침</span>이 없어? 그럼 <span style={{ color: '#E03131', fontWeight: 800 }}>[야]</span>를 가져와!
             </p>
             <p className="font-normal text-slate-700 text-[12px] sm:text-[13px] pt-0.5">
-              ※ 친구나 동생을 부를 때만 써요! (어른껜 쓰지 않아요)
+              ※ 친구·동생·동물을 부를 때 써! (어른껜 쓰지 않아!)
             </p>
           </>
         );
@@ -384,7 +407,249 @@ export const ParticleWorksheetPage: React.FC<ParticleWorksheetPageProps> = ({
     }
   };
 
+  const renderParticleTipExamples = () => {
+    switch (unit) {
+      case 'unit2':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>
+              <span style={{ color: '#D97706', fontWeight: 800 }}>{pLabel('batchimO')}</span> → 학생<span style={{ color: '#E03131', fontWeight: 800 }}>이에요</span>, 연필<span style={{ color: '#E03131', fontWeight: 800 }}>이에요</span>
+            </span>
+            <span>
+              <span style={{ color: '#D97706', fontWeight: 800 }}>{pLabel('batchimX')}</span> → 의자<span style={{ color: '#E03131', fontWeight: 800 }}>예요</span>, 지우개<span style={{ color: '#E03131', fontWeight: 800 }}>예요</span> (의자예요 ○ / 의자에요 ×)
+            </span>
+          </div>
+        );
+      case 'unit4':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>
+              <span style={{ color: '#D97706', fontWeight: 800 }}>{pLabel('batchimO')}</span> → 물<span style={{ color: '#E03131', fontWeight: 800 }}>이</span>, 책<span style={{ color: '#E03131', fontWeight: 800 }}>이</span>, 약<span style={{ color: '#E03131', fontWeight: 800 }}>이</span>
+            </span>
+            <span>
+              <span style={{ color: '#D97706', fontWeight: 800 }}>{pLabel('batchimX')}</span> → 배<span style={{ color: '#E03131', fontWeight: 800 }}>가</span>, 비누<span style={{ color: '#E03131', fontWeight: 800 }}>가</span>
+            </span>
+          </div>
+        );
+      case 'unit5':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>나+가 → <span style={{ color: '#9333EA', fontWeight: 800 }}>내</span><span style={{ color: '#E03131', fontWeight: 800 }}>가</span></span>
+            <span>너+가 → <span style={{ color: '#9333EA', fontWeight: 800 }}>네</span><span style={{ color: '#E03131', fontWeight: 800 }}>가</span></span>
+            <span>저+가 → <span style={{ color: '#9333EA', fontWeight: 800 }}>제</span><span style={{ color: '#E03131', fontWeight: 800 }}>가</span></span>
+            <span>누구+가 → <span style={{ color: '#9333EA', fontWeight: 800 }}>누</span><span style={{ color: '#E03131', fontWeight: 800 }}>가</span></span>
+            <span>이것+이 → 이<span style={{ color: '#9333EA', fontWeight: 800 }}>게</span></span>
+          </div>
+        );
+      case 'unit6':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>
+              <span style={{ color: '#D97706', fontWeight: 800 }}>{pLabel('batchimO')}</span> → 밥<span style={{ color: '#E03131', fontWeight: 800 }}>을</span>, 손<span style={{ color: '#E03131', fontWeight: 800 }}>을</span>, 무엇<span style={{ color: '#E03131', fontWeight: 800 }}>을</span>
+            </span>
+            <span>
+              <span style={{ color: '#D97706', fontWeight: 800 }}>{pLabel('batchimX')}</span> → 우유<span style={{ color: '#E03131', fontWeight: 800 }}>를</span>, 사과<span style={{ color: '#E03131', fontWeight: 800 }}>를</span>
+            </span>
+          </div>
+        );
+      case 'unit8':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>
+              <span style={{ color: '#D97706', fontWeight: 800 }}>{pLabel('placeQuestion')}</span> → 여기<span style={{ color: '#E03131', fontWeight: 800 }}>에</span>, 집<span style={{ color: '#E03131', fontWeight: 800 }}>에</span>, 어디<span style={{ color: '#E03131', fontWeight: 800 }}>에</span>
+            </span>
+            <span>
+              <span style={{ color: '#D97706', fontWeight: 800 }}>{pLabel('time')}</span> → 아침<span style={{ color: '#E03131', fontWeight: 800 }}>에</span>, 점심<span style={{ color: '#E03131', fontWeight: 800 }}>에</span>
+            </span>
+          </div>
+        );
+      case 'unit9':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>교실<span style={{ color: '#E03131', fontWeight: 800 }}>에서</span> 공부해요</span>
+            <span>운동장<span style={{ color: '#E03131', fontWeight: 800 }}>에서</span> 놀아요</span>
+            <span>어느 나라<span style={{ color: '#E03131', fontWeight: 800 }}>에서</span> 왔어요?</span>
+          </div>
+        );
+      case 'unit10':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>친구<span style={{ color: '#E03131', fontWeight: 800 }}>도</span> 같이 가요</span>
+            <span>물<span style={{ color: '#E03131', fontWeight: 800 }}>도</span> 주세요</span>
+            <span>우산<span style={{ color: '#E03131', fontWeight: 800 }}>도</span> 있어요 (친구는도 × → 친구<span style={{ color: '#E03131', fontWeight: 800 }}>도</span> ○)</span>
+          </div>
+        );
+      case 'unit12':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>
+              <span style={{ color: '#D97706', fontWeight: 800 }}>{pLabel('batchimO')}</span> → 책<span style={{ color: '#E03131', fontWeight: 800 }}>과</span>, 연필<span style={{ color: '#E03131', fontWeight: 800 }}>이랑</span>
+            </span>
+            <span>
+              <span style={{ color: '#D97706', fontWeight: 800 }}>{pLabel('batchimX')}</span> → 우유<span style={{ color: '#E03131', fontWeight: 800 }}>와</span>, 친구<span style={{ color: '#E03131', fontWeight: 800 }}>랑</span>
+            </span>
+            <span>
+              <span style={{ color: '#D97706', fontWeight: 800 }}>{pLabel('batchimAny')}</span> → 엄마<span style={{ color: '#E03131', fontWeight: 800 }}>하고</span>
+            </span>
+          </div>
+        );
+      case 'unit13':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>
+              <span style={{ color: '#D97706', fontWeight: 800 }}>{pLabel('batchimO')}</span> → 운동장<span style={{ color: '#E03131', fontWeight: 800 }}>으로</span>, 숟가락<span style={{ color: '#E03131', fontWeight: 800 }}>으로</span>
+            </span>
+            <span>
+              <span style={{ color: '#D97706', fontWeight: 800 }}>{pLabel('batchimXOrRieul')}</span> → 학교<span style={{ color: '#E03131', fontWeight: 800 }}>로</span>, 버스<span style={{ color: '#E03131', fontWeight: 800 }}>로</span>, 연필<span style={{ color: '#E03131', fontWeight: 800 }}>로</span>
+            </span>
+          </div>
+        );
+      case 'unit14':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>
+              <span style={{ color: '#D97706', fontWeight: 800 }}>{pLabel('writingSpeaking')}</span> → 짝꿍<span style={{ color: '#E03131', fontWeight: 800 }}>에게</span>, 친구<span style={{ color: '#E03131', fontWeight: 800 }}>에게</span>
+            </span>
+            <span>
+              <span style={{ color: '#D97706', fontWeight: 800 }}>{pLabel('speaking')}</span> → 동생<span style={{ color: '#E03131', fontWeight: 800 }}>한테</span>, 우리<span style={{ color: '#E03131', fontWeight: 800 }}>한테</span>, 누구<span style={{ color: '#E03131', fontWeight: 800 }}>한테</span>
+            </span>
+          </div>
+        );
+      case 'unit16':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>
+              <span style={{ color: '#D97706', fontWeight: 800 }}>{pLabel('start')}</span> → 아침<span style={{ color: '#E03131', fontWeight: 800 }}>부터</span>, 언제<span style={{ color: '#E03131', fontWeight: 800 }}>부터</span>
+            </span>
+            <span>
+              <span style={{ color: '#D97706', fontWeight: 800 }}>{pLabel('endRange')}</span> → 저녁<span style={{ color: '#E03131', fontWeight: 800 }}>까지</span>, 몇 시<span style={{ color: '#E03131', fontWeight: 800 }}>까지</span>, 몇 쪽<span style={{ color: '#E03131', fontWeight: 800 }}>까지</span>
+            </span>
+          </div>
+        );
+      case 'unit17':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>
+              <span style={{ color: '#D97706', fontWeight: 800 }}>{pLabel('batchimO')}</span> → 빵<span style={{ color: '#E03131', fontWeight: 800 }}>이나</span>, 물<span style={{ color: '#E03131', fontWeight: 800 }}>이나</span>, 책<span style={{ color: '#E03131', fontWeight: 800 }}>이나</span>
+            </span>
+            <span>
+              <span style={{ color: '#D97706', fontWeight: 800 }}>{pLabel('batchimX')}</span> → 사과<span style={{ color: '#E03131', fontWeight: 800 }}>나</span>, 버스<span style={{ color: '#E03131', fontWeight: 800 }}>나</span>
+            </span>
+          </div>
+        );
+      case 'unit18':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>
+              <span style={{ color: '#D97706', fontWeight: 800 }}>{pLabel('particleMada')}</span> → 날<span style={{ color: '#E03131', fontWeight: 800 }}>마다</span>{pLabel('everydayEq')}, 아침<span style={{ color: '#E03131', fontWeight: 800 }}>마다</span>, 사람<span style={{ color: '#E03131', fontWeight: 800 }}>마다</span>
+            </span>
+            <span>
+              <span style={{ color: '#D97706', fontWeight: 800 }}>{pLabel('suffixSsik')}</span> → 하나<span style={{ color: '#E03131', fontWeight: 800 }}>씩</span>, 두 개<span style={{ color: '#E03131', fontWeight: 800 }}>씩</span>, 하루<span style={{ color: '#E03131', fontWeight: 800 }}>씩</span>, 조금<span style={{ color: '#E03131', fontWeight: 800 }}>씩</span>
+            </span>
+          </div>
+        );
+      case 'unit20':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>물<span style={{ color: '#E03131', fontWeight: 800 }}>만</span> 마셔요</span>
+            <span>나<span style={{ color: '#E03131', fontWeight: 800 }}>만</span> 알아요</span>
+            <span>사탕을 하나<span style={{ color: '#E03131', fontWeight: 800 }}>만</span> 먹어요</span>
+          </div>
+        );
+      case 'unit21':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>하나<span style={{ color: '#E03131', fontWeight: 800 }}>밖에</span> <span style={{ color: '#9333EA', fontWeight: 800 }}>없어요</span> ○</span>
+            <span>빵<span style={{ color: '#E03131', fontWeight: 800 }}>밖에</span> <span style={{ color: '#9333EA', fontWeight: 800 }}>안 먹어요</span> ○</span>
+            <span>(주스밖에 있어요 × → 주스<span style={{ color: '#E03131', fontWeight: 800 }}>만</span> 있어요 ○)</span>
+          </div>
+        );
+      case 'unit22':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>동생이 형<span style={{ color: '#E03131', fontWeight: 800 }}>보다</span> 빨라요</span>
+            <span>오늘이 어제<span style={{ color: '#E03131', fontWeight: 800 }}>보다</span> 따뜻해요</span>
+            <span>누구<span style={{ color: '#E03131', fontWeight: 800 }}>보다</span> 빨라요</span>
+          </div>
+        );
+      case 'unit24':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>토끼<span style={{ color: '#E03131', fontWeight: 800 }}>같이</span> 껑충 뛰어요</span>
+            <span>구름<span style={{ color: '#E03131', fontWeight: 800 }}>같이</span> 하얘요</span>
+            <span>별<span style={{ color: '#E03131', fontWeight: 800 }}>처럼</span> 반짝여요</span>
+          </div>
+        );
+      case 'unit25':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>친구<span style={{ color: '#E03131', fontWeight: 800 }}>의</span> 가방</span>
+            <span>나+의 → <span style={{ color: '#9333EA', fontWeight: 800 }}>내</span></span>
+            <span>너+의 → <span style={{ color: '#9333EA', fontWeight: 800 }}>네</span></span>
+            <span>저+의 → <span style={{ color: '#9333EA', fontWeight: 800 }}>제</span></span>
+          </div>
+        );
+      case 'unit26':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>친구<span style={{ color: '#E03131', fontWeight: 800 }}>끼리</span> 놀아요</span>
+            <span>우리<span style={{ color: '#E03131', fontWeight: 800 }}>끼리</span> 이야기해요</span>
+            <span>남자<span style={{ color: '#E03131', fontWeight: 800 }}>끼리</span> · 여자<span style={{ color: '#E03131', fontWeight: 800 }}>끼리</span> · 학생<span style={{ color: '#E03131', fontWeight: 800 }}>끼리</span></span>
+          </div>
+        );
+      case 'unit28':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>
+              <span style={{ color: '#D97706', fontWeight: 800 }}>{pLabel('elderSubject')}</span> → 할머니<span style={{ color: '#E03131', fontWeight: 800 }}>께서</span> 웃으세요
+            </span>
+            <span>
+              <span style={{ color: '#D97706', fontWeight: 800 }}>{pLabel('elderRecipient')}</span> → 부모님<span style={{ color: '#E03131', fontWeight: 800 }}>께</span> 인사해요
+            </span>
+          </div>
+        );
+      case 'unit29':
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>
+              <span style={{ color: '#D97706', fontWeight: 800 }}>{pLabel('batchimO')}</span> → 수진<span style={{ color: '#E03131', fontWeight: 800 }}>아</span>, 동생<span style={{ color: '#E03131', fontWeight: 800 }}>아</span>
+            </span>
+            <span>
+              <span style={{ color: '#D97706', fontWeight: 800 }}>{pLabel('batchimX')}</span> → 민수<span style={{ color: '#E03131', fontWeight: 800 }}>야</span>, 강아지<span style={{ color: '#E03131', fontWeight: 800 }}>야</span>, 친구<span style={{ color: '#E03131', fontWeight: 800 }}>야</span>
+            </span>
+          </div>
+        );
+      case 'unit1':
+      default:
+        return (
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
+            <span>
+              <span style={{ color: '#D97706', fontWeight: 800 }}>{pLabel('batchimO')}</span> → 동생<span style={{ color: '#E03131', fontWeight: 800 }}>은</span>, <span style={{ color: '#D97706', fontWeight: 800 }}>{pLabel('batchimX')}</span> → 나<span style={{ color: '#E03131', fontWeight: 800 }}>는</span>
+            </span>
+          </div>
+        );
+    }
+  };
+
   const renderTeacherTip = () => {
+    if (localizedParticleTip) {
+      return (
+        <>
+          <p className="font-normal text-slate-800">
+            {renderColoredTipText(localizedParticleTip.rule)}
+          </p>
+          {renderParticleTipExamples()}
+          <p className="font-normal text-slate-700 text-[11px] sm:text-[12px]">
+            {renderColoredTipText(localizedParticleTip.note)}
+          </p>
+          {localizedParticleTip.note2 && (
+            <p className="font-normal text-slate-700 text-[11px] sm:text-[12px]">
+              {renderColoredTipText(localizedParticleTip.note2)}
+            </p>
+          )}
+        </>
+      );
+    }
     switch (unit) {
       case 'unit2':
         return (
@@ -397,14 +662,11 @@ export const ParticleWorksheetPage: React.FC<ParticleWorksheetPageProps> = ({
                 <span style={{ color: '#D97706', fontWeight: 800 }}>받침 O</span> → 학생<span style={{ color: '#E03131', fontWeight: 800 }}>이에요</span>, 연필<span style={{ color: '#E03131', fontWeight: 800 }}>이에요</span>
               </span>
               <span>
-                <span style={{ color: '#D97706', fontWeight: 800 }}>받침 X</span> → 의자<span style={{ color: '#E03131', fontWeight: 800 }}>예요</span>, 지우개<span style={{ color: '#E03131', fontWeight: 800 }}>예요</span> (친구예요 ○ / 친구에요 ×)
+                <span style={{ color: '#D97706', fontWeight: 800 }}>받침 X</span> → 의자<span style={{ color: '#E03131', fontWeight: 800 }}>예요</span>, 지우개<span style={{ color: '#E03131', fontWeight: 800 }}>예요</span> (의자예요 ○ / 의자에요 ×)
               </span>
             </div>
             <p className="font-normal text-slate-700 text-[11px] sm:text-[12px]">
-              받침이 없는 말 뒤에 ‘예요’ 대신 ‘에요’로 쓰기 쉬우니, 손으로 짚어 확인하며 정확히 소리 내어 보세요.
-            </p>
-            <p className="font-normal text-slate-700 text-[11px] sm:text-[12px]">
-              기본형은 <span style={{ color: '#D97706', fontWeight: 800 }}>‘-이다’</span>인데 변신한 거예요. (예: 학생이다 → 학생<span style={{ color: '#E03131', fontWeight: 800 }}>이에요</span>)
+              기본형은 <span style={{ color: '#D97706', fontWeight: 800 }}>‘-이다’</span>가 변신한 것이며(학생이다 → 학생<span style={{ color: '#E03131', fontWeight: 800 }}>이에요</span>), 받침이 없는 말 뒤에 ‘예요’ 대신 ‘에요’로 쓰지 않게 주의하세요.
             </p>
           </>
         );
@@ -431,7 +693,7 @@ export const ParticleWorksheetPage: React.FC<ParticleWorksheetPageProps> = ({
         return (
           <>
             <p className="font-normal text-slate-800">
-              ‘나, 너, 저, 누구’ 뒤에 주격 조사 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-가’</span>가 오면 앞말이 보라색처럼 바뀌고, ‘이것+이’는 줄어서 <span style={{ color: '#9333EA', fontWeight: 800 }}>‘이게’</span>가 돼요.
+              <span style={{ color: '#D97706', fontWeight: 800 }}>‘나, 너, 저, 누구’</span> 뒤에 주격 조사 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-가’</span>가 오면 앞말이 보라색처럼 바뀌고, <span style={{ color: '#D97706', fontWeight: 800 }}>‘이것+이’</span>는 줄어서 <span style={{ color: '#9333EA', fontWeight: 800 }}>‘이게’</span>가 돼요.
             </p>
             <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
               <span>
@@ -451,7 +713,7 @@ export const ParticleWorksheetPage: React.FC<ParticleWorksheetPageProps> = ({
               </span>
             </div>
             <p className="font-normal text-slate-700 text-[11px] sm:text-[12px]">
-              ‘나가, 저가, 누구가’가 되지 않도록 보라색 변화형 5가지를 소리 내어 입에 붙여 익혀 보세요.
+              ‘나가, 너가, 저가, 누구가’가 되지 않도록 보라색 변화형 5가지를 소리 내어 입에 붙여 익혀 보세요.
             </p>
           </>
         );
@@ -478,18 +740,18 @@ export const ParticleWorksheetPage: React.FC<ParticleWorksheetPageProps> = ({
         return (
           <>
             <p className="font-normal text-slate-800">
-              사람이나 물건이 <span style={{ color: '#D97706', fontWeight: 800 }}>있는 곳, 가는 곳, 또는 시간</span>을 말할 때 받침과 상관없이 명사 뒤에 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-에’</span>를 붙여요.
+              사람이나 물건이 <span style={{ color: '#D97706', fontWeight: 800 }}>있는 곳, 가는 곳, 또는 시간</span>을 말할 때 받침과 상관없이 명사 뒤에 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-에’</span>를 붙여요. (단, <span style={{ color: '#D97706', fontWeight: 800 }}>오늘·내일·어제·지금</span> 뒤에는 쓰지 않아요)
             </p>
             <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
               <span>
-                <span style={{ color: '#D97706', fontWeight: 800 }}>장소·질문</span> → 학교<span style={{ color: '#E03131', fontWeight: 800 }}>에</span>, 집<span style={{ color: '#E03131', fontWeight: 800 }}>에</span>, 어디<span style={{ color: '#E03131', fontWeight: 800 }}>에</span>
+                <span style={{ color: '#D97706', fontWeight: 800 }}>장소·질문</span> → 여기<span style={{ color: '#E03131', fontWeight: 800 }}>에</span>, 집<span style={{ color: '#E03131', fontWeight: 800 }}>에</span>, 어디<span style={{ color: '#E03131', fontWeight: 800 }}>에</span>
               </span>
               <span>
                 <span style={{ color: '#D97706', fontWeight: 800 }}>시간</span> → 아침<span style={{ color: '#E03131', fontWeight: 800 }}>에</span>, 점심<span style={{ color: '#E03131', fontWeight: 800 }}>에</span>
               </span>
             </div>
             <p className="font-normal text-slate-700 text-[11px] sm:text-[12px]">
-              ‘학교에 가요’, ‘집에 있어요’, ‘어디에 가요?’처럼 어디로 가는지, 언제인지 함께 말해 보세요.
+              ‘여기에 있어요’, ‘집에 가요’, ‘어디에 가요?’처럼 어디에 있는지, 어디로 가는지, 언제인지 함께 말해 보세요.
             </p>
           </>
         );
@@ -523,13 +785,13 @@ export const ParticleWorksheetPage: React.FC<ParticleWorksheetPageProps> = ({
             </p>
             <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
               <span>
-                나<span style={{ color: '#E03131', fontWeight: 800 }}>도</span> 갈래요
+                친구<span style={{ color: '#E03131', fontWeight: 800 }}>도</span> 같이 가요
               </span>
               <span>
                 물<span style={{ color: '#E03131', fontWeight: 800 }}>도</span> 주세요
               </span>
               <span>
-                우산<span style={{ color: '#E03131', fontWeight: 800 }}>도</span> 있어요 (나는도 × → 나<span style={{ color: '#E03131', fontWeight: 800 }}>도</span> ○)
+                우산<span style={{ color: '#E03131', fontWeight: 800 }}>도</span> 있어요 (친구는도 × → 친구<span style={{ color: '#E03131', fontWeight: 800 }}>도</span> ○)
               </span>
             </div>
             <p className="font-normal text-slate-700 text-[11px] sm:text-[12px]">
@@ -563,18 +825,18 @@ export const ParticleWorksheetPage: React.FC<ParticleWorksheetPageProps> = ({
         return (
           <>
             <p className="font-normal text-slate-800">
-              가는 <span style={{ color: '#D97706', fontWeight: 800 }}>방향</span>이나 <span style={{ color: '#D97706', fontWeight: 800 }}>수단·도구</span>를 나타낼 때, 받침이 있으면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-으로’</span>, 받침이 없거나 <span style={{ color: '#D97706', fontWeight: 800 }}>‘ㄹ’ 받침</span>이면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-로’</span>를 써요.
+              가는 <span style={{ color: '#D97706', fontWeight: 800 }}>방향</span>이나 <span style={{ color: '#D97706', fontWeight: 800 }}>수단·도구</span>를 나타낼 때, <span style={{ color: '#D97706', fontWeight: 800 }}>‘ㄹ’ 제외 받침이 있으면</span> <span style={{ color: '#E03131', fontWeight: 800 }}>‘-으로’</span>, <span style={{ color: '#D97706', fontWeight: 800 }}>받침이 없거나 ‘ㄹ’ 받침</span>이면 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-로’</span>를 써요.
             </p>
             <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
               <span>
-                <span style={{ color: '#D97706', fontWeight: 800 }}>받침 X·ㄹ 받침</span> → 학교<span style={{ color: '#E03131', fontWeight: 800 }}>로</span>, 버스<span style={{ color: '#E03131', fontWeight: 800 }}>로</span>, 연필<span style={{ color: '#E03131', fontWeight: 800 }}>로</span>
+                <span style={{ color: '#D97706', fontWeight: 800 }}>받침 O</span> → 운동장<span style={{ color: '#E03131', fontWeight: 800 }}>으로</span>, 숟가락<span style={{ color: '#E03131', fontWeight: 800 }}>으로</span>
               </span>
               <span>
-                <span style={{ color: '#D97706', fontWeight: 800 }}>받침 O</span> → 운동장<span style={{ color: '#E03131', fontWeight: 800 }}>으로</span>, 숟가락<span style={{ color: '#E03131', fontWeight: 800 }}>으로</span>
+                <span style={{ color: '#D97706', fontWeight: 800 }}>받침 X·ㄹ 받침</span> → 학교<span style={{ color: '#E03131', fontWeight: 800 }}>로</span>, 버스<span style={{ color: '#E03131', fontWeight: 800 }}>로</span>, 연필<span style={{ color: '#E03131', fontWeight: 800 }}>로</span>
               </span>
             </div>
             <p className="font-normal text-slate-700 text-[11px] sm:text-[12px]">
-              ‘연필로 써요’, ‘교실로 가요’처럼 끝 받침이 ‘ㄹ’일 때는 ‘으로’가 아니라 ‘-로’를 붙이는 점에 주의하세요.
+              ‘연필로 써요’, ‘학교로 가요’처럼 끝 받침이 ‘ㄹ’일 때는 ‘으로’가 아니라 ‘-로’를 붙이는 점에 주의하세요.
             </p>
           </>
         );
@@ -605,14 +867,14 @@ export const ParticleWorksheetPage: React.FC<ParticleWorksheetPageProps> = ({
             </p>
             <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
               <span>
-                <span style={{ color: '#D97706', fontWeight: 800 }}>시작</span> → 아침<span style={{ color: '#E03131', fontWeight: 800 }}>부터</span>, 월요일<span style={{ color: '#E03131', fontWeight: 800 }}>부터</span>
+                <span style={{ color: '#D97706', fontWeight: 800 }}>시작</span> → 아침<span style={{ color: '#E03131', fontWeight: 800 }}>부터</span>, 언제<span style={{ color: '#E03131', fontWeight: 800 }}>부터</span>
               </span>
               <span>
-                <span style={{ color: '#D97706', fontWeight: 800 }}>끝·도착</span> → 저녁<span style={{ color: '#E03131', fontWeight: 800 }}>까지</span>, 학교<span style={{ color: '#E03131', fontWeight: 800 }}>까지</span>, 어디<span style={{ color: '#E03131', fontWeight: 800 }}>까지</span>
+                <span style={{ color: '#D97706', fontWeight: 800 }}>끝·범위</span> → 저녁<span style={{ color: '#E03131', fontWeight: 800 }}>까지</span>, 몇 시<span style={{ color: '#E03131', fontWeight: 800 }}>까지</span>, 몇 쪽<span style={{ color: '#E03131', fontWeight: 800 }}>까지</span>
               </span>
             </div>
             <p className="font-normal text-slate-700 text-[11px] sm:text-[12px]">
-              시간은 ‘아침부터 저녁까지’, 거리는 ‘집에서 학교까지’처럼 시작과 끝을 짝지어 쓰면 아주 자연스러워요.
+              시간은 ‘아침부터 저녁까지’, 장소 출발점은 ‘집에서 학교까지’처럼 시작과 끝을 짝지어 쓰면 아주 자연스러워요.
             </p>
           </>
         );
@@ -672,7 +934,7 @@ export const ParticleWorksheetPage: React.FC<ParticleWorksheetPageProps> = ({
               </span>
             </div>
             <p className="font-normal text-slate-700 text-[11px] sm:text-[12px]">
-              ‘이/가, 을/를’ 자리에 ‘-만’을 바로 넣어 말하면 뜻이 또렷해져요.
+              ‘은/는, 이/가, 을/를’ 자리에 ‘-만’을 바로 넣어 말하면 뜻이 또렷해져요.
             </p>
           </>
         );
@@ -680,7 +942,7 @@ export const ParticleWorksheetPage: React.FC<ParticleWorksheetPageProps> = ({
         return (
           <>
             <p className="font-normal text-slate-800">
-              ‘그것뿐이고 더 이상 없다’는 뜻으로, <span style={{ color: '#E03131', fontWeight: 800 }}>‘-밖에’</span> 뒤에는 반드시 <span style={{ color: '#9333EA', fontWeight: 800 }}>부정 표현(없어요·안 ~)</span>이 와요.
+              <span style={{ color: '#D97706', fontWeight: 800 }}>‘그것뿐이고 더 이상 없다’</span>는 뜻으로, <span style={{ color: '#E03131', fontWeight: 800 }}>‘-밖에’</span> 뒤에는 반드시 <span style={{ color: '#9333EA', fontWeight: 800 }}>부정 표현(없어요·안 ~)</span>이 와요.
             </p>
             <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
               <span>
@@ -690,11 +952,11 @@ export const ParticleWorksheetPage: React.FC<ParticleWorksheetPageProps> = ({
                 빵<span style={{ color: '#E03131', fontWeight: 800 }}>밖에</span> <span style={{ color: '#9333EA', fontWeight: 800 }}>안 먹어요</span> ○
               </span>
               <span>
-                (물밖에 있어요 × → 물<span style={{ color: '#E03131', fontWeight: 800 }}>만</span> 있어요 ○)
+                (주스밖에 있어요 × → 주스<span style={{ color: '#E03131', fontWeight: 800 }}>만</span> 있어요 ○)
               </span>
             </div>
             <p className="font-normal text-slate-700 text-[11px] sm:text-[12px]">
-              긍정 문장에는 ‘-만’, 부정 문장(‘없어요/안 먹어요’)에는 ‘-밖에’가 짝꿍이라는 점을 기억하세요.
+              긍정 문장에는 ‘-만’, 부정 문장에는 ‘-밖에’가 짝꿍이며, 조사 ‘-밖에’는 앞말에 꼭 붙여 써요. (비교: 집 밖에)
             </p>
           </>
         );
@@ -793,7 +1055,7 @@ export const ParticleWorksheetPage: React.FC<ParticleWorksheetPageProps> = ({
         return (
           <>
             <p className="font-normal text-slate-800">
-              어른을 높여 말할 때 주어 ‘이/가’ 대신 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-께서’</span>, 행동 대상 ‘에게/한테’ 대신 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-께’</span>를 써요.
+              <span style={{ color: '#D97706', fontWeight: 800 }}>어른을 높여 말할 때</span> <span style={{ color: '#D97706', fontWeight: 800 }}>주어</span> ‘이/가’ 대신 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-께서’</span>, <span style={{ color: '#D97706', fontWeight: 800 }}>행동 대상</span> ‘에게/한테’ 대신 <span style={{ color: '#E03131', fontWeight: 800 }}>‘-께’</span>를 써요.
             </p>
             <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
               <span>
@@ -832,11 +1094,11 @@ export const ParticleWorksheetPage: React.FC<ParticleWorksheetPageProps> = ({
         return (
           <>
             <p className="font-normal text-slate-800">
-              명사의 끝음절에 <span style={{ color: '#D97706', fontWeight: 800 }}>받침이 있으면</span> <span style={{ color: '#E03131', fontWeight: 800 }}>‘은’</span>을, <span style={{ color: '#D97706', fontWeight: 800 }}>없으면</span> <span style={{ color: '#E03131', fontWeight: 800 }}>‘는’</span>을 붙여요.
+              명사의 끝음절에 <span style={{ color: '#D97706', fontWeight: 800 }}>받침이 있으면</span> <span style={{ color: '#E03131', fontWeight: 800 }}>‘-은’</span>을, <span style={{ color: '#D97706', fontWeight: 800 }}>없으면</span> <span style={{ color: '#E03131', fontWeight: 800 }}>‘-는’</span>을 붙여요.
             </p>
             <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 font-normal text-slate-800 py-0.5">
               <span>
-                <span style={{ color: '#D97706', fontWeight: 800 }}>받침X</span> → 나<span style={{ color: '#E03131', fontWeight: 800 }}>는</span>, <span style={{ color: '#D97706', fontWeight: 800 }}>받침O</span> → 동생<span style={{ color: '#E03131', fontWeight: 800 }}>은</span>
+                <span style={{ color: '#D97706', fontWeight: 800 }}>받침 O</span> → 동생<span style={{ color: '#E03131', fontWeight: 800 }}>은</span>, <span style={{ color: '#D97706', fontWeight: 800 }}>받침 X</span> → 나<span style={{ color: '#E03131', fontWeight: 800 }}>는</span>
               </span>
             </div>
             <p className="font-normal text-slate-700 text-[11px] sm:text-[12px]">
@@ -879,11 +1141,11 @@ export const ParticleWorksheetPage: React.FC<ParticleWorksheetPageProps> = ({
       >
         <div className="flex items-center gap-2.5 pb-3 mb-3.5 border-b border-[#A9D6CD]">
           <ManduMascot size="xs" interactive={false} />
-          <span className="font-black text-lg text-[#1E5449] tracking-tight">
-            {unitMeta.tipHeaderTitle}
+          <span className={`font-black text-lg text-[#1E5449] tracking-tight ${tipLangMeta?.fontClass || ''}`}>
+            {localizedTipHeaderTitle}
           </span>
         </div>
-        <div className="space-y-2 text-slate-800 text-[13.5px] sm:text-[14.5px] leading-relaxed break-keep">
+        <div className={`space-y-2 text-slate-800 text-[13.5px] sm:text-[14.5px] leading-relaxed ${resolvedTipLang === 'ko' ? 'break-keep' : 'break-words'} ${tipLangMeta?.fontClass || ''}`}>
           {renderTeacherTip()}
         </div>
       </div>
@@ -1266,12 +1528,12 @@ export const ParticleWorksheetPage: React.FC<ParticleWorksheetPageProps> = ({
             <div className="pl-1 sm:pl-2 flex flex-col justify-start gap-1 min-w-0">
               <div className="flex items-center gap-1.5 text-slate-900">
                 <ManduMascot size="xs" interactive={false} />
-                <span className="font-black text-[15px] sm:text-[16px] text-[#1E5449] tracking-tight">
-                  {unitMeta.tipHeaderTitle}
+                <span className={`font-black text-[15px] sm:text-[16px] text-[#1E5449] tracking-tight ${tipLangMeta?.fontClass || ''}`}>
+                  {localizedTipHeaderTitle}
                 </span>
               </div>
 
-              <div className="pl-8 sm:pl-9 space-y-1 text-slate-800 text-[12.5px] sm:text-[13.5px] leading-snug">
+              <div className={`pl-8 sm:pl-9 space-y-1 text-slate-800 text-[12.5px] sm:text-[13.5px] leading-snug ${resolvedTipLang === 'ko' ? 'break-keep' : 'break-words'} ${tipLangMeta?.fontClass || ''}`}>
                 {renderTeacherTip()}
               </div>
             </div>
