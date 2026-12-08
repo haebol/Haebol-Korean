@@ -3863,21 +3863,21 @@ export const StudySection: React.FC<StudySectionProps> = ({
             return (
               <>
                 {[
-                  { idx: 0, node: <ConsonantsWorksheetPage key="study-jamo-p1-roma-v2" interactiveAudio={true} /> },
-                  { idx: 1, node: <VowelsWorksheetPage key="study-jamo-p2-roma-v2" interactiveAudio={true} /> },
-                  { idx: 2, node: <ComboTracingWorksheetPage key="study-jamo-p3-roma-v2" interactiveAudio={true} /> },
-                  { idx: 3, node: <ComboWorksheetPage key="study-jamo-p4-roma-v2" interactiveAudio={true} /> },
-                  { idx: 4, node: <ConsonantsStrokeWorksheetPage interactiveAudio={true} /> },
-                  { idx: 5, node: <ConsonantsStrokeWorksheetPage2 interactiveAudio={true} /> },
-                  { idx: 6, node: <ConsonantsStrokeWorksheetPage3 interactiveAudio={true} /> },
-                  { idx: 7, node: <ConsonantsStrokeWorksheetPage4 interactiveAudio={true} /> },
-                  { idx: 8, node: <ConsonantsStrokeWorksheetPage5 interactiveAudio={true} /> },
-                  { idx: 9, node: <VowelsStrokeWorksheetPage1 interactiveAudio={true} /> },
-                  { idx: 10, node: <VowelsStrokeWorksheetPage2 interactiveAudio={true} /> },
-                  { idx: 11, node: <VowelsStrokeWorksheetPage3 interactiveAudio={true} /> },
-                  { idx: 12, node: <VowelsStrokeWorksheetPage4 interactiveAudio={true} /> },
-                  { idx: 13, node: <VowelsStrokeWorksheetPage5 interactiveAudio={true} /> },
-                  { idx: 14, node: <VowelsStrokeWorksheetPage6 interactiveAudio={true} /> },
+                  { idx: 0, node: <ConsonantsWorksheetPage key="study-jamo-p1-roma-v2" interactiveAudio={true} uiLang={uiLang} /> },
+                  { idx: 1, node: <VowelsWorksheetPage key="study-jamo-p2-roma-v2" interactiveAudio={true} uiLang={uiLang} /> },
+                  { idx: 2, node: <ComboTracingWorksheetPage key="study-jamo-p3-roma-v2" interactiveAudio={true} uiLang={uiLang} /> },
+                  { idx: 3, node: <ComboWorksheetPage key="study-jamo-p4-roma-v2" interactiveAudio={true} uiLang={uiLang} /> },
+                  { idx: 4, node: <ConsonantsStrokeWorksheetPage interactiveAudio={true} uiLang={uiLang} /> },
+                  { idx: 5, node: <ConsonantsStrokeWorksheetPage2 interactiveAudio={true} uiLang={uiLang} /> },
+                  { idx: 6, node: <ConsonantsStrokeWorksheetPage3 interactiveAudio={true} uiLang={uiLang} /> },
+                  { idx: 7, node: <ConsonantsStrokeWorksheetPage4 interactiveAudio={true} uiLang={uiLang} /> },
+                  { idx: 8, node: <ConsonantsStrokeWorksheetPage5 interactiveAudio={true} uiLang={uiLang} /> },
+                  { idx: 9, node: <VowelsStrokeWorksheetPage1 interactiveAudio={true} uiLang={uiLang} /> },
+                  { idx: 10, node: <VowelsStrokeWorksheetPage2 interactiveAudio={true} uiLang={uiLang} /> },
+                  { idx: 11, node: <VowelsStrokeWorksheetPage3 interactiveAudio={true} uiLang={uiLang} /> },
+                  { idx: 12, node: <VowelsStrokeWorksheetPage4 interactiveAudio={true} uiLang={uiLang} /> },
+                  { idx: 13, node: <VowelsStrokeWorksheetPage5 interactiveAudio={true} uiLang={uiLang} /> },
+                  { idx: 14, node: <VowelsStrokeWorksheetPage6 interactiveAudio={true} uiLang={uiLang} /> },
                 ]
                   .filter((item) => shouldMountSheet(item.idx, activeJamoIdx))
                   .map((item) => {
@@ -3918,7 +3918,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
                         }`}
                       >
                         <MobileScaledWorksheetWrapper desktopWidth={990}>
-                          <BasicLetterWorksheetPage pageIndex={idx} pageData={pageData} interactiveAudio={true} />
+                          <BasicLetterWorksheetPage pageIndex={idx} pageData={pageData} interactiveAudio={true} uiLang={uiLang} />
                         </MobileScaledWorksheetWrapper>
                       </div>
                     );
@@ -3944,7 +3944,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
                         }`}
                       >
                         <MobileScaledWorksheetWrapper desktopWidth={990}>
-                          <BatchimWorksheetPage pageIndex={idx} pageData={pageData} interactiveAudio={true} />
+                          <BatchimWorksheetPage pageIndex={idx} pageData={pageData} interactiveAudio={true} uiLang={uiLang} />
                         </MobileScaledWorksheetWrapper>
                       </div>
                     );
@@ -4048,7 +4048,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
                         </button>
                       </div>
                       <MobileScaledWorksheetWrapper desktopWidth={1040}>
-                        <HangeulExamSheet lesson={lesson} />
+                        <HangeulExamSheet lesson={lesson} uiLang={uiLang} />
                       </MobileScaledWorksheetWrapper>
                     </div>
                   );
@@ -4139,6 +4139,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
                         <ParticleExamSheet
                           lesson={lesson}
                           lang={lang}
+                          uiLang={uiLang}
                           onPrintSingle={() => handlePrintSingleSheet(printKey)}
                         />
                       </MobileScaledWorksheetWrapper>
@@ -4213,6 +4214,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
                         <ClassroomExamSheet
                           lesson={lesson}
                           lang={lang}
+                          uiLang={uiLang}
                           onPrintSingle={() => handlePrintSingleSheet(printKey)}
                         />
                       </MobileScaledWorksheetWrapper>
@@ -4287,6 +4289,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
                         <VerbExamSheet
                           lesson={lesson}
                           lang={lang}
+                          uiLang={uiLang}
                           onPrintSingle={() => handlePrintSingleSheet(printKey)}
                         />
                       </MobileScaledWorksheetWrapper>
@@ -4411,6 +4414,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
                         items={items}
                         selectedLangs={customSelectedLangs}
                         interactiveAudio={true}
+                        uiLang={uiLang}
                       />
                     ) : (
                       <PrintableWordWorksheetPage
@@ -4419,6 +4423,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
                         mode={studyMode === 'quiz' ? 'quiz' : 'writing'}
                         selectedLangs={customSelectedLangs}
                         interactiveAudio={true}
+                        uiLang={uiLang}
                       />
                     )}
                   </MobileScaledWorksheetWrapper>
@@ -4811,6 +4816,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
                     <ChapterCoverSheet
                       track={sectionType}
                       lang={lang}
+                      uiLang={uiLang}
                       classroomVariant={classroomVariant}
                     />
                   </MobileScaledWorksheetWrapper>
@@ -4829,6 +4835,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
                     <ChapterTocSheet
                       track={sectionType}
                       lang={lang}
+                      uiLang={uiLang}
                       classroomVariant={classroomVariant}
                     />
                   </MobileScaledWorksheetWrapper>
@@ -4849,6 +4856,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
                   items={items}
                   selectedLangs={customSelectedLangs}
                   interactiveAudio={false}
+                  uiLang={uiLang}
                 />
               </div>
               <div className="triple-print-item w-full flex flex-col items-center">
@@ -4858,6 +4866,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
                   mode="writing"
                   selectedLangs={customSelectedLangs}
                   interactiveAudio={false}
+                  uiLang={uiLang}
                 />
               </div>
               <div className="triple-print-item w-full flex flex-col items-center">
@@ -4867,6 +4876,7 @@ export const StudySection: React.FC<StudySectionProps> = ({
                   mode="quiz"
                   selectedLangs={customSelectedLangs}
                   interactiveAudio={false}
+                  uiLang={uiLang}
                 />
               </div>
             </div>

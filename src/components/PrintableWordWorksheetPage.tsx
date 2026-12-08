@@ -2,6 +2,11 @@ import React from 'react';
 import { VocabularyItem, SupportedLanguage, getLanguageMeta } from '../types';
 import { speakKorean, playCutePop } from '../utils/audio';
 import { VocabVisual } from './VocabVisual';
+import {
+  CLASSROOM_SHEET_COPY,
+  getLocalizedChapterTitle,
+  resolveClassroomUiLang,
+} from '../data/classroomAndCoverTranslations';
 
 export type WorksheetLanguage = SupportedLanguage | 'all';
 
@@ -13,6 +18,7 @@ export interface PrintableWordWorksheetPageProps {
   selectedLangs?: SupportedLanguage[];
   interactiveAudio?: boolean;
   className?: string;
+  uiLang?: string;
 }
 
 export const PrintableWordWorksheetPage: React.FC<PrintableWordWorksheetPageProps> = ({
@@ -22,8 +28,17 @@ export const PrintableWordWorksheetPage: React.FC<PrintableWordWorksheetPageProp
   selectedLang,
   selectedLangs,
   interactiveAudio = true,
-  className = ''
+  className = '',
+  uiLang = 'ko',
 }) => {
+  const resolvedLang = resolveClassroomUiLang(uiLang);
+  const copy = CLASSROOM_SHEET_COPY[resolvedLang];
+  const localizedChapterTitle = getLocalizedChapterTitle(
+    chapter.ch,
+    chapter.circledTitle,
+    resolvedLang
+  );
+
   // Compute active languages (1 to 3)
   const activeLangs: SupportedLanguage[] = React.useMemo(() => {
     if (selectedLangs && selectedLangs.length > 0) {
@@ -42,8 +57,8 @@ export const PrintableWordWorksheetPage: React.FC<PrintableWordWorksheetPageProp
       const meta = getLanguageMeta(activeLangs[0]);
       return `${meta.flag} ${meta.fullName}`;
     }
-    return `뜻 (${activeLangs.map(code => getLanguageMeta(code).flag).join(' ')})`;
-  }, [activeLangs]);
+    return `${copy.colMeaning} (${activeLangs.map(code => getLanguageMeta(code).flag).join(' ')})`;
+  }, [activeLangs, copy.colMeaning]);
 
   // 3열 다국어 렌더링: 선택된 1~3개 언어에 따라 자동 최적화 분할 (국기 이모티콘 완벽 병기)
   const renderTranslationCell = (item: VocabularyItem) => {
@@ -112,21 +127,21 @@ export const PrintableWordWorksheetPage: React.FC<PrintableWordWorksheetPageProp
           <span className="text-base leading-none shrink-0">🥟</span>
           <span className="break-keep">
             {mode === 'writing'
-              ? `해볼한국어 [쓰기학습지] ${chapter.circledTitle}`
-              : `해볼한국어 [테스트지] ${chapter.circledTitle}`}
+              ? `${copy.brand} ${copy.writingTag} ${localizedChapterTitle}`
+              : `${copy.brand} ${copy.quizTag} ${localizedChapterTitle}`}
           </span>
         </div>
         <div className="text-[10.5px] sm:text-[11.5px] font-bold text-slate-700 flex flex-wrap items-center gap-2 sm:gap-5 font-korean-gothic shrink-0">
           {mode === 'quiz' ? (
             <>
-              <span>학년: ________</span>
-              <span>이름: ________________</span>
-              <span>점수: ____ / 10</span>
+              <span>{copy.gradeLabel}: ________</span>
+              <span>{copy.nameLabel}: ________________</span>
+              <span>{copy.scoreLabel}: ____ / 10</span>
             </>
           ) : (
             <>
-              <span>학년: ________</span>
-              <span>이름: ________________</span>
+              <span>{copy.gradeLabel}: ________</span>
+              <span>{copy.nameLabel}: ________________</span>
             </>
           )}
         </div>
@@ -138,23 +153,23 @@ export const PrintableWordWorksheetPage: React.FC<PrintableWordWorksheetPageProp
           <tr className="bg-slate-100 text-slate-900 font-extrabold text-[11px] sm:text-xs font-korean-gothic border-b-[1.5px] border-slate-700">
             {mode === 'writing' ? (
               <>
-                <th style={{ width: '4%', border: '1.5px solid #374151' }} className="py-1">번호</th>
-                <th style={{ width: '7%', border: '1.5px solid #374151' }} className="py-1">그림</th>
+                <th style={{ width: '4%', border: '1.5px solid #374151' }} className="py-1">{copy.colNo}</th>
+                <th style={{ width: '7%', border: '1.5px solid #374151' }} className="py-1">{copy.colPicture}</th>
                 <th style={{ width: '15%', border: '1.5px solid #374151' }} className="py-1">
                   {meaningColumnHeader}
                 </th>
-                <th style={{ width: '24.6%', border: '1.5px solid #374151' }} className="py-1">[1] 따라 읽기</th>
-                <th style={{ width: '24.6%', border: '1.5px solid #374151' }} className="py-1">[2] 따라 쓰기</th>
-                <th style={{ width: '24.8%', border: '1.5px solid #374151' }} className="py-1">[3] 스스로 쓰기</th>
+                <th style={{ width: '24.6%', border: '1.5px solid #374151' }} className="py-1">{copy.colRead}</th>
+                <th style={{ width: '24.6%', border: '1.5px solid #374151' }} className="py-1">{copy.colTrace}</th>
+                <th style={{ width: '24.8%', border: '1.5px solid #374151' }} className="py-1">{copy.colWrite}</th>
               </>
             ) : (
               <>
-                <th style={{ width: '4%', border: '1.5px solid #374151' }} className="py-1">번호</th>
-                <th style={{ width: '7%', border: '1.5px solid #374151' }} className="py-1">그림</th>
+                <th style={{ width: '4%', border: '1.5px solid #374151' }} className="py-1">{copy.colNo}</th>
+                <th style={{ width: '7%', border: '1.5px solid #374151' }} className="py-1">{copy.colPicture}</th>
                 <th style={{ width: '30%', border: '1.5px solid #374151' }} className="py-1">
                   {meaningColumnHeader}
                 </th>
-                <th colSpan={3} style={{ width: '59%', border: '1.5px solid #374151' }} className="py-1">한국어 (Korean)</th>
+                <th colSpan={3} style={{ width: '59%', border: '1.5px solid #374151' }} className="py-1">{copy.colKorean}</th>
               </>
             )}
           </tr>
@@ -172,7 +187,7 @@ export const PrintableWordWorksheetPage: React.FC<PrintableWordWorksheetPageProp
               className={`border-b-[1.5px] border-slate-700 transition-colors ${
                 interactiveAudio ? 'cursor-pointer hover:bg-indigo-50/40' : ''
               }`}
-              title={interactiveAudio ? `클릭하여 발음 듣기: "${item.ko}"` : undefined}
+              title={interactiveAudio ? `${copy.listenWordPrefix}: "${item.ko}"` : undefined}
             >
               {mode === 'writing' ? (
                 <>
@@ -321,7 +336,7 @@ export const PrintableWordWorksheetPage: React.FC<PrintableWordWorksheetPageProp
       {/* 3. Sheet Footer */}
       <div className="mt-1 pt-0.5 border-t border-slate-300 flex items-center justify-end text-right text-[9px] sm:text-[9.5px] text-slate-500 font-korean-gothic">
         <span className="font-medium">
-          © 해볼한국어 (haebol.com) | 다국어로 배우는 쉬운 한국어
+          {copy.footer}
         </span>
       </div>
     </div>

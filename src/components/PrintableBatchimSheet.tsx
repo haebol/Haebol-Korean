@@ -1,6 +1,14 @@
 import React from 'react';
 import { speakKorean, playCutePop } from '../utils/audio';
 import { ManduMascot } from './ManduMascot';
+import {
+  HANGEUL_SHEET_COMMON,
+  getLocalizedBatchimHeader,
+  getLocalizedBatchimRulePanel,
+  localizeBatchimRomajaNote,
+  resolveHangeulUiLang,
+} from '../data/hangeulWorksheetTranslations';
+import { TEACHER_TIP_PREFIX } from '../utils/renderColoredTipText';
 
 export interface BatchimSplitPart {
   char: string;
@@ -92,13 +100,18 @@ export interface BatchimWorksheetPageProps {
   pageData?: BatchimPageConfig;
   interactiveAudio?: boolean;
   className?: string;
+  uiLang?: string;
 }
 
 // -------------------------------------------------------------
 // Vector Illustrations with Embedded Speech Bubble for Pages 1~15
 // -------------------------------------------------------------
 
-const renderSpeechBubble = (rules: BatchimSpeechRule[], ruleFormat: 'short' | 'standard' = 'standard') => {
+const renderSpeechBubble = (
+  rules: BatchimSpeechRule[],
+  ruleFormat: 'short' | 'standard' = 'standard',
+  batchimWord = '받침'
+) => {
   if (!rules || rules.length === 0) return null;
 
   // Single Custom Pronunciation Bubble (e.g. Pages 12~15: [여덜], [할따], [닥], [만타])
@@ -181,7 +194,7 @@ const renderSpeechBubble = (rules: BatchimSpeechRule[], ruleFormat: 'short' | 's
           fontFamily="'Apple SD Gothic Neo', 'Malgun Gothic', '맑은 고딕', 'Noto Sans KR', system-ui, sans-serif"
         >
           <tspan fill="#0284c7" fontWeight="900">{r.target}</tspan>
-          <tspan fill="#0369a1" fontWeight="800">받침 = </tspan>
+          <tspan fill="#0369a1" fontWeight="800">{batchimWord === '받침' ? '받침 = ' : ' = '}</tspan>
           <tspan fill="#1e3a8a" fontWeight="900">[{r.sound || '읃'}]</tspan>
         </text>
       </g>
@@ -209,7 +222,7 @@ const renderSpeechBubble = (rules: BatchimSpeechRule[], ruleFormat: 'short' | 's
             fontFamily="'Apple SD Gothic Neo', 'Malgun Gothic', '맑은 고딕', 'Noto Sans KR', system-ui, sans-serif"
           >
             <tspan fill="#0284c7" fontWeight="900">{r.target}</tspan>
-            <tspan fill="#0369a1" fontWeight="800">받침 = </tspan>
+            <tspan fill="#0369a1" fontWeight="800">{batchimWord === '받침' ? '받침 = ' : ' = '}</tspan>
             <tspan fill="#1e3a8a" fontWeight="900">[{r.sound || '읃'}]</tspan>
           </text>
         ))}
@@ -238,7 +251,7 @@ const renderSpeechBubble = (rules: BatchimSpeechRule[], ruleFormat: 'short' | 's
           fontFamily="'Apple SD Gothic Neo', 'Malgun Gothic', '맑은 고딕', 'Noto Sans KR', system-ui, sans-serif"
         >
           <tspan fill="#0284c7" fontWeight="900">{r.target}</tspan>
-          <tspan fill="#0369a1" fontWeight="800">받침 = </tspan>
+          <tspan fill="#0369a1" fontWeight="800">{batchimWord === '받침' ? '받침 = ' : ' = '}</tspan>
           <tspan fill="#1e3a8a" fontWeight="900">[{r.sound || '읃'}]</tspan>
         </text>
       ))}
@@ -249,7 +262,8 @@ const renderSpeechBubble = (rules: BatchimSpeechRule[], ruleFormat: 'short' | 's
 export const renderBatchimIllustration = (
   type: BatchimWordCardConfig['illustrationType'],
   rules: BatchimSpeechRule[],
-  ruleFormat?: 'short' | 'standard'
+  ruleFormat?: 'short' | 'standard',
+  batchimWord = '받침'
 ) => {
   return (
     <svg viewBox="0 0 225 150" className="w-28 h-20 sm:w-32 sm:h-24 select-none drop-shadow-sm">
@@ -773,7 +787,7 @@ export const renderBatchimIllustration = (
       )}
 
       {/* Upper-Right Speech Bubble */}
-      {renderSpeechBubble(rules, ruleFormat)}
+      {renderSpeechBubble(rules, ruleFormat, batchimWord)}
     </svg>
   );
 };
@@ -1671,9 +1685,17 @@ export const BatchimWorksheetPage: React.FC<BatchimWorksheetPageProps> = ({
   pageIndex = 0,
   pageData: propPageData,
   interactiveAudio = true,
-  className = ''
+  className = '',
+  uiLang = 'ko'
 }) => {
+  const resolvedLang = resolveHangeulUiLang(uiLang);
+  const sheetCopy = HANGEUL_SHEET_COMMON[resolvedLang];
   const pageData = propPageData || BATCHIM_PAGES_DATA[pageIndex] || BATCHIM_PAGES_DATA[0];
+  const localizedRulePanel = getLocalizedBatchimRulePanel(
+    pageData.pageNumber,
+    pageData.rulePanel,
+    resolvedLang
+  );
 
   const handleCharClick = (text: string) => {
     if (!interactiveAudio) return;
@@ -1690,11 +1712,13 @@ export const BatchimWorksheetPage: React.FC<BatchimWorksheetPageProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-1 border-b-2 border-[#FCD34D] pb-1 mb-1 text-slate-900 shrink-0">
         <div className="flex items-center gap-1.5 font-black text-xs sm:text-sm font-korean-gothic min-w-0 text-[#451A03]">
           <span className="text-base leading-none shrink-0">✏️</span>
-          <span className="break-keep">{pageData.title.replace('✏️ ', '')}</span>
+          <span className="break-keep">
+            {getLocalizedBatchimHeader(pageData.pageNumber, pageData.title, resolvedLang)}
+          </span>
         </div>
         <div className="text-[10.5px] sm:text-[11.5px] font-bold text-slate-700 flex items-center gap-3 sm:gap-5 font-korean-gothic shrink-0">
-          <span>학년: ________</span>
-          <span>이름: ________________</span>
+          <span>{sheetCopy.gradeLabel}: ________</span>
+          <span>{sheetCopy.nameLabel}: ________________</span>
         </div>
       </div>
 
@@ -1714,7 +1738,7 @@ export const BatchimWorksheetPage: React.FC<BatchimWorksheetPageProps> = ({
                   <div className="bg-amber-50/90 border-2 border-amber-400 rounded-xl p-2 w-full flex flex-col items-center justify-center shadow-xs">
                     <div className="text-[10.5px] sm:text-[11.5px] font-black text-amber-950 mb-1.5 flex items-center gap-1 font-korean-gothic">
                       <span>⚡</span>
-                      <span>거센소리 되기 공식</span>
+                      <span>{sheetCopy.aspirationFormulaTitle}</span>
                     </div>
                     <div className="flex items-center justify-center gap-1 text-xs sm:text-[13px] font-black text-slate-900 font-korean-gothic flex-wrap">
                       <span className="px-1.5 py-0.5 bg-blue-100 border border-blue-500 text-blue-700 rounded font-bold">[ㅎ]</span>
@@ -1800,7 +1824,7 @@ export const BatchimWorksheetPage: React.FC<BatchimWorksheetPageProps> = ({
                               card.firstBatchim.isSilent ? 'text-[#2563eb]' : 'text-[#e11d48]'
                             }`}
                           >
-                            {card.firstBatchim.romaja}
+                            {localizeBatchimRomajaNote(card.firstBatchim.romaja, resolvedLang)}
                           </span>
                         </div>
                       )}
@@ -1840,7 +1864,7 @@ export const BatchimWorksheetPage: React.FC<BatchimWorksheetPageProps> = ({
                               card.secondBatchim.isSilent ? 'text-[#2563eb]' : 'text-[#e11d48]'
                             }`}
                           >
-                            {card.secondBatchim.romaja}
+                            {localizeBatchimRomajaNote(card.secondBatchim.romaja, resolvedLang)}
                           </span>
                         </div>
                       )}
@@ -2037,10 +2061,10 @@ export const BatchimWorksheetPage: React.FC<BatchimWorksheetPageProps> = ({
                   interactiveAudio ? 'cursor-pointer hover:scale-105 active:scale-95 transition-transform' : ''
                 }`}
                 onClick={() => handleCharClick(pageData.wordCard.audioWord)}
-                title={interactiveAudio ? `단어 듣기: ${pageData.wordCard.wordLabel}` : undefined}
+                title={interactiveAudio ? `${sheetCopy.listenWord}: ${pageData.wordCard.wordLabel}` : undefined}
               >
                 <div className="flex items-center justify-center max-h-[84px] sm:max-h-[96px] w-full">
-                  {renderBatchimIllustration(pageData.wordCard.illustrationType, pageData.wordCard.speechRules, pageData.wordCard.ruleFormat)}
+                  {renderBatchimIllustration(pageData.wordCard.illustrationType, pageData.wordCard.speechRules, pageData.wordCard.ruleFormat, sheetCopy.batchimPrefixWord)}
                 </div>
                 {!pageData.wordCard.hideWordLabel && (
                   <span
@@ -2058,13 +2082,13 @@ export const BatchimWorksheetPage: React.FC<BatchimWorksheetPageProps> = ({
               <div className="flex items-center gap-1.5 pb-1 mb-1 border-b border-slate-200 text-slate-900 shrink-0">
                 <ManduMascot size="xs" interactive={false} />
                 <span className="font-black text-xs sm:text-[13px] text-slate-950 tracking-tight font-korean-gothic">
-                  해볼쌤 팁 | {pageData.rulePanel.title.replace(/^💡\s*/, '')}
+                  {TEACHER_TIP_PREFIX[resolvedLang]} | {(localizedRulePanel || pageData.rulePanel).title.replace(/^💡\s*/, '')}
                 </span>
               </div>
 
               {/* 패널 본문 섹션들: 폰트만 1.3배 확대 (내용부분 1.3배), 들여쓰기 취소, 깔끔한 글머리기호 */}
               <div className="w-full space-y-1.5 flex flex-col justify-start px-0.5">
-                {pageData.rulePanel.sections.map((sec, sIdx) => (
+                {(localizedRulePanel || pageData.rulePanel).sections.map((sec, sIdx) => (
                   <div key={`rule-sec-${sIdx}`} className="space-y-0.5">
                     {sec.text && (
                       <p className="text-[13.5px] sm:text-[15px] font-bold text-slate-800 leading-snug font-korean-gothic">
@@ -2101,9 +2125,9 @@ export const BatchimWorksheetPage: React.FC<BatchimWorksheetPageProps> = ({
                 ))}
               </div>
 
-              {pageData.rulePanel.footerNote && (
+              {(localizedRulePanel || pageData.rulePanel).footerNote && (
                 <div className="mt-1 pt-0.5 border-t border-slate-200 text-[11px] sm:text-[12px] font-semibold text-slate-500 font-sans shrink-0">
-                  {pageData.rulePanel.footerNote}
+                  {(localizedRulePanel || pageData.rulePanel).footerNote}
                 </div>
               )}
             </div>
@@ -2116,10 +2140,10 @@ export const BatchimWorksheetPage: React.FC<BatchimWorksheetPageProps> = ({
                 interactiveAudio ? 'cursor-pointer hover:scale-105 active:scale-95 transition-transform' : ''
               }`}
               onClick={() => handleCharClick(pageData.wordCard.audioWord)}
-              title={interactiveAudio ? `단어 듣기: ${pageData.wordCard.wordLabel}` : undefined}
+              title={interactiveAudio ? `${sheetCopy.listenWord}: ${pageData.wordCard.wordLabel}` : undefined}
             >
               <div className="flex items-center justify-center max-h-[84px] sm:max-h-[96px] w-full">
-                {renderBatchimIllustration(pageData.wordCard.illustrationType, pageData.wordCard.speechRules, pageData.wordCard.ruleFormat)}
+                {renderBatchimIllustration(pageData.wordCard.illustrationType, pageData.wordCard.speechRules, pageData.wordCard.ruleFormat, sheetCopy.batchimPrefixWord)}
               </div>
               {pageData.wordCard.hideWordLabel ? (
                 pageData.wordCard.customBadgeContent || null
@@ -2181,7 +2205,7 @@ export const BatchimWorksheetPage: React.FC<BatchimWorksheetPageProps> = ({
       {/* 3. Sheet Footer */}
       <div className="mt-1 pt-0.5 border-t border-slate-300 flex items-center justify-end text-right text-[9px] sm:text-[9.5px] text-slate-500 font-badasseugi">
         <span className="font-medium">
-          © 해볼한국어 (haebol.com) | 다국어로 배우는 쉬운 한국어
+          {sheetCopy.footer}
         </span>
       </div>
     </div>

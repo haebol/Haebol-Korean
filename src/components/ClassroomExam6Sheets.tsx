@@ -5,6 +5,11 @@ import { VOCABULARY_DATA } from '../data/vocabulary';
 import { ManduMascot } from './ManduMascot';
 import { VocabVisual } from './VocabVisual';
 import { speakKorean, playCutePop, playSuccessChime } from '../utils/audio';
+import {
+  CLASSROOM_EXAM_LESSONS_I18N,
+  EXAM_COMMON_COPY,
+  resolveExamUiLang,
+} from '../data/examSheetTranslations';
 
 export interface ClassroomExamQuestion {
   id: number;
@@ -269,15 +274,26 @@ const BADASSEUGI_FONT =
 interface ClassroomExamSheetProps {
   lesson: ClassroomExamLesson;
   lang?: SupportedLanguage;
+  uiLang?: string;
   onPrintSingle?: () => void;
 }
 
 export const ClassroomExamSheet: React.FC<ClassroomExamSheetProps> = ({
   lesson,
   lang,
+  uiLang = 'ko',
   onPrintSingle,
 }) => {
-  const resolvedLang: SupportedLanguage = lang || 'en';
+  const resolvedUiLang = resolveExamUiLang(uiLang);
+  const copy = EXAM_COMMON_COPY[resolvedUiLang];
+  const locLesson = CLASSROOM_EXAM_LESSONS_I18N[lesson.id]?.[resolvedUiLang] || {
+    headerTitle: lesson.headerTitle,
+    subtitle: lesson.subtitle,
+  };
+  const resolvedLang: SupportedLanguage =
+    resolvedUiLang !== 'ko'
+      ? (resolvedUiLang as SupportedLanguage)
+      : ((lang || 'en') as SupportedLanguage);
   const [selected, setSelected] = useState<Record<number, 'A' | 'B'>>({});
   const [isGraded, setIsGraded] = useState(false);
   const [showAnswerKey, setShowAnswerKey] = useState(false);
@@ -399,7 +415,7 @@ export const ClassroomExamSheet: React.FC<ClassroomExamSheetProps> = ({
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
             <ManduMascot size="xs" interactive={false} />
             <h1 className="text-xs sm:text-sm md:text-[15.5px] font-black text-slate-950 font-korean-gothic tracking-tight break-keep">
-              {lesson.headerTitle}
+              {locLesson.headerTitle}
             </h1>
           </div>
 
@@ -411,7 +427,7 @@ export const ClassroomExamSheet: React.FC<ClassroomExamSheetProps> = ({
                 className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-800 text-[11px] font-bold cursor-pointer transition-colors"
               >
                 <CheckCircle2 className="w-3 h-3" />
-                채점
+                {copy.gradeBtn}
               </button>
               <button
                 type="button"
@@ -426,20 +442,20 @@ export const ClassroomExamSheet: React.FC<ClassroomExamSheetProps> = ({
                 }`}
               >
                 <Eye className="w-3 h-3" />
-                {showAnswerKey ? '숨김' : '정답'}
+                {showAnswerKey ? copy.hideAnswerBtn : copy.showAnswerBtn}
               </button>
               <button
                 type="button"
                 onClick={handleReset}
                 className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[11px] font-bold bg-slate-50 border border-slate-300 text-slate-600 hover:bg-slate-100 cursor-pointer"
-                title="초기화"
+                title={copy.resetTitle}
               >
                 <RotateCcw className="w-3 h-3" />
               </button>
             </div>
-            <span>학년: ________</span>
-            <span>이름: ______________</span>
-            <span>점수: {isGraded ? ` ${correctCount} ` : '____'} / 10</span>
+            <span>{copy.gradeLabel}: ________</span>
+            <span>{copy.nameLabel}: ______________</span>
+            <span>{copy.scoreLabel}: {isGraded ? ` ${correctCount} ` : '____'} / 10</span>
           </div>
         </div>
 
@@ -460,38 +476,38 @@ export const ClassroomExamSheet: React.FC<ClassroomExamSheetProps> = ({
                 style={{ border: '1.5px solid #334155' }}
                 className="bg-rose-50/80 py-1.5 text-center"
               >
-                번호
+                {copy.colNo}
               </th>
               <th
                 style={{ border: '1.5px solid #334155' }}
                 className="bg-rose-50/80 py-1.5 text-center"
               >
-                그림
+                {copy.colPicture}
               </th>
               <th
                 style={{ border: '1.5px solid #334155' }}
                 className="bg-rose-50/80 py-1.5 text-center"
               >
-                뜻
+                {copy.colMeaning}
               </th>
               <th
                 style={{ border: '1.5px solid #334155' }}
                 className="bg-rose-50/80 py-1.5 px-1.5 text-center"
               >
-                {lesson.leftColHeader}
+                {copy.classroomLeftCol}
               </th>
               <th style={{ border: 'none' }} className="bg-white p-0" aria-hidden="true" />
               <th
                 style={{ border: '1.5px solid #334155' }}
                 className="bg-rose-50/80 py-1.5 text-center"
               >
-                번호
+                {copy.colNo}
               </th>
               <th
                 style={{ border: '1.5px solid #334155' }}
                 className="bg-rose-50/80 py-1.5 px-2 text-center"
               >
-                {lesson.rightColHeader}
+                {copy.classroomRightCol}
               </th>
             </tr>
           </thead>
@@ -557,8 +573,8 @@ export const ClassroomExamSheet: React.FC<ClassroomExamSheetProps> = ({
                           type="button"
                           onClick={() => speakKorean(leftQ.audioText)}
                           className="w-6 h-6 rounded border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-600 flex items-center justify-center cursor-pointer"
-                          title="발음 듣기"
-                          aria-label={`${leftQ.id}번 발음 듣기`}
+                          title={copy.listenAudio}
+                          aria-label={`${leftQ.id} ${copy.listenAudio}`}
                         >
                           <Volume2 className="w-3 h-3" />
                         </button>
@@ -592,7 +608,7 @@ export const ClassroomExamSheet: React.FC<ClassroomExamSheetProps> = ({
                           {rightQ.suffix && <span className="font-normal">{rightQ.suffix}</span>}
                         </div>
                         <div className="text-[10.5px] font-bold text-slate-500 mt-0.5 truncate">
-                          뜻: {rightMeaning}
+                          {copy.meaningPrefix}: {rightMeaning}
                         </div>
                       </div>
 
@@ -610,8 +626,8 @@ export const ClassroomExamSheet: React.FC<ClassroomExamSheetProps> = ({
                           type="button"
                           onClick={() => speakKorean(rightQ.audioText)}
                           className="w-6 h-6 rounded border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-600 flex items-center justify-center cursor-pointer"
-                          title="문장 발음 듣기"
-                          aria-label={`${rightQ.id}번 문장 듣기`}
+                          title={copy.listenSentence}
+                          aria-label={`${rightQ.id} ${copy.listenSentence}`}
                         >
                           <Volume2 className="w-3 h-3" />
                         </button>
@@ -628,13 +644,13 @@ export const ClassroomExamSheet: React.FC<ClassroomExamSheetProps> = ({
         <div className="mt-2 pt-1.5 border-t border-slate-300 flex items-center justify-between gap-2 text-[9.5px] sm:text-[10px] text-slate-500 font-korean-gothic">
           <span className="text-[10px] font-bold text-slate-600 truncate">
             {showAnswerKey
-              ? `정답: ${lesson.questions
+              ? `${copy.answerKeyPrefix}: ${lesson.questions
                   .map((q) => `${q.id}.${q.answer === 'A' ? q.optionA : q.optionB}`)
                   .join(' / ')}`
-              : lesson.subtitle}
+              : locLesson.subtitle}
           </span>
           <span className="font-medium text-slate-500 text-right shrink-0">
-            © 해볼한국어 (haebol.com) | 다국어로 배우는 쉬운 한국어
+            {copy.footer}
           </span>
         </div>
       </div>

@@ -1,5 +1,10 @@
 import React from 'react';
 import { speakKorean, playCutePop } from '../utils/audio';
+import {
+  HANGEUL_SHEET_COMMON,
+  getLocalizedJamoSheetHeader,
+  resolveHangeulUiLang,
+} from '../data/hangeulWorksheetTranslations';
 
 // 14 Korean Primary Consonants (7 Left: ㄱ~ㅅ, 7 Right: ㅇ~ㅎ)
 export const CONSONANTS_DATA = [
@@ -123,6 +128,7 @@ export const combineHangul = (c: string, v: string): string => {
 interface JamoSheetProps {
   interactiveAudio?: boolean;
   className?: string;
+  uiLang?: string;
 }
 
 // [학습지] - [모음자음] 전용 학교안심 받아쓰기 고정 스타일
@@ -213,8 +219,11 @@ export const JamoStyleSheet: React.FC = () => (
 // 1. 자음 쓰기 학습지 (8×18)
 export const ConsonantsWorksheetPage: React.FC<JamoSheetProps> = ({
   interactiveAudio = true,
-  className = ''
+  className = '',
+  uiLang = 'ko'
 }) => {
+  const resolvedLang = resolveHangeulUiLang(uiLang);
+  const sheetCopy = HANGEUL_SHEET_COMMON[resolvedLang];
   const handleCharClick = (char: string) => {
     if (!interactiveAudio) return;
     playCutePop();
@@ -235,12 +244,12 @@ export const ConsonantsWorksheetPage: React.FC<JamoSheetProps> = ({
             className="sheet-header-text font-nanum-barun-gothic font-black break-keep"
             style={{ fontFamily: "'NanumBarunGothic', '나눔바른고딕', 'Hakgyoansim Bareondotum', sans-serif", fontWeight: 900 }}
           >
-            해볼한국어 [한글] ① 자음 쓰기 | Korean Consonant Writing
+            {getLocalizedJamoSheetHeader(1, resolvedLang)}
           </span>
         </div>
         <div className="text-[10.5px] sm:text-[11.5px] font-bold text-slate-700 flex items-center gap-3 sm:gap-5 font-korean-gothic sheet-header-info shrink-0">
-          <span>학년: ________</span>
-          <span>이름: ________________</span>
+          <span>{sheetCopy.gradeLabel}: ________</span>
+          <span>{sheetCopy.nameLabel}: ________________</span>
         </div>
       </div>
 
@@ -255,12 +264,12 @@ export const ConsonantsWorksheetPage: React.FC<JamoSheetProps> = ({
                 border: '1.5px solid #374151',
                 fontFamily: "'Hakgyoansim Badasseugi', '학교안심 받아쓰기', '학교안심받아쓰기', 'HakgyoansimBadasseugiTTF-L', 'Hakgyoansim Badasseugi TTF L', '학교알림받아쓰기', 'KyoboHand', cursive, sans-serif",
                 fontWeight: 700,
-                fontSize: '1.45rem',
-                lineHeight: 1
+                fontSize: resolvedLang === 'ko' ? '1.45rem' : '0.72rem',
+                lineHeight: 1.1
               }}
               className="py-1 bg-amber-50 text-amber-950 font-black font-badasseugi"
             >
-              자음
+              {sheetCopy.consonantCol}
             </th>
             {Array.from({ length: 8 }, (_, i) => (
               <th
@@ -287,12 +296,12 @@ export const ConsonantsWorksheetPage: React.FC<JamoSheetProps> = ({
                 borderLeft: '2.5px solid #1e293b',
                 fontFamily: "'Hakgyoansim Badasseugi', '학교안심 받아쓰기', '학교안심받아쓰기', 'HakgyoansimBadasseugiTTF-L', 'Hakgyoansim Badasseugi TTF L', '학교알림받아쓰기', 'KyoboHand', cursive, sans-serif",
                 fontWeight: 700,
-                fontSize: '1.45rem',
-                lineHeight: 1
+                fontSize: resolvedLang === 'ko' ? '1.45rem' : '0.72rem',
+                lineHeight: 1.1
               }}
               className="py-1 bg-amber-50 text-amber-950 font-black font-badasseugi"
             >
-              자음
+              {sheetCopy.consonantCol}
             </th>
             {Array.from({ length: 8 }, (_, i) => (
               <th
@@ -436,7 +445,7 @@ export const ConsonantsWorksheetPage: React.FC<JamoSheetProps> = ({
       {/* 3. Sheet Footer */}
       <div className="mt-1 pt-0.5 border-t border-slate-300 flex items-center justify-end text-right text-[9px] sm:text-[9.5px] text-slate-500 font-badasseugi">
         <span className="font-medium">
-          © 해볼한국어 (haebol.com) | 다국어로 배우는 쉬운 한국어
+          {sheetCopy.footer}
         </span>
       </div>
     </div>
@@ -446,8 +455,11 @@ export const ConsonantsWorksheetPage: React.FC<JamoSheetProps> = ({
 // 2. 모음 쓰기 학습지 (12×18)
 export const VowelsWorksheetPage: React.FC<JamoSheetProps> = ({
   interactiveAudio = true,
-  className = ''
+  className = '',
+  uiLang = 'ko'
 }) => {
+  const resolvedLang = resolveHangeulUiLang(uiLang);
+  const sheetCopy = HANGEUL_SHEET_COMMON[resolvedLang];
   const handleCharClick = (vowel: string) => {
     if (!interactiveAudio || vowel === '♡') return;
     playCutePop();
@@ -468,12 +480,12 @@ export const VowelsWorksheetPage: React.FC<JamoSheetProps> = ({
             className="sheet-header-text font-nanum-barun-gothic font-black"
             style={{ fontFamily: "'NanumBarunGothic', '나눔바른고딕', 'Hakgyoansim Bareondotum', sans-serif", fontWeight: 900 }}
           >
-            해볼한국어 [한글] ② 모음 쓰기 | Korean Vowel Writing
+            {getLocalizedJamoSheetHeader(2, resolvedLang)}
           </span>
         </div>
         <div className="text-[10.5px] sm:text-[11.5px] font-bold text-slate-700 flex items-center gap-3 sm:gap-5 font-korean-gothic sheet-header-info">
-          <span>학년: ________</span>
-          <span>이름: ________________</span>
+          <span>{sheetCopy.gradeLabel}: ________</span>
+          <span>{sheetCopy.nameLabel}: ________________</span>
         </div>
       </div>
 
@@ -488,12 +500,12 @@ export const VowelsWorksheetPage: React.FC<JamoSheetProps> = ({
                 border: '1.5px solid #374151',
                 fontFamily: "'Hakgyoansim Badasseugi', '학교안심 받아쓰기', '학교안심받아쓰기', 'HakgyoansimBadasseugiTTF-L', 'Hakgyoansim Badasseugi TTF L', '학교알림받아쓰기', 'KyoboHand', cursive, sans-serif",
                 fontWeight: 700,
-                fontSize: '1.45rem',
-                lineHeight: 1
+                fontSize: resolvedLang === 'ko' ? '1.45rem' : '0.72rem',
+                lineHeight: 1.1
               }}
               className="py-1 bg-pink-50 text-pink-950 font-black font-badasseugi"
             >
-              모음
+              {sheetCopy.vowelCol}
             </th>
             {Array.from({ length: 8 }, (_, i) => (
               <th
@@ -520,12 +532,12 @@ export const VowelsWorksheetPage: React.FC<JamoSheetProps> = ({
                 borderLeft: '2.5px solid #1e293b',
                 fontFamily: "'Hakgyoansim Badasseugi', '학교안심 받아쓰기', '학교안심받아쓰기', 'HakgyoansimBadasseugiTTF-L', 'Hakgyoansim Badasseugi TTF L', '학교알림받아쓰기', 'KyoboHand', cursive, sans-serif",
                 fontWeight: 700,
-                fontSize: '1.45rem',
-                lineHeight: 1
+                fontSize: resolvedLang === 'ko' ? '1.45rem' : '0.72rem',
+                lineHeight: 1.1
               }}
               className="py-1 bg-pink-50 text-pink-950 font-black font-badasseugi"
             >
-              모음
+              {sheetCopy.vowelCol}
             </th>
             {Array.from({ length: 8 }, (_, i) => (
               <th
@@ -669,7 +681,7 @@ export const VowelsWorksheetPage: React.FC<JamoSheetProps> = ({
       {/* 3. Sheet Footer */}
       <div className="mt-1 pt-0.5 border-t border-slate-300 flex items-center justify-end text-right text-[9px] sm:text-[9.5px] text-slate-500 font-badasseugi">
         <span className="font-medium">
-          © 해볼한국어 (haebol.com) | 다국어로 배우는 쉬운 한국어
+          {sheetCopy.footer}
         </span>
       </div>
     </div>
@@ -679,8 +691,11 @@ export const VowelsWorksheetPage: React.FC<JamoSheetProps> = ({
 // 3. 자음·모음 결합 따라쓰기 학습지 (15×11 표, 140글자 회색 가이드)
 export const ComboTracingWorksheetPage: React.FC<JamoSheetProps> = ({
   interactiveAudio = true,
-  className = ''
+  className = '',
+  uiLang = 'ko'
 }) => {
+  const resolvedLang = resolveHangeulUiLang(uiLang);
+  const sheetCopy = HANGEUL_SHEET_COMMON[resolvedLang];
   const handleCharClick = (char: string) => {
     if (!interactiveAudio) return;
     playCutePop();
@@ -701,12 +716,12 @@ export const ComboTracingWorksheetPage: React.FC<JamoSheetProps> = ({
             className="sheet-header-text font-nanum-barun-gothic font-black"
             style={{ fontFamily: "'NanumBarunGothic', '나눔바른고딕', 'Hakgyoansim Bareondotum', sans-serif", fontWeight: 900 }}
           >
-            해볼한국어 [한글] ③ 자음·모음표 따라 쓰기 | Korean Complete the Chart
+            {getLocalizedJamoSheetHeader(3, resolvedLang)}
           </span>
         </div>
         <div className="text-[10.5px] sm:text-[11.5px] font-bold text-slate-700 flex items-center gap-3 sm:gap-5 font-korean-gothic sheet-header-info">
-          <span>학년: ________</span>
-          <span>이름: ________________</span>
+          <span>{sheetCopy.gradeLabel}: ________</span>
+          <span>{sheetCopy.nameLabel}: ________________</span>
         </div>
       </div>
 
@@ -820,7 +835,7 @@ export const ComboTracingWorksheetPage: React.FC<JamoSheetProps> = ({
       {/* 3. Sheet Footer */}
       <div className="mt-1 pt-0.5 border-t border-slate-300 flex items-center justify-end text-right text-[9px] sm:text-[9.5px] text-slate-500 font-badasseugi">
         <span className="font-medium">
-          © 해볼한국어 (haebol.com) | 다국어로 배우는 쉬운 한국어
+          {sheetCopy.footer}
         </span>
       </div>
     </div>
@@ -830,8 +845,11 @@ export const ComboTracingWorksheetPage: React.FC<JamoSheetProps> = ({
 // 4. 자음·모음 스스로 쓰기 조합표 (15×11 표, 빈칸 스스로쓰기)
 export const ComboWorksheetPage: React.FC<JamoSheetProps> = ({
   interactiveAudio = true,
-  className = ''
+  className = '',
+  uiLang = 'ko'
 }) => {
+  const resolvedLang = resolveHangeulUiLang(uiLang);
+  const sheetCopy = HANGEUL_SHEET_COMMON[resolvedLang];
   const handleCharClick = (char: string) => {
     if (!interactiveAudio) return;
     playCutePop();
@@ -852,12 +870,12 @@ export const ComboWorksheetPage: React.FC<JamoSheetProps> = ({
             className="sheet-header-text font-nanum-barun-gothic font-black"
             style={{ fontFamily: "'NanumBarunGothic', '나눔바른고딕', 'Hakgyoansim Bareondotum', sans-serif", fontWeight: 900 }}
           >
-            해볼한국어 [한글] ④ 자음·모음표 스스로 쓰기 | Korean Consonant Stroke Order
+            {getLocalizedJamoSheetHeader(4, resolvedLang)}
           </span>
         </div>
         <div className="text-[10.5px] sm:text-[11.5px] font-bold text-slate-700 flex items-center gap-3 sm:gap-5 font-korean-gothic sheet-header-info">
-          <span>학년: ________</span>
-          <span>이름: ________________</span>
+          <span>{sheetCopy.gradeLabel}: ________</span>
+          <span>{sheetCopy.nameLabel}: ________________</span>
         </div>
       </div>
 
@@ -953,7 +971,7 @@ export const ComboWorksheetPage: React.FC<JamoSheetProps> = ({
       {/* 3. Sheet Footer */}
       <div className="mt-1 pt-0.5 border-t border-slate-300 flex items-center justify-end text-right text-[9px] sm:text-[9.5px] text-slate-500 font-badasseugi">
         <span className="font-medium">
-          © 해볼한국어 (haebol.com) | 다국어로 배우는 쉬운 한국어
+          {sheetCopy.footer}
         </span>
       </div>
     </div>
@@ -975,13 +993,39 @@ interface StrokeSheetBaseProps extends JamoSheetProps {
   columnsCount?: 3 | 4 | 5;
 }
 
+const STROKE_CIRCLED_TO_NUM: Record<string, number> = {
+  '⑤': 5,
+  '⑥': 6,
+  '⑦': 7,
+  '⑧': 8,
+  '⑨': 9,
+  '⑩': 10,
+  '⑪': 11,
+  '⑫': 12,
+  '⑬': 13,
+  '⑭': 14,
+  '⑮': 15,
+};
+
 export const ConsonantsStrokeSheetBase: React.FC<StrokeSheetBaseProps> = ({
   sheetTitle,
   items,
   columnsCount = 4,
   interactiveAudio = true,
-  className = ''
+  className = '',
+  uiLang = 'ko'
 }) => {
+  const resolvedLang = resolveHangeulUiLang(uiLang);
+  const sheetCopy = HANGEUL_SHEET_COMMON[resolvedLang];
+  const matchedCircled = Object.keys(STROKE_CIRCLED_TO_NUM).find((c) =>
+    sheetTitle.includes(c)
+  );
+  const localizedStrokeTitle =
+    resolvedLang === 'ko' || !matchedCircled
+      ? sheetTitle
+      : getLocalizedJamoSheetHeader(STROKE_CIRCLED_TO_NUM[matchedCircled], resolvedLang) ||
+        sheetTitle;
+
   const handleCharClick = (char: string, name: string) => {
     if (!interactiveAudio) return;
     playCutePop();
@@ -1019,44 +1063,44 @@ export const ConsonantsStrokeSheetBase: React.FC<StrokeSheetBaseProps> = ({
             className="sheet-header-text font-nanum-barun-gothic font-black"
             style={{ fontFamily: "'NanumBarunGothic', '나눔바른고딕', 'Hakgyoansim Bareondotum', sans-serif", fontWeight: 900 }}
           >
-            {sheetTitle}
+            {localizedStrokeTitle}
           </span>
         </div>
         <div className="text-[10.5px] sm:text-[11.5px] font-bold text-slate-700 flex items-center gap-3 sm:gap-5 font-korean-gothic sheet-header-info">
-          <span>학년: ________</span>
-          <span>이름: ________________</span>
+          <span>{sheetCopy.gradeLabel}: ________</span>
+          <span>{sheetCopy.nameLabel}: ________________</span>
         </div>
       </div>
 
       {/* 2. Color Legend (획순 색깔 규칙) */}
       <div className="my-1 sm:my-1.5 flex items-center justify-center gap-2 sm:gap-3 flex-wrap text-xs sm:text-sm font-black font-badasseugi shrink-0">
-        <span className="text-slate-900 tracking-tight font-extrabold">획순 색깔 규칙:</span>
+        <span className="text-slate-900 tracking-tight font-extrabold">{sheetCopy.strokeColorRule}</span>
         <div className="flex items-center gap-1 sm:gap-1.5">
           <span className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-[#0077c8] text-white flex items-center justify-center text-[10px] sm:text-xs font-black shadow-2xs">
             1
           </span>
-          <span className="text-[#0077c8] font-black">파랑</span>
+          <span className="text-[#0077c8] font-black">{sheetCopy.strokeColors[0]}</span>
         </div>
         <span className="text-slate-400 text-xs sm:text-sm font-bold">➔</span>
         <div className="flex items-center gap-1 sm:gap-1.5">
           <span className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-[#dc2626] text-white flex items-center justify-center text-[10px] sm:text-xs font-black shadow-2xs">
             2
           </span>
-          <span className="text-[#dc2626] font-black">빨강</span>
+          <span className="text-[#dc2626] font-black">{sheetCopy.strokeColors[1]}</span>
         </div>
         <span className="text-slate-400 text-xs sm:text-sm font-bold">➔</span>
         <div className="flex items-center gap-1 sm:gap-1.5">
           <span className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-[#18181b] text-white flex items-center justify-center text-[10px] sm:text-xs font-black shadow-2xs">
             3
           </span>
-          <span className="text-[#18181b] font-black">검정</span>
+          <span className="text-[#18181b] font-black">{sheetCopy.strokeColors[2]}</span>
         </div>
         <span className="text-slate-400 text-xs sm:text-sm font-bold">➔</span>
         <div className="flex items-center gap-1 sm:gap-1.5">
           <span className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-[#16a34a] text-white flex items-center justify-center text-[10px] sm:text-xs font-black shadow-2xs">
             4
           </span>
-          <span className="text-[#16a34a] font-black">초록</span>
+          <span className="text-[#16a34a] font-black">{sheetCopy.strokeColors[3]}</span>
         </div>
       </div>
 
@@ -1163,7 +1207,7 @@ export const ConsonantsStrokeSheetBase: React.FC<StrokeSheetBaseProps> = ({
       {/* 4. Sheet Footer */}
       <div className="mt-1 pt-0.5 border-t border-slate-300 flex items-center justify-end text-right text-[9px] sm:text-[9.5px] text-slate-500 font-badasseugi shrink-0">
         <span className="font-medium">
-          © 해볼한국어 (haebol.com) | 다국어로 배우는 쉬운 한국어
+          {sheetCopy.footer}
         </span>
       </div>
     </div>

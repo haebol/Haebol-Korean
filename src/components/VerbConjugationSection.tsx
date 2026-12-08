@@ -19,6 +19,17 @@ import { getBaseWordParts, getOptionBCharMapping, getFallingCardText, getFlashca
 import { getVerbConjugatedMeaning } from '../data/verbConjugatedMeanings';
 import { VERB_UNIT_META, VerbUnitType, VerbCardItem } from '../data/verbUnitMeta';
 import { VERB_CARDS_BY_UNIT } from '../data/verbCardsData';
+import { VERB_TEACHER_TIP_TRANSLATIONS } from '../data/verbTeacherTipTranslations';
+import {
+  VERB_FLASHCARD_TIP_EXAMPLES,
+  TIP_MODAL_UI_LABELS,
+} from '../data/flashcardTipExamples';
+import {
+  renderColoredTipText,
+  TEACHER_TIP_PREFIX,
+  VERB_EXAMPLE_TAGS,
+} from '../utils/renderColoredTipText';
+import { getVerbUnitLabel } from '../i18n/unitTitleTranslations';
 import {
   useAdminCurriculumConfig,
   getOrderedVerbMeta,
@@ -948,85 +959,148 @@ export const VerbConjugationSection: React.FC<VerbConjugationSectionProps> = ({
               className="relative w-full max-w-lg max-h-[85vh] overflow-y-auto bg-white rounded-lg p-6 sm:p-7 shadow-2xl border-2 border-[#B3ABD4] text-left"
             >
               {/* Close Button */}
-              <button
-                type="button"
-                onClick={() => setShowTipModal(false)}
-                className="absolute top-4 right-4 p-2 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
-                title="닫기"
-                aria-label="닫기"
-              >
-                <X className="w-5 h-5" />
-              </button>
+              {(() => {
+                const resolvedUiLang: UiLanguage = (
+                  ['ko', 'en', 'vi', 'bn', 'zh', 'ru', 'ja', 'mn'] as const
+                ).includes(uiLang as UiLanguage)
+                  ? (uiLang as UiLanguage)
+                  : 'ko';
+                const localizedVerbTip =
+                  resolvedUiLang === 'ko'
+                    ? null
+                    : VERB_TEACHER_TIP_TRANSLATIONS[selectedUnit]?.[resolvedUiLang] ||
+                      VERB_TEACHER_TIP_TRANSLATIONS[selectedUnit]?.en ||
+                      null;
+                const tipModalUi = TIP_MODAL_UI_LABELS[resolvedUiLang];
 
-              {/* Modal Header */}
-              <div className="flex items-center gap-2.5 mb-4 pb-3 border-b border-slate-100">
-                <ManduMascot size="sm" interactive={false} />
-                <h3 className="text-lg sm:text-xl font-black text-slate-950 font-korean-gothic tracking-tight">
-                  해볼쌤 팁 | {
-                    selectedUnit === 'unit30'
-                      ? '경험 (-아/어/해 봤어요)'
-                      : selectedUnit === 'unit29'
-                      ? '순서 (-기 전에, -ㄴ/은 후에)'
-                      : selectedUnit === 'unit28'
-                      ? '목적 (-러/으러 가요, 와요)'
-                      : selectedUnit === 'unit27'
-                      ? '시간 (-ㄹ 때, -을 때)'
-                      : selectedUnit === 'unit26'
-                      ? '조건 (-면, -으면)'
-                      : selectedUnit === 'unit25'
-                      ? '이유 (-아서, -어서, -해서)'
-                      : selectedUnit === 'unit24'
-                      ? '대조 (-지만)'
-                      : selectedUnit === 'unit23'
-                      ? '나열 (-고)'
-                      : selectedUnit === 'unit22'
-                      ? '제안 (-ㄹ까요?, -을까요?)'
-                      : selectedUnit === 'unit21'
-                      ? '능력 (-ㄹ/을 수 있어요, 없어요)'
-                      : selectedUnit === 'unit20'
-                      ? '의무 (-아야/어야/해야 돼요)'
-                      : selectedUnit === 'unit19'
-                      ? '허락 (-아도/어도/해도 돼요?)'
-                      : selectedUnit === 'unit18'
-                      ? '부탁 (-아/어/해 주세요)'
-                      : selectedUnit === 'unit17'
-                      ? '미래 (-ㄹ/을 거예요)'
-                      : selectedUnit === 'unit16'
-                      ? '금지 (-지 마세요)'
-                      : selectedUnit === 'unit15'
-                      ? '요청 (-세요, -으세요)'
-                      : selectedUnit === 'unit14'
-                      ? '진행 (-고 있어요)'
-                      : selectedUnit === 'unit13'
-                      ? '희망 (-고 싶어요)'
-                      : selectedUnit === 'unit12'
-                      ? '부정2 ([명사] 안 해요, [명사] 못 해요)'
-                      : selectedUnit === 'unit11'
-                      ? '부정1 (안, 못)'
-                      : selectedUnit === 'unit10'
-                      ? '-었어요 ★'
-                      : selectedUnit === 'unit9'
-                      ? '-았어요 ★'
-                      : selectedUnit === 'unit8'
-                      ? '-했어요'
-                      : selectedUnit === 'unit7'
-                      ? '-었어요'
-                      : selectedUnit === 'unit6'
-                      ? '-았어요'
-                      : selectedUnit === 'unit5'
-                      ? '-어요 ★'
-                      : selectedUnit === 'unit4'
-                      ? '-아요 ★'
-                      : selectedUnit === 'unit3'
-                      ? '-해요'
-                      : selectedUnit === 'unit2'
-                      ? '-어요'
-                      : '-아요'
-                  }
-                </h3>
-              </div>
+                return (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setShowTipModal(false)}
+                      className="absolute top-4 right-4 p-2 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+                      title={tipModalUi.close}
+                      aria-label={tipModalUi.close}
+                    >
+                      <X className="w-5 h-5" />
+                    </button>
 
-              {/* Modal Content based on unit */}
+                    {/* Modal Header */}
+                    <div className="flex items-center gap-2.5 mb-4 pb-3 border-b border-slate-100 pr-8">
+                      <ManduMascot size="sm" interactive={false} />
+                      <h3 className="text-lg sm:text-xl font-black text-slate-950 font-korean-gothic tracking-tight">
+                        {localizedVerbTip ? (
+                          `${TEACHER_TIP_PREFIX[resolvedUiLang]} | ${getVerbUnitLabel(selectedUnit, resolvedUiLang)}`
+                        ) : (
+                          <>
+                            해볼쌤 팁 | {
+                              selectedUnit === 'unit30'
+                                ? '경험 (-아/어/해 봤어요)'
+                                : selectedUnit === 'unit29'
+                                ? '순서 (-기 전에, -ㄴ/은 후에)'
+                                : selectedUnit === 'unit28'
+                                ? '목적 (-러/으러 가요, 와요)'
+                                : selectedUnit === 'unit27'
+                                ? '시간 (-ㄹ 때, -을 때)'
+                                : selectedUnit === 'unit26'
+                                ? '조건 (-면, -으면)'
+                                : selectedUnit === 'unit25'
+                                ? '이유 (-아서, -어서, -해서)'
+                                : selectedUnit === 'unit24'
+                                ? '대조 (-지만)'
+                                : selectedUnit === 'unit23'
+                                ? '나열 (-고)'
+                                : selectedUnit === 'unit22'
+                                ? '제안 (-ㄹ까요?, -을까요?)'
+                                : selectedUnit === 'unit21'
+                                ? '능력 (-ㄹ/을 수 있어요, 없어요)'
+                                : selectedUnit === 'unit20'
+                                ? '의무 (-아야/어야/해야 돼요)'
+                                : selectedUnit === 'unit19'
+                                ? '허락 (-아도/어도/해도 돼요?)'
+                                : selectedUnit === 'unit18'
+                                ? '부탁 (-아/어/해 주세요)'
+                                : selectedUnit === 'unit17'
+                                ? '미래 (-ㄹ/을 거예요)'
+                                : selectedUnit === 'unit16'
+                                ? '금지 (-지 마세요)'
+                                : selectedUnit === 'unit15'
+                                ? '요청 (-세요, -으세요)'
+                                : selectedUnit === 'unit14'
+                                ? '진행 (-고 있어요)'
+                                : selectedUnit === 'unit13'
+                                ? '희망 (-고 싶어요)'
+                                : selectedUnit === 'unit12'
+                                ? '부정2 ([명사] 안 해요, [명사] 못 해요)'
+                                : selectedUnit === 'unit11'
+                                ? '부정1 (안, 못)'
+                                : selectedUnit === 'unit10'
+                                ? '-었어요 ★'
+                                : selectedUnit === 'unit9'
+                                ? '-았어요 ★'
+                                : selectedUnit === 'unit8'
+                                ? '-했어요'
+                                : selectedUnit === 'unit7'
+                                ? '-었어요'
+                                : selectedUnit === 'unit6'
+                                ? '-았어요'
+                                : selectedUnit === 'unit5'
+                                ? '-어요 ★'
+                                : selectedUnit === 'unit4'
+                                ? '-아요 ★'
+                                : selectedUnit === 'unit3'
+                                ? '-해요'
+                                : selectedUnit === 'unit2'
+                                ? '-어요'
+                                : '-아요'
+                            }
+                          </>
+                        )}
+                      </h3>
+                    </div>
+
+                    {localizedVerbTip && (
+                      <div className="space-y-3.5 text-slate-800 text-sm sm:text-base leading-relaxed">
+                        <p className="font-normal text-slate-800">
+                          {renderColoredTipText(localizedVerbTip.rule)}
+                        </p>
+
+                        {/* 예시 단어 클릭 발음 듣기 박스 */}
+                        <div className="py-2.5 px-3.5 bg-purple-50/70 rounded-2xl border border-purple-100 flex flex-wrap items-center justify-between gap-2">
+                          {(VERB_FLASHCARD_TIP_EXAMPLES[selectedUnit] || []).map((ex, idx) => (
+                            <button
+                              key={idx}
+                              type="button"
+                              onClick={() => {
+                                playCutePop();
+                                speakKorean(ex.speakText, 0.85);
+                              }}
+                              className="px-2.5 py-1.5 rounded-xl bg-white hover:bg-white/90 border border-purple-200/60 shadow-2xs text-xs sm:text-sm font-medium cursor-pointer transition-transform active:scale-95 text-slate-800"
+                              title={tipModalUi.clickToListen}
+                            >
+                              {renderColoredTipText(ex.display)}
+                              {ex.tagKey ? ` ${VERB_EXAMPLE_TAGS[ex.tagKey][resolvedUiLang]}` : ''}
+                            </button>
+                          ))}
+                        </div>
+
+                        <p className="text-xs sm:text-sm text-slate-600 font-normal leading-relaxed">
+                          {renderColoredTipText(localizedVerbTip.note)}
+                        </p>
+                        {localizedVerbTip.note2 && (
+                          <p className="text-xs sm:text-sm text-slate-600 font-normal leading-relaxed">
+                            {renderColoredTipText(localizedVerbTip.note2)}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </>
+                );
+              })()}
+
+              {/* Modal Content based on unit (Korean mode) */}
+              {uiLang === 'ko' && (
+                <>
               {selectedUnit === 'unit1' && (
                 <div className="space-y-3.5 text-slate-800 text-sm sm:text-base leading-relaxed">
                   <p className="font-normal text-slate-800">
@@ -2093,6 +2167,8 @@ export const VerbConjugationSection: React.FC<VerbConjugationSectionProps> = ({
 
                   <div className="pt-2 text-right"><span className="text-[11px] sm:text-xs font-semibold text-slate-400">출처: 국립국어원 한국어 교수·학습 샘터</span></div>
                 </div>
+              )}
+                </>
               )}
             </motion.div>
           </div>

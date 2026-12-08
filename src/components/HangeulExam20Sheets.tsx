@@ -3,6 +3,13 @@ import { Volume2, CheckCircle2, Eye, RotateCcw } from 'lucide-react';
 import { BASIC_LETTERS_ILLUSTRATIONS } from '../data/basicLettersIllustrations';
 import { MiniJollaman } from './HangeulJollaQuizAndGameSheets';
 import { speakKorean, playCutePop, playSuccessChime } from '../utils/audio';
+import {
+  EXAM_COMMON_COPY,
+  HANGEUL_EXAM_LESSONS_I18N,
+  localizeHangeulExamPrefix,
+  localizeHangeulExamTagOrHint,
+  resolveExamUiLang,
+} from '../data/examSheetTranslations';
 
 export type HangeulExamPartId = 'jamo' | 'basic';
 
@@ -166,10 +173,18 @@ export const HANGEUL_EXAM_LESSONS: HangeulExamLesson[] = [
 
 interface HangeulExamSheetProps {
   lesson: HangeulExamLesson;
+  uiLang?: string;
 }
 
-export const HangeulExamSheet: React.FC<HangeulExamSheetProps> = ({ lesson }) => {
+export const HangeulExamSheet: React.FC<HangeulExamSheetProps> = ({ lesson, uiLang = 'ko' }) => {
   const part = HANGEUL_EXAM_PART_MAP[lesson.partId];
+  const resolvedUiLang = resolveExamUiLang(uiLang);
+  const copy = EXAM_COMMON_COPY[resolvedUiLang];
+  const locLesson = HANGEUL_EXAM_LESSONS_I18N[lesson.id]?.[resolvedUiLang] || {
+    title: lesson.title,
+    subtitle: lesson.subtitle,
+    sectionLabels: lesson.sectionLabels,
+  };
   const [selected, setSelected] = useState<Record<number, 'A' | 'B'>>({});
   const [isGraded, setIsGraded] = useState(false);
   const [showAnswerKey, setShowAnswerKey] = useState(false);
@@ -257,15 +272,21 @@ export const HangeulExamSheet: React.FC<HangeulExamSheetProps> = ({ lesson }) =>
                   color: part.accentDarkHex,
                 }}
               >
-                {q.tag}
+                {localizeHangeulExamTagOrHint(q.tag, resolvedUiLang)}
               </span>
               {q.hint && (
-                <span className="text-[10.5px] font-bold text-slate-500">[{q.hint}]</span>
+                <span className="text-[10.5px] font-bold text-slate-500">
+                  [{localizeHangeulExamTagOrHint(q.hint, resolvedUiLang)}]
+                </span>
               )}
             </div>
 
             <div className="flex flex-wrap items-center gap-x-1 gap-y-0.5 text-[16px] font-black text-slate-900 leading-snug">
-              {q.prefix && <span className="mr-0.5">{q.prefix}</span>}
+              {q.prefix && (
+                <span className="mr-0.5">
+                  {localizeHangeulExamPrefix(q.prefix, resolvedUiLang)}
+                </span>
+              )}
               <span className="inline-flex items-center font-black tracking-tight">
                 <span className="text-slate-400 font-bold mr-0.5">(</span>
                 <span
@@ -320,8 +341,8 @@ export const HangeulExamSheet: React.FC<HangeulExamSheetProps> = ({ lesson }) =>
             type="button"
             onClick={() => speakKorean(q.audioText)}
             className="no-print w-7 h-7 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 flex items-center justify-center cursor-pointer transition-colors"
-            title="발음 듣기"
-            aria-label={`${q.id}번 발음 듣기`}
+            title={copy.listenAudio}
+            aria-label={`${q.id} ${copy.listenAudio}`}
           >
             <Volume2 className="w-3.5 h-3.5" />
           </button>
@@ -345,12 +366,12 @@ export const HangeulExamSheet: React.FC<HangeulExamSheetProps> = ({ lesson }) =>
             className="px-2.5 py-1 rounded-lg text-white text-xs font-black shrink-0"
             style={{ backgroundColor: part.accentHex }}
           >
-            {part.partNumber} · {lesson.lessonNo}강
+            {part.partNumber} · {copy.lessonUnit(lesson.lessonNo)}
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <h2 className="text-[19px] font-black text-slate-900 leading-tight truncate">
-                {lesson.title}
+                {locLesson.title}
               </h2>
               <span
                 className="text-[10.5px] font-black px-2 py-0.5 rounded border shrink-0"
@@ -364,7 +385,7 @@ export const HangeulExamSheet: React.FC<HangeulExamSheetProps> = ({ lesson }) =>
               </span>
             </div>
             <p className="text-xs font-bold text-slate-600 mt-0.5">
-              ✏️ {lesson.subtitle}
+              ✏️ {locLesson.subtitle}
             </p>
           </div>
         </div>
@@ -379,7 +400,7 @@ export const HangeulExamSheet: React.FC<HangeulExamSheetProps> = ({ lesson }) =>
               style={{ backgroundColor: part.accentHex }}
             >
               <CheckCircle2 className="w-3 h-3" />
-              채점
+              {copy.gradeBtn}
             </button>
             <button
               type="button"
@@ -394,25 +415,25 @@ export const HangeulExamSheet: React.FC<HangeulExamSheetProps> = ({ lesson }) =>
               }`}
             >
               <Eye className="w-3 h-3" />
-              {showAnswerKey ? '숨김' : '정답'}
+              {showAnswerKey ? copy.hideAnswerBtn : copy.showAnswerBtn}
             </button>
             <button
               type="button"
               onClick={handleReset}
               className="inline-flex items-center gap-0.5 px-1.5 py-1 rounded-md text-[11px] font-bold bg-slate-50 border border-slate-300 text-slate-600 hover:bg-slate-100 cursor-pointer"
-              title="초기화"
+              title={copy.resetTitle}
             >
               <RotateCcw className="w-3 h-3" />
             </button>
           </div>
           <div className="rounded-lg border-[1.5px] border-slate-300 px-3 py-1 bg-slate-50/60 flex items-center gap-3 text-xs font-bold text-slate-700">
-            <span>학년·반: ______</span>
-            <span>이름: __________</span>
+            <span>{copy.gradeClassLabel}: ______</span>
+            <span>{copy.nameLabel}: __________</span>
             <span
               className="px-2 py-0.5 rounded bg-white border font-black"
               style={{ borderColor: part.borderHex, color: part.accentDarkHex }}
             >
-              점수: {isGraded ? `${correctCount}` : '   '} / 10
+              {copy.scoreLabel}: {isGraded ? `${correctCount}` : '   '} / 10
             </span>
           </div>
           <div className="shrink-0 -my-1">
@@ -432,7 +453,7 @@ export const HangeulExamSheet: React.FC<HangeulExamSheetProps> = ({ lesson }) =>
               color: part.accentDarkHex,
             }}
           >
-            {lesson.sectionLabels[0]}
+            {locLesson.sectionLabels[0]}
           </div>
           <div className="flex flex-col gap-2 flex-1 justify-between">
             {leftQuestions.map(renderQuestionRow)}
@@ -448,7 +469,7 @@ export const HangeulExamSheet: React.FC<HangeulExamSheetProps> = ({ lesson }) =>
               color: part.accentDarkHex,
             }}
           >
-            {lesson.sectionLabels[1]}
+            {locLesson.sectionLabels[1]}
           </div>
           <div className="flex flex-col gap-2 flex-1 justify-between">
             {rightQuestions.map(renderQuestionRow)}
@@ -460,13 +481,13 @@ export const HangeulExamSheet: React.FC<HangeulExamSheetProps> = ({ lesson }) =>
       <div className="mt-2.5 pt-2 border-t border-slate-200 flex items-center justify-between gap-2 text-[9.5px] sm:text-[10px] text-slate-500 font-korean-gothic">
         <span className="font-bold text-slate-500 truncate">
           {showAnswerKey
-            ? `정답: ${lesson.questions
+            ? `${copy.answerKeyPrefix}: ${lesson.questions
                 .map((q) => `${q.id}.${q.answer === 'A' ? q.optionA : q.optionB}`)
                 .join(' / ')}`
-            : '참 잘했어요! ★ ★ ★'}
+            : copy.goodJobText}
         </span>
         <span className="font-medium text-slate-500 text-right shrink-0">
-          © 해볼한국어 (haebol.com) | 다국어로 배우는 쉬운 한국어
+          {copy.footer}
         </span>
       </div>
     </div>

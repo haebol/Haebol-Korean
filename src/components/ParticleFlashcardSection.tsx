@@ -28,6 +28,17 @@ import {
   getParticleBaseMeaning,
   getParticleCombinedMeaning,
 } from '../data/particleCombinedMeanings';
+import { PARTICLE_TEACHER_TIP_TRANSLATIONS } from '../data/particleTeacherTipTranslations';
+import {
+  PARTICLE_FLASHCARD_TIP_EXAMPLES,
+  TIP_MODAL_UI_LABELS,
+} from '../data/flashcardTipExamples';
+import {
+  renderColoredTipText,
+  TEACHER_TIP_PREFIX,
+  PARTICLE_EXAMPLE_LABELS,
+} from '../utils/renderColoredTipText';
+import { getParticleUnitLabel } from '../i18n/unitTitleTranslations';
 
 export type ParticleFlashcardUnitId = ParticleUnitId;
 
@@ -557,21 +568,78 @@ export const ParticleFlashcardSection: React.FC<ParticleFlashcardSectionProps> =
     ? currentRowCard?.fullSentence || ''
     : `${currentColCard?.sentencePrefix || ''}${currentColCard?.sentenceHighlight || ''}${currentColCard?.sentenceSuffix || ''}`;
 
-  const renderTipBtn = (speakText: string, children: React.ReactNode) => (
+  const resolvedUiLang: UiLanguage = (
+    ['ko', 'en', 'vi', 'bn', 'zh', 'ru', 'ja', 'mn'] as const
+  ).includes(uiLang as UiLanguage)
+    ? (uiLang as UiLanguage)
+    : 'ko';
+  const tipModalUi = TIP_MODAL_UI_LABELS[resolvedUiLang];
+  const localizedParticleTip =
+    resolvedUiLang === 'ko'
+      ? null
+      : PARTICLE_TEACHER_TIP_TRANSLATIONS[selectedUnit]?.[resolvedUiLang] ||
+        PARTICLE_TEACHER_TIP_TRANSLATIONS[selectedUnit]?.en ||
+        null;
+
+  const renderTipBtn = (speakText: string, children: React.ReactNode, btnKey?: React.Key) => (
     <button
+      key={btnKey}
       type="button"
       onClick={() => {
         playCutePop();
         speakKorean(speakText, 0.85);
       }}
       className="px-2.5 py-1.5 rounded-xl bg-white hover:bg-white/90 border border-emerald-200/60 shadow-2xs text-xs sm:text-sm font-medium cursor-pointer transition-transform active:scale-95 text-slate-800"
-      title="클릭하여 발음 듣기"
+      title={tipModalUi.clickToListen}
     >
       {children}
     </button>
   );
 
   const renderTipModalContent = () => {
+    if (localizedParticleTip) {
+      const examples = PARTICLE_FLASHCARD_TIP_EXAMPLES[selectedUnit] || [];
+      return (
+        <div className="space-y-3.5 text-slate-800 text-sm sm:text-base leading-relaxed">
+          <p className="font-normal text-slate-800">
+            {renderColoredTipText(localizedParticleTip.rule)}
+          </p>
+          {examples.length > 0 && (
+            <div className="py-2.5 px-3.5 bg-emerald-50/70 rounded-2xl border border-emerald-100 flex flex-wrap items-center justify-between gap-2">
+              {examples.map((ex, idx) =>
+                renderTipBtn(
+                  ex.speakText,
+                  <>
+                    {ex.labelKey && (
+                      <>
+                        <span className="font-black text-amber-600">
+                          {PARTICLE_EXAMPLE_LABELS[ex.labelKey][resolvedUiLang]}
+                        </span>
+                        {' → '}
+                      </>
+                    )}
+                    {renderColoredTipText(ex.display)}
+                    {ex.suffixLabelKey
+                      ? ` ${PARTICLE_EXAMPLE_LABELS[ex.suffixLabelKey][resolvedUiLang]}`
+                      : ''}
+                  </>,
+                  idx
+                )
+              )}
+            </div>
+          )}
+          <p className="text-xs sm:text-sm text-slate-600 font-normal leading-relaxed">
+            {renderColoredTipText(localizedParticleTip.note)}
+          </p>
+          {localizedParticleTip.note2 && (
+            <p className="text-xs sm:text-sm text-slate-600 font-normal leading-relaxed">
+              {renderColoredTipText(localizedParticleTip.note2)}
+            </p>
+          )}
+        </div>
+      );
+    }
+
     switch (selectedUnit) {
       case 'unit2':
         return (
@@ -1501,16 +1569,18 @@ export const ParticleFlashcardSection: React.FC<ParticleFlashcardSectionProps> =
                 type="button"
                 onClick={() => setShowTipModal(false)}
                 className="absolute top-4 right-4 p-2 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
-                title="닫기"
-                aria-label="닫기"
+                title={tipModalUi.close}
+                aria-label={tipModalUi.close}
               >
                 <X className="w-5 h-5" />
               </button>
 
-              <div className="flex items-center gap-2.5 mb-4 pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2.5 mb-4 pb-3 border-b border-slate-100 pr-8">
                 <ManduMascot size="sm" interactive={false} />
                 <h3 className="text-lg sm:text-xl font-black text-slate-950 font-korean-gothic tracking-tight">
-                  {unitMeta.tipHeaderTitle}
+                  {localizedParticleTip
+                    ? `${TEACHER_TIP_PREFIX[resolvedUiLang]} | ${getParticleUnitLabel(selectedUnit, resolvedUiLang)}`
+                    : unitMeta.tipHeaderTitle}
                 </h3>
               </div>
 

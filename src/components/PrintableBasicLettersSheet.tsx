@@ -7,6 +7,11 @@ import {
   getBasicLetterPage
 } from '../data/basicLettersData';
 import { BASIC_LETTERS_ILLUSTRATIONS } from '../data/basicLettersIllustrations';
+import {
+  HANGEUL_SHEET_COMMON,
+  getLocalizedBasicLetterHeader,
+  resolveHangeulUiLang,
+} from '../data/hangeulWorksheetTranslations';
 
 // 초등 다문화·외국인 학습자를 위한 1:1 단일 로마자 표기 매핑 기준
 const CONSONANT_ROMAJA_RAW: Record<string, string> = {
@@ -66,14 +71,18 @@ interface BasicLetterWorksheetPageProps {
   pageData?: BasicLetterPageData;
   interactiveAudio?: boolean;
   className?: string;
+  uiLang?: string;
 }
 
 export const BasicLetterWorksheetPage: React.FC<BasicLetterWorksheetPageProps> = ({
   pageIndex = 0,
   pageData: propPageData,
   interactiveAudio = true,
-  className = ''
+  className = '',
+  uiLang = 'ko'
 }) => {
+  const resolvedLang = resolveHangeulUiLang(uiLang);
+  const sheetCopy = HANGEUL_SHEET_COMMON[resolvedLang];
   const data: BasicLetterPageData = propPageData || getBasicLetterPage(pageIndex);
 
   const [activeCompoundIdx, setActiveCompoundIdx] = React.useState<number | null>(null);
@@ -433,12 +442,12 @@ export const BasicLetterWorksheetPage: React.FC<BasicLetterWorksheetPageProps> =
         <div className="flex items-center gap-1.5 font-black text-xs sm:text-sm font-korean-gothic min-w-0 text-[#451A03]">
           <span className="text-base leading-none shrink-0">✏️</span>
           <span className="break-keep">
-            해볼한국어 [기본글자] {data.circledNumber} {data.vowel}와 만나요 | Build Syllables with {data.vowel}
+            {getLocalizedBasicLetterHeader(data.circledNumber, data.vowel, resolvedLang)}
           </span>
         </div>
         <div className="text-[10.5px] sm:text-[11.5px] font-bold text-slate-700 flex items-center gap-3 sm:gap-5 font-korean-gothic shrink-0">
-          <span>학년: ________</span>
-          <span>이름: ________________</span>
+          <span>{sheetCopy.gradeLabel}: ________</span>
+          <span>{sheetCopy.nameLabel}: ________________</span>
         </div>
       </div>
 
@@ -693,7 +702,7 @@ export const BasicLetterWorksheetPage: React.FC<BasicLetterWorksheetPageProps> =
       {/* 4. Sheet Footer (1~15쪽과 완전 일치) */}
       <div className="mt-1 pt-0.5 border-t border-slate-300 flex items-center justify-end text-right text-[9px] sm:text-[9.5px] text-slate-500 font-korean-gothic shrink-0">
         <span className="font-medium">
-          © 해볼한국어 (haebol.com) | 다국어로 배우는 쉬운 한국어
+          {sheetCopy.footer}
         </span>
       </div>
     </div>
@@ -704,6 +713,7 @@ export const BasicLetterWorksheetPage: React.FC<BasicLetterWorksheetPageProps> =
 export const JamoCombinationWorksheetPage: React.FC<{
   interactiveAudio?: boolean;
   className?: string;
+  uiLang?: string;
 }> = (props) => {
   return <BasicLetterWorksheetPage pageIndex={0} {...props} />;
 };

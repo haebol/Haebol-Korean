@@ -2,6 +2,11 @@ import React from 'react';
 import { VocabularyItem, SupportedLanguage, getCircledNumber, getLanguageMeta } from '../types';
 import { VocabVisual } from './VocabVisual';
 import { speakKorean, playCutePop } from '../utils/audio';
+import {
+  CLASSROOM_SHEET_COPY,
+  getLocalizedChapterTitle,
+  resolveClassroomUiLang,
+} from '../data/classroomAndCoverTranslations';
 
 export interface PrintableWorksheetPageProps {
   chapter: { ch: number; title?: string; theme?: string; circledTitle: string; itemCount?: number };
@@ -9,6 +14,7 @@ export interface PrintableWorksheetPageProps {
   selectedLangs?: SupportedLanguage[];
   interactiveAudio?: boolean;
   className?: string;
+  uiLang?: string;
 }
 
 const DEFAULT_LANGS: SupportedLanguage[] = ['en', 'vi'];
@@ -18,8 +24,16 @@ export const PrintableWorksheetPage: React.FC<PrintableWorksheetPageProps> = ({
   items,
   selectedLangs = DEFAULT_LANGS,
   interactiveAudio = false,
-  className = ''
+  className = '',
+  uiLang = 'ko',
 }) => {
+  const resolvedLang = resolveClassroomUiLang(uiLang);
+  const copy = CLASSROOM_SHEET_COPY[resolvedLang];
+  const localizedChapterTitle = getLocalizedChapterTitle(
+    chapter.ch,
+    chapter.circledTitle,
+    resolvedLang
+  );
   const activeLangs: SupportedLanguage[] =
     selectedLangs && selectedLangs.length > 0
       ? (selectedLangs.slice(0, 3) as SupportedLanguage[])
@@ -35,13 +49,13 @@ export const PrintableWorksheetPage: React.FC<PrintableWorksheetPageProps> = ({
         <div className="flex items-center gap-1.5 min-w-0">
           <span className="text-base leading-none shrink-0">🥟</span>
           <span className="text-xs sm:text-sm font-black text-[#5C1732] font-korean-gothic break-keep">
-            해볼한국어 [그림카드] {chapter.circledTitle}
+            {copy.brand} {copy.cardsTag} {localizedChapterTitle}
           </span>
         </div>
 
         <div className="text-[10.5px] sm:text-[11.5px] font-bold text-slate-700 flex items-center gap-3 sm:gap-5 font-korean-gothic shrink-0">
-          <span>학년: ________</span>
-          <span>이름: ________________</span>
+          <span>{copy.gradeLabel}: ________</span>
+          <span>{copy.nameLabel}: ________________</span>
         </div>
       </div>
 
@@ -61,7 +75,7 @@ export const PrintableWorksheetPage: React.FC<PrintableWorksheetPageProps> = ({
                 ? 'cursor-pointer hover:border-[#D97A9A] hover:shadow-md hover:bg-[#FFF5F8]/50 active:scale-[0.98]'
                 : 'hover:border-[#D97A9A]'
             }`}
-            title={interactiveAudio ? `클릭하여 한국어 발음 듣기: "${item.ko}"` : undefined}
+            title={interactiveAudio ? `${copy.listenCardPrefix}: "${item.ko}"` : undefined}
           >
             {/* Card Index */}
             <div className="flex items-center justify-start text-[10px] font-bold text-slate-400 mb-0 leading-none">
@@ -142,7 +156,7 @@ export const PrintableWorksheetPage: React.FC<PrintableWorksheetPageProps> = ({
       {/* Sheet Footer: 최하단 왼쪽 브랜드 표기 */}
       <div className="mt-1 pt-0.5 border-t border-slate-300 flex items-center justify-end text-right text-[9px] sm:text-[9.5px] text-slate-500 font-korean-gothic">
         <span className="font-medium">
-          © 해볼한국어 (haebol.com) | 다국어로 배우는 쉬운 한국어
+          {copy.footer}
         </span>
       </div>
     </div>

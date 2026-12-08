@@ -1,6 +1,10 @@
 import React from 'react';
 import { VocabularyItem, SupportedLanguage, getLanguageMeta } from '../types';
 import { speakKorean, playCutePop } from '../utils/audio';
+import {
+  CLASSROOM_SHEET_COPY,
+  resolveClassroomUiLang,
+} from '../data/classroomAndCoverTranslations';
 
 export interface PrintableWordbookSheetProps {
   items: VocabularyItem[];
@@ -12,6 +16,7 @@ export interface PrintableWordbookSheetProps {
   sheetTitle?: string;
   interactiveAudio?: boolean;
   className?: string;
+  uiLang?: string;
 }
 
 export const PrintableWordbookSheet: React.FC<PrintableWordbookSheetProps> = ({
@@ -23,9 +28,12 @@ export const PrintableWordbookSheet: React.FC<PrintableWordbookSheetProps> = ({
   columnsCount = 4,
   sheetTitle,
   interactiveAudio = true,
-  className = ''
+  className = '',
+  uiLang,
 }) => {
   const safeLang: SupportedLanguage = (selectedLang as SupportedLanguage) || 'en';
+  const resolvedUiLang = resolveClassroomUiLang(uiLang ?? safeLang);
+  const copy = CLASSROOM_SHEET_COPY[resolvedUiLang];
   const langMeta = getLanguageMeta(safeLang) || getLanguageMeta('en');
   const safeItems = items || [];
 
@@ -36,7 +44,10 @@ export const PrintableWordbookSheet: React.FC<PrintableWordbookSheetProps> = ({
 
   const getLangName = () => langMeta?.fullName || 'English';
 
-  const getLangHeader = () => `${langMeta?.flag || '🌐'} ${langMeta?.labelKo || '영어'}`;
+  const getLangHeader = () =>
+    resolvedUiLang === 'ko'
+      ? `${langMeta?.flag || '🌐'} ${langMeta?.labelKo || '영어'}`
+      : `${langMeta?.flag || '🌐'} ${langMeta?.fullName || 'English'}`;
 
   const handleWordClick = (word: string) => {
     if (!interactiveAudio || !word) return;
@@ -67,21 +78,21 @@ export const PrintableWordbookSheet: React.FC<PrintableWordbookSheetProps> = ({
   const isUltraCompact = totalPages === 1;
   const isDense38 = !isUltraCompact && maxItemsInCol >= 34;
 
+  const defaultKoTitles = CLASSROOM_SHEET_COPY.ko.wordbookVolTitles;
+  const matchedKoVolIdx = sheetTitle ? defaultKoTitles.indexOf(sheetTitle) : -1;
+
   const resolvedTitle =
-    sheetTitle ||
-    (totalPages === 4
-      ? pageIndex === 0
-        ? '① 교실한국어 (1~150번 · 1~15단원)'
-        : pageIndex === 1
-        ? '② 교실한국어 (151~300번 · 16~30단원)'
-        : pageIndex === 2
-        ? '③ 용언 활용 (1~30단원 · 150단어)'
-        : '④ 조사 결합 (1~30단원 · 150단어)'
+    sheetTitle && matchedKoVolIdx === -1
+      ? sheetTitle
+      : matchedKoVolIdx !== -1
+      ? copy.wordbookVolTitles[matchedKoVolIdx]
+      : totalPages === 4
+      ? copy.wordbookVolTitles[Math.min(3, Math.max(0, pageIndex))]
       : totalPages === 1
-      ? `① ${totalItems}개 (전체)`
+      ? copy.wordbookAllItems(totalItems)
       : pageIndex === 0
-      ? '① 앞부분'
-      : '② 뒷부분');
+      ? copy.wordbookPart1
+      : copy.wordbookPart2;
 
   return (
     <div
@@ -92,16 +103,16 @@ export const PrintableWordbookSheet: React.FC<PrintableWordbookSheetProps> = ({
       <div className="flex flex-nowrap items-center justify-between gap-2 border-b-2 border-slate-700 pb-1 mb-1.5 text-slate-900 shrink-0">
         <div className="flex items-center gap-1.5 font-bold text-xs sm:text-[13px] font-korean-gothic min-w-0 flex-1 overflow-hidden">
           <span className="text-base leading-none shrink-0">📖</span>
-          <span className="whitespace-nowrap">
-            해볼한국어 [단어장] {resolvedTitle}
+          <span className="whitespace-nowrap truncate">
+            {copy.brand} {copy.wordbookTag} {resolvedTitle}
           </span>
           <span className="text-xs text-slate-500 font-bold ml-1 whitespace-nowrap shrink-0">
-            · {getLangName()} ({colCount}열)
+            · {getLangName()} {copy.colsUnit(colCount)}
           </span>
         </div>
         <div className="text-[10px] sm:text-[10.5px] font-bold text-slate-700 flex flex-nowrap items-center gap-3 sm:gap-4 font-korean-gothic whitespace-nowrap shrink-0">
-          <span className="whitespace-nowrap">학년: ______</span>
-          <span className="whitespace-nowrap">이름: ____________</span>
+          <span className="whitespace-nowrap">{copy.gradeLabel}: ______</span>
+          <span className="whitespace-nowrap">{copy.nameLabel}: ____________</span>
         </div>
       </div>
 
@@ -129,7 +140,7 @@ export const PrintableWordbookSheet: React.FC<PrintableWordbookSheetProps> = ({
                       fontSize: isUltraCompact ? '8.5px' : isDense38 ? '9.5px' : '10.5px'
                     }}
                   >
-                    한글
+                    {copy.colHangeul}
                   </th>
                   <th
                     style={{
@@ -160,7 +171,7 @@ export const PrintableWordbookSheet: React.FC<PrintableWordbookSheetProps> = ({
                         }}
                         className={`text-left align-middle ${interactiveAudio ? 'cursor-pointer hover:text-emerald-700' : ''}`}
                         onClick={() => handleWordClick(item.ko)}
-                        title={interactiveAudio ? `소리 듣기: ${item.ko}` : undefined}
+                        title={interactiveAudio ? `${copy.listenWordPrefix}: ${item.ko}` : undefined}
                       >
                         <div className="flex items-baseline gap-1 min-w-0">
                           <span className="text-[7.5px] font-bold text-slate-400 tabular-nums shrink-0 w-3.5 text-right leading-none">
@@ -223,12 +234,12 @@ export const PrintableWordbookSheet: React.FC<PrintableWordbookSheetProps> = ({
       </div>
 
       {/* 3. Sheet Footer */}
-      <div className="mt-1 pt-0.5 border-t border-slate-300 flex items-center justify-end text-right text-[9px] text-slate-500 font-korean-gothic shrink-0">
-        <span className="font-medium">
-          © 해볼한국어 (haebol.com) | 다국어로 배우는 쉬운 한국어
-        </span>
+      <div className="mt-1 pt-0.5 border-t border-slate-300 flex items-center justify-between gap-2 text-right text-[9px] text-slate-500 font-korean-gothic shrink-0">
         <span className="font-bold text-slate-400">
-          A4 가로 {colCount}열 압축 단어장 ({pageIndex + 1}/{totalPages}쪽 · {totalItems}단어)
+          {copy.wordbookFooterMeta(colCount, pageIndex + 1, totalPages, totalItems)}
+        </span>
+        <span className="font-medium">
+          {copy.footer}
         </span>
       </div>
     </div>

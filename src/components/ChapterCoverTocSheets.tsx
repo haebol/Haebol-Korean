@@ -12,12 +12,20 @@ import { BASIC_LETTERS_DATA } from '../data/basicLettersData';
 import { BATCHIM_PAGES_DATA } from './PrintableBatchimSheet';
 import { VERB_UNIT_META } from './VerbConjugationSection';
 import { PARTICLE_UNIT_META } from '../data/particleWorksheetData';
+import {
+  COVER_TOC_COMMON,
+  COVER_TRACK_TEXTS,
+  CoverTrackVariantKey,
+  resolveClassroomUiLang,
+} from '../data/classroomAndCoverTranslations';
+import { UiLanguage } from '../i18n/uiTranslations';
 
 export type ClassroomCoverVariant = 'cards' | 'writing' | 'quiz';
 
 interface ChapterSheetProps {
   track: LearningTrack;
   lang?: SupportedLanguage;
+  uiLang?: string;
   classroomVariant?: ClassroomCoverVariant;
 }
 
@@ -155,15 +163,42 @@ const CLASSROOM_VARIANT_CONFIGS: Record<ClassroomCoverVariant, TrackCoverConfig>
   },
 };
 
-const getResolvedConfig = (
+const getCoverVariantKey = (
   track: LearningTrack,
   classroomVariant: ClassroomCoverVariant = 'cards'
+): CoverTrackVariantKey => {
+  if (track === 'hangeul') return 'hangeul';
+  if (track === 'verb') return 'verb';
+  if (track === 'particle') return 'particle';
+  if (classroomVariant === 'writing') return 'classroom_writing';
+  if (classroomVariant === 'quiz') return 'classroom_quiz';
+  return 'classroom_cards';
+};
+
+const getResolvedConfig = (
+  track: LearningTrack,
+  classroomVariant: ClassroomCoverVariant = 'cards',
+  uiLang: UiLanguage = 'ko'
 ): TrackCoverConfig => {
-  if (track === 'classroom') return CLASSROOM_VARIANT_CONFIGS[classroomVariant];
-  if (track === 'hangeul' || track === 'verb' || track === 'particle') {
-    return TRACK_CONFIGS[track];
-  }
-  return CLASSROOM_VARIANT_CONFIGS[classroomVariant];
+  const base =
+    track === 'classroom'
+      ? CLASSROOM_VARIANT_CONFIGS[classroomVariant]
+      : track === 'hangeul' || track === 'verb' || track === 'particle'
+      ? TRACK_CONFIGS[track]
+      : CLASSROOM_VARIANT_CONFIGS[classroomVariant];
+  const loc = COVER_TRACK_TEXTS[uiLang][getCoverVariantKey(track, classroomVariant)];
+  return {
+    ...base,
+    volLabel: loc.volLabel,
+    spineTitle: loc.spineTitle,
+    koreanTitle: loc.title,
+    subSeriesLabel: loc.subSeriesLabel,
+    tagline: loc.tagline,
+    metaLine: loc.metaLine,
+    speechLines: loc.speechLines,
+    tocGuide: loc.tocGuide,
+    tocFooter: loc.tocFooter,
+  };
 };
 
 const getClassroomSamples = () => {
@@ -179,21 +214,24 @@ const getClassroomSamples = () => {
 const HaebolNotebookPreview: React.FC<{
   track: LearningTrack;
   classroomVariant?: ClassroomCoverVariant;
-}> = ({ track, classroomVariant = 'cards' }) => {
+  uiLang: UiLanguage;
+  previewLang: SupportedLanguage;
+}> = ({ track, classroomVariant = 'cards', uiLang, previewLang }) => {
+  const common = COVER_TOC_COMMON[uiLang].preview;
   if (track === 'hangeul') {
     return (
       <div className="pt-3 border-t border-dashed border-slate-400">
         <div className="text-[11px] font-black text-amber-900 mb-2">
-          책 속 미리보기 · 자음과 모음이 만나 글자가 돼요
+          {common.hangeulTitle}
         </div>
         <div className="flex items-center gap-3">
           {/* 원고지 네모칸 스타일 */}
           {[
-            { ch: 'ㄱ', sub: '자음', tint: '#FFFBEB', border: '#D97706' },
+            { ch: 'ㄱ', sub: common.hangeulConsonant, tint: '#FFFBEB', border: '#D97706' },
             { ch: '+', sub: '', tint: 'transparent', border: 'transparent' },
-            { ch: 'ㅏ', sub: '모음', tint: '#F0F9FF', border: '#0284C7' },
+            { ch: 'ㅏ', sub: common.hangeulVowel, tint: '#F0F9FF', border: '#0284C7' },
             { ch: '=', sub: '', tint: 'transparent', border: 'transparent' },
-            { ch: '가', sub: '글자', tint: '#FEF3C7', border: '#B45309' },
+            { ch: '가', sub: common.hangeulSyllable, tint: '#FEF3C7', border: '#B45309' },
           ].map((b, idx) =>
             b.ch === '+' || b.ch === '=' ? (
               <span key={idx} className="text-2xl font-black text-slate-500">
@@ -236,7 +274,7 @@ const HaebolNotebookPreview: React.FC<{
       return (
         <div className="pt-3 border-t border-dashed border-slate-400">
           <div className="text-[11px] font-black text-violet-900 mb-2">
-            책 속 미리보기 · 네모 칸에 또박또박 따라 써요
+            {common.classroomWritingTitle}
           </div>
           <div className="flex items-center gap-5">
             {samples.slice(0, 2).map((item) => (
@@ -267,7 +305,7 @@ const HaebolNotebookPreview: React.FC<{
       return (
         <div className="pt-3 border-t border-dashed border-slate-400">
           <div className="text-[11px] font-black text-sky-900 mb-2">
-            책 속 미리보기 · 그림을 보고 빈칸에 스스로 써요
+            {common.classroomQuizTitle}
           </div>
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-4">
@@ -289,9 +327,9 @@ const HaebolNotebookPreview: React.FC<{
               ))}
             </div>
             {/* 손도장 느낌 100점 스탬프 */}
-            <div className="w-14 h-14 rounded-full border-2 border-dashed border-rose-500 flex flex-col items-center justify-center -rotate-12 text-rose-600 shrink-0">
-              <span className="text-[9px] font-black leading-none">참 잘했어요</span>
-              <span className="text-sm font-black leading-tight">100점</span>
+            <div className="w-14 h-14 rounded-full border-2 border-dashed border-rose-500 flex flex-col items-center justify-center -rotate-12 text-rose-600 shrink-0 px-1 text-center">
+              <span className="text-[8px] font-black leading-none">{common.stampGoodJob}</span>
+              <span className="text-xs font-black leading-tight">{common.stampScore}</span>
             </div>
           </div>
         </div>
@@ -302,7 +340,7 @@ const HaebolNotebookPreview: React.FC<{
     return (
       <div className="pt-3 border-t border-dashed border-slate-400">
         <div className="text-[11px] font-black text-rose-900 mb-2">
-          책 속 미리보기 · 교실 필수 300단어 그림카드
+          {common.classroomCardsTitle}
         </div>
         <div className="flex items-center gap-3.5">
           {samples.map((item, i) => (
@@ -316,7 +354,9 @@ const HaebolNotebookPreview: React.FC<{
               <VocabVisual item={item} size="sm" className="w-9 h-9" />
               <div>
                 <div className="text-[15px] font-black text-slate-900 leading-tight">{item.ko}</div>
-                <div className="text-[10px] font-bold text-rose-700">{item.en}</div>
+                <div className="text-[10px] font-bold text-rose-700">
+                  {(item as any)[previewLang] || item.en}
+                </div>
               </div>
             </div>
           ))}
@@ -334,7 +374,7 @@ const HaebolNotebookPreview: React.FC<{
     return (
       <div className="pt-3 border-t border-dashed border-slate-400">
         <div className="text-[11px] font-black text-purple-900 mb-2">
-          책 속 미리보기 · 어간과 어미의 색깔 변신 규칙
+          {common.verbTitle}
         </div>
         <div className="grid grid-cols-3 gap-2.5">
           {rows.map((r) => (
@@ -360,15 +400,15 @@ const HaebolNotebookPreview: React.FC<{
 
   // particle
   const rows = [
-    { noun: '가방', p: '은', mark: '받침 O' },
-    { noun: '친구', p: '는', mark: '받침 X' },
-    { noun: '학생', p: '이에요', mark: '받침 O' },
-    { noun: '의자', p: '예요', mark: '받침 X' },
+    { noun: '가방', p: '은', mark: common.batchimYes },
+    { noun: '친구', p: '는', mark: common.batchimNo },
+    { noun: '학생', p: '이에요', mark: common.batchimYes },
+    { noun: '의자', p: '예요', mark: common.batchimNo },
   ];
   return (
     <div className="pt-3 border-t border-dashed border-slate-400">
       <div className="text-[11px] font-black text-emerald-900 mb-2">
-        책 속 미리보기 · 받침 유무에 따른 조사 결합
+        {common.particleTitle}
       </div>
       <div className="grid grid-cols-4 gap-2">
         {rows.map((r) => (
@@ -393,10 +433,16 @@ const HaebolNotebookPreview: React.FC<{
  */
 export const ChapterCoverSheet: React.FC<ChapterSheetProps> = ({
   track,
+  lang = 'en',
+  uiLang = 'ko',
   classroomVariant,
 }) => {
   const resolvedVariant: ClassroomCoverVariant = classroomVariant || 'cards';
-  const cfg = getResolvedConfig(track, resolvedVariant);
+  const resolvedUiLang = resolveClassroomUiLang(uiLang);
+  const common = COVER_TOC_COMMON[resolvedUiLang];
+  const cfg = getResolvedConfig(track, resolvedVariant, resolvedUiLang);
+  const previewLang: SupportedLanguage =
+    resolvedUiLang !== 'ko' ? (resolvedUiLang as SupportedLanguage) : (lang as SupportedLanguage);
 
   return (
     <div
@@ -410,7 +456,7 @@ export const ChapterCoverSheet: React.FC<ChapterSheetProps> = ({
       >
         <span className="w-3.5 h-3.5 rounded-full border-[1.8px] border-slate-700 bg-white" />
         <span
-          className="text-[12px] font-black tracking-widest [writing-mode:vertical-rl]"
+          className={`${resolvedUiLang === 'ko' ? 'text-[12px] tracking-widest' : 'text-[11px] tracking-wider'} font-black [writing-mode:vertical-rl]`}
           style={{ color: cfg.accentDarkHex }}
         >
           {cfg.spineTitle}
@@ -428,19 +474,19 @@ export const ChapterCoverSheet: React.FC<ChapterSheetProps> = ({
         }}
       >
         {/* 상단 출판 헤더선 */}
-        <div className="flex items-end justify-between pb-2.5 border-b-2 border-slate-800">
-          <div className="flex items-baseline gap-2.5">
-            <span className="text-[18px] font-black text-slate-900 tracking-tight">
-              해볼한국어
+        <div className="flex items-end justify-between pb-2.5 border-b-2 border-slate-800 gap-2">
+          <div className="flex items-baseline gap-2.5 min-w-0">
+            <span className="text-[18px] font-black text-slate-900 tracking-tight shrink-0">
+              {common.brand}
             </span>
             <span className="text-slate-400 font-bold">|</span>
-            <span className="text-[13px] font-black" style={{ color: cfg.accentHex }}>
+            <span className="text-[13px] font-black truncate" style={{ color: cfg.accentHex }}>
               {cfg.volLabel} · {cfg.subSeriesLabel}
             </span>
           </div>
-          <div className="flex items-end gap-2">
+          <div className="flex items-end gap-2 shrink-0">
             <span className="text-[11.5px] font-bold text-slate-600">
-              초등 · 기초 한국어 워크북 (A4 가로 제본용)
+              {common.workbookHeaderNote}
             </span>
           </div>
         </div>
@@ -451,11 +497,17 @@ export const ChapterCoverSheet: React.FC<ChapterSheetProps> = ({
           <div className="col-span-7 flex flex-col justify-center gap-5">
             <div>
               <div className="text-[13px] font-black text-slate-500 mb-1.5">
-                매일 한 장씩 즐겁게 익히는 나의 한국어 공책
+                {common.kickerSubtitle}
               </div>
 
               {/* 형광펜 밑줄 스타일 큰 한글 제목 */}
-              <h1 className="inline-block relative text-[56px] font-black tracking-tight leading-none text-slate-900 mb-3">
+              <h1
+                className={`inline-block relative ${
+                  resolvedUiLang === 'ko'
+                    ? 'text-[56px] leading-none'
+                    : 'text-[38px] leading-[1.12]'
+                } font-black tracking-tight text-slate-900 mb-3`}
+              >
                 <span
                   className="absolute left-0 right-0 bottom-1 h-4 -z-0"
                   style={{ backgroundColor: cfg.highlightHex }}
@@ -465,18 +517,14 @@ export const ChapterCoverSheet: React.FC<ChapterSheetProps> = ({
 
               {track === 'classroom' && (
                 <div
-                  className="text-[20px] font-black mb-2"
+                  className="text-[18px] sm:text-[20px] font-black mb-2"
                   style={{ color: cfg.accentDarkHex }}
                 >
-                  {resolvedVariant === 'writing'
-                    ? '— 따라쓰기 공책 —'
-                    : resolvedVariant === 'quiz'
-                    ? '— 받아쓰기 공책 —'
-                    : '— 그림카드 편 —'}
+                  {common.classroomVariantBanner[resolvedVariant]}
                 </div>
               )}
 
-              <p className="text-[15.5px] font-bold text-slate-700 leading-relaxed max-w-[520px]">
+              <p className="text-[14.5px] sm:text-[15.5px] font-bold text-slate-700 leading-relaxed max-w-[520px]">
                 {cfg.tagline}
               </p>
 
@@ -492,14 +540,19 @@ export const ChapterCoverSheet: React.FC<ChapterSheetProps> = ({
             </div>
 
             {/* 실제 해볼한국어 교재 속 미리보기 */}
-            <HaebolNotebookPreview track={track} classroomVariant={resolvedVariant} />
+            <HaebolNotebookPreview
+              track={track}
+              classroomVariant={resolvedVariant}
+              uiLang={resolvedUiLang}
+              previewLang={previewLang}
+            />
           </div>
 
           {/* 우측 캐릭터 일러스트 무대 (만두 + 졸라맨 콜라보!) */}
           <div className="col-span-5 flex flex-col items-center justify-center">
             {/* 손그림 느낌 말풍선 */}
             <div className="relative bg-white border-2 border-slate-800 rounded-2xl px-5 py-3 text-center mb-4">
-              <div className="text-[15px] font-black text-slate-900 leading-snug">
+              <div className="text-[14px] sm:text-[15px] font-black text-slate-900 leading-snug">
                 {cfg.speechLines[0]}
                 <br />
                 <span style={{ color: cfg.accentDarkHex }}>{cfg.speechLines[1]}</span>
@@ -522,8 +575,8 @@ export const ChapterCoverSheet: React.FC<ChapterSheetProps> = ({
               </div>
             </div>
 
-            <div className="mt-2.5 text-[11.5px] font-black text-slate-500">
-              해볼쌤 만두 &amp; J-man한글과 함께!
+            <div className="mt-2.5 text-[11.5px] font-black text-slate-500 text-center">
+              {common.mascotCaption}
             </div>
           </div>
         </div>
@@ -533,32 +586,32 @@ export const ChapterCoverSheet: React.FC<ChapterSheetProps> = ({
           <tbody>
             <tr style={{ height: '48px' }}>
               <td
-                className="w-[9%] border-r-[1.5px] border-slate-800 text-center text-[13px] font-black"
+                className="w-[10%] border-r-[1.5px] border-slate-800 text-center text-[12px] font-black px-1"
                 style={{ backgroundColor: cfg.spineBgHex, color: cfg.accentDarkHex }}
               >
-                학교
+                {common.nameplate.school}
               </td>
-              <td className="w-[26%] border-r-[1.5px] border-slate-800 px-3 text-right text-[12px] font-bold text-slate-400">
-                초등학교
+              <td className="w-[24%] border-r-[1.5px] border-slate-800 px-3 text-right text-[11.5px] font-bold text-slate-400">
+                {common.nameplate.elementarySchool}
               </td>
               <td
-                className="w-[10%] border-r-[1.5px] border-slate-800 text-center text-[13px] font-black"
+                className="w-[11%] border-r-[1.5px] border-slate-800 text-center text-[12px] font-black px-1"
                 style={{ backgroundColor: cfg.spineBgHex, color: cfg.accentDarkHex }}
               >
-                학년·반
+                {common.nameplate.gradeClass}
               </td>
-              <td className="w-[17%] border-r-[1.5px] border-slate-800 px-2 text-center text-[12px] font-bold text-slate-400">
-                ___학년 ___반
+              <td className="w-[17%] border-r-[1.5px] border-slate-800 px-2 text-center text-[11.5px] font-bold text-slate-400">
+                {common.nameplate.gradeClassBlank}
               </td>
               <td
-                className="w-[9%] border-r-[1.5px] border-slate-800 text-center text-[13px] font-black"
+                className="w-[9%] border-r-[1.5px] border-slate-800 text-center text-[12px] font-black px-1"
                 style={{ backgroundColor: cfg.spineBgHex, color: cfg.accentDarkHex }}
               >
-                이름
+                {common.nameplate.name}
               </td>
-              <td className="w-[17%] border-r-[1.5px] border-slate-800 px-3" />
-              <td className="w-[12%] px-2 text-center text-[11px] font-bold text-slate-500 leading-tight">
-                시작한 날
+              <td className="w-[16%] border-r-[1.5px] border-slate-800 px-3" />
+              <td className="w-[13%] px-2 text-center text-[10.5px] font-bold text-slate-500 leading-tight">
+                {common.nameplate.startDate}
                 <br />
                 ___/___
               </td>
@@ -567,7 +620,7 @@ export const ChapterCoverSheet: React.FC<ChapterSheetProps> = ({
         </table>
 
         <div className="mt-1 pt-0.5 border-t border-slate-300 flex items-center justify-end text-right text-[9px] sm:text-[9.5px] text-slate-500 font-korean-gothic shrink-0">
-          <span className="font-medium">© 해볼한국어 (haebol.com) | 다국어로 배우는 쉬운 한국어</span>
+          <span className="font-medium">{common.footer}</span>
         </div>
       </div>
     </div>
@@ -580,24 +633,19 @@ export const ChapterCoverSheet: React.FC<ChapterSheetProps> = ({
 export const ChapterTocSheet: React.FC<ChapterSheetProps> = ({
   track,
   lang = 'en',
+  uiLang = 'ko',
   classroomVariant,
 }) => {
   const resolvedVariant: ClassroomCoverVariant = classroomVariant || 'cards';
-  const cfg = getResolvedConfig(track, resolvedVariant);
+  const resolvedUiLang = resolveClassroomUiLang(uiLang);
+  const common = COVER_TOC_COMMON[resolvedUiLang];
+  const cfg = getResolvedConfig(track, resolvedVariant, resolvedUiLang);
+  const themeLang: SupportedLanguage =
+    resolvedUiLang !== 'ko' ? (resolvedUiLang as SupportedLanguage) : (lang as SupportedLanguage);
 
   const renderHangeulTocBody = () => {
-    const jamoItems = [
-      { no: '1~4쪽', title: '자음·모음 쓰기 & 140글자 조합표' },
-      { no: '5~9쪽', title: '기본자음 14자 · 쌍자음 5자 획순 쓰기' },
-      { no: '10~15쪽', title: '기본모음 10자 · 복합모음 11자 획순 쓰기' },
-    ];
-    const extraItems = [
-      { no: '시험 1~5강', title: '1부 자음·모음 쪽지시험 (5강)' },
-      { no: '시험 6~10강', title: '2부 기본글자 쪽지시험 (5강)' },
-      { no: '시험 11~15강', title: '3부 대표받침·가족 쪽지시험 (5강)' },
-      { no: '시험 16~20강', title: '4부 겹받침 쪽지시험 (5강)' },
-      { no: '놀이 1~10쪽', title: 'J-man 보드게임·빙고·도장판·상장' },
-    ];
+    const jamoItems = common.hangeulToc.jamoItems;
+    const extraItems = common.hangeulToc.extraItems;
 
     return (
       <div className="grid grid-cols-12 border-2 border-slate-800 bg-white flex-1 overflow-hidden">
@@ -607,8 +655,8 @@ export const ChapterTocSheet: React.FC<ChapterSheetProps> = ({
             className="px-3 py-1.5 border-b-[1.5px] border-slate-800 flex items-center justify-between text-[12px] font-black"
             style={{ backgroundColor: cfg.spineBgHex, color: cfg.accentDarkHex }}
           >
-            <span>1부. 자음 · 모음</span>
-            <span className="text-[10.5px]">15쪽</span>
+            <span>{common.hangeulToc.part1Title}</span>
+            <span className="text-[10.5px]">{common.hangeulToc.part1Count}</span>
           </div>
           <div className="divide-y divide-slate-200 px-3 py-1.5">
             {jamoItems.map((it) => (
@@ -624,8 +672,8 @@ export const ChapterTocSheet: React.FC<ChapterSheetProps> = ({
             className="px-3 py-1.5 border-y-[1.5px] border-slate-800 flex items-center justify-between text-[12px] font-black mt-1"
             style={{ backgroundColor: '#FFEDD5', color: '#9A3412' }}
           >
-            <span>별책. 시험(20강) · 놀이(10종)</span>
-            <span className="text-[10.5px]">별도 탭</span>
+            <span>{common.hangeulToc.extraTitle}</span>
+            <span className="text-[10.5px]">{common.hangeulToc.extraTabBadge}</span>
           </div>
           <div className="divide-y divide-slate-200 px-3 py-1 flex-1 flex flex-col justify-between">
             {extraItems.map((it) => (
@@ -640,7 +688,7 @@ export const ChapterTocSheet: React.FC<ChapterSheetProps> = ({
           {/* 졸라맨 응원 꼬마 코너 */}
           <div className="px-3 py-2 border-t border-dashed border-slate-300 bg-amber-50/40 flex items-center justify-between">
             <span className="text-[11px] font-black text-amber-900">
-              한글 완성까지 화이팅!
+              {common.hangeulToc.cheerText}
             </span>
             <MiniJollaman pose="cheer" size={26} teamColor="#D97706" />
           </div>
@@ -652,8 +700,8 @@ export const ChapterTocSheet: React.FC<ChapterSheetProps> = ({
             className="px-3 py-1.5 border-b-[1.5px] border-slate-800 flex items-center justify-between text-[12px] font-black"
             style={{ backgroundColor: cfg.spineBgHex, color: cfg.accentDarkHex }}
           >
-            <span>2부. 기본 글자 (모음 21개)</span>
-            <span className="text-[10.5px]">21쪽</span>
+            <span>{common.hangeulToc.part2Title}</span>
+            <span className="text-[10.5px]">{common.hangeulToc.part2Count}</span>
           </div>
           <div className="grid grid-cols-2 gap-x-2 px-2.5 py-1.5 flex-1 content-between">
             {BASIC_LETTERS_DATA.map((p) => (
@@ -676,8 +724,8 @@ export const ChapterTocSheet: React.FC<ChapterSheetProps> = ({
             className="px-3 py-1.5 border-b-[1.5px] border-slate-800 flex items-center justify-between text-[12px] font-black"
             style={{ backgroundColor: cfg.spineBgHex, color: cfg.accentDarkHex }}
           >
-            <span>3부. 받침 · 겹받침</span>
-            <span className="text-[10.5px]">15쪽</span>
+            <span>{common.hangeulToc.part3Title}</span>
+            <span className="text-[10.5px]">{common.hangeulToc.part3Count}</span>
           </div>
           <div className="divide-y divide-slate-200 px-2.5 py-1 flex-1 flex flex-col justify-between">
             {BATCHIM_PAGES_DATA.map((p) => (
@@ -710,7 +758,7 @@ export const ChapterTocSheet: React.FC<ChapterSheetProps> = ({
     const col1 = rows.slice(0, 10);
     const col2 = rows.slice(10, 20);
     const col3 = rows.slice(20, 30);
-    const rightHeader = options?.rightHeader || '확인';
+    const rightHeader = options?.rightHeader || common.rightHeaders.defaultCheck;
     const showScoreSlot = Boolean(options?.showScoreSlot);
 
     return (
@@ -725,9 +773,7 @@ export const ChapterTocSheet: React.FC<ChapterSheetProps> = ({
               className="px-3 py-1.5 border-b-[1.5px] border-slate-800 flex items-center justify-between text-[11.5px] font-black"
               style={{ backgroundColor: cfg.spineBgHex, color: cfg.accentDarkHex }}
             >
-              <span>
-                {colIdx === 0 ? '01 ~ 10 단원' : colIdx === 1 ? '11 ~ 20 단원' : '21 ~ 30 단원'}
-              </span>
+              <span>{common.unitRanges[colIdx]}</span>
               <span className="text-[10.5px]">{rightHeader}</span>
             </div>
 
@@ -780,7 +826,7 @@ export const ChapterTocSheet: React.FC<ChapterSheetProps> = ({
       const rows = CHAPTER_LIST.map((chObj) => {
         const transObj = CHAPTER_THEME_TRANSLATIONS[chObj.ch];
         const koName = transObj?.ko || chObj.theme;
-        const translated = transObj?.trans?.[lang] || transObj?.trans?.en || '';
+        const translated = transObj?.trans?.[themeLang] || transObj?.trans?.en || '';
         return {
           num: chObj.circledTitle.split(' ')[0],
           title: koName,
@@ -789,17 +835,17 @@ export const ChapterTocSheet: React.FC<ChapterSheetProps> = ({
       });
       if (resolvedVariant === 'quiz') {
         return renderUnified30UnitTable(rows, {
-          rightHeader: '받아쓰기 점수',
+          rightHeader: common.rightHeaders.classroomQuiz,
           showScoreSlot: true,
         });
       }
       if (resolvedVariant === 'writing') {
         return renderUnified30UnitTable(rows, {
-          rightHeader: '따라쓰기 뜻',
+          rightHeader: common.rightHeaders.classroomWriting,
         });
       }
       return renderUnified30UnitTable(rows, {
-        rightHeader: '주제 뜻',
+        rightHeader: common.rightHeaders.classroomCards,
       });
     }
     if (track === 'verb') {
@@ -808,16 +854,16 @@ export const ChapterTocSheet: React.FC<ChapterSheetProps> = ({
         title: u.grammar,
         sub: u.verbs.slice(0, 2).join('·'),
       }));
-      return renderUnified30UnitTable(rows, { rightHeader: '대표 용언' });
+      return renderUnified30UnitTable(rows, { rightHeader: common.rightHeaders.verb });
     }
     // particle
     const rows = PARTICLE_UNIT_META.map((u) => ({
       num: u.circled,
-      title: u.title.replace(/^문장 만들기\s*/, '[문장] '),
-      sub: u.layoutType === 'rows5' ? '문장완성' : u.keywords.slice(0, 2).join('·'),
+      title: u.title.replace(/^문장 만들기\s*/, common.particleSentencePrefix),
+      sub: u.layoutType === 'rows5' ? common.particleSentenceSub : u.keywords.slice(0, 2).join('·'),
       isSentence: u.layoutType === 'rows5',
     }));
-    return renderUnified30UnitTable(rows, { rightHeader: '대표 낱말' });
+    return renderUnified30UnitTable(rows, { rightHeader: common.rightHeaders.particle });
   };
 
   return (
@@ -832,10 +878,10 @@ export const ChapterTocSheet: React.FC<ChapterSheetProps> = ({
       >
         <span className="w-2.5 h-2.5 rounded-full border-[1.5px] border-slate-700 bg-white" />
         <span
-          className="text-[11px] font-black tracking-widest [writing-mode:vertical-rl]"
+          className={`${resolvedUiLang === 'ko' ? 'text-[11px] tracking-widest' : 'text-[10px] tracking-wider'} font-black [writing-mode:vertical-rl]`}
           style={{ color: cfg.accentDarkHex }}
         >
-          차례 · 공부 기록장
+          {common.tocSpineTitle}
         </span>
         <span className="w-2.5 h-2.5 rounded-full border-[1.5px] border-slate-700 bg-white" />
       </div>
@@ -843,31 +889,25 @@ export const ChapterTocSheet: React.FC<ChapterSheetProps> = ({
       {/* 본문 차례 영역 */}
       <div className="flex-1 flex flex-col justify-between px-6 py-4">
         {/* 상단 정갈한 출판 차례 헤더 */}
-        <div className="flex items-center justify-between pb-2 mb-2.5 border-b-2 border-slate-800 shrink-0">
-          <div className="flex items-center gap-3">
+        <div className="flex items-center justify-between pb-2 mb-2.5 border-b-2 border-slate-800 shrink-0 gap-3">
+          <div className="flex items-center gap-3 min-w-0">
             <ManduMascot size="xs" mood={cfg.manduMood} interactive={false} />
-            <div className="flex items-baseline gap-2.5">
-              <h2 className="text-[24px] font-black text-slate-900 tracking-widest leading-none">
-                차 례
+            <div className="flex items-baseline gap-2.5 min-w-0">
+              <h2 className={`${resolvedUiLang === 'ko' ? 'text-[24px] tracking-widest' : 'text-[19px] tracking-wide'} font-black text-slate-900 leading-none shrink-0`}>
+                {common.tocHeading}
               </h2>
               <span className="text-slate-400 font-bold">|</span>
-              <span className="text-[14px] font-black" style={{ color: cfg.accentDarkHex }}>
-                해볼한국어 {cfg.volLabel} · {cfg.koreanTitle}
-                {track === 'classroom'
-                  ? resolvedVariant === 'writing'
-                    ? ' (따라쓰기)'
-                    : resolvedVariant === 'quiz'
-                    ? ' (받아쓰기)'
-                    : ' (그림카드)'
-                  : ''}
+              <span className="text-[13.5px] font-black truncate" style={{ color: cfg.accentDarkHex }}>
+                {common.brand} {cfg.volLabel} · {cfg.koreanTitle}
+                {track === 'classroom' ? common.classroomVariantParen[resolvedVariant] : ''}
               </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 text-[11.5px] font-bold text-slate-700">
-            <span>{cfg.tocGuide}</span>
-            <span className="text-slate-900 font-black border-b border-slate-600 pb-0.5">
-              이름: __________
+          <div className="flex items-center gap-3 text-[11px] font-bold text-slate-700 shrink-0">
+            <span className="max-w-[300px] truncate">{cfg.tocGuide}</span>
+            <span className="text-slate-900 font-black border-b border-slate-600 pb-0.5 whitespace-nowrap">
+              {common.tocNameLabel}: __________
             </span>
           </div>
         </div>
@@ -876,23 +916,23 @@ export const ChapterTocSheet: React.FC<ChapterSheetProps> = ({
         {renderTocContent()}
 
         {/* 하단 안내 및 완주 도장 바 */}
-        <div className="mt-2 pt-2 border-t-[1.5px] border-slate-700 flex items-center justify-between gap-3 text-[11px] font-bold text-slate-700 shrink-0">
+        <div className="mt-2 pt-2 border-t-[1.5px] border-slate-700 flex items-center justify-between gap-3 text-[10.5px] font-bold text-slate-700 shrink-0">
           <div className="flex items-center gap-1.5 min-w-0">
             <span className="font-black shrink-0" style={{ color: cfg.accentDarkHex }}>
-              ※ 함께 쓰기:
+              {common.tocUseTogether}
             </span>
             <span className="truncate">{cfg.tocFooter}</span>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <MiniJollaman pose="crown" size={22} teamColor={cfg.accentHex} />
-            <span className="font-black text-slate-800">
-              다 끝낸 날: ___월 ___일 · 참 잘했어요 ○
+            <span className="font-black text-slate-800 whitespace-nowrap">
+              {common.tocFinishLine}
             </span>
           </div>
         </div>
 
         <div className="mt-1 pt-0.5 border-t border-slate-300 flex items-center justify-end text-right text-[9px] sm:text-[9.5px] text-slate-500 font-korean-gothic shrink-0">
-          <span className="font-medium">© 해볼한국어 (haebol.com) | 다국어로 배우는 쉬운 한국어</span>
+          <span className="font-medium">{common.footer}</span>
         </div>
       </div>
     </div>
