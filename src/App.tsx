@@ -37,6 +37,8 @@ import type { ParticleGameUnitId } from './components/GamesSection';
 import { RealtimeVoiceModal } from './components/RealtimeVoiceModal';
 import { MainLearningNav } from './components/MainLearningNav';
 import { HaebolFamilyFooter } from './components/HaebolFamilyFooter';
+import { ClassroomUnitAudioModal } from './components/ClassroomUnitAudioModal';
+import { VOCABULARY_DATA, CHAPTER_LIST } from './data/vocabulary';
 import { playCutePop } from './utils/audio';
 import { useAdminCurriculumConfig } from './utils/adminCurriculumConfig';
 import {
@@ -99,10 +101,28 @@ export default function App() {
       setTranslationLang(nextLang);
     }
   };
-  // 홈페이지 최초 진입 시: [용언 > 플래시카드 > 용언활용 10단원] 바로 표시
-  const [activeTrack, setActiveTrack] = useState<LearningTrack>('verb');
-  const [activeMethod, setActiveMethod] = useState<LearningMethod>('flashcard');
-  const [activeStudyMode, setActiveStudyMode] = useState<StudyMode>('words');
+  const [initialQrAudioCh] = useState<number | null>(() => {
+    if (typeof window === 'undefined') return null;
+    const param = new URLSearchParams(window.location.search).get('a')?.trim().toLowerCase();
+    const match = param?.match(/^c(\d{1,2})$/);
+    if (match) {
+      const chNum = Number(match[1]);
+      if (chNum >= 1 && chNum <= 30) return chNum;
+    }
+    return null;
+  });
+  const [qrAudioChapter, setQrAudioChapter] = useState<number | null>(initialQrAudioCh);
+
+  // 홈페이지 최초 진입 시: [용언 > 플래시카드 > 용언활용 10단원] (단, ?a=c1~c30 QR 스캔 시 해당 교실한국어 단원 그림카드 + 음성 모달)
+  const [activeTrack, setActiveTrack] = useState<LearningTrack>(
+    initialQrAudioCh ? 'classroom' : 'verb'
+  );
+  const [activeMethod, setActiveMethod] = useState<LearningMethod>(
+    initialQrAudioCh ? 'worksheet' : 'flashcard'
+  );
+  const [activeStudyMode, setActiveStudyMode] = useState<StudyMode>(
+    initialQrAudioCh ? 'cards' : 'words'
+  );
   const [activeParticleSubMode, setActiveParticleSubMode] = useState<'combination' | 'sentence'>('combination');
 
   // PC Twin Header & Control Bar states (PC lg+ only; mobile untouched)
@@ -116,7 +136,7 @@ export default function App() {
   const [selectedVerbUnit, setSelectedVerbUnit] = useState<VerbUnitType>('unit10');
   const [selectedParticleUnit, setSelectedParticleUnit] = useState<ParticleUnitId>('unit1');
   const [selectedParticleGameUnit, setSelectedParticleGameUnit] = useState<ParticleGameUnitId>('unit1');
-  const [selectedChapter, setSelectedChapter] = useState<number>(1);
+  const [selectedChapter, setSelectedChapter] = useState<number>(initialQrAudioCh ?? 1);
   const [activeEmergencyCard, setActiveEmergencyCard] = useState<EmergencyCardData | null>(null);
   const [isVoiceModalOpen, setIsVoiceModalOpen] = useState(false);
   const [isTeacherAdminOpen, setIsTeacherAdminOpen] = useState<boolean>(() =>
@@ -779,6 +799,33 @@ export default function App() {
           />
         </Suspense>
       )}
+
+      {/* QR Scan Deep-Link Audio Player Modal (e.g., ?a=c1) */}
+      {qrAudioChapter !== null && (() => {
+        const chObj = CHAPTER_LIST.find((c) => c.ch === qrAudioChapter) || CHAPTER_LIST[0];
+        const chItems = VOCABULARY_DATA.filter((v) => v.ch === chObj.ch);
+        return (
+          <ClassroomUnitAudioModal
+            isOpen={true}
+            onClose={() => {
+              setQrAudioChapter(null);
+              try {
+                const url = new URL(window.location.href);
+                if (url.searchParams.has('a')) {
+                  url.searchParams.delete('a');
+                  window.history.replaceState({}, '', url.pathname + url.search + url.hash);
+                }
+              } catch {
+                // Ignore history errors
+              }
+            }}
+            chapter={chObj}
+            items={chItems}
+            selectedLangs={[currentLang]}
+            uiLang={uiLang}
+          />
+        );
+      })()}
     </div>
   );
 }

@@ -1,4 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { Volume2 } from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
 import { VocabularyItem, SupportedLanguage, getCircledNumber, getLanguageMeta } from '../types';
 import { VocabVisual } from './VocabVisual';
 import { speakKorean, playCutePop } from '../utils/audio';
@@ -7,6 +9,11 @@ import {
   getLocalizedChapterTitle,
   resolveClassroomUiLang,
 } from '../data/classroomAndCoverTranslations';
+import {
+  ClassroomUnitAudioModal,
+  UNIT_AUDIO_QR_COPY,
+  getClassroomUnitAudioUrl,
+} from './ClassroomUnitAudioModal';
 
 export interface PrintableWorksheetPageProps {
   chapter: { ch: number; title?: string; theme?: string; circledTitle: string; itemCount?: number };
@@ -29,6 +36,9 @@ export const PrintableWorksheetPage: React.FC<PrintableWorksheetPageProps> = ({
 }) => {
   const resolvedLang = resolveClassroomUiLang(uiLang);
   const copy = CLASSROOM_SHEET_COPY[resolvedLang];
+  const qrCopy = UNIT_AUDIO_QR_COPY[resolvedLang];
+  const isUnit1QrSheet = chapter.ch >= 1 && chapter.ch <= 30;
+  const [isAudioModalOpen, setIsAudioModalOpen] = useState(false);
   const localizedChapterTitle = getLocalizedChapterTitle(
     chapter.ch,
     chapter.circledTitle,
@@ -39,28 +49,94 @@ export const PrintableWorksheetPage: React.FC<PrintableWorksheetPageProps> = ({
       ? (selectedLangs.slice(0, 3) as SupportedLanguage[])
       : DEFAULT_LANGS;
 
+  const qrBadgeInner = (
+    <>
+      <div className="flex flex-col items-end justify-center leading-tight text-right">
+        <span className="inline-flex items-center gap-0.5 text-[9.5px] font-black text-[#7A1D42] whitespace-nowrap">
+          <Volume2 className="w-2.5 h-2.5 text-[#BE185D] shrink-0" />
+          {qrCopy.qrTitle}
+        </span>
+        <span className="text-[8px] font-bold text-[#9D4E6D] whitespace-nowrap mt-[1px]">
+          {qrCopy.qrSub}
+        </span>
+      </div>
+      <div className="bg-white p-[2px] rounded border border-[#E896B3] shrink-0 flex items-center justify-center">
+        <QRCodeSVG
+          value={getClassroomUnitAudioUrl(chapter.ch)}
+          size={32}
+          level="L"
+          bgColor="#FFFFFF"
+          fgColor="#111827"
+          marginSize={0}
+        />
+      </div>
+    </>
+  );
+
   return (
     <div
       className={`printable-a4-page w-full max-w-[1040px] bg-white rounded-xl shadow-lg border-2 border-[#F2AEC4] p-2 sm:p-2.5 text-slate-800 flex flex-col justify-between transition-shadow ${className}`}
       style={{ minHeight: '620px' }}
     >
-      {/* Sheet Top Header: 2. 최상단 "해볼한국어 <그림카드>", 3. "학년: ________ 이름: ________________" (날짜 삭제) */}
-      <div className="flex flex-wrap items-center justify-between gap-1 border-b-2 border-[#F2AEC4] pb-1 mb-1 text-slate-800 shrink-0">
-        <div className="flex items-center gap-1.5 min-w-0">
-          <span className="text-base leading-none shrink-0">🥟</span>
-          <span className="text-xs sm:text-sm font-black text-[#5C1732] font-korean-gothic break-keep">
-            {copy.brand} {copy.cardsTag} {localizedChapterTitle}
-          </span>
-        </div>
+      {/* Sheet Top Header */}
+      {isUnit1QrSheet ? (
+        <div className="flex items-end justify-between gap-2 border-b-2 border-[#F2AEC4] pb-1 mb-1 text-slate-800 shrink-0">
+          <div className="flex items-center gap-1.5 min-w-0 pb-0.5">
+            <span className="text-base leading-none shrink-0">🥟</span>
+            <span className="text-xs sm:text-sm font-black text-[#5C1732] font-korean-gothic break-keep truncate">
+              {copy.brand} {copy.cardsTag} {localizedChapterTitle}
+            </span>
+          </div>
 
-        <div className="text-[10.5px] sm:text-[11.5px] font-bold text-slate-700 flex items-center gap-3 sm:gap-5 font-korean-gothic shrink-0">
-          <span>{copy.gradeLabel}: ________</span>
-          <span>{copy.nameLabel}: ________________</span>
+          <div className="flex items-end gap-2.5 shrink-0 font-korean-gothic">
+            <div className="text-[10.5px] sm:text-[11.5px] font-bold text-slate-700 flex items-center gap-3 sm:gap-4 pb-0.5 shrink-0">
+              <span>{copy.gradeLabel}: ________</span>
+              <span>{copy.nameLabel}: _______________</span>
+            </div>
+
+            <div className="w-px h-7 bg-[#F2AEC4]/75 mb-0.5 shrink-0" aria-hidden="true" />
+
+            {interactiveAudio ? (
+              <button
+                type="button"
+                onClick={() => {
+                  playCutePop();
+                  setIsAudioModalOpen(true);
+                }}
+                title={`${localizedChapterTitle} · ${qrCopy.qrTitle} (ko.haebol.com/?a=c${chapter.ch})`}
+                className="inline-flex items-center gap-1.5 pl-1.5 pr-[3px] py-[2px] rounded-md border-[1.5px] border-[#E896B3] bg-[#FFF7FA] hover:border-[#BE185D] hover:bg-[#FFF0F6] transition-colors cursor-pointer shrink-0"
+              >
+                {qrBadgeInner}
+              </button>
+            ) : (
+              <div className="inline-flex items-center gap-1.5 pl-1.5 pr-[3px] py-[2px] rounded-md border-[1.5px] border-[#E896B3] bg-[#FFF7FA] shrink-0">
+                {qrBadgeInner}
+              </div>
+            )}
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-1 border-b-2 border-[#F2AEC4] pb-1 mb-1 text-slate-800 shrink-0">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <span className="text-base leading-none shrink-0">🥟</span>
+            <span className="text-xs sm:text-sm font-black text-[#5C1732] font-korean-gothic break-keep">
+              {copy.brand} {copy.cardsTag} {localizedChapterTitle}
+            </span>
+          </div>
+
+          <div className="text-[10.5px] sm:text-[11.5px] font-bold text-slate-700 flex items-center gap-3 sm:gap-5 font-korean-gothic shrink-0">
+            <span>{copy.gradeLabel}: ________</span>
+            <span>{copy.nameLabel}: ________________</span>
+          </div>
+        </div>
+      )}
 
       {/* 10 Cards Grid: 5 columns x 2 rows */}
-      <div className="flashcard-print-grid grid grid-cols-5 print:grid-cols-5 print:grid-rows-2 gap-1.5 sm:gap-2 flex-1">
+      <div
+        className={`flashcard-print-grid grid grid-cols-5 print:grid-cols-5 print:grid-rows-2 flex-1 ${
+          isUnit1QrSheet ? 'gap-1 sm:gap-1.5' : 'gap-1.5 sm:gap-2'
+        }`}
+      >
         {items.slice(0, 10).map((item, idx) => (
           <div
             key={`${item.ch}-${item.ko}-${idx}`}
@@ -70,7 +146,9 @@ export const PrintableWorksheetPage: React.FC<PrintableWorksheetPageProps> = ({
                 speakKorean(item.ko, 0.85);
               }
             }}
-            className={`print-card relative border-2 border-dashed border-[#F2AEC4] rounded-xl p-1.5 bg-white flex flex-col justify-between text-center overflow-hidden transition-all ${
+            className={`print-card relative border-2 border-dashed border-[#F2AEC4] rounded-xl bg-white flex flex-col justify-between text-center overflow-hidden transition-all ${
+              isUnit1QrSheet ? 'p-1 sm:p-1.5' : 'p-1.5'
+            } ${
               interactiveAudio
                 ? 'cursor-pointer hover:border-[#D97A9A] hover:shadow-md hover:bg-[#FFF5F8]/50 active:scale-[0.98]'
                 : 'hover:border-[#D97A9A]'
@@ -85,8 +163,16 @@ export const PrintableWorksheetPage: React.FC<PrintableWorksheetPageProps> = ({
             </div>
 
             {/* 1. 그림 (Icon/Emoji or Custom Illustration) */}
-            <div className="my-0.5 flex items-center justify-center min-h-[60px] max-h-[74px] shrink-0">
-              <VocabVisual item={item} size="print" />
+            <div
+              className={`my-0.5 flex items-center justify-center shrink-0 ${
+                isUnit1QrSheet ? 'min-h-[52px] max-h-[62px]' : 'min-h-[60px] max-h-[74px]'
+              }`}
+            >
+              <VocabVisual
+                item={item}
+                size="print"
+                className={isUnit1QrSheet ? '!w-[56px] !h-[56px] sm:!w-[60px] sm:!h-[60px]' : ''}
+              />
             </div>
 
             {/* 2. 한글 단어 (Korean Word) - 학교안심 받아쓰기 '극대화 볼드 900' 적용 */}
@@ -159,6 +245,17 @@ export const PrintableWorksheetPage: React.FC<PrintableWorksheetPageProps> = ({
           {copy.footer}
         </span>
       </div>
+
+      {isUnit1QrSheet && interactiveAudio && (
+        <ClassroomUnitAudioModal
+          isOpen={isAudioModalOpen}
+          onClose={() => setIsAudioModalOpen(false)}
+          chapter={chapter}
+          items={items}
+          selectedLangs={activeLangs}
+          uiLang={uiLang}
+        />
+      )}
     </div>
   );
 };

@@ -62,15 +62,6 @@ function resolveDistPath(): string {
   );
 }
 
-async function loadLocalEnvFiles(): Promise<Record<string, string>> {
-  try {
-    const { loadEnv } = await import('vite');
-    return loadEnv(process.env.NODE_ENV || 'development', process.cwd(), '');
-  } catch {
-    return {};
-  }
-}
-
 async function startServer() {
   const app = express();
   const isDev = process.argv.includes('--dev');
@@ -78,7 +69,7 @@ async function startServer() {
   const primaryPort = candidatePorts[0] || 3000;
   const distPath = resolveDistPath();
   const indexHtmlPath = path.resolve(distPath, 'index.html');
-  const fileEnv = isDev ? await loadLocalEnvFiles() : {};
+  let fileEnv: Record<string, string> = {};
 
   app.use(express.json({ limit: '16kb' }));
 
@@ -137,35 +128,35 @@ async function startServer() {
     }
   });
 
-  const mountStaticSpa = () => {
-    app.use(express.static(distPath));
-
-    app.use((req, res) => {
-      if (req.path.startsWith('/api/')) {
-        return res.status(404).json({ error: 'Not Found' });
-      }
-      if (fs.existsSync(indexHtmlPath)) {
-        return res.sendFile(indexHtmlPath);
-      }
-      return res.status(503).send('Build artifacts not found.');
-    });
-  };
+  let devMiddleware: express.RequestHandler | null = null;
+  let viteServerInstance: { close: () => Promise<void> } | null = null;
+  let viteReadyPromise: Promise<void> = Promise.resolve();
 
   if (isDev) {
-    try {
-      const { createServer: createViteServer } = await import('vite');
-      const vite = await createViteServer({
-        server: { middlewareMode: true },
-        appType: 'spa',
-      });
-      app.use(vite.middlewares);
-    } catch (err) {
-      console.error('Vite dev server unavailable, falling back to static dist/:', err);
-      mountStaticSpa();
-    }
-  } else {
-    mountStaticSpa();
+    app.use(async (req, res, next) => {
+      try {
+        await viteReadyPromise;
+        if (devMiddleware) {
+          return devMiddleware(req, res, next);
+        }
+        return next();
+      } catch (err) {
+        return next(err);
+      }
+    });
   }
+
+  // Static SPA fallback (used in production and if Vite dev middleware is unavailable)
+  app.use(express.static(distPath));
+  app.use((req, res) => {
+    if (req.path.startsWith('/api/')) {
+      return res.status(404).json({ error: 'Not Found' });
+    }
+    if (fs.existsSync(indexHtmlPath)) {
+      return res.sendFile(indexHtmlPath);
+    }
+    return res.status(503).send('Build artifacts not found.');
+  });
 
   let boundCount = 0;
   let settledCount = 0;
@@ -196,11 +187,43 @@ async function startServer() {
     });
   }
 
+  // Initialize Vite asynchronously after HTTP server starts listening so /health and port binding never time out
+  if (isDev) {
+    viteReadyPromise = (async () => {
+      try {
+        const { createServer: createViteServer, loadEnv } = await import('vite');
+        fileEnv = loadEnv(process.env.NODE_ENV || 'development', process.cwd(), '');
+        const hmrOption =
+          process.env.DISABLE_HMR === 'true'
+            ? false
+            : activeServers[0]
+            ? { server: activeServers[0] }
+            : false;
+        const vite = await createViteServer({
+          server: {
+            middlewareMode: true,
+            hmr: hmrOption,
+          },
+          appType: 'spa',
+        });
+        viteServerInstance = vite;
+        devMiddleware = vite.middlewares;
+      } catch (err) {
+        console.error('Vite dev server unavailable, falling back to static dist/:', err);
+      }
+    })();
+  }
+
   const shutdown = () => {
+    const closeVite = viteServerInstance
+      ? viteServerInstance.close().catch(() => {})
+      : Promise.resolve();
     for (const server of activeServers) {
       server.close();
     }
-    process.exit(0);
+    void closeVite.finally(() => {
+      process.exit(0);
+    });
   };
   process.once('SIGTERM', shutdown);
   process.once('SIGINT', shutdown);
